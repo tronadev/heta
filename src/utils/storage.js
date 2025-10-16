@@ -5,7 +5,7 @@ import localforage from "localforage";
  * Provides convenient methods to work with chrome.storage.local or IndexedDB/localStorage via localForage.
  */
 
-const STORAGE_KEYS = {
+export const STORAGE_KEYS = {
   PROFILES: "profiles",
   ACTIVE_PROFILE: "activeProfile",
   CURRENT_STATE: "currentState",

@@ -6,14 +6,17 @@ import BlockSite from "./tabs/BlockSite";
 import Redirect from "./tabs/Redirect";
 import Instance from "./tabs/Instance";
 import AboutDialog from "./components/AboutDialog";
+import UrlEditor from "./tabs/UrlEditor";
 import { TABS, TAB_LABELS, APP_NAME, DEFAULT_EXPORT_FORMAT } from "./constants";
 import IosShareIcon from "@mui/icons-material/IosShare";
+import EditIcon from "@mui/icons-material/Edit";
 import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import BlockIcon from "@mui/icons-material/Block";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import WorkspacesIcon from "@mui/icons-material/Workspaces";
 import PersonIcon from "@mui/icons-material/Person";
 import Tooltip from "@mui/material/Tooltip";
+import Box from "@mui/material/Box";
 import {
   getActiveTab,
   saveActiveTab,
@@ -146,6 +149,11 @@ function App() {
             icon: <PersonIcon />,
             title: TAB_LABELS[TABS.PROFILES],
           },
+          {
+            value: TABS.URL_EDITOR,
+            icon: <EditIcon />,
+            title: TAB_LABELS[TABS.URL_EDITOR],
+          },
         ].map(({ value, icon, title }) => (
           <Tooltip key={value} title={title} placement="bottom">
             <button
@@ -200,6 +208,12 @@ function App() {
             }}
             onLoadProfile={handleLoadProfile}
           />
+        )}
+        {/* URL Editor as a separate tool below Profile Manager */}
+        {activeTab === TABS.URL_EDITOR && (
+          <Box sx={{ mt: 0 }}>
+            <UrlEditor />
+          </Box>
         )}
       </div>
 

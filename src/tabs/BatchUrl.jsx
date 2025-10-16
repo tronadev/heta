@@ -349,30 +349,32 @@ const BatchUrl = ({ currentState, onStateChange }) => {
               </Button>
             </Tooltip>
             <Tooltip title="Reset batch progress">
-              <IconButton
-                size="small"
-                onClick={() => {
-                  setProgress(null);
-                  setCurrentOpenIndex(0);
-                }}
-                disabled={!progress}
-                sx={{
-                  border: "1px solid",
-                  borderColor: progress ? "warning.main" : "grey.300",
-                  borderRadius: 1,
-                  height: 36,
-                  width: 36,
-                  "&:hover": {
-                    borderColor: "warning.dark",
-                    bgcolor: "warning.lighter",
-                  },
-                }}
-              >
-                <RefreshIcon
-                  fontSize="small"
-                  color={progress ? "warning" : "disabled"}
-                />
-              </IconButton>
+              <span>
+                <IconButton
+                  size="small"
+                  onClick={() => {
+                    setProgress(null);
+                    setCurrentOpenIndex(0);
+                  }}
+                  disabled={!progress}
+                  sx={{
+                    border: "1px solid",
+                    borderColor: progress ? "warning.main" : "grey.300",
+                    borderRadius: 1,
+                    height: 36,
+                    width: 36,
+                    "&:hover": {
+                      borderColor: "warning.dark",
+                      bgcolor: "warning.lighter",
+                    },
+                  }}
+                >
+                  <RefreshIcon
+                    fontSize="small"
+                    color={progress ? "warning" : "disabled"}
+                  />
+                </IconButton>
+              </span>
             </Tooltip>
           </Stack>
 

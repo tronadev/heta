@@ -27,6 +27,7 @@ export const TABS = {
   REDIRECT: "redirect",
   INSTANCE: "instance",
   PROFILES: "profiles",
+  URL_EDITOR: "url-editor",
 };
 
 export const TAB_LABELS = {
@@ -36,6 +37,7 @@ export const TAB_LABELS = {
   [TABS.REDIRECT]: "Redirect",
   [TABS.INSTANCE]: "Instance",
   [TABS.PROFILES]: "Profiles",
+  [TABS.URL_EDITOR]: "URL Editor",
 };
 
 export const DEFAULT_EXPORT_FORMAT = "<url>";
