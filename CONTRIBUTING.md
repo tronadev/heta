@@ -1,35 +1,35 @@
 # Contributing to Heta Extension
 
-Cảm ơn bạn quan tâm đến việc đóng góp cho Heta Extension! 🎉
+Thank you for your interest in contributing to Heta Extension! 🎉
 
-## Làm thế nào để đóng góp
+## How to Contribute
 
-### Báo cáo Bug
+### Reporting Bugs
 
-Nếu bạn tìm thấy bug:
+If you find a bug:
 
-1. Kiểm tra [Issues](../../issues) xem bug đã được báo cáo chưa
-2. Nếu chưa, tạo issue mới với:
-   - Mô tả rõ ràng về bug
-   - Các bước để reproduce
+1. Check [Issues](../../issues) to see if the bug has already been reported
+2. If not, create a new issue with:
+   - Clear description of the bug
+   - Steps to reproduce
    - Expected behavior vs actual behavior
-   - Screenshots nếu có
+   - Screenshots if available
    - Browser version & OS
 
-### Đề xuất Feature
+### Suggesting Features
 
-1. Kiểm tra [CHANGELOG.md](./CHANGELOG.md) xem feature có trong roadmap không
-2. Tạo issue mới với label "enhancement"
-3. Mô tả feature và use case
-4. Giải thích tại sao feature này hữu ích
+1. Check [CHANGELOG.md](./CHANGELOG.md) to see if the feature is in the roadmap
+2. Create a new issue with the "enhancement" label
+3. Describe the feature and use case
+4. Explain why this feature would be useful
 
 ### Pull Requests
 
-1. Fork repo
-2. Tạo branch mới: `git checkout -b feature/your-feature-name`
-3. Commit changes: `git commit -am 'Add some feature'`
-4. Push to branch: `git push origin feature/your-feature-name`
-5. Tạo Pull Request
+1. Fork the repo
+2. Create a new branch: `git checkout -b feature/your-feature-name`
+3. Commit your changes: `git commit -am 'Add some feature'`
+4. Push to the branch: `git push origin feature/your-feature-name`
+5. Create a Pull Request
 
 ### Development Setup
 
@@ -50,21 +50,21 @@ npm run build
 
 ### Coding Standards
 
-- Sử dụng React hooks
+- Use React hooks
 - Component names: PascalCase
 - Function names: camelCase
-- File names: PascalCase cho components, camelCase cho utilities
-- Comments: Tiếng Anh hoặc Tiếng Việt đều OK
+- File names: PascalCase for components, camelCase for utilities
+- Comments: English or Vietnamese are both fine
 - Indentation: 2 spaces
 
 ### Testing
 
-Trước khi submit PR:
+Before submitting a PR:
 
 1. Test all features manually
-2. Check console cho errors
-3. Test trên cả Chrome và Edge
-4. Verify build works: `npm run build`
+2. Check console for errors
+3. Test on both Chrome and Edge
+4. Verify the build works: `npm run build`
 
 ### Commit Messages
 
@@ -96,12 +96,12 @@ docs: update USAGE.md with new examples
 
 ## Code of Conduct
 
-- Tôn trọng mọi người
-- Constructive feedback
+- Respect everyone
+- Provide constructive feedback
 - Focus on the code, not the person
 
 ## Questions?
 
-Có thắc mắc? Tạo issue với label "question"
+Have questions? Create an issue with the "question" label
 
-Cảm ơn bạn đã đóng góp! 🚀
+Thank you for contributing! 🚀

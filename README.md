@@ -10,35 +10,12 @@
 
 ## ✨ Features
 
-### 🔗 Batch URL Generator
-
-- Generate multiple URLs from patterns using `{id}` or `{idp}` (zero-padded)
-- Flexible start/end ID ranges with clear error handling
-- Open all URLs or process in batches with progress tracking
-
-### 📋 URL Extractor
-
-- List current window tabs with quick select/deselect and URL filtering
-- Export with customizable templates: `<id>`, `<idp>`, `<url>`, `<name>`
-- Real-time preview of formatted output
-
-### 🚫 Domain Blocker
-
-- Add/edit/remove blocked domains using `declarativeNetRequest`
-- Bulk add domains (one per line) with success/failure feedback
-- Copy results for easy sharing
-
-### 🔄 URL Redirects
-
-- Create redirect rules from `fromUrl` → `toUrl` (supports wildcards)
-- Bulk import: each line contains `fromUrl toUrl` separated by space
-- Visual feedback for bulk operations with copy functionality
-
-### 👤 Profile Management
-
-- Create/load/delete/rename profiles with active status indicators
-- Import/Export JSON (supports multiple profiles at once)
-- Each profile stores all states of these above features.
+- **🔗 Batch URL Generator** - Generate multiple URLs from patterns using `{id}` or `{idp}`, open in batches
+- **📋 URL Extractor** - Export current tabs with customizable templates: `<id>`, `<idp>`, `<url>`, `<urlo>`, `<urlp>`, `<name>`
+- **✏️ URL Editor** - Edit and transform URLs in batch with find & replace functionality
+- **🚫 Domain Blocker** - Block websites using `declarativeNetRequest`, bulk add domains
+- **🔄 URL Redirects** - Create redirect rules with wildcard support, bulk import
+- **� Profile Manager** - Create profiles to save and restore all settings and states
 
 ## 📸 Screenshots
 
@@ -53,23 +30,34 @@
 
 ## 🛠️ Installation
 
-### Development Setup
+### For Regular Users
 
-1. **Install dependencies**
+1. **Download latest release**
+
+   Go to [Releases](../../releases) and download the latest `.zip` file.
+
+2. **Load extension in browser**
+
+   **Chrome/Edge:**
+
+   1. Extract the downloaded `dist.zip`
+   2. Open `chrome://extensions/` (or `edge://extensions/`)
+   3. Enable **Developer mode** (top right corner)
+   4. Click **Load unpacked**
+   5. Select the extracted `dist` folder
+
+### For Developers
+
+1. **Setup development environment**
 
    ```bash
-   npm install
-   ```
-
-2. **Build extension**
-
-   ```bash
-   npm run build
+   # Install dependencies and build
+   npm install && npm run build
    ```
 
    This creates a `dist` folder with production-ready extension files.
 
-3. **Load extension in browser**
+2. **Load extension in browser**
 
    **Chrome/Edge:**
 
@@ -77,14 +65,6 @@
    2. Enable **Developer mode**
    3. Click **Load unpacked**
    4. Select the `dist` folder
-
-## 🎯 Quick Start
-
-1. **Batch URLs**: Enter pattern like `https://example.com/page/{id}`, set start/end IDs, generate and open in batches
-2. **Extractor**: Select tabs, customize export format, then copy/export
-3. **Block Sites**: Add domains individually or use "Add multiple" for bulk operations, save to apply
-4. **Redirects**: Create rules or import bulk, save to apply
-5. **Profiles**: Create profiles with descriptions, save current state, import/export JSON
 
 ## 📂 Project Structure
 
@@ -148,36 +128,6 @@ npm run build
 - **Chrome Storage API** - Local storage
 - **Material-UI** - Component library
 - **CSS3** - Styling with gradients and transitions
-
-## 🚀 Practical Use Cases for Daily Uses
-
-### 1. Workspace Management
-
-| Core Capability            | Feature Name                    | Practical Use Case                                                                                                                                                         |
-| :------------------------- | :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Instance & Profile Manager | Separate Life & Work            | Create separate profiles: "Work" (only Slack, Jira, company Gmail) and "Personal" (YouTube, Facebook, News). Switch between them with one click to eliminate distractions. |
-| Instance Manager           | Restore Study/Research Sessions | After searching for references for a project, Save all 15 tabs as "Research Project A". The next day, simply Restore that Instance to resume where you left off.           |
-
-### 2. Focus Control
-
-| Core Capability  | Feature Name       | Practical Use Case                                                                                                                                                                 |
-| :--------------- | :----------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Domain Blocker   | Deep Work Mode     | Create a "Deep Work" profile and add Block rules for facebook.com, tiktok.com, youtube.com. When this profile is active, access to these sites is blocked so you can stay focused. |
-| Redirect Manager | Force Better Tools | Add a redirect rule: typing `a.b` (your own shortcut) in the address bar automatically opens your `app.asana.com/project-dashboard`.                                               |
-
-### 3. Automation
-
-| Core Capability     | Feature Name                    | Practical Use Case                                                                                                                                                                                                 |
-| :------------------ | :------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Batch URL Generator | Bulk Product Price Check        | Frequently compare prices across e-commerce sites. Use a pattern with changing product IDs to generate links for 10 different websites, then open them in batches (Batch Size) to avoid overloading your computer. |
-| Batch URL Generator | Watch Episodes/Lessons by Index | Need to open episodes 5–12 of a series or an online course? Enter a pattern with the episode ID to generate the exact URLs for all the episodes you need.                                                          |
-
-### 4. Quick Data Collection
-
-| Core Capability | Feature Name               | Practical Use Case                                                                                                                                                                              |
-| :-------------- | :------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| URL Extractor   | Build a Reading List       | While browsing you find 20 articles/blog posts to read later. Use the Extractor to quickly capture all URLs with Page Titles and export a clean Markdown list to paste into Notion or Evernote. |
-| URL Extractor   | Capture Project References | After finishing a project, use the Extractor to collect all opened reference links in the Chrome window in the format: "[Page Title] - URL" so you can drop them into your documentation.       |
 
 ## 💝 Support & Donate
 
