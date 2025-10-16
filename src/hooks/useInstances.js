@@ -13,6 +13,7 @@ import {
   getMostRecentlySaved,
   getMostRecentlyOpened,
 } from "../models/instanceModel";
+import { getInstanceAppendMode, setInstanceAppendMode } from "../utils/storage";
 
 /**
  * Custom hook for managing instances
@@ -22,6 +23,7 @@ export const useInstances = () => {
   const [instances, setInstances] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [appendMode, setAppendMode] = useState(false);
 
   // Computed: most recently saved instance
   const mostRecentSaved = useMemo(() => {
@@ -158,6 +160,9 @@ export const useInstances = () => {
       setError(null);
       await initializeInstanceSystem();
       await loadInstances();
+      // Load global append mode setting from storage
+      const savedAppend = await getInstanceAppendMode();
+      setAppendMode(!!savedAppend);
       return true;
     } catch (err) {
       console.error("Error initializing instances:", err);
@@ -177,6 +182,18 @@ export const useInstances = () => {
     mostRecentOpened,
     loading,
     error,
+    appendMode,
+    updateAppendMode: async (mode) => {
+      try {
+        await setInstanceAppendMode(!!mode);
+        setAppendMode(!!mode);
+        return true;
+      } catch (err) {
+        console.error("Error updating append mode:", err);
+        setError(err.message);
+        return false;
+      }
+    },
     save,
     remove,
     saveTabsTo,

@@ -16,6 +16,8 @@ export class ExportFormatProcessor {
     ID: "<id>",
     ID_PADDED: "<idp>",
     URL: "<url>",
+    URL_ORIGIN: "<urlo>",
+    URL_PATH: "<urlp>",
     NAME: "<name>",
   };
 
@@ -39,6 +41,8 @@ export class ExportFormatProcessor {
         this.padIndex(index + 1, paddingLength)
       );
       formatted = formatted.replace(/<url>/g, tab.url);
+      formatted = formatted.replace(/<urlo>/g, this.extractOrigin(tab.url));
+      formatted = formatted.replace(/<urlp>/g, this.extractUrlPath(tab.url));
       formatted = formatted.replace(/<name>/g, tab.title || "Untitled");
 
       return formatted;
@@ -56,34 +60,147 @@ export class ExportFormatProcessor {
   }
 
   /**
-   * Get available parameters list
+   * Extract origin from URL (scheme://host:port)
+   * @param {string} url - Full URL
+   * @returns {string} Origin
+   */
+  static extractOrigin(url) {
+    try {
+      const urlObj = new URL(url);
+      return urlObj.origin;
+    } catch (error) {
+      console.error("Error extracting origin from URL:", url, error);
+      return url;
+    }
+  }
+
+  /**
+   * Extract URL path (origin + pathname, without default ports)
+   * Example: https://www.example.com:443/products?id=123#reviews
+   * Returns: https://www.example.com/products
+   * @param {string} url - Full URL
+   * @returns {string} URL path (resource identifier)
+   */
+  static extractUrlPath(url) {
+    try {
+      const urlObj = new URL(url);
+      // Remove default ports (80 for http, 443 for https)
+      const protocol = urlObj.protocol; // includes ':'
+      const hostname = urlObj.hostname;
+      const port = urlObj.port;
+      const pathname = urlObj.pathname;
+
+      // Construct without default port
+      let base = `${protocol}//${hostname}`;
+      if (port && !this.isDefaultPort(protocol, port)) {
+        base += `:${port}`;
+      }
+
+      return base + pathname;
+    } catch (error) {
+      console.error("Error extracting URL path from URL:", url, error);
+      return url;
+    }
+  }
+
+  /**
+   * Check if port is default for protocol
+   * @param {string} protocol - URL protocol (e.g., 'http:', 'https:')
+   * @param {string|number} port - Port number
+   * @returns {boolean} True if port is default
+   */
+  static isDefaultPort(protocol, port) {
+    const defaultPorts = {
+      "http:": 80,
+      "https:": 443,
+    };
+    return defaultPorts[protocol] === parseInt(port, 10);
+  }
+
+  /**
+   * Get available parameters for format template
    * @returns {Array} Array of parameter objects
    */
   static getAvailableParameters() {
     return [
-      { key: "<id>", description: "Index number (1, 2, 3...)" },
-      { key: "<idp>", description: "Zero-padded index (01, 02, 03...)" },
-      { key: "<url>", description: "Full URL of the tab" },
-      { key: "<name>", description: "Page title" },
+      {
+        key: "<id>",
+        description:
+          "Numeric ID - Sequential number starting from 1. Example: 1, 2, 3",
+      },
+      {
+        key: "<idp>",
+        description:
+          "Padded ID - Numeric ID padded with zeros for alignment. Example: 01, 02, 03",
+      },
+      {
+        key: "<url>",
+        description:
+          "Full URL - Complete URL including scheme, host, path, query, and fragment. Example: https://www.example.com/page?search=test#section",
+      },
+      {
+        key: "<urlo>",
+        description:
+          "Origin - Scheme, host, and port only (CORS/security standard). Useful for domain-based operations. Example: https://www.example.com",
+      },
+      {
+        key: "<urlp>",
+        description:
+          "URL Path - Origin plus pathname without query or fragment. Example: https://www.example.com/products/item",
+      },
+      {
+        key: "<name>",
+        description:
+          "Page Title - Title of the web page or 'Untitled' if no title. Example: GitHub Copilot",
+      },
     ];
   }
 
   /**
-   * Get example formats
+   * Get example format templates
    * @returns {Array} Array of example objects
    */
   static getExamples() {
     return [
-      { template: "<url>", result: "https://example.com" },
-      { template: "<id>. <name>", result: "1. Example Page" },
-      { template: "<idp>. <name>", result: "01. Example Page" },
       {
-        template: "<id>. <name> - <url>",
-        result: "1. Example Page - https://example.com",
+        name: "Simple URLs",
+        format: "<url>",
+        example: "https://example.com\nhttps://another.com\nhttps://third.com",
       },
       {
-        template: "<name> (<url>)",
-        result: "Example Page (https://example.com)",
+        name: "Markdown Links",
+        format: "- [<name>](<url>)",
+        example:
+          "- [Example Site](https://example.com)\n- [Another Site](https://another.com)\n- [Third Site](https://third.com)",
+      },
+      {
+        name: "Numbered List",
+        format: "<id>. <name> - <url>",
+        example:
+          "1. Example Site - https://example.com\n2. Another Site - https://another.com\n3. Third Site - https://third.com",
+      },
+      {
+        name: "CSV Format",
+        format: "<idp>,<name>,<url>",
+        example:
+          "01,Example Site,https://example.com\n02,Another Site,https://another.com\n03,Third Site,https://third.com",
+      },
+      {
+        name: "Origins Only",
+        format: "<urlo>",
+        example: "https://example.com\nhttps://another.com\nhttps://third.com",
+      },
+      {
+        name: "Origins with Titles",
+        format: "<name> - <urlo>",
+        example:
+          "Example Site - https://example.com\nAnother Site - https://another.com\nThird Site - https://third.com",
+      },
+      {
+        name: "URL Paths",
+        format: "<urlp>",
+        example:
+          "https://example.com/products\nhttps://another.com/docs/guide\nhttps://third.com/api/v1",
       },
     ];
   }

@@ -34,6 +34,12 @@ import {
   setActiveProfileId,
 } from "../utils/storage";
 import { cleanProfileData } from "../utils/profileIO";
+import {
+  getInstanceAppendMode,
+  saveToStorage,
+  STORAGE_KEYS,
+} from "../utils/storage";
+import { getAllInstances } from "../utils/instanceManager";
 
 const ProfileManager = ({ currentState, onLoadProfile }) => {
   const [profiles, setProfiles] = useState([]);
@@ -86,10 +92,18 @@ const ProfileManager = ({ currentState, onLoadProfile }) => {
       return;
     }
 
+    const appendMode = await getInstanceAppendMode();
+    const instances = await getAllInstances();
     const newProfile = createProfile({
       name: trimmedName,
       description: trimmedDescription,
-      data: currentState || {},
+      data: {
+        ...(currentState || {}),
+        instances: {
+          appendMode: !!appendMode,
+          value: instances,
+        },
+      },
     });
 
     await saveProfile(newProfile);
@@ -106,7 +120,15 @@ const ProfileManager = ({ currentState, onLoadProfile }) => {
 
     const profile = profiles.find((p) => p.id === activeProfileId);
     if (profile) {
-      profile.data = currentState;
+      const appendMode = await getInstanceAppendMode();
+      const instances = await getAllInstances();
+      profile.data = {
+        ...(currentState || {}),
+        instances: {
+          appendMode: !!appendMode,
+          value: instances,
+        },
+      };
       const nowIso = new Date().toISOString();
       profile.modifiedAt = nowIso;
       await saveProfile(profile);
@@ -119,6 +141,18 @@ const ProfileManager = ({ currentState, onLoadProfile }) => {
     if (profile) {
       await setActiveProfileId(profileId);
       setActiveProfile(profileId);
+      // Restore instances & append mode if provided
+      if (profile.data && profile.data.instances) {
+        const inst = profile.data.instances;
+        if (Array.isArray(inst.value)) {
+          await saveToStorage("instances", inst.value);
+        }
+        if (typeof inst.appendMode === "boolean") {
+          // persist global append mode
+          const { setInstanceAppendMode } = await import("../utils/storage");
+          await setInstanceAppendMode(inst.appendMode);
+        }
+      }
       onLoadProfile(profile.data);
     }
   };

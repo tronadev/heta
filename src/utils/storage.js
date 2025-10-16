@@ -10,6 +10,7 @@ const STORAGE_KEYS = {
   ACTIVE_PROFILE: "activeProfile",
   CURRENT_STATE: "currentState",
   ACTIVE_TAB: "activeTab",
+  INSTANCE_APPEND_MODE: "instanceAppendMode",
 };
 
 /**
@@ -172,6 +173,27 @@ export const saveActiveTab = async (tabName) => {
   return await saveToStorage(STORAGE_KEYS.ACTIVE_TAB, tabName);
 };
 
+/**
+ * Get instance append mode setting (global)
+ * @returns {Promise<boolean>} - Append mode (default false)
+ */
+export const getInstanceAppendMode = async () => {
+  const value = await getFromStorage(STORAGE_KEYS.INSTANCE_APPEND_MODE);
+  return value === true;
+};
+
+/**
+ * Set instance append mode setting (global)
+ * @param {boolean} appendMode
+ * @returns {Promise<boolean>}
+ */
+export const setInstanceAppendMode = async (appendMode) => {
+  return await saveToStorage(
+    STORAGE_KEYS.INSTANCE_APPEND_MODE,
+    appendMode === true
+  );
+};
+
 export default {
   getFromStorage,
   saveToStorage,
@@ -185,5 +207,7 @@ export default {
   saveCurrentState,
   getActiveTab,
   saveActiveTab,
+  getInstanceAppendMode,
+  setInstanceAppendMode,
   STORAGE_KEYS,
 };

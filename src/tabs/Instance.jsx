@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Button,
@@ -66,7 +66,19 @@ const Instance = () => {
 
   // Open dialog states
   const [instanceToOpen, setInstanceToOpen] = useState(null);
+  // Global append mode (persisted in storage)
   const [appendMode, setAppendMode] = useState(false);
+
+  // Load saved append mode once on mount
+  useEffect(() => {
+    (async () => {
+      try {
+        const { getInstanceAppendMode } = await import("../utils/storage");
+        const saved = await getInstanceAppendMode();
+        setAppendMode(!!saved);
+      } catch (_) {}
+    })();
+  }, []);
 
   // Menu states
   const [menuAnchor, setMenuAnchor] = useState(null);
@@ -194,7 +206,7 @@ const Instance = () => {
   // === OPEN INSTANCE TABS ===
   const handleOpenInstanceClick = (instance) => {
     setInstanceToOpen(instance);
-    setAppendMode(false);
+    // Keep last-used value (loaded on mount via initialize, if connected later)
     setShowOpenDialog(true);
     clearMessages();
   };
@@ -205,6 +217,11 @@ const Instance = () => {
     console.log("Opening instance with append mode:", appendMode);
     setActionLoading(true);
     try {
+      // Persist user's choice globally before opening
+      try {
+        const { setInstanceAppendMode } = await import("../utils/storage");
+        await setInstanceAppendMode(appendMode);
+      } catch (_) {}
       const result = await openTabs(instanceToOpen.id, appendMode);
       console.log("Open result:", result);
       if (result.success) {
@@ -698,7 +715,14 @@ const Instance = () => {
         onConfirm={handleConfirmOpenInstance}
         instance={instanceToOpen}
         append={appendMode}
-        onAppendChange={setAppendMode}
+        onAppendChange={async (v) => {
+          const val = !!v;
+          setAppendMode(val);
+          try {
+            const { setInstanceAppendMode } = await import("../utils/storage");
+            await setInstanceAppendMode(val);
+          } catch (_) {}
+        }}
         loading={actionLoading}
       />
 
