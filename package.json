@@ -1,32 +1,32 @@
 {
-  "name": "Heta - Tab Helper",
-  "private": true,
-  "version": "1.1.0",
-  "type": "module",
+  "name": "heta",
+  "displayName": "Heta - Tab Helper",
+  "version": "2.0.0",
+  "versionType": "dev",
   "description": "Tab helper utilities for browser that may match your needs: batch URL generator, URL extractor, site blocker, URL redirect rules, multi-instance workspace switcher and profile manager.",
-  "author": "TrongAJTT",
-  "license": "MIT",
+  "author": "TrongAJTT <trong.ajtt.dev@gmail.com>",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "clean": "rm -rf dist",
-    "rebuild": "npm run clean && npm run build"
+    "dev": "plasmo dev",
+    "build": "plasmo build",
+    "package": "plasmo package"
   },
   "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^7.3.4",
-    "@mui/material": "^7.3.4",
-    "localforage": "^1.10.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "plasmo": "0.90.5",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
   },
   "devDependencies": {
-    "@types/chrome": "^0.0.258",
-    "@types/react": "^18.2.43",
-    "@types/react-dom": "^18.2.17",
-    "@vitejs/plugin-react": "^4.2.1",
-    "vite": "^5.0.8"
+    "@ianvs/prettier-plugin-sort-imports": "4.1.1",
+    "@types/chrome": "0.0.258",
+    "@types/node": "20.11.5",
+    "@types/react": "18.2.48",
+    "@types/react-dom": "18.2.18",
+    "prettier": "3.2.4",
+    "typescript": "5.3.3"
+  },
+  "manifest": {
+    "host_permissions": [
+      "https://*/*"
+    ]
   }
 }
