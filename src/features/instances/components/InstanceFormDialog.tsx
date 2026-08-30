@@ -4,6 +4,7 @@ import {
   Camera,
   Check,
   Code2,
+  Edit2,
   Gamepad2,
   Home,
   LayoutGrid,
@@ -15,7 +16,7 @@ import {
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import { INSTANCE_COLORS, INSTANCE_ICONS } from "../../../core"
+import { INSTANCE_COLORS, INSTANCE_ICONS, type InstanceRecord } from "../../../core"
 import {
   Alert,
   Button,
@@ -42,20 +43,28 @@ export const INSTANCE_ICON_MAP: Record<
   star: Star
 }
 
-interface CreateInstanceDialogProps {
-  open: boolean
-  onClose: () => void
-  onCreate: (
-    data: { name: string; color: string; icon: string },
-    withCurrentTabs: boolean
-  ) => Promise<void>
+export interface InstanceFormData {
+  id?: string
+  name: string
+  color: string
+  icon: string
+  withCurrentTabs?: boolean
 }
 
-export const CreateInstanceDialog = ({
+interface InstanceFormDialogProps {
+  open: boolean
+  instance?: InstanceRecord | null
+  onClose: () => void
+  onSubmit: (data: InstanceFormData) => Promise<void>
+}
+
+export const InstanceFormDialog = ({
   open,
+  instance,
   onClose,
-  onCreate
-}: CreateInstanceDialogProps) => {
+  onSubmit
+}: InstanceFormDialogProps) => {
+  const isEdit = Boolean(instance)
   const [name, setName] = useState("")
   const [color, setColor] = useState<string>(INSTANCE_COLORS[0])
   const [icon, setIcon] = useState<string>(INSTANCE_ICONS[0])
@@ -65,16 +74,23 @@ export const CreateInstanceDialog = ({
 
   useEffect(() => {
     if (open) {
-      setName("")
-      setColor(INSTANCE_COLORS[0])
-      setIcon(INSTANCE_ICONS[0])
-      setWithCurrentTabs(true)
+      if (instance) {
+        setName(instance.name)
+        setColor(instance.color || INSTANCE_COLORS[0])
+        setIcon(instance.icon || INSTANCE_ICONS[0])
+        setWithCurrentTabs(false)
+      } else {
+        setName("")
+        setColor(INSTANCE_COLORS[0])
+        setIcon(INSTANCE_ICONS[0])
+        setWithCurrentTabs(true)
+      }
       setError("")
       setBusy(false)
     }
-  }, [open])
+  }, [open, instance])
 
-  const handleCreate = useCallback(async () => {
+  const handleSubmit = useCallback(async () => {
     if (busy || !name.trim()) return
 
     const validation = validateInstanceName(name)
@@ -86,25 +102,35 @@ export const CreateInstanceDialog = ({
     setBusy(true)
     setError("")
     try {
-      await onCreate({ name, color, icon }, withCurrentTabs)
+      await onSubmit({
+        id: instance?.id,
+        name: name.trim(),
+        color,
+        icon,
+        withCurrentTabs: !isEdit ? withCurrentTabs : false
+      })
       onClose()
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to create instance."
+        err instanceof Error
+          ? err.message
+          : isEdit
+            ? "Failed to update instance."
+            : "Failed to create instance."
       )
     } finally {
       setBusy(false)
     }
-  }, [busy, color, icon, name, onClose, onCreate, withCurrentTabs])
+  }, [busy, color, icon, instance?.id, isEdit, name, onClose, onSubmit, withCurrentTabs])
 
-  // Support Ctrl+Enter (or Cmd+Enter) to submit instance creation
+  // Support Ctrl+Enter (or Cmd+Enter) to submit
   useKeyboardShortcuts(
     [
       {
         key: "Enter",
         ctrlOrMeta: true,
         handler: () => {
-          void handleCreate()
+          void handleSubmit()
         }
       }
     ],
@@ -118,21 +144,23 @@ export const CreateInstanceDialog = ({
         <button
           className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-teal-100 hover:text-slate-700"
           onClick={onClose}
-          title="Close"
+          title="Close (`)"
           type="button">
           <X className="h-4 w-4" />
         </button>
 
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
-            <PlusCircle className="h-4 w-4" />
+            {isEdit ? <Edit2 className="h-4 w-4" /> : <PlusCircle className="h-4 w-4" />}
           </div>
           <div>
             <h2 className="text-sm font-bold tracking-tight text-slate-800">
-              Create New Instance
+              {isEdit ? "Edit Instance" : "Create New Instance"}
             </h2>
             <p className="text-[11px] text-slate-500">
-              Save workspace tabs as a reusable snapshot
+              {isEdit
+                ? "Update instance name, color theme and icon"
+                : "Save workspace tabs as a reusable snapshot"}
             </p>
           </div>
         </div>
@@ -207,14 +235,16 @@ export const CreateInstanceDialog = ({
           </div>
         </div>
 
-        {/* Checkbox: Create with current tabs */}
-        <div className="pt-1">
-          <Checkbox
-            checked={withCurrentTabs}
-            label="Create with current open tabs"
-            onChange={(event) => setWithCurrentTabs(event.target.checked)}
-          />
-        </div>
+        {/* Checkbox: Create with current tabs (only in Create mode) */}
+        {!isEdit ? (
+          <div className="pt-1">
+            <Checkbox
+              checked={withCurrentTabs}
+              label="Create with current open tabs"
+              onChange={(event) => setWithCurrentTabs(event.target.checked)}
+            />
+          </div>
+        ) : null}
 
         {error ? <Alert tone="error">{error}</Alert> : null}
       </div>
@@ -227,10 +257,16 @@ export const CreateInstanceDialog = ({
         <Button
           disabled={busy || !name.trim()}
           onClick={() => {
-            void handleCreate()
+            void handleSubmit()
           }}
           size="sm">
-          {busy ? "Creating..." : "Create Instance"}
+          {busy
+            ? isEdit
+              ? "Saving..."
+              : "Creating..."
+            : isEdit
+              ? "Save Changes"
+              : "Create Instance"}
         </Button>
       </div>
     </Modal>

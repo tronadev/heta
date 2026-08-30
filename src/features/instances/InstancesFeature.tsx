@@ -1,9 +1,11 @@
 import {
   Clock,
   CloudUpload,
+  Edit2,
   FolderOpen,
   HelpCircle,
   LayoutGrid,
+  MoreVertical,
   Plus,
   Save,
   Trash2
@@ -18,9 +20,10 @@ import {
 } from "../../core"
 import { Badge, Button, Card, Checkbox, useDialog, useToast } from "../../ui"
 import {
-  CreateInstanceDialog,
-  INSTANCE_ICON_MAP
-} from "./components/CreateInstanceDialog"
+  InstanceFormDialog,
+  INSTANCE_ICON_MAP,
+  type InstanceFormData
+} from "./components/InstanceFormDialog"
 import { InstanceInfoDialog } from "./components/InstanceInfoDialog"
 import {
   createNewInstance,
@@ -30,15 +33,19 @@ import {
   loadInstances,
   openInstanceTabs,
   removeInstanceRecord,
-  saveCurrentTabsToInstance
+  saveCurrentTabsToInstance,
+  saveInstanceRecord
 } from "./instanceService"
 
 export const InstancesFeature = () => {
   const [instances, setInstances] = useState<InstanceRecord[]>([])
   const [appendMode, setAppendMode] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
+  const [selectedInstance, setSelectedInstance] = useState<InstanceRecord | null>(null)
+
   const toast = useToast()
-  const createDialog = useDialog()
+  const formDialog = useDialog()
   const infoDialog = useDialog()
 
   const refresh = async () => {
@@ -57,6 +64,17 @@ export const InstancesFeature = () => {
     void bootstrap()
   }, [])
 
+  // Close dropdown menu when clicking outside
+  useEffect(() => {
+    const handleDocumentClick = () => {
+      if (menuOpenId) setMenuOpenId(null)
+    }
+    document.addEventListener("click", handleDocumentClick)
+    return () => {
+      document.removeEventListener("click", handleDocumentClick)
+    }
+  }, [menuOpenId])
+
   const mostRecentSaved = useMemo(
     () => getMostRecentlySaved(instances),
     [instances]
@@ -66,13 +84,54 @@ export const InstancesFeature = () => {
     [instances]
   )
 
-  const handleCreateInstance = async (
-    data: { name: string; color: string; icon: string },
-    withCurrentTabs: boolean
-  ) => {
-    await createNewInstance(data, withCurrentTabs)
-    toast.success(`Created instance "${data.name}".`)
+  const handleOpenCreate = () => {
+    setSelectedInstance(null)
+    formDialog.onOpen()
+  }
+
+  const handleOpenEdit = (instance: InstanceRecord) => {
+    setSelectedInstance(instance)
+    setMenuOpenId(null)
+    formDialog.onOpen()
+  }
+
+  const handleFormSubmit = async (data: InstanceFormData) => {
+    if (data.id) {
+      // Edit mode
+      const target = instances.find((i) => i.id === data.id)
+      if (!target) return
+
+      const updated: InstanceRecord = {
+        ...target,
+        name: data.name,
+        color: data.color,
+        icon: data.icon,
+        modifiedAt: new Date().toISOString()
+      }
+
+      await saveInstanceRecord(updated)
+      toast.success(`Updated instance "${data.name}".`)
+    } else {
+      // Create mode
+      await createNewInstance(
+        { name: data.name, color: data.color, icon: data.icon },
+        Boolean(data.withCurrentTabs)
+      )
+      toast.success(`Created instance "${data.name}".`)
+    }
     await refresh()
+  }
+
+  const handleDelete = async (instance: InstanceRecord) => {
+    setMenuOpenId(null)
+    setBusy(true)
+    try {
+      await removeInstanceRecord(instance.id)
+      toast.info(`Deleted instance "${instance.name}".`)
+      await refresh()
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -109,7 +168,7 @@ export const InstancesFeature = () => {
           {/* Create Button */}
           <Button
             className="h-8 px-2.5 gap-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold shadow-xs"
-            onClick={createDialog.onOpen}
+            onClick={handleOpenCreate}
             size="sm"
             type="button">
             <Plus className="h-3.5 w-3.5" />
@@ -131,86 +190,66 @@ export const InstancesFeature = () => {
         />
       </div>
 
-      {/* Main Expandable Instance List (Takes full available height) */}
+      {/* Main Expandable Instance List */}
       <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[var(--heta-border)] bg-white/80 p-1.5 space-y-1.5">
         {instances.map((instance) => {
           const IconComponent = INSTANCE_ICON_MAP[instance.icon] ?? LayoutGrid
           const isRecentlySaved = mostRecentSaved?.id === instance.id
           const isRecentlyOpened = mostRecentOpened?.id === instance.id
+          const isMenuOpen = menuOpenId === instance.id
 
           return (
             <div
-              className="rounded-lg border border-slate-200/80 bg-white p-2 shadow-2xs transition hover:border-teal-200 hover:shadow-xs"
+              className="relative rounded-lg border border-slate-200/80 bg-white px-2.5 py-2 shadow-2xs transition hover:border-teal-200 hover:shadow-xs"
               key={instance.id}
               style={{
                 borderLeftWidth: "4px",
                 borderLeftColor: instance.color || "#0f766e"
               }}>
-              {/* Top row: Icon + Name + Badges */}
               <div className="flex items-center justify-between gap-2">
+                {/* Left info: Icon + Name + Badges + Modified Time */}
                 <div className="flex min-w-0 items-center gap-2">
                   <div
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white shadow-2xs"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white shadow-2xs"
                     style={{ backgroundColor: instance.color }}>
-                    <IconComponent className="h-3.5 w-3.5" />
+                    <IconComponent className="h-4 w-4" />
                   </div>
-                  <p className="truncate font-bold text-slate-800 text-xs">
-                    {instance.name}
-                  </p>
+
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate font-bold text-slate-800 text-xs leading-tight">
+                        {instance.name}
+                      </span>
+                      <Badge className="bg-slate-100 font-mono text-[9.5px] text-slate-600 px-1 py-0 h-4">
+                        {instance.tabs.length} tabs
+                      </Badge>
+                      {isRecentlySaved ? (
+                        <span
+                          className="flex items-center text-emerald-600"
+                          title="Most recently saved">
+                          <CloudUpload className="h-3.5 w-3.5" />
+                        </span>
+                      ) : null}
+                      {isRecentlyOpened ? (
+                        <span
+                          className="flex items-center text-cyan-600"
+                          title="Most recently opened">
+                          <Clock className="h-3.5 w-3.5" />
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <p className="truncate text-[10px] text-slate-400 leading-tight mt-0.5">
+                      Modified: {formatDateTime(instance.modifiedAt || instance.lastSavedAt)}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0">
-                  <Badge className="bg-slate-100 font-mono text-[10px] text-slate-700">
-                    {instance.tabs.length} tabs
-                  </Badge>
-                  {isRecentlySaved ? (
-                    <Badge
-                      className="bg-emerald-50 text-emerald-700 text-[9.5px] p-0.5 px-1 gap-0.5"
-                      title="Most recently saved">
-                      <CloudUpload className="h-2.5 w-2.5 text-emerald-600" />
-                    </Badge>
-                  ) : null}
-                  {isRecentlyOpened ? (
-                    <Badge
-                      className="bg-cyan-50 text-cyan-700 text-[9.5px] p-0.5 px-1 gap-0.5"
-                      title="Most recently opened">
-                      <Clock className="h-2.5 w-2.5 text-cyan-600" />
-                    </Badge>
-                  ) : null}
-                </div>
-              </div>
-
-              {/* Timestamps row */}
-              <div className="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px] text-slate-400">
-                <span>Saved: {formatDateTime(instance.lastSavedAt)}</span>
-                <span>•</span>
-                <span>Opened: {formatDateTime(instance.lastOpenedAt)}</span>
-              </div>
-
-              {/* Action Buttons row */}
-              <div className="mt-2 flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    className="h-6.5 px-2 gap-1 text-xs shadow-2xs"
-                    disabled={busy}
-                    onClick={() => {
-                      setBusy(true)
-                      void openInstanceTabs(instance.id, appendMode)
-                        .then((result) => {
-                          if (result.success) {
-                            toast.success(result.message)
-                            return refresh()
-                          }
-                          toast.error(result.message)
-                        })
-                        .finally(() => setBusy(false))
-                    }}
-                    size="sm">
-                    <FolderOpen className="h-3 w-3" />
-                    <span>Open</span>
-                  </Button>
-                  <Button
-                    className="h-6.5 px-2 gap-1 text-xs bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100"
+                {/* Right Action Toolbar: Sized up icon action buttons (h-7.5 w-7.5) */}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {/* Save Tabs button */}
+                  <button
+                    className="flex h-7.5 w-7.5 items-center justify-center rounded-lg text-slate-600 bg-slate-50 border border-slate-200 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 cursor-pointer"
                     disabled={busy}
                     onClick={() => {
                       setBusy(true)
@@ -224,29 +263,68 @@ export const InstancesFeature = () => {
                         })
                         .finally(() => setBusy(false))
                     }}
-                    size="sm"
-                    variant="secondary">
-                    <Save className="h-3 w-3" />
-                    <span>Save Tabs</span>
-                  </Button>
-                </div>
+                    title="Save current tabs to this instance"
+                    type="button">
+                    <Save className="h-4 w-4 text-slate-600" />
+                  </button>
 
-                <button
-                  className="flex h-6 w-6 items-center justify-center rounded-md text-rose-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
-                  disabled={busy}
-                  onClick={() => {
-                    setBusy(true)
-                    void removeInstanceRecord(instance.id)
-                      .then(async () => {
-                        toast.info(`Deleted instance "${instance.name}".`)
-                        await refresh()
-                      })
-                      .finally(() => setBusy(false))
-                  }}
-                  title="Delete instance"
-                  type="button">
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                  {/* Open tabs button */}
+                  <button
+                    className="flex h-7.5 w-7.5 items-center justify-center rounded-lg bg-teal-50 text-teal-700 border border-teal-200 transition hover:bg-teal-100 hover:text-teal-800 disabled:opacity-50 cursor-pointer"
+                    disabled={busy}
+                    onClick={() => {
+                      setBusy(true)
+                      void openInstanceTabs(instance.id, appendMode)
+                        .then((result) => {
+                          if (result.success) {
+                            toast.success(result.message)
+                            return refresh()
+                          }
+                          toast.error(result.message)
+                        })
+                        .finally(() => setBusy(false))
+                    }}
+                    title="Open tabs from this instance"
+                    type="button">
+                    <FolderOpen className="h-4 w-4 text-teal-600" />
+                  </button>
+
+                  {/* More Options Dropdown Trigger */}
+                  <div className="relative">
+                    <button
+                      className="flex h-7.5 w-7.5 items-center justify-center rounded-lg text-slate-400 border border-transparent transition hover:border-slate-200 hover:bg-slate-50 hover:text-slate-700 cursor-pointer"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setMenuOpenId(isMenuOpen ? null : instance.id)
+                      }}
+                      title="More options"
+                      type="button">
+                      <MoreVertical className="h-4 w-4" />
+                    </button>
+
+                    {/* Compact Dropdown Menu */}
+                    {isMenuOpen ? (
+                      <div
+                        className="absolute right-0 top-full mt-1 z-30 w-28 rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+                        onClick={(e) => e.stopPropagation()}>
+                        <button
+                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50"
+                          onClick={() => handleOpenEdit(instance)}
+                          type="button">
+                          <Edit2 className="h-3 w-3 text-slate-500" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-rose-600 transition hover:bg-rose-50"
+                          onClick={() => void handleDelete(instance)}
+                          type="button">
+                          <Trash2 className="h-3 w-3 text-rose-500" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
               </div>
             </div>
           )
@@ -257,8 +335,7 @@ export const InstancesFeature = () => {
             <LayoutGrid className="h-8 w-8 mb-1.5 text-slate-300" />
             <p>No saved instances yet.</p>
             <p className="text-[11px] text-slate-400">
-              Click <strong>+ Create</strong> to snapshot your current
-              workspace.
+              Click <strong>+ Create</strong> to snapshot your current workspace.
             </p>
           </div>
         ) : null}
@@ -267,11 +344,15 @@ export const InstancesFeature = () => {
       {/* Info Dialog */}
       <InstanceInfoDialog onClose={infoDialog.onClose} open={infoDialog.open} />
 
-      {/* Create Instance Dialog */}
-      <CreateInstanceDialog
-        onClose={createDialog.onClose}
-        onCreate={handleCreateInstance}
-        open={createDialog.open}
+      {/* Unified Instance Form Dialog (Create / Edit) */}
+      <InstanceFormDialog
+        instance={selectedInstance}
+        onClose={() => {
+          formDialog.onClose()
+          setSelectedInstance(null)
+        }}
+        onSubmit={handleFormSubmit}
+        open={formDialog.open}
       />
     </Card>
   )
