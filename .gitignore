@@ -33,3 +33,7 @@ dist/
 .tsbuildinfo
 old-src/
 .github/copilot-instructions.md
+
+# vector assets
+assets/*.svg
+*.svg
