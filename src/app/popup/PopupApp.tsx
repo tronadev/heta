@@ -1,4 +1,3 @@
-import { useEffect, useMemo, useState } from "react"
 import {
   ArrowRightLeft,
   Ban,
@@ -8,16 +7,16 @@ import {
   SquarePen,
   UserRound
 } from "lucide-react"
+import { useMemo } from "react"
+
+import { useStorage } from "@plasmohq/storage/hook"
 
 import {
   APP_DESCRIPTION,
   APP_NAME,
   APP_TABS,
   createDefaultCurrentState,
-  getActivePopupTab,
-  getCurrentState,
-  saveActivePopupTab,
-  saveCurrentState,
+  STORAGE_KEYS,
   TAB_LABELS,
   TAB_ORDER,
   type AppTabId,
@@ -55,41 +54,25 @@ const normalizeProfileState = (data: ProfileData): PersistedCurrentState => {
       ...defaults.batchUrl,
       ...(data.batchUrl ?? {})
     },
-    blockedDomains: Array.isArray(data.blockedDomains) ? data.blockedDomains : [],
+    blockedDomains: Array.isArray(data.blockedDomains)
+      ? data.blockedDomains
+      : [],
     redirectRules: Array.isArray(data.redirectRules) ? data.redirectRules : []
   }
 }
 
 export const PopupApp = () => {
-  const [ready, setReady] = useState(false)
-  const [activeTab, setActiveTab] = useState<AppTabId>(APP_TABS.BATCH_URL)
-  const [currentState, setCurrentState] =
-    useState<PersistedCurrentState>(createDefaultCurrentState())
+  const [activeTab, setActiveTab] = useStorage<AppTabId>(
+    STORAGE_KEYS.ACTIVE_TAB,
+    APP_TABS.BATCH_URL
+  )
 
-  useEffect(() => {
-    const load = async () => {
-      const [storedTab, storedState] = await Promise.all([
-        getActivePopupTab(),
-        getCurrentState()
-      ])
+  const [currentState, setCurrentState] = useStorage<PersistedCurrentState>(
+    STORAGE_KEYS.CURRENT_STATE,
+    createDefaultCurrentState()
+  )
 
-      setActiveTab(storedTab)
-      setCurrentState(storedState)
-      setReady(true)
-    }
-
-    void load()
-  }, [])
-
-  const setAndPersistCurrentState = async (nextState: PersistedCurrentState) => {
-    setCurrentState(nextState)
-    await saveCurrentState(nextState)
-  }
-
-  const changeTab = async (tab: AppTabId) => {
-    setActiveTab(tab)
-    await saveActivePopupTab(tab)
-  }
+  const state = currentState ?? createDefaultCurrentState()
 
   const tabItems = useMemo(
     () =>
@@ -101,52 +84,48 @@ export const PopupApp = () => {
     []
   )
 
-  if (!ready) {
-    return (
-      <div className="flex min-h-[200px] items-center justify-center p-4 text-sm text-slate-600">
-        Loading Heta workspace...
-      </div>
-    )
-  }
-
   return (
-    <main className="p-3">
-      <div className="space-y-3">
-        <header className="rounded-xl border border-[var(--heta-border)] bg-white/75 p-3 shadow-soft backdrop-blur-sm">
+    <main className="flex h-[590px] w-[520px] flex-col overflow-hidden bg-[var(--heta-bg)] p-3 text-slate-800">
+      <div className="flex flex-1 flex-col space-y-2.5 overflow-hidden">
+        <header className="rounded-xl border border-[var(--heta-border)] bg-white/80 p-2.5 shadow-soft backdrop-blur-sm">
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-base font-black tracking-tight text-slate-800">{APP_NAME}</h1>
-            <Badge className="bg-cyan-100 text-cyan-700">Plasmo + TS</Badge>
+            <h1 className="text-base font-black tracking-tight text-slate-800">
+              {APP_NAME}
+            </h1>
+            <Badge className="bg-cyan-100 text-cyan-800">
+              Plasmo + Storage
+            </Badge>
           </div>
-          <p className="mt-1 text-xs text-slate-500">{APP_DESCRIPTION}</p>
+          <p className="mt-0.5 text-xs text-slate-500">{APP_DESCRIPTION}</p>
         </header>
 
         <Tabs
-          activeTab={activeTab}
+          activeTab={activeTab ?? APP_TABS.BATCH_URL}
           items={tabItems}
           onChange={(tab) => {
-            void changeTab(tab)
+            void setActiveTab(tab)
           }}
         />
 
-        <section className="space-y-2 pb-1">
+        <section className="flex-1 overflow-y-auto rounded-xl pb-2 pr-0.5">
           {activeTab === APP_TABS.BATCH_URL ? (
             <BatchUrlFeature
               onChange={(batchUrl) =>
-                setAndPersistCurrentState({
-                  ...currentState,
+                setCurrentState({
+                  ...state,
                   batchUrl
                 })
               }
-              value={currentState.batchUrl}
+              value={state.batchUrl}
             />
           ) : null}
 
           {activeTab === APP_TABS.EXTRACTOR ? (
             <ExtractorFeature
-              exportFormat={currentState.exportFormat}
+              exportFormat={state.exportFormat}
               onExportFormatChange={(exportFormat) =>
-                setAndPersistCurrentState({
-                  ...currentState,
+                setCurrentState({
+                  ...state,
                   exportFormat
                 })
               }
@@ -156,24 +135,24 @@ export const PopupApp = () => {
           {activeTab === APP_TABS.BLOCK_SITE ? (
             <BlockSiteFeature
               onChange={(blockedDomains) =>
-                setAndPersistCurrentState({
-                  ...currentState,
+                setCurrentState({
+                  ...state,
                   blockedDomains
                 })
               }
-              value={currentState.blockedDomains}
+              value={state.blockedDomains}
             />
           ) : null}
 
           {activeTab === APP_TABS.REDIRECT ? (
             <RedirectFeature
               onChange={(redirectRules) =>
-                setAndPersistCurrentState({
-                  ...currentState,
+                setCurrentState({
+                  ...state,
                   redirectRules
                 })
               }
-              value={currentState.redirectRules}
+              value={state.redirectRules}
             />
           ) : null}
 
@@ -181,9 +160,9 @@ export const PopupApp = () => {
 
           {activeTab === APP_TABS.PROFILES ? (
             <ProfilesFeature
-              currentState={currentState}
+              currentState={state}
               onLoadProfile={(profileData) =>
-                setAndPersistCurrentState(normalizeProfileState(profileData))
+                setCurrentState(normalizeProfileState(profileData))
               }
             />
           ) : null}

@@ -19,21 +19,21 @@ export const Tabs = <T extends string>({
   activeTab,
   onChange
 }: TabsProps<T>) => (
-  <div className="grid grid-cols-7 gap-1 rounded-xl border border-[var(--heta-border)] bg-white/70 p-1 shadow-soft">
+  <div className="grid grid-cols-7 gap-1 rounded-xl border border-[var(--heta-border)] bg-white/75 p-1 shadow-soft backdrop-blur-sm">
     {items.map((item) => (
       <button
         className={cn(
-          "group flex flex-col items-center justify-center rounded-lg px-2 py-1.5 text-[10px] font-semibold transition",
+          "group flex flex-col items-center justify-center rounded-lg px-1 py-1.5 text-[10px] font-semibold transition-all duration-150 overflow-hidden",
           activeTab === item.id
-            ? "bg-[var(--heta-primary)] text-white"
-            : "text-slate-500 hover:bg-white hover:text-slate-700"
+            ? "bg-[var(--heta-primary)] text-white shadow-sm"
+            : "text-slate-600 hover:bg-white hover:text-slate-900"
         )}
         key={item.id}
         onClick={() => onChange(item.id)}
         title={item.label}
         type="button">
-        <span className="mb-1 h-4 w-4">{item.icon}</span>
-        <span className="truncate">{item.label}</span>
+        <span className="mb-0.5 h-4 w-4 shrink-0">{item.icon}</span>
+        <span className="w-full truncate text-center leading-tight">{item.label}</span>
       </button>
     ))}
   </div>
