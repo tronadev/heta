@@ -7,13 +7,25 @@
   "author": "TrongAJTT <trong.ajtt.dev@gmail.com>",
   "scripts": {
     "dev": "plasmo dev",
+    "dev:chrome": "plasmo dev --target=chrome-mv3",
+    "dev:edge": "plasmo dev --target=edge-mv3",
+    "dev:firefox": "plasmo dev --target=firefox-mv3",
     "build": "plasmo build",
-    "package": "plasmo package"
+    "build:chrome": "plasmo build --target=chrome-mv3",
+    "build:edge": "plasmo build --target=edge-mv3",
+    "build:firefox": "plasmo build --target=firefox-mv3",
+    "package": "plasmo package",
+    "package:chrome": "plasmo package --target=chrome-mv3",
+    "package:edge": "plasmo package --target=edge-mv3",
+    "package:firefox": "plasmo package --target=firefox-mv3"
   },
   "dependencies": {
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.7.0",
     "plasmo": "0.90.5",
     "react": "18.2.0",
-    "react-dom": "18.2.0"
+    "react-dom": "18.2.0",
+    "tailwind-merge": "^3.5.0"
   },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "4.1.1",
@@ -21,11 +33,32 @@
     "@types/node": "20.11.5",
     "@types/react": "18.2.48",
     "@types/react-dom": "18.2.18",
+    "autoprefixer": "^10.4.27",
+    "change-case": "^5.4.4",
+    "postcss": "^8.5.8",
     "prettier": "3.2.4",
+    "tailwindcss": "^3.4.17",
     "typescript": "5.3.3"
   },
   "manifest": {
+    "permissions": [
+      "storage",
+      "tabs",
+      "declarativeNetRequest"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "heta@trongajtt.com",
+        "strict_min_version": "109.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
     "host_permissions": [
+      "http://*/*",
       "https://*/*"
     ]
   }

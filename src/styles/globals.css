@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --heta-bg: radial-gradient(circle at 12% 10%, #b6f2e5 0%, #f6f2e8 45%, #fefefe 100%);
+  --heta-text: #0f2f3a;
+  --heta-muted: #4a5f67;
+  --heta-card: rgba(255, 255, 255, 0.84);
+  --heta-border: rgba(12, 71, 74, 0.16);
+  --heta-primary: #0f766e;
+  --heta-primary-strong: #115e59;
+  --heta-secondary: #ea580c;
+  --heta-danger: #c2410c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 500px;
+  max-width: 100vw;
+  min-height: 620px;
+  color: var(--heta-text);
+  background: var(--heta-bg);
+  font-family: "Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif;
+}
+
+@media (max-width: 540px) {
+  html,
+  body {
+    width: 100vw;
+    min-height: 100vh;
+  }
+}
+
+body {
+  position: relative;
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 999px;
+  filter: blur(40px);
+}
+
+body::before {
+  width: 180px;
+  height: 180px;
+  top: -60px;
+  right: -30px;
+  background: rgba(14, 165, 233, 0.22);
+}
+
+body::after {
+  width: 220px;
+  height: 220px;
+  bottom: -80px;
+  left: -90px;
+  background: rgba(251, 146, 60, 0.16);
+}
+
+#__plasmo,
+#root {
+  position: relative;
+  z-index: 1;
+}

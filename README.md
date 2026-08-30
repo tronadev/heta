@@ -1,152 +1,101 @@
-# <img src="public/icon48.png" alt="Heta" width="24" height="24" style="vertical-align: middle;"> Heta - Tab Helper
+# Heta - Tab Helper (Plasmo Migration)
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](./CHANGELOG.md)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
-[![React](https://img.shields.io/badge/React-18.2.0-61dafb.svg)](https://reactjs.org/)
-[![Vite](https://img.shields.io/badge/Vite-5.0.8-646cff.svg)](https://vitejs.dev/)
-[![Chrome Extension](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-4285f4.svg)](https://developer.chrome.com/docs/extensions/mv3/)
+Heta là tiện ích trình duyệt hỗ trợ quản lý tab/URL với các nhóm tính năng:
 
-> A simple browser extension for managing tabs and URLs: batch creation, URL extraction, domain blocking, redirects, and profile-based configuration management. Built with React + Vite (Manifest V3) for optimal performance and simplicity.
+- Batch URL Generator
+- URL Extractor
+- Domain Blocker
+- URL Redirect Rules
+- Instance Manager
+- Profile Manager
+- URL Editor
 
-## ✨ Features
+## Migration Summary
 
-- **🔗 Batch URL Generator** - Generate multiple URLs from patterns using `{id}` or `{idp}`, open in batches
-- **📋 URL Extractor** - Export current tabs with customizable templates: `<id>`, `<idp>`, `<url>`, `<urlo>`, `<urlp>`, `<name>`
-- **✏️ URL Editor** - Edit and transform URLs in batch with find & replace functionality
-- **🚫 Domain Blocker** - Block websites using `declarativeNetRequest`, bulk add domains
-- **🔄 URL Redirects** - Create redirect rules with wildcard support, bulk import
-- **� Profile Manager** - Create profiles to save and restore all settings and states
+Source cũ ở `old-src` (Vite + JavaScript + MUI) đã được dời sang source mới Plasmo theo các mục tiêu:
 
-## 📸 Screenshots
+- Chuyển JavaScript sang TypeScript strict.
+- Chuyển MUI sang Tailwind CSS.
+- Tổ chức lại theo kiến trúc feature-first.
+- Tạo unified UI component layer tập trung trong `src/ui` để giảm boilerplate class Tailwind tại các màn hình tính năng.
+- Build thành công cho Chrome, Edge, Firefox (Manifest V3).
 
-<div align="center">
-  <img src="https://www.trongajtt.com/apps/heta/1-batch.png" alt="HetaFeature" style="width:45%;">
-  <img src="https://www.trongajtt.com/apps/heta/2-extract.png" alt="HetaFeature" style="width:45%;">
-  <img src="https://www.trongajtt.com/apps/heta/3-blocker.png" alt="HetaFeature" style="width:45%;">
-  <img src="https://www.trongajtt.com/apps/heta/4-redirect.png" alt="HetaFeature" style="width:45%;">
-  <img src="https://www.trongajtt.com/apps/heta/5-instance.png" alt="HetaFeature" style="width:45%;">
-  <img src="https://www.trongajtt.com/apps/heta/6-profile.png" alt="HetaFeature" style="width:45%;">
-</div>
+## New Architecture (Feature-First)
 
-## 🛠️ Installation
+```text
+src/
+   app/
+      popup/
+         PopupApp.tsx
 
-### For Regular Users
+   core/
+      browser/      # chrome tabs + declarativeNetRequest adapters
+      constants/    # tab ids, app constants, instance constants
+      storage/      # typed storage layer
+      types/        # shared TS types
+      utils/        # id/date helpers
 
-1. **Download latest release**
+   features/
+      batch-url/
+      extractor/
+      block-site/
+      redirect/
+      instances/
+      profiles/
+      url-editor/
 
-   Go to [Releases](../../releases) and download the latest `.zip` file.
+   ui/             # reusable unified UI primitives
+   styles/         # Tailwind global styles
 
-2. **Load extension in browser**
-
-   **Chrome/Edge:**
-
-   1. Extract the downloaded `dist.zip`
-   2. Open `chrome://extensions/` (or `edge://extensions/`)
-   3. Enable **Developer mode** (top right corner)
-   4. Click **Load unpacked**
-   5. Select the extracted `dist` folder
-
-### For Developers
-
-1. **Setup development environment**
-
-   ```bash
-   # Install dependencies and build
-   npm install && npm run build
-   ```
-
-   This creates a `dist` folder with production-ready extension files.
-
-2. **Load extension in browser**
-
-   **Chrome/Edge:**
-
-   1. Open `chrome://extensions/` (or `edge://extensions/`)
-   2. Enable **Developer mode**
-   3. Click **Load unpacked**
-   4. Select the `dist` folder
-
-## 📂 Project Structure
-
-```
-heta/
-├── public/
-│   ├── manifest.json          # Extension manifest
-│   ├── icon16.png             # 16x16 icon
-│   ├── icon48.png             # 48x48 icon
-│   └── icon128.png            # 128x128 icon
-├── src/
-│   ├── tabs/                  # Main screens
-│   │   ├── BatchUrl.jsx       # Batch URL generator
-│   │   ├── Extractor.jsx      # URL extraction & export
-│   │   ├── BlockSite.jsx      # Domain blocking & bulk add
-│   │   ├── Redirect.jsx       # Redirect rules & bulk add
-│   │   ├── Instance.jsx       # Instance management
-│   │   └── ProfileManager.jsx # Profile management
-│   ├── components/            # Reusable UI components
-│   │   ├── ExportFormatDialog.jsx
-│   │   ├── ToastWithProgress.jsx
-│   │   └── ...
-│   ├── utils/                 # Utility functions
-│   │   ├── storage.js         # Chrome Storage wrapper
-│   │   ├── urlUtils.js        # URL utilities
-│   │   └── ...
-│   ├── constants/             # App constants
-│   │   └── ui.js              # UI constants
-│   ├── App.jsx                # Main app component
-│   ├── App.css                # Styles
-│   └── main.jsx               # Entry point
-├── dist/                      # Built extension files
-├── vite.config.js             # Vite configuration
-└── package.json
+   popup.tsx       # Plasmo popup entry
 ```
 
-## 🔧 Development
+## Mapping Old Source -> New Source
 
-### Development Mode
+- Old `old-src/src/utils/*` -> New `src/core/*` + `src/features/*/*Service.ts`
+- Old `old-src/src/tabs/*` -> New `src/features/*/*Feature.tsx`
+- Old `old-src/src/components/*` -> New unified primitives trong `src/ui/*`
+- Old app shell `old-src/src/App.jsx` -> New `src/app/popup/PopupApp.tsx`
+
+## Tech Stack
+
+- Plasmo
+- React 18
+- TypeScript 5
+- Tailwind CSS 3
+- clsx + tailwind-merge
+
+## Development
 
 ```bash
-npm run dev
+pnpm install
+pnpm dev:chrome
 ```
 
-After code changes:
-
-1. Rebuild: `npm run build`
-2. Reload extension in browser
-
-### Production Build
+## Build Targets
 
 ```bash
-npm run build
+pnpm build:chrome
+pnpm build:edge
+pnpm build:firefox
 ```
 
-## 🎨 Tech Stack
+Artifacts được tạo tại:
 
-- **React 18** - UI framework
-- **Vite 5** - Build tool & dev server
-- **Chrome Extension Manifest V3** - Extension platform
-- **Chrome Storage API** - Local storage
-- **Material-UI** - Component library
-- **CSS3** - Styling with gradients and transitions
+- `build/chrome-mv3-prod`
+- `build/edge-mv3-prod`
+- `build/firefox-mv3-prod`
 
-## 💝 Support & Donate
+## Packaging Targets
 
-If you find Heta useful, please consider supporting its development:
+```bash
+pnpm package:chrome
+pnpm package:edge
+pnpm package:firefox
+```
 
-### ☕ Buy me a coffee
+## Notes
 
-[![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-6e5494?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/TrongAJTT)
-
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/trongajtt)
-
-## 📄 License
-
-MIT License - see [LICENSE](./LICENSE) file for details.
-
-## 👨‍💻 Author
-
-Developed with ❤️ by [TrongAJTT](https://github.com/TrongAJTT)
-
----
-
-**Made with React + Vite + Chrome Extension Manifest V3**
+- Source cũ được giữ nguyên trong `old-src` để đối chiếu hành vi.
+- Dynamic rules (block + redirect) đã tách dải ID để tránh ghi đè nhau.
+- Nếu VS Code báo cảnh báo `Unknown at rule @tailwind`, đây là cảnh báo CSS lint của editor, không ảnh hưởng build Plasmo.

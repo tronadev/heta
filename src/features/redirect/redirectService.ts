@@ -1,0 +1,84 @@
+import { createId, toIsoNow, type RedirectRule } from "../../core"
+
+const SOURCE_PATTERN_REGEX =
+  /^[a-zA-Z0-9*]([a-zA-Z0-9*-]{0,61}[a-zA-Z0-9*])?(\.[a-zA-Z0-9*]([a-zA-Z0-9*-]{0,61}[a-zA-Z0-9*])?)*$/
+
+export const validateRedirectRule = (
+  fromUrl: string,
+  toUrl: string,
+  existingRules: RedirectRule[],
+  editingId: string | null = null
+): { valid: boolean; fromUrl?: string; toUrl?: string; error?: string } => {
+  const source = fromUrl.trim()
+  const target = toUrl.trim()
+
+  if (!source) {
+    return { valid: false, error: "Source URL cannot be empty." }
+  }
+
+  if (!target) {
+    return { valid: false, error: "Target URL cannot be empty." }
+  }
+
+  const sourceParts = source.split(".")
+  if (sourceParts.length < 2 || sourceParts.some((part) => !part)) {
+    return {
+      valid: false,
+      error: "Source URL pattern must contain at least two segments."
+    }
+  }
+
+  if (!SOURCE_PATTERN_REGEX.test(source)) {
+    return { valid: false, error: "Source URL pattern format is invalid." }
+  }
+
+  if (!target.startsWith("http://") && !target.startsWith("https://")) {
+    return { valid: false, error: "Target URL must start with http:// or https://." }
+  }
+
+  try {
+    new URL(target)
+  } catch {
+    return { valid: false, error: "Target URL is invalid." }
+  }
+
+  const duplicate = existingRules.some(
+    (rule) =>
+      rule.fromUrl.toLowerCase() === source.toLowerCase() && rule.id !== editingId
+  )
+
+  if (duplicate) {
+    return { valid: false, error: "Redirect rule already exists." }
+  }
+
+  return {
+    valid: true,
+    fromUrl: source,
+    toUrl: target
+  }
+}
+
+export const createRedirectRule = (
+  fromUrl: string,
+  toUrl: string
+): RedirectRule => ({
+  id: createId(),
+  fromUrl: fromUrl.trim(),
+  toUrl: toUrl.trim(),
+  modifiedAt: toIsoNow()
+})
+
+export const parseBulkRedirectRules = (
+  input: string
+): Array<{ from: string; to: string }> =>
+  input
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const parts = line.split(/\s+/)
+      return {
+        from: parts[0] ?? "",
+        to: parts.slice(1).join(" ")
+      }
+    })

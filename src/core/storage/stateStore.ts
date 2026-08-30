@@ -1,0 +1,73 @@
+import { STORAGE_KEYS } from "./keys"
+import { getFromStorage, saveToStorage } from "./extensionStorage"
+import type {
+  AppTabId,
+  InstanceRecord,
+  PersistedCurrentState,
+  ProfileRecord
+} from "../types"
+import { APP_TABS } from "../constants/tabs"
+import { createDefaultCurrentState } from "../types"
+
+export const getActivePopupTab = async (): Promise<AppTabId> => {
+  const stored = await getFromStorage<AppTabId>(STORAGE_KEYS.ACTIVE_TAB)
+  return stored ?? APP_TABS.BATCH_URL
+}
+
+export const saveActivePopupTab = async (tab: AppTabId): Promise<boolean> =>
+  saveToStorage(STORAGE_KEYS.ACTIVE_TAB, tab)
+
+export const getCurrentState = async (): Promise<PersistedCurrentState> => {
+  const stored = await getFromStorage<PersistedCurrentState>(
+    STORAGE_KEYS.CURRENT_STATE
+  )
+
+  if (!stored) {
+    return createDefaultCurrentState()
+  }
+
+  return {
+    ...createDefaultCurrentState(),
+    ...stored,
+    batchUrl: {
+      ...createDefaultCurrentState().batchUrl,
+      ...(stored.batchUrl ?? {})
+    }
+  }
+}
+
+export const saveCurrentState = async (
+  state: PersistedCurrentState
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.CURRENT_STATE, state)
+
+export const getProfiles = async (): Promise<ProfileRecord[]> => {
+  const profiles = await getFromStorage<ProfileRecord[]>(STORAGE_KEYS.PROFILES)
+  return Array.isArray(profiles) ? profiles : []
+}
+
+export const saveProfiles = async (profiles: ProfileRecord[]): Promise<boolean> =>
+  saveToStorage(STORAGE_KEYS.PROFILES, profiles)
+
+export const getActiveProfileId = async (): Promise<string | null> =>
+  getFromStorage<string>(STORAGE_KEYS.ACTIVE_PROFILE)
+
+export const saveActiveProfileId = async (id: string | null): Promise<boolean> =>
+  saveToStorage(STORAGE_KEYS.ACTIVE_PROFILE, id)
+
+export const getInstances = async (): Promise<InstanceRecord[]> => {
+  const instances = await getFromStorage<InstanceRecord[]>(STORAGE_KEYS.INSTANCES)
+  return Array.isArray(instances) ? instances : []
+}
+
+export const saveInstances = async (
+  instances: InstanceRecord[]
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.INSTANCES, instances)
+
+export const getInstanceAppendMode = async (): Promise<boolean> => {
+  const value = await getFromStorage<boolean>(STORAGE_KEYS.INSTANCE_APPEND_MODE)
+  return value === true
+}
+
+export const saveInstanceAppendMode = async (
+  value: boolean
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.INSTANCE_APPEND_MODE, value)

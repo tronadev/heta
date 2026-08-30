@@ -32,3 +32,4 @@ dist/
 # typescript
 .tsbuildinfo
 old-src/
+.github/copilot-instructions.md
