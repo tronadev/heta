@@ -11,6 +11,7 @@ export interface BatchUrlState {
 export interface BlockedDomain {
   id: string
   domain: string
+  enabled?: boolean
   modifiedAt: string
 }
 

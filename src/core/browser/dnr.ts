@@ -56,13 +56,15 @@ export const applyBlockRules = async (
       removeRuleIds: removableIds
     })
 
-    if (blockedDomains.length === 0) {
+    const activeDomains = blockedDomains.filter((item) => item.enabled !== false)
+
+    if (activeDomains.length === 0) {
       return { success: true, message: "All block rules cleared." }
     }
 
     const addRules: chrome.declarativeNetRequest.Rule[] = []
 
-    blockedDomains.forEach((item, index) => {
+    activeDomains.forEach((item, index) => {
       const domain = item.domain.trim()
       if (!domain) {
         return
