@@ -1,21 +1,23 @@
 import {
   ArrowRightLeft,
   Ban,
+  Heart,
+  Info,
   Layers3,
   ListOrdered,
   ScanSearch,
   SquarePen,
   UserRound
 } from "lucide-react"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 
 import { useStorage } from "@plasmohq/storage/hook"
 
 import {
-  APP_DESCRIPTION,
   APP_NAME,
   APP_TABS,
   createDefaultCurrentState,
+  PROJECT_LINKS,
   STORAGE_KEYS,
   TAB_LABELS,
   TAB_ORDER,
@@ -33,6 +35,8 @@ import {
   UrlEditorFeature
 } from "../../features"
 import { Badge, Tabs } from "../../ui"
+import { AboutModal } from "./components/AboutModal"
+import { DonateModal } from "./components/DonateModal"
 
 const tabIconMap: Record<AppTabId, JSX.Element> = {
   [APP_TABS.BATCH_URL]: <ListOrdered className="h-4 w-4" />,
@@ -72,6 +76,9 @@ export const PopupApp = () => {
     createDefaultCurrentState()
   )
 
+  const [aboutOpen, setAboutOpen] = useState(false)
+  const [donateOpen, setDonateOpen] = useState(false)
+
   const state = currentState ?? createDefaultCurrentState()
 
   const tabItems = useMemo(
@@ -87,18 +94,44 @@ export const PopupApp = () => {
   return (
     <main className="flex h-[590px] w-[520px] flex-col overflow-hidden bg-[var(--heta-bg)] p-3 text-slate-800">
       <div className="flex flex-1 flex-col space-y-2.5 overflow-hidden">
-        <header className="rounded-xl border border-[var(--heta-border)] bg-white/80 p-2.5 shadow-soft backdrop-blur-sm">
-          <div className="flex items-center justify-between gap-2">
-            <h1 className="text-base font-black tracking-tight text-slate-800">
-              {APP_NAME}
-            </h1>
-            <Badge className="bg-cyan-100 text-cyan-800">
-              Plasmo + Storage
-            </Badge>
+        {/* Compact Appbar */}
+        <header className="flex items-center justify-between rounded-xl border border-[var(--heta-border)] bg-white/85 px-3 py-2 shadow-soft backdrop-blur-sm">
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-teal-600 to-sky-600 shadow-sm text-white font-black text-xs">
+              H
+            </div>
+            <div className="flex items-center gap-1.5">
+              <h1 className="text-sm font-bold tracking-tight text-slate-800">
+                {APP_NAME}
+              </h1>
+              <Badge className="bg-teal-50 text-teal-700 font-mono text-[9.5px]">
+                v{PROJECT_LINKS.VERSION}
+              </Badge>
+            </div>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">{APP_DESCRIPTION}</p>
+
+          <div className="flex items-center gap-1">
+            {/* Donate Button */}
+            <button
+              className="group flex h-7 w-7 items-center justify-center rounded-lg text-rose-500 transition hover:bg-rose-50 hover:text-rose-600"
+              onClick={() => setDonateOpen(true)}
+              title="Support Development (Donate)"
+              type="button">
+              <Heart className="h-4 w-4 transition group-hover:scale-110" />
+            </button>
+
+            {/* About Button */}
+            <button
+              className="group flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              onClick={() => setAboutOpen(true)}
+              title="About Heta"
+              type="button">
+              <Info className="h-4 w-4 transition group-hover:scale-110" />
+            </button>
+          </div>
         </header>
 
+        {/* Navigation Tabs */}
         <Tabs
           activeTab={activeTab ?? APP_TABS.BATCH_URL}
           items={tabItems}
@@ -107,6 +140,7 @@ export const PopupApp = () => {
           }}
         />
 
+        {/* Feature Views Container */}
         <section className="flex-1 overflow-y-auto rounded-xl pb-2 pr-0.5">
           {activeTab === APP_TABS.BATCH_URL ? (
             <BatchUrlFeature
@@ -170,6 +204,10 @@ export const PopupApp = () => {
           {activeTab === APP_TABS.URL_EDITOR ? <UrlEditorFeature /> : null}
         </section>
       </div>
+
+      {/* Modals */}
+      <AboutModal onClose={() => setAboutOpen(false)} open={aboutOpen} />
+      <DonateModal onClose={() => setDonateOpen(false)} open={donateOpen} />
     </main>
   )
 }
