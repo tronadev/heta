@@ -1,7 +1,9 @@
+import { Copy, Download, FileCode2, RefreshCw } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
 import { downloadTextFile, queryCurrentWindowHttpTabs, type TabSummary } from "../../core"
-import { Alert, Badge, Button, Checkbox, Input, Section, Textarea } from "../../ui"
+import { Alert, Badge, Button, Checkbox, Input, Section, Textarea, useDialog } from "../../ui"
+import { ExportFormatDialog } from "./components/ExportFormatDialog"
 import { processFormat, validateTemplate } from "./exportFormatService"
 
 interface ExtractorFeatureProps {
@@ -18,6 +20,7 @@ export const ExtractorFeature = ({
   const [filterText, setFilterText] = useState("")
   const [error, setError] = useState("")
   const [message, setMessage] = useState("")
+  const formatDialog = useDialog()
 
   const loadTabs = async () => {
     const foundTabs = await queryCurrentWindowHttpTabs()
@@ -95,27 +98,29 @@ export const ExtractorFeature = ({
     <Section
       actions={
         <Button
+          className="gap-1"
           onClick={() => {
             void loadTabs()
           }}
           size="sm"
           variant="ghost">
-          Refresh
+          <RefreshCw className="h-3.5 w-3.5" />
+          <span>Refresh</span>
         </Button>
       }
-      description="Extract active window tabs with a custom template."
+      description="Extract active window tabs with a custom formatting template."
       title="URL Extractor">
       <div className="grid grid-cols-1 gap-2">
         <Input
           onChange={(event) => setFilterText(event.target.value)}
-          placeholder="Filter tabs by URL or title"
+          placeholder="Filter tabs by URL or title..."
           value={filterText}
         />
 
         <div className="flex items-center justify-between text-xs text-slate-500">
           <div className="flex items-center gap-2">
             <Badge>{filteredTabs.length} tabs</Badge>
-            <Badge className="bg-teal-100 text-teal-700">
+            <Badge className="bg-teal-50 text-teal-700">
               {selectedTabs.length} selected
             </Badge>
           </div>
@@ -135,58 +140,81 @@ export const ExtractorFeature = ({
           </div>
         </div>
 
-        <div className="max-h-[140px] space-y-1 overflow-auto rounded-lg border border-[var(--heta-border)] bg-white/70 p-2">
+        {/* Tab Checklist */}
+        <div className="max-h-[130px] space-y-1 overflow-y-auto rounded-xl border border-[var(--heta-border)] bg-white/70 p-2">
           {filteredTabs.map((tab) => (
             <div
-              className="flex items-start gap-2 rounded-md px-2 py-1 hover:bg-white"
+              className="flex items-start gap-2 rounded-md px-1.5 py-1 transition hover:bg-white"
               key={tab.id}>
               <Checkbox
                 checked={selectedIds.has(tab.id)}
                 label=""
                 onChange={(event) => toggleOne(tab.id, event.target.checked)}
               />
-              <div className="min-w-0 text-xs">
-                <p className="truncate font-semibold text-slate-700">{tab.title}</p>
-                <p className="truncate text-slate-500">{tab.url}</p>
+              <div className="min-w-0 flex-1 text-xs">
+                <p className="truncate font-semibold text-slate-700">{tab.title || "Untitled"}</p>
+                <p className="truncate font-mono text-[11px] text-slate-500">{tab.url}</p>
               </div>
             </div>
           ))}
           {filteredTabs.length === 0 ? (
-            <p className="text-xs text-slate-500">No tab matched current filter.</p>
+            <p className="text-center py-2 text-xs text-slate-400">No tab matched current filter.</p>
           ) : null}
         </div>
 
-        <Textarea
-          className="font-mono text-xs"
-          onChange={(event) => {
-            void onExportFormatChange(event.target.value)
-          }}
-          placeholder="Template: <id>. <name> - <url>"
-          rows={2}
-          value={exportFormat}
-        />
+        {/* Current Template Bar */}
+        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="shrink-0 text-[11px] text-slate-500">Format:</span>
+            <code className="truncate rounded bg-white px-1.5 py-0.5 border border-slate-200 font-mono text-[11px] font-medium text-slate-800">
+              {exportFormat}
+            </code>
+          </div>
+          <Button
+            className="gap-1 shrink-0 bg-white text-teal-700 border border-teal-200 hover:bg-teal-50 shadow-xs"
+            onClick={formatDialog.onOpen}
+            size="sm"
+            variant="secondary">
+            <FileCode2 className="h-3.5 w-3.5 text-teal-600" />
+            <span>Edit Format</span>
+          </Button>
+        </div>
 
+        {/* Output Area (Read-only inline as requested) */}
         <Textarea
-          className="min-h-[120px] font-mono text-xs"
+          className="min-h-[120px] font-mono text-xs bg-slate-50/70"
+          placeholder="Formatted tab output will appear here..."
           readOnly
           value={formattedOutput.join("\n")}
         />
 
-        <div className="flex flex-wrap gap-2">
-          <Button
-            onClick={() => {
-              void handleCopy()
-            }}
-            size="sm">
-            Copy
-          </Button>
-          <Button
-            onClick={handleDownload}
-            size="sm"
-            variant="secondary">
-            Download
-          </Button>
-          <Badge className="bg-amber-100 text-amber-800">Params: &lt;id&gt; &lt;idp&gt; &lt;url&gt; &lt;urlo&gt; &lt;urlp&gt; &lt;name&gt;</Badge>
+        {/* Action buttons */}
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          <div className="flex items-center gap-1.5">
+            <Button
+              className="gap-1"
+              disabled={formattedOutput.length === 0}
+              onClick={() => {
+                void handleCopy()
+              }}
+              size="sm">
+              <Copy className="h-3.5 w-3.5" />
+              <span>Copy</span>
+            </Button>
+            <Button
+              className="gap-1"
+              disabled={formattedOutput.length === 0}
+              onClick={handleDownload}
+              size="sm"
+              variant="secondary">
+              <Download className="h-3.5 w-3.5" />
+              <span>Download</span>
+            </Button>
+          </div>
+
+          <span className="text-[11px] text-slate-400">
+            {formattedOutput.length} row(s) output
+          </span>
         </div>
       </div>
 
@@ -195,6 +223,19 @@ export const ExtractorFeature = ({
       ) : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
       {message ? <Alert tone="success">{message}</Alert> : null}
+
+      {/* Export Format Dialog */}
+      <ExportFormatDialog
+        exportFormat={exportFormat}
+        onClose={formatDialog.onClose}
+        onSave={(newFormat) => {
+          void onExportFormatChange(newFormat)
+          setMessage("Export format updated.")
+          setError("")
+        }}
+        open={formatDialog.open}
+        sampleTabs={selectedTabs}
+      />
     </Section>
   )
 }

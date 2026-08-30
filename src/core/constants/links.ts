@@ -7,6 +7,6 @@ export const DONATION_LINKS = {
 export const PROJECT_LINKS = {
   GITHUB: "https://github.com/TrongAJTT/heta",
   AUTHOR: "TrongAJTT",
-  LICENSE: "MIT",
+  LICENSE: "Apache-2.0",
   VERSION: "2.0.0"
 } as const
