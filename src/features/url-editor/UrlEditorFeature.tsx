@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 
 import { getActiveTab, updateActiveTabUrl } from "../../core"
-import { Alert, Button, Input, Section, Textarea } from "../../ui"
+import { Button, Input, Section, Textarea, useToast } from "../../ui"
 
 interface ParsedUrl {
   scheme: string
@@ -48,8 +48,7 @@ export const UrlEditorFeature = () => {
     query: "",
     fragment: ""
   })
-  const [error, setError] = useState("")
-  const [message, setMessage] = useState("")
+  const toast = useToast()
 
   useEffect(() => {
     const loadActive = async () => {
@@ -164,12 +163,10 @@ export const UrlEditorFeature = () => {
               void navigator.clipboard
                 .writeText(previewUrl)
                 .then(() => {
-                  setError("")
-                  setMessage("Preview URL copied.")
+                  toast.success("Preview URL copied.")
                 })
                 .catch(() => {
-                  setMessage("")
-                  setError("Failed to copy URL.")
+                  toast.error("Failed to copy URL.")
                 })
             }}
             size="sm"
@@ -179,25 +176,21 @@ export const UrlEditorFeature = () => {
           <Button
             onClick={() => {
               if (!parts.host.trim()) {
-                setMessage("")
-                setError("Host is required.")
+                toast.error("Host is required.")
                 return
               }
 
               void updateActiveTabUrl(previewUrl)
                 .then((success) => {
                   if (!success) {
-                    setMessage("")
-                    setError("Failed to apply URL to active tab.")
+                    toast.error("Failed to apply URL to active tab.")
                     return
                   }
 
-                  setError("")
-                  setMessage("Applied URL to active tab.")
+                  toast.success("Applied URL to active tab.")
                 })
                 .catch(() => {
-                  setMessage("")
-                  setError("Failed to apply URL to active tab.")
+                  toast.error("Failed to apply URL to active tab.")
                 })
             }}
             size="sm">
@@ -205,9 +198,6 @@ export const UrlEditorFeature = () => {
           </Button>
         </div>
       </div>
-
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {message ? <Alert tone="success">{message}</Alert> : null}
     </Section>
   )
 }

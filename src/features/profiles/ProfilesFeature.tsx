@@ -11,7 +11,7 @@ import {
   type ProfileData,
   type ProfileRecord
 } from "../../core"
-import { Alert, Badge, Button, Input, Section, Textarea } from "../../ui"
+import { Badge, Button, Input, Section, Textarea, useToast } from "../../ui"
 import {
   createProfile,
   deleteProfileRecord,
@@ -35,9 +35,8 @@ export const ProfilesFeature = ({
   const [activeProfileId, setActiveProfileIdState] = useState<string | null>(null)
   const [newName, setNewName] = useState("")
   const [newDescription, setNewDescription] = useState("")
-  const [error, setError] = useState("")
-  const [message, setMessage] = useState("")
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const toast = useToast()
 
   const refresh = async () => {
     const loadedProfiles = await loadProfiles()
@@ -53,8 +52,7 @@ export const ProfilesFeature = ({
   const handleCreate = async () => {
     const validation = validateProfileName(newName, profiles)
     if (!validation.valid) {
-      setMessage("")
-      setError(validation.error ?? "Invalid profile name.")
+      toast.error(validation.error ?? "Invalid profile name.")
       return
     }
 
@@ -69,8 +67,7 @@ export const ProfilesFeature = ({
 
     const saved = await saveProfileRecord(profile)
     if (!saved) {
-      setMessage("")
-      setError("Failed to create profile.")
+      toast.error("Failed to create profile.")
       return
     }
 
@@ -78,20 +75,19 @@ export const ProfilesFeature = ({
     setActiveProfileIdState(profile.id)
     setNewName("")
     setNewDescription("")
-    setError("")
-    setMessage("Profile created and activated.")
+    toast.success("Profile created and activated.")
     await refresh()
   }
 
   const handleSaveCurrentToActive = async () => {
     if (!activeProfileId) {
-      setError("No active profile selected.")
+      toast.error("No active profile selected.")
       return
     }
 
     const target = profiles.find((profile) => profile.id === activeProfileId)
     if (!target) {
-      setError("Active profile not found.")
+      toast.error("Active profile not found.")
       return
     }
 
@@ -110,12 +106,11 @@ export const ProfilesFeature = ({
 
     const saved = await saveProfileRecord(updated)
     if (!saved) {
-      setError("Failed to update active profile.")
+      toast.error("Failed to update active profile.")
       return
     }
 
-    setError("")
-    setMessage("Saved current state to active profile.")
+    toast.success("Saved current state to active profile.")
     await refresh()
   }
 
@@ -132,8 +127,7 @@ export const ProfilesFeature = ({
     }
 
     await onLoadProfile(profile.data)
-    setError("")
-    setMessage(`Loaded profile: ${profile.name}`)
+    toast.success(`Loaded profile: ${profile.name}`)
   }
 
   return (
@@ -174,8 +168,7 @@ export const ProfilesFeature = ({
             <Button
               onClick={() => {
                 void exportProfiles().then((count) => {
-                  setError("")
-                  setMessage(`Exported ${count} profile(s).`)
+                  toast.success(`Exported ${count} profile(s).`)
                 })
               }}
               size="sm"
@@ -202,13 +195,11 @@ export const ProfilesFeature = ({
                 .text()
                 .then((text) => importProfilesFromJson(text))
                 .then((count) => {
-                  setError("")
-                  setMessage(`Imported ${count} profile(s).`)
+                  toast.success(`Imported ${count} profile(s).`)
                   return refresh()
                 })
                 .catch(() => {
-                  setMessage("")
-                  setError("Invalid profile JSON file.")
+                  toast.error("Invalid profile JSON file.")
                 })
             }}
             ref={fileInputRef}
@@ -251,13 +242,11 @@ export const ProfilesFeature = ({
                           await saveActiveProfileId(null)
                           setActiveProfileIdState(null)
                         }
-                        setError("")
-                        setMessage("Profile deleted.")
+                        toast.info("Profile deleted.")
                         await refresh()
                       })
                       .catch(() => {
-                        setMessage("")
-                        setError("Failed to delete profile.")
+                        toast.error("Failed to delete profile.")
                       })
                   }}
                   size="sm"
@@ -273,9 +262,6 @@ export const ProfilesFeature = ({
           ) : null}
         </div>
       </div>
-
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {message ? <Alert tone="success">{message}</Alert> : null}
     </Section>
   )
 }

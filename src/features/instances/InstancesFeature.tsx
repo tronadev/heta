@@ -14,7 +14,7 @@ import {
   saveInstanceAppendMode,
   type InstanceRecord
 } from "../../core"
-import { Alert, Badge, Button, Checkbox, Section, useDialog } from "../../ui"
+import { Badge, Button, Checkbox, Section, useDialog, useToast } from "../../ui"
 import {
   CreateInstanceDialog,
   INSTANCE_ICON_MAP
@@ -33,9 +33,8 @@ import {
 export const InstancesFeature = () => {
   const [instances, setInstances] = useState<InstanceRecord[]>([])
   const [appendMode, setAppendMode] = useState(false)
-  const [error, setError] = useState("")
-  const [message, setMessage] = useState("")
   const [busy, setBusy] = useState(false)
+  const toast = useToast()
   const createDialog = useDialog()
 
   const refresh = async () => {
@@ -62,8 +61,7 @@ export const InstancesFeature = () => {
     withCurrentTabs: boolean
   ) => {
     await createNewInstance(data, withCurrentTabs)
-    setMessage(`Created instance "${data.name}".`)
-    setError("")
+    toast.success(`Created instance "${data.name}".`)
     await refresh()
   }
 
@@ -149,12 +147,10 @@ export const InstancesFeature = () => {
                         void openInstanceTabs(instance.id, appendMode)
                           .then((result) => {
                             if (result.success) {
-                              setError("")
-                              setMessage(result.message)
+                              toast.success(result.message)
                               return refresh()
                             }
-                            setMessage("")
-                            setError(result.message)
+                            toast.error(result.message)
                           })
                           .finally(() => setBusy(false))
                       }}
@@ -170,12 +166,10 @@ export const InstancesFeature = () => {
                         void saveCurrentTabsToInstance(instance.id)
                           .then((result) => {
                             if (result.success) {
-                              setError("")
-                              setMessage(result.message)
+                              toast.success(result.message)
                               return refresh()
                             }
-                            setMessage("")
-                            setError(result.message)
+                            toast.error(result.message)
                           })
                           .finally(() => setBusy(false))
                       }}
@@ -193,8 +187,7 @@ export const InstancesFeature = () => {
                       setBusy(true)
                       void removeInstanceRecord(instance.id)
                         .then(async () => {
-                          setError("")
-                          setMessage(`Deleted instance "${instance.name}".`)
+                          toast.info(`Deleted instance "${instance.name}".`)
                           await refresh()
                         })
                         .finally(() => setBusy(false))
@@ -230,9 +223,6 @@ export const InstancesFeature = () => {
           ) : null}
         </div>
       </div>
-
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {message ? <Alert tone="success">{message}</Alert> : null}
 
       {/* Create Instance Dialog */}
       <CreateInstanceDialog

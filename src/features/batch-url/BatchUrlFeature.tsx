@@ -1,9 +1,9 @@
 import { Play, RotateCcw, Trash2, Wand2 } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 
 import type { BatchUrlState } from "../../core"
 import { openSingleBatch, openUrls } from "../../core"
-import { Alert, Badge, Button, Input, Section, Textarea, useDialog } from "../../ui"
+import { Badge, Button, Input, Section, Textarea, useDialog, useToast } from "../../ui"
 import { calculateBatchInfo } from "./batchUrlService"
 import { PatternImportDialog } from "./components/PatternImportDialog"
 
@@ -19,8 +19,7 @@ const toUrls = (text: string): string[] =>
     .filter(Boolean)
 
 export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
-  const [error, setError] = useState<string>("")
-  const [message, setMessage] = useState<string>("")
+  const toast = useToast()
   const patternDialog = useDialog()
 
   const urlsText = useMemo(() => value.generatedUrls.join("\n"), [value.generatedUrls])
@@ -31,19 +30,18 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
 
   const handleOpenAll = async () => {
     if (value.generatedUrls.length === 0) {
-      setError("No URLs available to open.")
+      toast.error("No URLs available to open.")
       return
     }
 
     await openUrls(value.generatedUrls)
     update({ currentOpenIndex: value.generatedUrls.length })
-    setError("")
-    setMessage(`Opened ${value.generatedUrls.length} URL(s).`)
+    toast.success(`Opened ${value.generatedUrls.length} URL(s).`)
   }
 
   const handleOpenNextBatch = async () => {
     if (value.generatedUrls.length === 0) {
-      setError("No URLs available to open.")
+      toast.error("No URLs available to open.")
       return
     }
 
@@ -61,12 +59,11 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
       Math.max(1, Number(value.batchSize) || 1)
     )
 
-    const status = info.isComplete
-      ? "Completed opening all URLs."
-      : `Opened ${result.urlsOpened.length} URL(s), ${Math.round(info.progress)}% done.`
-
-    setError("")
-    setMessage(status)
+    if (info.isComplete) {
+      toast.success("Completed opening all URLs.")
+    } else {
+      toast.info(`Opened ${result.urlsOpened.length} URL(s), ${Math.round(info.progress)}% done.`)
+    }
   }
 
   const handleClearUrls = () => {
@@ -74,14 +71,12 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
       generatedUrls: [],
       currentOpenIndex: 0
     })
-    setError("")
-    setMessage("Cleared URL list.")
+    toast.info("Cleared URL list.")
   }
 
   const handleResetProgress = () => {
     update({ currentOpenIndex: 0 })
-    setError("")
-    setMessage("Reset batch progress to 0.")
+    toast.info("Reset batch progress to 0.")
   }
 
   const batchInfo = calculateBatchInfo(
@@ -188,9 +183,6 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
         </div>
       </div>
 
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {message ? <Alert tone="success">{message}</Alert> : null}
-
       {/* Pattern Import Dialog */}
       <PatternImportDialog
         initialEndId={value.endId}
@@ -205,8 +197,7 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
             endId: meta.endId,
             currentOpenIndex: 0
           })
-          setError("")
-          setMessage(`Imported ${urls.length} URLs from pattern.`)
+          toast.success(`Imported ${urls.length} URLs from pattern.`)
         }}
         open={patternDialog.open}
       />

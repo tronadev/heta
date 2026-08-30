@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { applyRedirectRules, type RedirectRule } from "../../core"
-import { Alert, Badge, Button, Input, Section, Textarea } from "../../ui"
+import { Badge, Button, Input, Section, Textarea, useToast } from "../../ui"
 import {
   createRedirectRule,
   parseBulkRedirectRules,
@@ -17,8 +17,7 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
   const [fromUrl, setFromUrl] = useState("")
   const [toUrl, setToUrl] = useState("")
   const [bulkText, setBulkText] = useState("")
-  const [error, setError] = useState("")
-  const [message, setMessage] = useState("")
+  const toast = useToast()
 
   const update = (nextRules: RedirectRule[]) => {
     void onChange(nextRules)
@@ -27,22 +26,20 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
   const handleAdd = () => {
     const validation = validateRedirectRule(fromUrl, toUrl, value)
     if (!validation.valid || !validation.fromUrl || !validation.toUrl) {
-      setMessage("")
-      setError(validation.error ?? "Invalid rule.")
+      toast.error(validation.error ?? "Invalid rule.")
       return
     }
 
     update([...value, createRedirectRule(validation.fromUrl, validation.toUrl)])
     setFromUrl("")
     setToUrl("")
-    setError("")
-    setMessage("Redirect rule added to local list.")
+    toast.success("Redirect rule added to local list.")
   }
 
   const handleBulkAdd = () => {
     const rows = parseBulkRedirectRules(bulkText)
     if (rows.length === 0) {
-      setError("Bulk input is empty.")
+      toast.error("Bulk input is empty.")
       return
     }
 
@@ -62,20 +59,17 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
 
     update(next)
     setBulkText("")
-    setError("")
-    setMessage(`Bulk add done: ${success} success, ${failed} skipped.`)
+    toast.info(`Bulk add done: ${success} added, ${failed} skipped.`)
   }
 
   const handleApplyRules = async () => {
     const result = await applyRedirectRules(value)
     if (result.success) {
-      setError("")
-      setMessage(result.message)
+      toast.success(result.message)
       return
     }
 
-    setMessage("")
-    setError(result.message)
+    toast.error(result.message)
   }
 
   return (
@@ -104,8 +98,7 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
           <Button
             onClick={() => {
               update([])
-              setMessage("Local redirect list cleared.")
-              setError("")
+              toast.info("Local redirect list cleared.")
             }}
             variant="ghost">
             Clear List
@@ -157,9 +150,6 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
           ) : null}
         </div>
       </div>
-
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {message ? <Alert tone="success">{message}</Alert> : null}
     </Section>
   )
 }

@@ -2,7 +2,7 @@ import { Copy, Download, Eye, FileCode2, RefreshCw } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
 import { downloadTextFile, queryCurrentWindowHttpTabs, type TabSummary } from "../../core"
-import { Alert, Badge, Button, Checkbox, Input, Section, useDialog } from "../../ui"
+import { Alert, Badge, Button, Checkbox, Input, Section, useDialog, useToast } from "../../ui"
 import { ExportFormatDialog } from "./components/ExportFormatDialog"
 import { ExtractPreviewDialog } from "./components/ExtractPreviewDialog"
 import { processFormat, validateTemplate } from "./exportFormatService"
@@ -19,8 +19,7 @@ export const ExtractorFeature = ({
   const [tabs, setTabs] = useState<TabSummary[]>([])
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const [filterText, setFilterText] = useState("")
-  const [error, setError] = useState("")
-  const [message, setMessage] = useState("")
+  const toast = useToast()
   const formatDialog = useDialog()
   const previewDialog = useDialog()
 
@@ -74,24 +73,22 @@ export const ExtractorFeature = ({
 
   const handleCopy = async () => {
     if (formattedOutput.length === 0) {
-      setError("No rows available to copy.")
+      toast.error("No rows available to copy.")
       return
     }
 
     await navigator.clipboard.writeText(formattedOutput.join("\n"))
-    setError("")
-    setMessage(`Copied ${formattedOutput.length} row(s) to clipboard.`)
+    toast.success(`Copied ${formattedOutput.length} row(s) to clipboard.`)
   }
 
   const handleDownload = () => {
     if (formattedOutput.length === 0) {
-      setError("No rows available to export.")
+      toast.error("No rows available to export.")
       return
     }
 
     downloadTextFile(formattedOutput.join("\n"), "heta-export.txt")
-    setError("")
-    setMessage(`Downloaded ${formattedOutput.length} row(s).`)
+    toast.success(`Downloaded ${formattedOutput.length} row(s).`)
   }
 
   const templateValidation = validateTemplate(exportFormat)
@@ -224,8 +221,6 @@ export const ExtractorFeature = ({
       {!templateValidation.valid ? (
         <Alert tone="error">{templateValidation.error}</Alert>
       ) : null}
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {message ? <Alert tone="success">{message}</Alert> : null}
 
       {/* Export Format Dialog */}
       <ExportFormatDialog
@@ -233,8 +228,7 @@ export const ExtractorFeature = ({
         onClose={formatDialog.onClose}
         onSave={(newFormat) => {
           void onExportFormatChange(newFormat)
-          setMessage("Export format updated.")
-          setError("")
+          toast.success("Export format updated.")
         }}
         open={formatDialog.open}
         sampleTabs={selectedTabs}

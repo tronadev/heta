@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { applyBlockRules, type BlockedDomain } from "../../core"
-import { Alert, Badge, Button, Input, Section, Textarea } from "../../ui"
+import { Badge, Button, Input, Section, Textarea, useToast } from "../../ui"
 import {
   createBlockedDomain,
   parseBulkDomains,
@@ -16,8 +16,7 @@ interface BlockSiteFeatureProps {
 export const BlockSiteFeature = ({ value, onChange }: BlockSiteFeatureProps) => {
   const [domain, setDomain] = useState("")
   const [bulkText, setBulkText] = useState("")
-  const [error, setError] = useState("")
-  const [message, setMessage] = useState("")
+  const toast = useToast()
 
   const update = (domains: BlockedDomain[]) => {
     void onChange(domains)
@@ -26,21 +25,19 @@ export const BlockSiteFeature = ({ value, onChange }: BlockSiteFeatureProps) => 
   const handleAdd = () => {
     const validation = validateDomain(domain, value)
     if (!validation.valid || !validation.domain) {
-      setMessage("")
-      setError(validation.error ?? "Invalid domain.")
+      toast.error(validation.error ?? "Invalid domain.")
       return
     }
 
     update([...value, createBlockedDomain(validation.domain)])
     setDomain("")
-    setError("")
-    setMessage("Domain added to local list.")
+    toast.success("Domain added to local list.")
   }
 
   const handleBulkAdd = () => {
     const lines = parseBulkDomains(bulkText)
     if (lines.length === 0) {
-      setError("Bulk input is empty.")
+      toast.error("Bulk input is empty.")
       return
     }
 
@@ -60,20 +57,17 @@ export const BlockSiteFeature = ({ value, onChange }: BlockSiteFeatureProps) => 
 
     update(next)
     setBulkText("")
-    setError("")
-    setMessage(`Bulk add done: ${success} success, ${failed} skipped.`)
+    toast.info(`Bulk add done: ${success} added, ${failed} skipped.`)
   }
 
   const handleApplyRules = async () => {
     const result = await applyBlockRules(value)
     if (result.success) {
-      setError("")
-      setMessage(result.message)
+      toast.success(result.message)
       return
     }
 
-    setMessage("")
-    setError(result.message)
+    toast.error(result.message)
   }
 
   return (
@@ -113,8 +107,7 @@ export const BlockSiteFeature = ({ value, onChange }: BlockSiteFeatureProps) => 
           <Button
             onClick={() => {
               update([])
-              setMessage("Local block list cleared.")
-              setError("")
+              toast.info("Local block list cleared.")
             }}
             size="sm"
             variant="ghost">
@@ -150,9 +143,6 @@ export const BlockSiteFeature = ({ value, onChange }: BlockSiteFeatureProps) => 
           ) : null}
         </div>
       </div>
-
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {message ? <Alert tone="success">{message}</Alert> : null}
     </Section>
   )
 }

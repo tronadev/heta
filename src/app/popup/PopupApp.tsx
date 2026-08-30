@@ -35,7 +35,7 @@ import {
   RedirectFeature,
   UrlEditorFeature
 } from "../../features"
-import { Badge, Tabs } from "../../ui"
+import { Badge, Tabs, ToastProvider } from "../../ui"
 import { AboutModal } from "./components/AboutModal"
 import { DonateModal } from "./components/DonateModal"
 
@@ -93,124 +93,126 @@ export const PopupApp = () => {
   )
 
   return (
-    <main className="flex h-[590px] w-[520px] flex-col overflow-hidden bg-[var(--heta-bg)] p-3 text-slate-800">
-      <div className="flex flex-1 flex-col space-y-2.5 overflow-hidden">
-        {/* Compact Appbar */}
-        <header className="flex items-center justify-between rounded-xl border border-[var(--heta-border)] bg-white/85 px-3 py-2 shadow-soft backdrop-blur-sm">
-          <div className="flex items-center gap-2">
-            <img
-              alt="Heta"
-              className="h-6 w-6 rounded-md"
-              src={APP_ASSETS.APP_ICON}
-            />
-            <div className="flex items-center gap-1.5">
-              <h1 className="text-sm font-bold tracking-tight text-slate-800">
-                {APP_NAME}
-              </h1>
-              <Badge className="bg-teal-50 text-teal-700 font-mono text-[9.5px]">
-                v{PROJECT_LINKS.VERSION}
-              </Badge>
+    <ToastProvider>
+      <main className="flex h-[590px] w-[520px] flex-col overflow-hidden bg-[var(--heta-bg)] p-3 text-slate-800">
+        <div className="flex flex-1 flex-col space-y-2.5 overflow-hidden">
+          {/* Compact Appbar */}
+          <header className="flex items-center justify-between rounded-xl border border-[var(--heta-border)] bg-white/85 px-3 py-2 shadow-soft backdrop-blur-sm">
+            <div className="flex items-center gap-2">
+              <img
+                alt="Heta"
+                className="h-6 w-6 rounded-md"
+                src={APP_ASSETS.APP_ICON}
+              />
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-sm font-bold tracking-tight text-slate-800">
+                  {APP_NAME}
+                </h1>
+                <Badge className="bg-teal-50 text-teal-700 font-mono text-[9.5px]">
+                  v{PROJECT_LINKS.VERSION}
+                </Badge>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-1">
-            {/* Donate Button */}
-            <button
-              className="group flex h-7 w-7 items-center justify-center rounded-lg text-rose-500 transition hover:bg-rose-50 hover:text-rose-600"
-              onClick={() => setDonateOpen(true)}
-              title="Support Development (Donate)"
-              type="button">
-              <Heart className="h-4 w-4 transition group-hover:scale-110" />
-            </button>
+            <div className="flex items-center gap-1">
+              {/* Donate Button */}
+              <button
+                className="group flex h-7 w-7 items-center justify-center rounded-lg text-rose-500 transition hover:bg-rose-50 hover:text-rose-600"
+                onClick={() => setDonateOpen(true)}
+                title="Support Development (Donate)"
+                type="button">
+                <Heart className="h-4 w-4 transition group-hover:scale-110" />
+              </button>
 
-            {/* About Button */}
-            <button
-              className="group flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-              onClick={() => setAboutOpen(true)}
-              title="About Heta"
-              type="button">
-              <Info className="h-4 w-4 transition group-hover:scale-110" />
-            </button>
-          </div>
-        </header>
+              {/* About Button */}
+              <button
+                className="group flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                onClick={() => setAboutOpen(true)}
+                title="About Heta"
+                type="button">
+                <Info className="h-4 w-4 transition group-hover:scale-110" />
+              </button>
+            </div>
+          </header>
 
-        {/* Navigation Tabs */}
-        <Tabs
-          activeTab={activeTab ?? APP_TABS.BATCH_URL}
-          items={tabItems}
-          onChange={(tab) => {
-            void setActiveTab(tab)
-          }}
-        />
+          {/* Navigation Tabs */}
+          <Tabs
+            activeTab={activeTab ?? APP_TABS.BATCH_URL}
+            items={tabItems}
+            onChange={(tab) => {
+              void setActiveTab(tab)
+            }}
+          />
 
-        {/* Feature Views Container */}
-        <section className="flex-1 overflow-y-auto rounded-xl pb-2 pr-0.5">
-          {activeTab === APP_TABS.BATCH_URL ? (
-            <BatchUrlFeature
-              onChange={(batchUrl) =>
-                setCurrentState({
-                  ...state,
-                  batchUrl
-                })
-              }
-              value={state.batchUrl}
-            />
-          ) : null}
+          {/* Feature Views Container */}
+          <section className="flex-1 overflow-y-auto rounded-xl pb-2 pr-0.5">
+            {activeTab === APP_TABS.BATCH_URL ? (
+              <BatchUrlFeature
+                onChange={(batchUrl) =>
+                  setCurrentState({
+                    ...state,
+                    batchUrl
+                  })
+                }
+                value={state.batchUrl}
+              />
+            ) : null}
 
-          {activeTab === APP_TABS.EXTRACTOR ? (
-            <ExtractorFeature
-              exportFormat={state.exportFormat}
-              onExportFormatChange={(exportFormat) =>
-                setCurrentState({
-                  ...state,
-                  exportFormat
-                })
-              }
-            />
-          ) : null}
+            {activeTab === APP_TABS.EXTRACTOR ? (
+              <ExtractorFeature
+                exportFormat={state.exportFormat}
+                onExportFormatChange={(exportFormat) =>
+                  setCurrentState({
+                    ...state,
+                    exportFormat
+                  })
+                }
+              />
+            ) : null}
 
-          {activeTab === APP_TABS.BLOCK_SITE ? (
-            <BlockSiteFeature
-              onChange={(blockedDomains) =>
-                setCurrentState({
-                  ...state,
-                  blockedDomains
-                })
-              }
-              value={state.blockedDomains}
-            />
-          ) : null}
+            {activeTab === APP_TABS.BLOCK_SITE ? (
+              <BlockSiteFeature
+                onChange={(blockedDomains) =>
+                  setCurrentState({
+                    ...state,
+                    blockedDomains
+                  })
+                }
+                value={state.blockedDomains}
+              />
+            ) : null}
 
-          {activeTab === APP_TABS.REDIRECT ? (
-            <RedirectFeature
-              onChange={(redirectRules) =>
-                setCurrentState({
-                  ...state,
-                  redirectRules
-                })
-              }
-              value={state.redirectRules}
-            />
-          ) : null}
+            {activeTab === APP_TABS.REDIRECT ? (
+              <RedirectFeature
+                onChange={(redirectRules) =>
+                  setCurrentState({
+                    ...state,
+                    redirectRules
+                  })
+                }
+                value={state.redirectRules}
+              />
+            ) : null}
 
-          {activeTab === APP_TABS.INSTANCE ? <InstancesFeature /> : null}
+            {activeTab === APP_TABS.INSTANCE ? <InstancesFeature /> : null}
 
-          {activeTab === APP_TABS.PROFILES ? (
-            <ProfilesFeature
-              currentState={state}
-              onLoadProfile={(profileData) =>
-                setCurrentState(normalizeProfileState(profileData))
-              }
-            />
-          ) : null}
+            {activeTab === APP_TABS.PROFILES ? (
+              <ProfilesFeature
+                currentState={state}
+                onLoadProfile={(profileData) =>
+                  setCurrentState(normalizeProfileState(profileData))
+                }
+              />
+            ) : null}
 
-          {activeTab === APP_TABS.URL_EDITOR ? <UrlEditorFeature /> : null}
-        </section>
-      </div>
+            {activeTab === APP_TABS.URL_EDITOR ? <UrlEditorFeature /> : null}
+          </section>
+        </div>
 
-      {/* Modals */}
-      <AboutModal onClose={() => setAboutOpen(false)} open={aboutOpen} />
-      <DonateModal onClose={() => setDonateOpen(false)} open={donateOpen} />
-    </main>
+        {/* Modals */}
+        <AboutModal onClose={() => setAboutOpen(false)} open={aboutOpen} />
+        <DonateModal onClose={() => setDonateOpen(false)} open={donateOpen} />
+      </main>
+    </ToastProvider>
   )
 }
