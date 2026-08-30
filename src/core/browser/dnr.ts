@@ -70,23 +70,59 @@ export const applyBlockRules = async (
         return
       }
 
+      // Main frame navigation -> Redirect to stylish blocked page using extensionPath
       addRules.push({
         id: index + 1,
-        priority: 1,
-        action: { type: chrome.declarativeNetRequest.RuleActionType.BLOCK },
+        priority: 2,
+        action: {
+          type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
+          redirect: {
+            extensionPath: `/tabs/blocked.html?url=${encodeURIComponent(domain)}`
+          }
+        },
         condition: {
           urlFilter: `*://*.${domain}/*`,
-          resourceTypes
+          resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME]
         }
       })
 
       addRules.push({
         id: blockedDomains.length + index + 1,
+        priority: 2,
+        action: {
+          type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
+          redirect: {
+            extensionPath: `/tabs/blocked.html?url=${encodeURIComponent(domain)}`
+          }
+        },
+        condition: {
+          urlFilter: `*://${domain}/*`,
+          resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME]
+        }
+      })
+
+      // Sub-resources (scripts, images, fetch, sub-frames, etc.) -> Block immediately
+      const subResourceTypes = resourceTypes.filter(
+        (t) => t !== chrome.declarativeNetRequest.ResourceType.MAIN_FRAME
+      )
+
+      addRules.push({
+        id: blockedDomains.length * 2 + index + 1,
+        priority: 1,
+        action: { type: chrome.declarativeNetRequest.RuleActionType.BLOCK },
+        condition: {
+          urlFilter: `*://*.${domain}/*`,
+          resourceTypes: subResourceTypes
+        }
+      })
+
+      addRules.push({
+        id: blockedDomains.length * 3 + index + 1,
         priority: 1,
         action: { type: chrome.declarativeNetRequest.RuleActionType.BLOCK },
         condition: {
           urlFilter: `*://${domain}/*`,
-          resourceTypes
+          resourceTypes: subResourceTypes
         }
       })
     })
@@ -95,7 +131,7 @@ export const applyBlockRules = async (
 
     return {
       success: true,
-      message: `Applied ${addRules.length} block rule(s).`
+      message: `Applied ${activeDomains.length} active block rule(s).`
     }
   } catch (error) {
     console.error("Failed to apply block rules", error)

@@ -20,8 +20,16 @@
 
 html,
 body {
-  margin: 0 !important;
-  padding: 0 !important;
+  margin: 0;
+  padding: 0;
+  color: var(--heta-text);
+  font-family: "Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Specific dimensions for extension popup */
+.popup-mode,
+.popup-mode body {
   width: 520px !important;
   min-width: 520px !important;
   max-width: 520px !important;
@@ -29,18 +37,15 @@ body {
   min-height: 590px !important;
   max-height: 590px !important;
   overflow: hidden !important;
-  color: var(--heta-text);
   background: var(--heta-bg);
-  font-family: "Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif;
-  -webkit-font-smoothing: antialiased;
 }
 
-body {
+.popup-mode body {
   position: relative;
 }
 
-body::before,
-body::after {
+.popup-mode body::before,
+.popup-mode body::after {
   content: "";
   position: fixed;
   z-index: 0;
@@ -49,7 +54,7 @@ body::after {
   filter: blur(40px);
 }
 
-body::before {
+.popup-mode body::before {
   width: 180px;
   height: 180px;
   top: -60px;
@@ -57,7 +62,7 @@ body::before {
   background: rgba(14, 165, 233, 0.22);
 }
 
-body::after {
+.popup-mode body::after {
   width: 220px;
   height: 220px;
   bottom: -80px;
@@ -65,8 +70,6 @@ body::after {
   background: rgba(251, 146, 60, 0.16);
 }
 
-#__plasmo,
-#root,
 #heta-popup-root {
   position: relative;
   z-index: 1;

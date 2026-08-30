@@ -6,7 +6,6 @@ import {
   ListPlus,
   Plus,
   Power,
-  Save,
   Trash2,
   X
 } from "lucide-react"
@@ -38,8 +37,9 @@ export const BlockSiteFeature = ({
   const infoDialog = useDialog()
   const bulkAddDialog = useDialog()
 
-  const update = (domains: BlockedDomain[]) => {
+  const syncAndApply = (domains: BlockedDomain[]) => {
     void onChange(domains)
+    void applyBlockRules(domains)
   }
 
   const handleAdd = () => {
@@ -55,9 +55,10 @@ export const BlockSiteFeature = ({
       return
     }
 
-    update([...value, createBlockedDomain(validation.domain)])
+    const next = [...value, createBlockedDomain(validation.domain)]
+    syncAndApply(next)
     setDomainInput("")
-    toast.success(`Added "${validation.domain}" to block list.`)
+    toast.success(`Blocked "${validation.domain}".`)
   }
 
   const handleBulkAdd = (text: string) => {
@@ -84,10 +85,10 @@ export const BlockSiteFeature = ({
       }
     })
 
-    update(next)
+    syncAndApply(next)
 
     if (success > 0) {
-      toast.success(`Bulk add: Added ${success} new domain(s).`)
+      toast.success(`Bulk add: Blocked ${success} new domain(s).`)
     }
 
     if (duplicateList.length > 0) {
@@ -133,7 +134,7 @@ export const BlockSiteFeature = ({
         : item
     )
 
-    update(updated)
+    syncAndApply(updated)
     setEditingId(null)
     setEditingValue("")
     toast.success(`Updated domain to "${validatedDomain}".`)
@@ -152,36 +153,27 @@ export const BlockSiteFeature = ({
       return item
     })
 
-    update(updated)
+    syncAndApply(updated)
     const target = updated.find((i) => i.id === id)
-    // if (target?.enabled === false) {
-    //   toast.info(`Disabled "${target.domain}".`)
-    // } else {
-    //   toast.success(`Enabled "${target?.domain}".`)
-    // }
+    if (target?.enabled === false) {
+      toast.info(`Unblocked "${target.domain}".`)
+    } else {
+      toast.success(`Blocked "${target?.domain}".`)
+    }
   }
 
   const handleDelete = (id: string) => {
     const target = value.find((i) => i.id === id)
-    update(value.filter((item) => item.id !== id))
+    const updated = value.filter((item) => item.id !== id)
+    syncAndApply(updated)
     if (target) {
       toast.info(`Removed "${target.domain}".`)
     }
   }
 
   const handleClearAll = () => {
-    update([])
+    syncAndApply([])
     toast.info("Cleared all domains from block list.")
-  }
-
-  const handleApplyRules = async () => {
-    const result = await applyBlockRules(value)
-    if (result.success) {
-      toast.success(result.message)
-      return
-    }
-
-    toast.error(result.message)
   }
 
   const enabledCount = value.filter((i) => i.enabled !== false).length
@@ -217,19 +209,6 @@ export const BlockSiteFeature = ({
             type="button"
             variant="secondary">
             <HelpCircle className="h-4 w-4" />
-          </Button>
-
-          {/* Save & Apply DNR Rules Button */}
-          <Button
-            className="h-8 w-8 p-0 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 hover:text-emerald-800"
-            onClick={() => {
-              void handleApplyRules()
-            }}
-            size="sm"
-            title="Save and apply dynamic rules"
-            type="button"
-            variant="secondary">
-            <Save className="h-4 w-4 text-emerald-600" />
           </Button>
 
           {/* Clear List Button */}

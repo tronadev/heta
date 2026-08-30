@@ -9,7 +9,7 @@ import {
   SquarePen,
   UserRound
 } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import { useStorage } from "@plasmohq/storage/hook"
 
@@ -67,6 +67,14 @@ const normalizeProfileState = (data: ProfileData): PersistedCurrentState => {
 }
 
 export const PopupApp = () => {
+  // Scope popup dimensions to popup-only (not injected into tab pages like blocked.html)
+  useEffect(() => {
+    document.documentElement.classList.add("popup-mode")
+    return () => {
+      document.documentElement.classList.remove("popup-mode")
+    }
+  }, [])
+
   const [activeTab, setActiveTab] = useStorage<AppTabId>(
     STORAGE_KEYS.ACTIVE_TAB,
     APP_TABS.BATCH_URL

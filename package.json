@@ -71,6 +71,16 @@
     "host_permissions": [
       "http://*/*",
       "https://*/*"
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "tabs/blocked.html"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
     ]
   }
 }
