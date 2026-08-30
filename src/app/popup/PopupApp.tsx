@@ -145,7 +145,7 @@ export const PopupApp = () => {
           />
 
           {/* Feature Views Container */}
-          <section className="flex-1 overflow-y-auto rounded-xl pb-2 pr-0.5">
+          <section className="flex-1 overflow-y-auto rounded-xl pb-0.5 pr-0.5 flex flex-col min-h-0">
             {activeTab === APP_TABS.BATCH_URL ? (
               <BatchUrlFeature
                 onChange={(batchUrl) =>
