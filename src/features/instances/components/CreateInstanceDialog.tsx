@@ -13,13 +13,23 @@ import {
   Star,
   X
 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 import { INSTANCE_COLORS, INSTANCE_ICONS } from "../../../core"
-import { Alert, Button, Checkbox, Input, Modal } from "../../../ui"
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Input,
+  Modal,
+  useKeyboardShortcuts
+} from "../../../ui"
 import { validateInstanceName } from "../instanceService"
 
-export const INSTANCE_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+export const INSTANCE_ICON_MAP: Record<
+  string,
+  React.ComponentType<{ className?: string }>
+> = {
   grid: LayoutGrid,
   briefcase: Briefcase,
   home: Home,
@@ -64,7 +74,9 @@ export const CreateInstanceDialog = ({
     }
   }, [open])
 
-  const handleCreate = async () => {
+  const handleCreate = useCallback(async () => {
+    if (busy || !name.trim()) return
+
     const validation = validateInstanceName(name)
     if (!validation.valid) {
       setError(validation.error ?? "Invalid instance name.")
@@ -77,11 +89,27 @@ export const CreateInstanceDialog = ({
       await onCreate({ name, color, icon }, withCurrentTabs)
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create instance.")
+      setError(
+        err instanceof Error ? err.message : "Failed to create instance."
+      )
     } finally {
       setBusy(false)
     }
-  }
+  }, [busy, color, icon, name, onClose, onCreate, withCurrentTabs])
+
+  // Support Ctrl+Enter (or Cmd+Enter) to submit instance creation
+  useKeyboardShortcuts(
+    [
+      {
+        key: "Enter",
+        ctrlOrMeta: true,
+        handler: () => {
+          void handleCreate()
+        }
+      }
+    ],
+    { enabled: open }
+  )
 
   return (
     <Modal className="max-w-[420px]" onClose={onClose} open={open}>
