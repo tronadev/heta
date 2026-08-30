@@ -164,14 +164,29 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
         </div>
       </div>
 
-      {/* Main Expandable Textarea (Takes full available height and supports newlines freely) */}
-      <div className="flex-1 min-h-0 flex flex-col">
+      {/* Main Expandable Textarea (Takes full available height, locked when progress > 0%) */}
+      <div className="flex-1 min-h-0 flex flex-col relative group">
         <Textarea
-          className="flex-1 w-full resize-none font-mono text-xs leading-relaxed p-2.5 bg-white/90 focus:bg-white"
+          className={`flex-1 w-full resize-none font-mono text-xs leading-relaxed p-2.5 transition ${
+            value.currentOpenIndex > 0
+              ? "bg-slate-50/90 text-slate-600 border-slate-200 cursor-not-allowed selection:bg-slate-200"
+              : "bg-white/90 focus:bg-white"
+          }`}
           onChange={(event) => handleTextChange(event.target.value)}
           placeholder="Paste URLs here (one per line) or import from pattern..."
+          readOnly={value.currentOpenIndex > 0}
+          title={
+            value.currentOpenIndex > 0
+              ? "Batch opening in progress. Reset progress to edit URLs."
+              : undefined
+          }
           value={rawText}
         />
+        {value.currentOpenIndex > 0 ? (
+          <div className="absolute right-2.5 top-2.5 rounded bg-slate-200/90 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-600 shadow-xs pointer-events-none">
+            Locked (in progress)
+          </div>
+        ) : null}
       </div>
 
       {/* Bottom Controls */}
