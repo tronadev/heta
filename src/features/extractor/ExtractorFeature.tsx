@@ -1,8 +1,20 @@
-import { Copy, Download, Eye, FileCode2, RefreshCw } from "lucide-react"
+import {
+  CheckCheck,
+  Copy,
+  Download,
+  Eye,
+  FileCode2,
+  RefreshCw,
+  X
+} from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
-import { downloadTextFile, queryCurrentWindowHttpTabs, type TabSummary } from "../../core"
-import { Alert, Badge, Button, Checkbox, Input, Section, useDialog, useToast } from "../../ui"
+import {
+  downloadTextFile,
+  queryCurrentWindowHttpTabs,
+  type TabSummary
+} from "../../core"
+import { Button, Card, Checkbox, Input, useDialog, useToast } from "../../ui"
 import { ExportFormatDialog } from "./components/ExportFormatDialog"
 import { ExtractPreviewDialog } from "./components/ExtractPreviewDialog"
 import { processFormat, validateTemplate } from "./exportFormatService"
@@ -41,7 +53,8 @@ export const ExtractorFeature = ({
 
     return tabs.filter(
       (tab) =>
-        tab.url.toLowerCase().includes(query) || tab.title.toLowerCase().includes(query)
+        tab.url.toLowerCase().includes(query) ||
+        tab.title.toLowerCase().includes(query)
     )
   }, [filterText, tabs])
 
@@ -71,6 +84,22 @@ export const ExtractorFeature = ({
     })
   }
 
+  const handleSelectAllVisible = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      filteredTabs.forEach((tab) => next.add(tab.id))
+      return next
+    })
+  }
+
+  const handleClearVisible = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      filteredTabs.forEach((tab) => next.delete(tab.id))
+      return next
+    })
+  }
+
   const handleCopy = async () => {
     if (formattedOutput.length === 0) {
       toast.error("No rows available to copy.")
@@ -91,86 +120,121 @@ export const ExtractorFeature = ({
     toast.success(`Downloaded ${formattedOutput.length} row(s).`)
   }
 
-  const templateValidation = validateTemplate(exportFormat)
+  const allVisibleSelected =
+    filteredTabs.length > 0 &&
+    filteredTabs.every((tab) => selectedIds.has(tab.id))
+  const anyVisibleSelected = filteredTabs.some((tab) => selectedIds.has(tab.id))
 
   return (
-    <Section
-      actions={
-        <Button
-          className="gap-1"
-          onClick={() => {
-            void loadTabs()
-          }}
-          size="sm"
-          variant="ghost">
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Refresh</span>
-        </Button>
-      }
-      description="Extract active window tabs with a custom formatting template."
-      title="URL Extractor">
-      <div className="grid grid-cols-1 gap-2.5">
-        <Input
-          onChange={(event) => setFilterText(event.target.value)}
-          placeholder="Filter tabs by URL or title..."
-          value={filterText}
-        />
-
-        <div className="flex items-center justify-between text-xs text-slate-500">
-          <div className="flex items-center gap-2">
-            <Badge>{filteredTabs.length} tabs</Badge>
-            <Badge className="bg-teal-50 text-teal-700">
-              {selectedTabs.length} selected
-            </Badge>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              onClick={() => setSelectedIds(new Set(filteredTabs.map((tab) => tab.id)))}
-              size="sm"
-              variant="ghost">
-              Select Visible
-            </Button>
-            <Button
-              onClick={() => setSelectedIds(new Set())}
-              size="sm"
-              variant="ghost">
-              Clear
-            </Button>
+    <Card className="flex h-full flex-col p-3 space-y-2.5">
+      {/* Header Toolbar */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-bold text-slate-800 shrink-0">Export</h2>
+          {/* Dual Capsule Badge for Total & Selected */}
+          <div className="inline-flex items-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 text-[11px] font-mono shadow-2xs">
+            <span className="bg-teal-100/90 px-2 py-0.5 font-bold text-teal-800">
+              {selectedTabs.length}
+            </span>
+            <span className="px-2 py-0.5 text-slate-500 font-medium">
+              {filteredTabs.length} tabs
+            </span>
           </div>
         </div>
 
-        {/* Tab Checklist with clean vertical scroll */}
-        <div className="max-h-[220px] space-y-1 overflow-y-auto rounded-xl border border-[var(--heta-border)] bg-white/70 p-2">
-          {filteredTabs.map((tab) => (
-            <div
-              className="flex items-start gap-2 rounded-md px-1.5 py-1 transition hover:bg-white"
-              key={tab.id}>
+        {/* Action icons & filter search */}
+        <div className="flex items-center gap-1.5 ml-auto">
+          {/* Select all visible button */}
+          <Button
+            className="h-8 w-8 p-0 text-teal-700 bg-teal-50 hover:bg-teal-100 hover:text-teal-800 disabled:opacity-40"
+            disabled={allVisibleSelected || filteredTabs.length === 0}
+            onClick={handleSelectAllVisible}
+            size="sm"
+            title="Select all visible"
+            type="button"
+            variant="secondary">
+            <CheckCheck className="h-4 w-4 text-teal-600" />
+          </Button>
+
+          {/* Clear visible selection button */}
+          <Button
+            className="h-8 w-8 p-0 text-rose-600 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-40"
+            disabled={!anyVisibleSelected}
+            onClick={handleClearVisible}
+            size="sm"
+            title="Clear selection"
+            type="button"
+            variant="ghost">
+            <X className="h-4 w-4" />
+          </Button>
+
+          {/* Refresh tab list */}
+          <Button
+            className="h-8 w-8 p-0 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            onClick={() => {
+              void loadTabs()
+            }}
+            size="sm"
+            title="Refresh tabs"
+            type="button"
+            variant="ghost">
+            <RefreshCw className="h-3.5 w-3.5" />
+          </Button>
+
+          {/* Filter Input */}
+          <Input
+            className="w-36 h-8 text-xs px-2 py-1"
+            onChange={(event) => setFilterText(event.target.value)}
+            placeholder="Filter URLs..."
+            value={filterText}
+          />
+        </div>
+      </div>
+
+      {/* Main Expandable Tab Checklist (Takes full available height) */}
+      <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[var(--heta-border)] bg-white/80 p-1.5">
+        {filteredTabs.map((tab) => (
+          <div
+            className="flex items-center gap-2.5 rounded-lg px-1 py-0.5 transition hover:bg-slate-50 border border-transparent hover:border-slate-100"
+            key={tab.id}>
+            <div className="flex shrink-0 items-center justify-center">
               <Checkbox
                 checked={selectedIds.has(tab.id)}
                 label=""
                 onChange={(event) => toggleOne(tab.id, event.target.checked)}
               />
-              <div className="min-w-0 flex-1 text-xs">
-                <p className="truncate font-semibold text-slate-700">{tab.title || "Untitled"}</p>
-                <p className="truncate font-mono text-[11px] text-slate-500">{tab.url}</p>
-              </div>
             </div>
-          ))}
-          {filteredTabs.length === 0 ? (
-            <p className="text-center py-6 text-xs text-slate-400">No tab matched current filter.</p>
-          ) : null}
-        </div>
+            <div className="min-w-0 flex-1 text-xs">
+              <p className="truncate font-semibold text-slate-700 leading-tight">
+                {tab.title || "Untitled"}
+              </p>
+              <p className="truncate font-mono text-[11px] text-slate-400 leading-tight">
+                {tab.url}
+              </p>
+            </div>
+          </div>
+        ))}
+        {filteredTabs.length === 0 ? (
+          <div className="flex h-full items-center justify-center py-8 text-xs text-slate-400">
+            No tab matched current filter.
+          </div>
+        ) : null}
+      </div>
 
-        {/* Current Template Bar */}
-        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+      {/* Bottom Controls */}
+      <div className="space-y-2 pt-1 border-t border-slate-100/80">
+        {/* Template Bar */}
+        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="shrink-0 text-[11px] text-slate-500">Format:</span>
+            <span className="shrink-0 text-[11px] text-slate-500 font-medium">
+              Format:
+            </span>
             <code className="truncate rounded bg-white px-2 py-0.5 border border-slate-200 font-mono text-[11px] font-medium text-slate-800">
               {exportFormat}
             </code>
           </div>
           <Button
-            className="gap-1 shrink-0 bg-white text-teal-700 border border-teal-200 hover:bg-teal-50 shadow-xs"
+            className="gap-1 shrink-0 bg-white text-teal-700 border border-teal-200 hover:bg-teal-50 shadow-2xs text-[11px] h-7 px-2.5"
             onClick={formatDialog.onOpen}
             size="sm"
             variant="secondary">
@@ -179,9 +243,9 @@ export const ExtractorFeature = ({
           </Button>
         </div>
 
-        {/* Action buttons: Show, Copy, Download */}
-        <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
-          <div className="flex items-center gap-1.5">
+        {/* Action buttons: Edit, Show, Copy, Download */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 flex-1">
             <Button
               className="gap-1 bg-teal-50 text-teal-700 hover:bg-teal-100 hover:text-teal-800"
               disabled={formattedOutput.length === 0}
@@ -192,7 +256,7 @@ export const ExtractorFeature = ({
               <span>Show</span>
             </Button>
             <Button
-              className="gap-1"
+              className="gap-1 bg-teal-600 hover:bg-teal-700 text-white shadow-xs font-semibold"
               disabled={formattedOutput.length === 0}
               onClick={() => {
                 void handleCopy()
@@ -202,25 +266,20 @@ export const ExtractorFeature = ({
               <span>Copy</span>
             </Button>
             <Button
-              className="gap-1"
+              className="gap-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs font-semibold"
               disabled={formattedOutput.length === 0}
               onClick={handleDownload}
-              size="sm"
-              variant="secondary">
+              size="sm">
               <Download className="h-3.5 w-3.5" />
               <span>Download</span>
             </Button>
           </div>
 
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-slate-400 shrink-0 font-mono">
             {formattedOutput.length} row(s)
           </span>
         </div>
       </div>
-
-      {!templateValidation.valid ? (
-        <Alert tone="error">{templateValidation.error}</Alert>
-      ) : null}
 
       {/* Export Format Dialog */}
       <ExportFormatDialog
@@ -240,6 +299,6 @@ export const ExtractorFeature = ({
         open={previewDialog.open}
         rows={formattedOutput}
       />
-    </Section>
+    </Card>
   )
 }
