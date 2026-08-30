@@ -163,11 +163,13 @@ export const applyRedirectRules = async (
       removeRuleIds: removableIds
     })
 
-    if (redirectRules.length === 0) {
+    const activeRules = redirectRules.filter((rule) => rule.enabled !== false)
+
+    if (activeRules.length === 0) {
       return { success: true, message: "All redirect rules cleared." }
     }
 
-    const addRules: chrome.declarativeNetRequest.Rule[] = redirectRules.map(
+    const addRules: chrome.declarativeNetRequest.Rule[] = activeRules.map(
       (rule, index) => ({
         id: REDIRECT_RULE_ID_OFFSET + index + 1,
         priority: 1,
@@ -190,7 +192,7 @@ export const applyRedirectRules = async (
 
     return {
       success: true,
-      message: `Applied ${addRules.length} redirect rule(s).`
+      message: `Applied ${activeRules.length} active redirect rule(s).`
     }
   } catch (error) {
     console.error("Failed to apply redirect rules", error)

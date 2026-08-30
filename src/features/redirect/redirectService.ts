@@ -10,7 +10,7 @@ export const validateRedirectRule = (
   editingId: string | null = null
 ): { valid: boolean; fromUrl?: string; toUrl?: string; error?: string } => {
   const source = fromUrl.trim()
-  const target = toUrl.trim()
+  let target = toUrl.trim()
 
   if (!source) {
     return { valid: false, error: "Source URL cannot be empty." }
@@ -18,6 +18,26 @@ export const validateRedirectRule = (
 
   if (!target) {
     return { valid: false, error: "Target URL cannot be empty." }
+  }
+
+  if (!target.startsWith("http://") && !target.startsWith("https://")) {
+    const segments = target.split("/")[0].split(".").filter(Boolean)
+    if (segments.length === 2) {
+      target = `https://www.${target}`
+    } else {
+      target = `https://${target}`
+    }
+  } else {
+    try {
+      const parsed = new URL(target)
+      const hostParts = parsed.hostname.split(".").filter(Boolean)
+      if (hostParts.length === 2) {
+        parsed.hostname = `www.${parsed.hostname}`
+        target = parsed.toString()
+      }
+    } catch {
+      // Will be caught by try/catch below
+    }
   }
 
   const sourceParts = source.split(".")
@@ -30,10 +50,6 @@ export const validateRedirectRule = (
 
   if (!SOURCE_PATTERN_REGEX.test(source)) {
     return { valid: false, error: "Source URL pattern format is invalid." }
-  }
-
-  if (!target.startsWith("http://") && !target.startsWith("https://")) {
-    return { valid: false, error: "Target URL must start with http:// or https://." }
   }
 
   try {

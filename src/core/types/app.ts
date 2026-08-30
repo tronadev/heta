@@ -19,6 +19,7 @@ export interface RedirectRule {
   id: string
   fromUrl: string
   toUrl: string
+  enabled?: boolean
   modifiedAt: string
 }
 
