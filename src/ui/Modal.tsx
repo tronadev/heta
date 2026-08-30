@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 
 import { cn } from "./cn"
+import { useKeyboardShortcuts } from "./useKeyboardShortcuts"
 
 export interface ModalProps {
   open: boolean
@@ -17,18 +18,23 @@ export const Modal = ({ open, onClose, children, className }: ModalProps) => {
     setMounted(true)
   }, [])
 
-  useEffect(() => {
-    if (!open) return
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose()
+  // Use "`" (backtick) key to dismiss modal safely without triggering browser popup closure
+  useKeyboardShortcuts(
+    [
+      {
+        key: "`",
+        ignoreInput: true,
+        preventDefault: true,
+        stopPropagation: true,
+        handler: () => {
+          onClose()
+        }
       }
+    ],
+    {
+      enabled: open
     }
-
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [open, onClose])
+  )
 
   if (!open || !mounted) return null
 

@@ -7,9 +7,9 @@ import {
   Wand2,
   X
 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
-import { Alert, Badge, Button, Input, Modal } from "../../../ui"
+import { Alert, Badge, Button, Input, Modal, useKeyboardShortcuts } from "../../../ui"
 import { generateBatchUrls } from "../batchUrlService"
 
 interface PatternImportDialogProps {
@@ -50,7 +50,7 @@ export const PatternImportDialog = ({
     }
   }, [open, initialPattern, initialStartId, initialEndId])
 
-  const handleContinue = () => {
+  const handleContinue = useCallback(() => {
     setError("")
     try {
       const urls = generateBatchUrls(pattern, startId, endId)
@@ -63,7 +63,34 @@ export const PatternImportDialog = ({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to generate URLs.")
     }
-  }
+  }, [pattern, startId, endId])
+
+  const handleImportAction = useCallback(() => {
+    onImport(generatedUrls, { pattern, startId, endId })
+    onClose()
+  }, [generatedUrls, onImport, pattern, startId, endId, onClose])
+
+  // Support Ctrl+Enter (or Cmd+Enter) to Continue (Step 1) or Import (Step 2)
+  useKeyboardShortcuts(
+    [
+      {
+        key: "Enter",
+        ctrlOrMeta: true,
+        handler: () => {
+          if (step === 1) {
+            if (pattern.trim() && startId.trim() && endId.trim()) {
+              handleContinue()
+            }
+          } else if (step === 2) {
+            if (generatedUrls.length > 0) {
+              handleImportAction()
+            }
+          }
+        }
+      }
+    ],
+    { enabled: open }
+  )
 
   const handleShiftRange = () => {
     const s = Number.parseInt(startId, 10)
@@ -73,11 +100,6 @@ export const PatternImportDialog = ({
       setStartId(String(s + delta + 1))
       setEndId(String(e + delta + 1))
     }
-  }
-
-  const handleImportAction = () => {
-    onImport(generatedUrls, { pattern, startId, endId })
-    onClose()
   }
 
   const previewItems =
@@ -96,7 +118,7 @@ export const PatternImportDialog = ({
         <button
           className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-teal-100 hover:text-slate-700"
           onClick={onClose}
-          title="Close"
+          title="Close (`)"
           type="button">
           <X className="h-4 w-4" />
         </button>
@@ -249,7 +271,8 @@ export const PatternImportDialog = ({
               className="gap-1.5"
               disabled={!pattern.trim() || !startId.trim() || !endId.trim()}
               onClick={handleContinue}
-              size="sm">
+              size="sm"
+              title="Continue (Ctrl+Enter)">
               <span>Continue</span>
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -264,7 +287,10 @@ export const PatternImportDialog = ({
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back</span>
             </Button>
-            <Button onClick={handleImportAction} size="sm">
+            <Button
+              onClick={handleImportAction}
+              size="sm"
+              title="Import (Ctrl+Enter)">
               Import {generatedUrls.length} URLs
             </Button>
           </>

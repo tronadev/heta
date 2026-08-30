@@ -1,5 +1,5 @@
 import { ExternalLink, Play, RotateCcw, Trash2, Wand2 } from "lucide-react"
-import { useMemo } from "react"
+import { useEffect, useState } from "react"
 
 import type { BatchUrlState } from "../../core"
 import { openSingleBatch, openUrls } from "../../core"
@@ -22,25 +22,48 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
   const toast = useToast()
   const patternDialog = useDialog()
 
-  const urlsText = useMemo(() => value.generatedUrls.join("\n"), [value.generatedUrls])
+  // Keep local raw text state so user can freely type, press Enter for newlines without getting stripped immediately
+  const [rawText, setRawText] = useState(() => value.generatedUrls.join("\n"))
+
+  // Sync from props if external value changes (e.g. from Pattern Import or Profile load)
+  useEffect(() => {
+    const canonical = value.generatedUrls.join("\n")
+    const currentParsed = toUrls(rawText).join("\n")
+    if (canonical !== currentParsed) {
+      setRawText(canonical)
+    }
+  }, [value.generatedUrls])
 
   const update = (patch: Partial<BatchUrlState>) => {
     void onChange({ ...value, ...patch })
   }
 
+  const handleTextChange = (text: string) => {
+    setRawText(text)
+    update({
+      generatedUrls: toUrls(text),
+      currentOpenIndex: 0
+    })
+  }
+
   const handleOpenAll = async () => {
-    if (value.generatedUrls.length === 0) {
+    const urls = toUrls(rawText)
+    if (urls.length === 0) {
       toast.error("No URLs available to open.")
       return
     }
 
-    await openUrls(value.generatedUrls)
-    update({ currentOpenIndex: value.generatedUrls.length })
-    toast.success(`Opened all ${value.generatedUrls.length} URL(s).`)
+    await openUrls(urls)
+    update({
+      generatedUrls: urls,
+      currentOpenIndex: urls.length
+    })
+    toast.success(`Opened all ${urls.length} URL(s).`)
   }
 
   const handleOpenNextBatch = async () => {
-    if (value.generatedUrls.length === 0) {
+    const urls = toUrls(rawText)
+    if (urls.length === 0) {
       toast.error("No URLs available to open.")
       return
     }
@@ -48,22 +71,25 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
     const batchSize = Math.max(1, Number(value.batchSize) || 1)
 
     // If complete, reset to start
-    if (value.currentOpenIndex >= value.generatedUrls.length) {
+    if (value.currentOpenIndex >= urls.length) {
       update({ currentOpenIndex: 0 })
       toast.info("All URLs already opened. Resetting progress.")
       return
     }
 
     const result = await openSingleBatch(
-      value.generatedUrls,
+      urls,
       value.currentOpenIndex,
       batchSize
     )
 
-    update({ currentOpenIndex: result.newIndex })
+    update({
+      generatedUrls: urls,
+      currentOpenIndex: result.newIndex
+    })
 
     const info = calculateBatchInfo(
-      value.generatedUrls.length,
+      urls.length,
       result.newIndex,
       batchSize
     )
@@ -78,6 +104,7 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
   }
 
   const handleClearUrls = () => {
+    setRawText("")
     update({
       generatedUrls: [],
       currentOpenIndex: 0
@@ -90,14 +117,15 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
     toast.info("Reset batch progress to 0.")
   }
 
+  const urls = toUrls(rawText)
   const batchSize = Math.max(1, Number(value.batchSize) || 1)
   const batchInfo = calculateBatchInfo(
-    value.generatedUrls.length,
+    urls.length,
     value.currentOpenIndex,
     batchSize
   )
 
-  const rangeEnd = Math.min(value.currentOpenIndex, value.generatedUrls.length)
+  const rangeEnd = Math.min(value.currentOpenIndex, urls.length)
 
   return (
     <Card className="flex h-full flex-col p-3 space-y-2.5">
@@ -106,12 +134,12 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
         <h2 className="text-sm font-bold text-slate-800">
           Batch Links{" "}
           <span className="font-normal text-slate-500">
-            ({value.generatedUrls.length} links)
+            ({urls.length} links)
           </span>
         </h2>
 
         <div className="flex items-center gap-1.5">
-          {/* Pattern Wizard button with icon only */}
+          {/* Pattern Wizard button */}
           <Button
             className="h-8 w-8 p-0 text-teal-700 bg-teal-50 hover:bg-teal-100 hover:text-teal-800"
             onClick={patternDialog.onOpen}
@@ -125,7 +153,7 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
           {/* Clear links button */}
           <Button
             className="h-8 w-8 p-0 text-rose-600 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-40"
-            disabled={value.generatedUrls.length === 0}
+            disabled={urls.length === 0}
             onClick={handleClearUrls}
             size="sm"
             title="Clear links"
@@ -136,18 +164,13 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
         </div>
       </div>
 
-      {/* Main Expandable Textarea (Takes full available height) */}
+      {/* Main Expandable Textarea (Takes full available height and supports newlines freely) */}
       <div className="flex-1 min-h-0 flex flex-col">
         <Textarea
           className="flex-1 w-full resize-none font-mono text-xs leading-relaxed p-2.5 bg-white/90 focus:bg-white"
-          onChange={(event) => {
-            update({
-              generatedUrls: toUrls(event.target.value),
-              currentOpenIndex: 0
-            })
-          }}
+          onChange={(event) => handleTextChange(event.target.value)}
           placeholder="Paste URLs here (one per line) or import from pattern..."
-          value={urlsText}
+          value={rawText}
         />
       </div>
 
@@ -174,7 +197,7 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
           {/* Open All Button */}
           <Button
             className="flex-1 gap-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs font-semibold"
-            disabled={value.generatedUrls.length === 0}
+            disabled={urls.length === 0}
             onClick={() => {
               void handleOpenAll()
             }}
@@ -186,7 +209,7 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
           {/* Open Each Batch Button */}
           <Button
             className="flex-1 gap-1 bg-teal-600 hover:bg-teal-700 text-white shadow-xs font-semibold"
-            disabled={value.generatedUrls.length === 0}
+            disabled={urls.length === 0}
             onClick={() => {
               void handleOpenNextBatch()
             }}
@@ -209,7 +232,7 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
         </div>
 
         {/* Visual Progress Bar and Stats */}
-        {value.generatedUrls.length > 0 && (
+        {urls.length > 0 && (
           <div className="space-y-1 pt-0.5">
             <div className="flex items-center justify-between text-[11px] text-slate-500">
               <span>
@@ -219,10 +242,10 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
                     <strong className="text-slate-700">
                       batch {Math.min(batchInfo.currentBatch - 1, batchInfo.totalBatches)}
                     </strong>{" "}
-                    of {batchInfo.totalBatches} ({rangeEnd}/{value.generatedUrls.length})
+                    of {batchInfo.totalBatches} ({rangeEnd}/{urls.length})
                   </>
                 ) : (
-                  <>Ready ({value.generatedUrls.length} total URLs)</>
+                  <>Ready ({urls.length} total URLs)</>
                 )}
               </span>
               <span className="font-mono font-medium text-slate-600">
@@ -247,15 +270,16 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
         initialPattern={value.urlPattern}
         initialStartId={value.startId}
         onClose={patternDialog.onClose}
-        onImport={(urls, meta) => {
+        onImport={(importedUrls, meta) => {
+          setRawText(importedUrls.join("\n"))
           update({
-            generatedUrls: urls,
+            generatedUrls: importedUrls,
             urlPattern: meta.pattern,
             startId: meta.startId,
             endId: meta.endId,
             currentOpenIndex: 0
           })
-          toast.success(`Imported ${urls.length} URLs from pattern.`)
+          toast.success(`Imported ${importedUrls.length} URLs from pattern.`)
         }}
         open={patternDialog.open}
       />
