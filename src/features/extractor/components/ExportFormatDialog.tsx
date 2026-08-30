@@ -1,9 +1,4 @@
-import {
-  FileCode2,
-  HelpCircle,
-  Sparkles,
-  X
-} from "lucide-react"
+import { FileCode2, HelpCircle, Sparkles, X } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
 import type { TabSummary } from "../../../core"
@@ -61,7 +56,8 @@ export const ExportFormatDialog = ({
     }
   }, [open, exportFormat])
 
-  const previewTabs = sampleTabs.length > 0 ? sampleTabs.slice(0, 2) : DEFAULT_SAMPLE_TABS
+  const previewTabs =
+    sampleTabs.length > 0 ? sampleTabs.slice(0, 2) : DEFAULT_SAMPLE_TABS
 
   const previewOutput = useMemo(() => {
     const validation = validateTemplate(localFormat)
@@ -82,7 +78,9 @@ export const ExportFormatDialog = ({
   }
 
   const handleInsertParam = (param: string) => {
-    setLocalFormat((prev) => `${prev}${prev.endsWith(" ") || prev === "" ? "" : " "}${param}`)
+    setLocalFormat(
+      (prev) => `${prev}${prev.endsWith(" ") || prev === "" ? "" : " "}${param}`
+    )
   }
 
   return (
@@ -139,7 +137,7 @@ export const ExportFormatDialog = ({
                 key={param}
                 onClick={() => handleInsertParam(param)}
                 type="button">
-                +{param}
+                {param}
               </button>
             ))}
           </div>
@@ -176,7 +174,9 @@ export const ExportFormatDialog = ({
           </div>
           <div className="grid grid-cols-1 gap-1 text-[11px]">
             {Object.entries(PARAM_DESCRIPTIONS).map(([param, desc]) => (
-              <div className="flex items-center justify-between gap-2" key={param}>
+              <div
+                className="flex items-center justify-between gap-2"
+                key={param}>
                 <code className="rounded bg-white px-1.5 py-0.2 border border-slate-200 font-mono text-[10.5px] font-bold text-teal-700">
                   {param}
                 </code>

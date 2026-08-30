@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   ArrowRight,
+  CaseUpper,
   ChevronRight,
   Sparkles,
   Wand2,
@@ -139,7 +140,33 @@ export const PatternImportDialog = ({
                   value={pattern}
                 />
                 <Button
-                  className="shrink-0 font-mono font-bold"
+                  className="shrink-0 font-mono text-[11px] font-semibold text-slate-700 px-2"
+                  onClick={() => {
+                    if (
+                      !pattern.startsWith("https://www.") &&
+                      !pattern.startsWith("http://www.")
+                    ) {
+                      if (pattern.startsWith("https://")) {
+                        setPattern((prev) =>
+                          prev.replace(/^https:\/\//, "https://www.")
+                        )
+                      } else if (pattern.startsWith("http://")) {
+                        setPattern((prev) =>
+                          prev.replace(/^http:\/\//, "http://www.")
+                        )
+                      } else {
+                        setPattern((prev) => `https://www.${prev}`)
+                      }
+                    }
+                  }}
+                  size="sm"
+                  title="Prepend https://www."
+                  type="button"
+                  variant="secondary">
+                  <CaseUpper className="h-5 w-5" color="white" />
+                </Button>
+                <Button
+                  className="shrink-0 font-mono font-bold px-2.5"
                   onClick={() => {
                     if (!pattern.includes("{id}")) {
                       setPattern((prev) => `${prev}{id}`)

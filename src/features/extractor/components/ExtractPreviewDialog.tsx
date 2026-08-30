@@ -1,0 +1,123 @@
+import { Check, Copy, Download, Eye, X } from "lucide-react"
+import { useState } from "react"
+
+import { downloadTextFile } from "../../../core"
+import { Badge, Button, Modal } from "../../../ui"
+
+interface ExtractPreviewDialogProps {
+  open: boolean
+  onClose: () => void
+  rows: string[]
+}
+
+export const ExtractPreviewDialog = ({
+  open,
+  onClose,
+  rows
+}: ExtractPreviewDialogProps) => {
+  const [copied, setCopied] = useState(false)
+
+  if (!open) return null
+
+  const handleCopy = async () => {
+    if (rows.length === 0) return
+    await navigator.clipboard.writeText(rows.join("\n"))
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1800)
+  }
+
+  const handleDownload = () => {
+    if (rows.length === 0) return
+    downloadTextFile(rows.join("\n"), "heta-export.txt")
+  }
+
+  return (
+    <Modal className="max-h-[500px] max-w-[460px]" onClose={onClose} open={open}>
+      {/* Soft Pastel Header */}
+      <div className="relative border-b border-teal-100/80 bg-teal-50/85 px-4 py-3 text-slate-800">
+        <button
+          className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-teal-100 hover:text-slate-700"
+          onClick={onClose}
+          title="Close"
+          type="button">
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
+            <Eye className="h-4 w-4" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-bold tracking-tight text-slate-800">
+                Extracted Output Preview
+              </h2>
+              <Badge className="bg-teal-100 text-teal-800 font-mono text-[9.5px]">
+                {rows.length} rows
+              </Badge>
+            </div>
+            <p className="text-[11px] text-slate-500">
+              Formatted tab records based on current template
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Modal Body */}
+      <div className="flex-1 overflow-hidden p-4 text-xs">
+        <div className="h-[260px] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2.5 font-mono text-[11px] leading-relaxed text-slate-800 selection:bg-teal-100">
+          {rows.length > 0 ? (
+            rows.map((row, idx) => (
+              <div className="whitespace-pre-wrap break-all py-0.5" key={idx}>
+                {row}
+              </div>
+            ))
+          ) : (
+            <p className="py-6 text-center text-slate-400">
+              No rows selected or extracted.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/75 p-3">
+        <Button onClick={onClose} size="sm" variant="ghost">
+          Close
+        </Button>
+
+        <div className="flex items-center gap-1.5">
+          <Button
+            className="gap-1"
+            disabled={rows.length === 0}
+            onClick={handleDownload}
+            size="sm"
+            variant="secondary">
+            <Download className="h-3.5 w-3.5" />
+            <span>Download</span>
+          </Button>
+
+          <Button
+            className="gap-1 min-w-[90px]"
+            disabled={rows.length === 0}
+            onClick={() => {
+              void handleCopy()
+            }}
+            size="sm">
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-white" />
+                <span>Copied!</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" />
+                <span>Copy All</span>
+              </>
+            )}
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  )
+}

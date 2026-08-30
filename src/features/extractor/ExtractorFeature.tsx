@@ -1,9 +1,10 @@
-import { Copy, Download, FileCode2, RefreshCw } from "lucide-react"
+import { Copy, Download, Eye, FileCode2, RefreshCw } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
 import { downloadTextFile, queryCurrentWindowHttpTabs, type TabSummary } from "../../core"
-import { Alert, Badge, Button, Checkbox, Input, Section, Textarea, useDialog } from "../../ui"
+import { Alert, Badge, Button, Checkbox, Input, Section, useDialog } from "../../ui"
 import { ExportFormatDialog } from "./components/ExportFormatDialog"
+import { ExtractPreviewDialog } from "./components/ExtractPreviewDialog"
 import { processFormat, validateTemplate } from "./exportFormatService"
 
 interface ExtractorFeatureProps {
@@ -21,6 +22,7 @@ export const ExtractorFeature = ({
   const [error, setError] = useState("")
   const [message, setMessage] = useState("")
   const formatDialog = useDialog()
+  const previewDialog = useDialog()
 
   const loadTabs = async () => {
     const foundTabs = await queryCurrentWindowHttpTabs()
@@ -78,7 +80,7 @@ export const ExtractorFeature = ({
 
     await navigator.clipboard.writeText(formattedOutput.join("\n"))
     setError("")
-    setMessage(`Copied ${formattedOutput.length} row(s).`)
+    setMessage(`Copied ${formattedOutput.length} row(s) to clipboard.`)
   }
 
   const handleDownload = () => {
@@ -110,7 +112,7 @@ export const ExtractorFeature = ({
       }
       description="Extract active window tabs with a custom formatting template."
       title="URL Extractor">
-      <div className="grid grid-cols-1 gap-2">
+      <div className="grid grid-cols-1 gap-2.5">
         <Input
           onChange={(event) => setFilterText(event.target.value)}
           placeholder="Filter tabs by URL or title..."
@@ -140,8 +142,8 @@ export const ExtractorFeature = ({
           </div>
         </div>
 
-        {/* Tab Checklist */}
-        <div className="max-h-[130px] space-y-1 overflow-y-auto rounded-xl border border-[var(--heta-border)] bg-white/70 p-2">
+        {/* Tab Checklist with clean vertical scroll */}
+        <div className="max-h-[220px] space-y-1 overflow-y-auto rounded-xl border border-[var(--heta-border)] bg-white/70 p-2">
           {filteredTabs.map((tab) => (
             <div
               className="flex items-start gap-2 rounded-md px-1.5 py-1 transition hover:bg-white"
@@ -158,15 +160,15 @@ export const ExtractorFeature = ({
             </div>
           ))}
           {filteredTabs.length === 0 ? (
-            <p className="text-center py-2 text-xs text-slate-400">No tab matched current filter.</p>
+            <p className="text-center py-6 text-xs text-slate-400">No tab matched current filter.</p>
           ) : null}
         </div>
 
         {/* Current Template Bar */}
-        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs">
+        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
           <div className="flex min-w-0 items-center gap-1.5">
             <span className="shrink-0 text-[11px] text-slate-500">Format:</span>
-            <code className="truncate rounded bg-white px-1.5 py-0.5 border border-slate-200 font-mono text-[11px] font-medium text-slate-800">
+            <code className="truncate rounded bg-white px-2 py-0.5 border border-slate-200 font-mono text-[11px] font-medium text-slate-800">
               {exportFormat}
             </code>
           </div>
@@ -180,17 +182,18 @@ export const ExtractorFeature = ({
           </Button>
         </div>
 
-        {/* Output Area (Read-only inline as requested) */}
-        <Textarea
-          className="min-h-[120px] font-mono text-xs bg-slate-50/70"
-          placeholder="Formatted tab output will appear here..."
-          readOnly
-          value={formattedOutput.join("\n")}
-        />
-
-        {/* Action buttons */}
-        <div className="flex items-center justify-between gap-2 pt-0.5">
+        {/* Action buttons: Show, Copy, Download */}
+        <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
           <div className="flex items-center gap-1.5">
+            <Button
+              className="gap-1 bg-teal-50 text-teal-700 hover:bg-teal-100 hover:text-teal-800"
+              disabled={formattedOutput.length === 0}
+              onClick={previewDialog.onOpen}
+              size="sm"
+              variant="secondary">
+              <Eye className="h-3.5 w-3.5 text-teal-600" />
+              <span>Show</span>
+            </Button>
             <Button
               className="gap-1"
               disabled={formattedOutput.length === 0}
@@ -213,7 +216,7 @@ export const ExtractorFeature = ({
           </div>
 
           <span className="text-[11px] text-slate-400">
-            {formattedOutput.length} row(s) output
+            {formattedOutput.length} row(s)
           </span>
         </div>
       </div>
@@ -235,6 +238,13 @@ export const ExtractorFeature = ({
         }}
         open={formatDialog.open}
         sampleTabs={selectedTabs}
+      />
+
+      {/* Extract Preview Dialog */}
+      <ExtractPreviewDialog
+        onClose={previewDialog.onClose}
+        open={previewDialog.open}
+        rows={formattedOutput}
       />
     </Section>
   )
