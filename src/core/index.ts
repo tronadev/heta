@@ -1,3 +1,4 @@
+export * from "./assets"
 export * from "./browser/dnr"
 export * from "./browser/tabsApi"
 export * from "./constants/app"

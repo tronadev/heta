@@ -7,6 +7,7 @@ import {
 } from "lucide-react"
 
 import {
+  APP_ASSETS,
   APP_DESCRIPTION,
   APP_NAME,
   ATTRIBUTIONS,
@@ -24,15 +25,15 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-xs"
       onClick={onClose}>
       <div
-        className="flex max-h-[520px] w-full max-w-[460px] flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-2xl"
+        className="flex max-h-[520px] w-full max-w-[460px] flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl"
         onClick={(event) => event.stopPropagation()}>
-        {/* Header with Gradient */}
-        <div className="relative bg-gradient-to-r from-teal-700 via-teal-600 to-sky-600 p-3.5 text-white">
+        {/* Soft Pastel Header */}
+        <div className="relative border-b border-teal-100/80 bg-teal-50/85 px-4 py-3 text-slate-800">
           <button
-            className="absolute right-3 top-3 rounded-lg p-1 text-white/80 transition hover:bg-white/20 hover:text-white"
+            className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-teal-100 hover:text-slate-700"
             onClick={onClose}
             title="Close"
             type="button">
@@ -40,20 +41,21 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
           </button>
 
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 p-1.5 shadow-inner backdrop-blur-md">
-              {/* Stylized Logo */}
-              <div className="flex h-full w-full items-center justify-center rounded-lg bg-white text-base font-black text-teal-700">
-                H
-              </div>
-            </div>
+            <img
+              alt="Heta"
+              className="h-10 w-10 rounded-xl shadow-xs"
+              src={APP_ASSETS.APP_ICON}
+            />
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-bold tracking-tight">{APP_NAME}</h2>
-                <Badge className="bg-white/20 text-white font-mono text-[10px]">
+                <h2 className="text-sm font-bold tracking-tight text-slate-800">
+                  {APP_NAME}
+                </h2>
+                <Badge className="bg-teal-100 font-mono text-[9.5px] text-teal-800">
                   v{PROJECT_LINKS.VERSION}
                 </Badge>
               </div>
-              <p className="mt-0.5 text-[11px] text-teal-100">
+              <p className="mt-0.5 text-[11px] text-slate-500">
                 Tab Helper & Workspace Organizer
               </p>
             </div>

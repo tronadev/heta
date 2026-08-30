@@ -14,6 +14,7 @@ import { useMemo, useState } from "react"
 import { useStorage } from "@plasmohq/storage/hook"
 
 import {
+  APP_ASSETS,
   APP_NAME,
   APP_TABS,
   createDefaultCurrentState,
@@ -97,9 +98,11 @@ export const PopupApp = () => {
         {/* Compact Appbar */}
         <header className="flex items-center justify-between rounded-xl border border-[var(--heta-border)] bg-white/85 px-3 py-2 shadow-soft backdrop-blur-sm">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-teal-600 to-sky-600 shadow-sm text-white font-black text-xs">
-              H
-            </div>
+            <img
+              alt="Heta"
+              className="h-6 w-6 rounded-md"
+              src={APP_ASSETS.APP_ICON}
+            />
             <div className="flex items-center gap-1.5">
               <h1 className="text-sm font-bold tracking-tight text-slate-800">
                 {APP_NAME}
