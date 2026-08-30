@@ -1,8 +1,8 @@
-import { FileCode2, HelpCircle, Sparkles, X } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { FileCode2, Plus, Sparkles, X } from "lucide-react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 
 import type { TabSummary } from "../../../core"
-import { Alert, Button, Input, Modal } from "../../../ui"
+import { Alert, Button, Input, Modal, useKeyboardShortcuts } from "../../../ui"
 import {
   FORMAT_PARAMETERS,
   processFormat,
@@ -67,7 +67,7 @@ export const ExportFormatDialog = ({
     return processFormat(localFormat, previewTabs)
   }, [localFormat, previewTabs])
 
-  const handleSave = () => {
+  const handleSave = useCallback(() => {
     const validation = validateTemplate(localFormat)
     if (!validation.valid) {
       setError(validation.error ?? "Invalid template.")
@@ -75,7 +75,21 @@ export const ExportFormatDialog = ({
     }
     onSave(localFormat)
     onClose()
-  }
+  }, [localFormat, onSave, onClose])
+
+  // Support Ctrl+Enter (or Cmd+Enter) to Save Template
+  useKeyboardShortcuts(
+    [
+      {
+        key: "Enter",
+        ctrlOrMeta: true,
+        handler: () => {
+          handleSave()
+        }
+      }
+    ],
+    { enabled: open }
+  )
 
   const handleInsertParam = (param: string) => {
     setLocalFormat(
@@ -90,7 +104,7 @@ export const ExportFormatDialog = ({
         <button
           className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-teal-100 hover:text-slate-700"
           onClick={onClose}
-          title="Close"
+          title="Close (`)"
           type="button">
           <X className="h-4 w-4" />
         </button>
@@ -125,19 +139,30 @@ export const ExportFormatDialog = ({
           />
         </div>
 
-        {/* Quick Insert Param Chips */}
-        <div className="space-y-1">
-          <span className="text-[10.5px] font-medium text-slate-500">
-            Insert Parameter:
-          </span>
-          <div className="flex flex-wrap gap-1">
-            {Object.values(FORMAT_PARAMETERS).map((param) => (
+        {/* Available & Insert Parameters List */}
+        <div className="space-y-1.5">
+          <label className="block text-[11px] font-semibold text-slate-700">
+            Insert Parameters
+          </label>
+          <div className="space-y-1">
+            {Object.entries(PARAM_DESCRIPTIONS).map(([param, desc]) => (
               <button
-                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10.5px] font-medium text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
+                className="group flex w-full items-center justify-between gap-2 rounded-lg border border-transparent bg-white/70 px-2 py-1 text-left transition hover:border-teal-300 hover:bg-teal-50/60"
                 key={param}
                 onClick={() => handleInsertParam(param)}
+                title={`Click to insert ${param}`}
                 type="button">
-                {param}
+                <div className="flex items-center gap-1.5">
+                  <code className="rounded bg-teal-50 px-1.5 py-0.5 border border-teal-200/80 font-mono text-[11px] font-bold text-teal-800 group-hover:border-teal-400">
+                    {param}
+                  </code>
+                  <span className="text-[11px] text-slate-500 group-hover:text-slate-700">
+                    {desc}
+                  </span>
+                </div>
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 transition group-hover:bg-teal-100 group-hover:text-teal-700">
+                  <Plus className="h-3 w-3" />
+                </span>
               </button>
             ))}
           </div>
@@ -152,7 +177,7 @@ export const ExportFormatDialog = ({
             </div>
           </div>
 
-          <div className="max-h-[90px] space-y-1 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2 font-mono text-[11px] leading-relaxed text-slate-700">
+          <div className="max-h-[85px] space-y-1 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2 font-mono text-[11px] leading-relaxed text-slate-700">
             {previewOutput.map((line, idx) => (
               <div className="truncate" key={idx}>
                 {line}
@@ -166,26 +191,6 @@ export const ExportFormatDialog = ({
           </div>
         </div>
 
-        {/* Parameters Documentation Table */}
-        <div className="space-y-1.5 rounded-xl border border-slate-100 bg-slate-50/70 p-2.5">
-          <div className="flex items-center gap-1 font-semibold text-slate-700">
-            <HelpCircle className="h-3.5 w-3.5 text-teal-600" />
-            <span>Available Parameters</span>
-          </div>
-          <div className="grid grid-cols-1 gap-1 text-[11px]">
-            {Object.entries(PARAM_DESCRIPTIONS).map(([param, desc]) => (
-              <div
-                className="flex items-center justify-between gap-2"
-                key={param}>
-                <code className="rounded bg-white px-1.5 py-0.2 border border-slate-200 font-mono text-[10.5px] font-bold text-teal-700">
-                  {param}
-                </code>
-                <span className="text-slate-500">{desc}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {error ? <Alert tone="error">{error}</Alert> : null}
       </div>
 
@@ -194,7 +199,10 @@ export const ExportFormatDialog = ({
         <Button onClick={onClose} size="sm" variant="ghost">
           Cancel
         </Button>
-        <Button onClick={handleSave} size="sm">
+        <Button
+          onClick={handleSave}
+          size="sm"
+          title="Save Template (Ctrl+Enter)">
           Save Template
         </Button>
       </div>
