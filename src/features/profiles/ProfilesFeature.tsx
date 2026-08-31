@@ -35,6 +35,7 @@ import {
   createProfile,
   deleteProfileRecord,
   exportProfiles,
+  exportSingleProfile,
   importProfilesFromJson,
   loadProfiles,
   saveProfileRecord
@@ -45,18 +46,35 @@ interface ProfilesFeatureProps {
   onLoadProfile: (profileData: ProfileData) => void | Promise<void>
 }
 
+// Helper to inspect how many & which scopes are defined in a profile
+const getProfileScopes = (data: ProfileData): string[] => {
+  const list: string[] = []
+  if (data.batchUrl && (data.batchUrl.urlPattern || data.batchUrl.generatedUrls?.length > 0)) {
+    list.push("Batch Links")
+  }
+  if (data.exportFormat) {
+    list.push("URL Extractor")
+  }
+  if (Array.isArray(data.blockedDomains) && data.blockedDomains.length > 0) {
+    list.push(`Block Site (${data.blockedDomains.length})`)
+  }
+  if (Array.isArray(data.redirectRules) && data.redirectRules.length > 0) {
+    list.push(`Redirect Rules (${data.redirectRules.length})`)
+  }
+  if (Array.isArray(data.instances) && data.instances.length > 0) {
+    list.push(`Instances (${data.instances.length})`)
+  }
+  return list.length > 0 ? list : ["Default Settings"]
+}
+
 export const ProfilesFeature = ({
   currentState,
   onLoadProfile
 }: ProfilesFeatureProps) => {
   const [profiles, setProfiles] = useState<ProfileRecord[]>([])
-  const [activeProfileId, setActiveProfileIdState] = useState<string | null>(
-    null
-  )
+  const [activeProfileId, setActiveProfileIdState] = useState<string | null>(null)
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
-  const [selectedProfile, setSelectedProfile] = useState<ProfileRecord | null>(
-    null
-  )
+  const [selectedProfile, setSelectedProfile] = useState<ProfileRecord | null>(null)
   const [busy, setBusy] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -90,6 +108,15 @@ export const ProfilesFeature = ({
     () => profiles.find((p) => p.id === activeProfileId) ?? null,
     [profiles, activeProfileId]
   )
+
+  // Sort profiles so the ACTIVE profile is always pinned to the top
+  const sortedProfiles = useMemo(() => {
+    return [...profiles].sort((a, b) => {
+      if (a.id === activeProfileId) return -1
+      if (b.id === activeProfileId) return 1
+      return new Date(b.modifiedAt).getTime() - new Date(a.modifiedAt).getTime()
+    })
+  }, [profiles, activeProfileId])
 
   const handleOpenCreate = () => {
     setSelectedProfile(null)
@@ -224,6 +251,12 @@ export const ProfilesFeature = ({
     }
   }
 
+  const handleExportSingle = (profile: ProfileRecord) => {
+    setMenuOpenId(null)
+    exportSingleProfile(profile)
+    toast.success(`Exported profile "${profile.name}".`)
+  }
+
   const handleDelete = async (profile: ProfileRecord) => {
     setMenuOpenId(null)
     setBusy(true)
@@ -289,7 +322,7 @@ export const ProfilesFeature = ({
             </Button>
           ) : null}
 
-          {/* Export JSON Button */}
+          {/* Export All Profiles JSON Button */}
           <Button
             className="h-8 w-8 p-0 text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100"
             onClick={() => {
@@ -298,7 +331,7 @@ export const ProfilesFeature = ({
               })
             }}
             size="sm"
-            title="Export profiles to JSON"
+            title="Export all profiles to JSON"
             type="button"
             variant="secondary">
             <Download className="h-4 w-4 text-slate-600" />
@@ -353,32 +386,35 @@ export const ProfilesFeature = ({
         </div>
       </div>
 
-      {/* Main Expandable Profiles List (Takes full available height) */}
+      {/* Main Expandable Profiles List (Active Profile at TOP) */}
       <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[var(--heta-border)] bg-white/80 p-1.5 space-y-1.5">
-        {profiles.map((profile) => {
+        {sortedProfiles.map((profile) => {
           const isActive = activeProfileId === profile.id
           const isMenuOpen = menuOpenId === profile.id
+          const scopes = getProfileScopes(profile.data)
 
           return (
             <div
               className={`relative rounded-lg border px-2.5 py-2 transition shadow-2xs ${
                 isActive
-                  ? "border-teal-400 bg-teal-50/70 hover:border-teal-500"
+                  ? "border-teal-500 bg-teal-50/80 shadow-xs ring-1 ring-teal-500/20"
                   : "border-slate-200/80 bg-white hover:border-teal-200 hover:shadow-xs"
               }`}
               key={profile.id}>
               <div className="flex items-center justify-between gap-2">
-                {/* Left info: Name + Active Badge + Description / Timestamp */}
+                {/* Left info: Name + Scopes Badge (with hover tooltip) + Description + Timestamp */}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span className="truncate font-bold text-slate-800 text-xs leading-tight">
                       {profile.name}
                     </span>
-                    {isActive ? (
-                      <Badge className="bg-teal-600 text-white text-[9.5px] px-1.5 py-0 h-4 font-bold">
-                        Active
-                      </Badge>
-                    ) : null}
+
+                    {/* Scopes Count Badge with native Hover Tooltip listing all included scopes */}
+                    <Badge
+                      className="cursor-help bg-slate-100/90 font-mono text-[9.5px] text-slate-600 hover:bg-teal-100 hover:text-teal-800 transition px-1.5 py-0 h-4"
+                      title={`Included Scopes:\n• ${scopes.join("\n• ")}`}>
+                      {scopes.length} {scopes.length === 1 ? "scope" : "scopes"}
+                    </Badge>
                   </div>
 
                   {profile.description ? (
@@ -392,13 +428,13 @@ export const ProfilesFeature = ({
                   </p>
                 </div>
 
-                {/* Right Action Toolbar: Load / Activate + More Menu */}
+                {/* Right Action Toolbar: Load / Active Indicator + More Menu */}
                 <div className="flex items-center gap-1.5 shrink-0">
                   {/* Load / Activate Button */}
                   <button
                     className={`flex h-7.5 w-7.5 items-center justify-center rounded-lg border transition cursor-pointer disabled:opacity-50 ${
                       isActive
-                        ? "bg-teal-600 text-white border-teal-600"
+                        ? "bg-teal-600 text-white border-teal-600 shadow-2xs"
                         : "bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100 hover:text-teal-800"
                     }`}
                     disabled={busy}
@@ -407,12 +443,12 @@ export const ProfilesFeature = ({
                     }}
                     title={
                       isActive
-                        ? "Profile is active"
+                        ? "Active profile (click to re-apply)"
                         : "Load / Activate this profile"
                     }
                     type="button">
                     {isActive ? (
-                      <Check className="h-4 w-4" />
+                      <Check className="h-4 w-4 stroke-[2.5]" />
                     ) : (
                       <FolderOpen className="h-4 w-4" />
                     )}
@@ -434,17 +470,24 @@ export const ProfilesFeature = ({
                     {/* Compact Dropdown Menu */}
                     {isMenuOpen ? (
                       <div
-                        className="absolute right-0 top-full mt-1 z-30 w-28 rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+                        className="absolute right-0 top-full mt-1 z-30 w-32 rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
                         onClick={(e) => e.stopPropagation()}>
                         <button
-                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50"
+                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"
                           onClick={() => handleOpenEdit(profile)}
                           type="button">
                           <Edit2 className="h-3 w-3 text-slate-500" />
                           <span>Edit</span>
                         </button>
                         <button
-                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-rose-600 transition hover:bg-rose-50"
+                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+                          onClick={() => handleExportSingle(profile)}
+                          type="button">
+                          <Download className="h-3 w-3 text-slate-500" />
+                          <span>Export</span>
+                        </button>
+                        <button
+                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-rose-600 transition hover:bg-rose-50 cursor-pointer"
                           onClick={() => void handleDelete(profile)}
                           type="button">
                           <Trash2 className="h-3 w-3 text-rose-500" />
@@ -459,7 +502,7 @@ export const ProfilesFeature = ({
           )
         })}
 
-        {profiles.length === 0 ? (
+        {sortedProfiles.length === 0 ? (
           <EmptyState
             className="py-12"
             description={

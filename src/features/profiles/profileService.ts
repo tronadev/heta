@@ -80,8 +80,19 @@ export const createProfile = (
 export const exportProfiles = async (): Promise<number> => {
   const all = await loadProfiles()
   const payload = JSON.stringify(all, null, 2)
-  downloadTextFile(payload, "heta-profiles.json")
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-")
+  downloadTextFile(payload, `heta-profiles-${timestamp}.json`)
   return all.length
+}
+
+export const exportSingleProfile = (profile: ProfileRecord): void => {
+  const payload = JSON.stringify(profile, null, 2)
+  const sanitizedName = profile.name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9-_]+/gi, "-")
+    .replace(/^-+|-+$/g, "") || "profile"
+  downloadTextFile(payload, `heta-profile-${sanitizedName}.json`)
 }
 
 const ensureUniqueName = (desiredName: string, existingNames: Set<string>): string => {
