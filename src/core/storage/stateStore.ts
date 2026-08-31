@@ -81,3 +81,11 @@ export const saveUrlEditorPinned = async (
   value: boolean
 ): Promise<boolean> => saveToStorage(STORAGE_KEYS.URL_EDITOR_PINNED, value)
 
+export const getLinkedContextMenuInstanceId = async (): Promise<string | null> =>
+  getFromStorage<string>(STORAGE_KEYS.LINKED_CONTEXT_MENU_INSTANCE)
+
+export const saveLinkedContextMenuInstanceId = async (
+  id: string | null
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.LINKED_CONTEXT_MENU_INSTANCE, id)
+
+

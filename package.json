@@ -55,7 +55,8 @@
     "permissions": [
       "storage",
       "tabs",
-      "declarativeNetRequest"
+      "declarativeNetRequest",
+      "contextMenus"
     ],
     "browser_specific_settings": {
       "gecko": {

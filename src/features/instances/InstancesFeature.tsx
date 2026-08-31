@@ -7,6 +7,8 @@ import {
   FolderOpen,
   HelpCircle,
   LayoutGrid,
+  Link2,
+  Link2Off,
   MoreVertical,
   Plus,
   Save,
@@ -17,7 +19,10 @@ import { useEffect, useMemo, useState } from "react"
 import {
   formatDateTime,
   getInstanceAppendMode,
+  getLinkedContextMenuInstanceId,
   saveInstanceAppendMode,
+  saveLinkedContextMenuInstanceId,
+  updateContextMenus,
   type InstanceRecord
 } from "../../core"
 import {
@@ -52,6 +57,7 @@ import {
 export const InstancesFeature = () => {
   const [instances, setInstances] = useState<InstanceRecord[]>([])
   const [appendMode, setAppendMode] = useState(false)
+  const [linkedInstanceId, setLinkedInstanceId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
   const [selectedInstance, setSelectedInstance] =
@@ -64,6 +70,8 @@ export const InstancesFeature = () => {
   const refresh = async () => {
     const all = await loadInstances()
     setInstances(all)
+    const linked = await getLinkedContextMenuInstanceId()
+    setLinkedInstanceId(linked)
   }
 
   useEffect(() => {
@@ -102,6 +110,22 @@ export const InstancesFeature = () => {
     await saveInstanceAppendMode(checked)
   }
 
+  const handleToggleLinkContextMenu = async (instance: InstanceRecord) => {
+    setMenuOpenId(null)
+    const isCurrentlyLinked = linkedInstanceId === instance.id
+    const newLinkedId = isCurrentlyLinked ? null : instance.id
+
+    await saveLinkedContextMenuInstanceId(newLinkedId)
+    setLinkedInstanceId(newLinkedId)
+    await updateContextMenus()
+
+    if (isCurrentlyLinked) {
+      toast.info(`Unlinked "${instance.name}" from context menu.`)
+    } else {
+      toast.success(`Linked "${instance.name}" to browser context menu!`)
+    }
+  }
+
   const handleOpenCreate = () => {
     setSelectedInstance(null)
     formDialog.onOpen()
@@ -130,6 +154,7 @@ export const InstancesFeature = () => {
       const saved = await saveInstanceRecord(updated)
       if (saved) {
         toast.success(`Updated instance "${formData.name}".`)
+        await updateContextMenus()
       } else {
         toast.error("Failed to update instance.")
       }
@@ -154,6 +179,11 @@ export const InstancesFeature = () => {
     try {
       const deleted = await removeInstanceRecord(instance.id)
       if (deleted) {
+        if (linkedInstanceId === instance.id) {
+          await saveLinkedContextMenuInstanceId(null)
+          setLinkedInstanceId(null)
+          await updateContextMenus()
+        }
         toast.info(`Deleted instance "${instance.name}".`)
         await refresh()
       } else {
@@ -171,6 +201,7 @@ export const InstancesFeature = () => {
       if (result.success) {
         toast.success(result.message)
         await refresh()
+        await updateContextMenus()
       } else {
         toast.error(result.message)
       }
@@ -186,6 +217,7 @@ export const InstancesFeature = () => {
       if (result.success) {
         toast.success(result.message)
         await refresh()
+        await updateContextMenus()
       } else {
         toast.error(result.message)
       }
@@ -201,6 +233,7 @@ export const InstancesFeature = () => {
       if (result.success) {
         toast.success(result.message)
         await refresh()
+        await updateContextMenus()
       } else {
         toast.error(result.message)
       }
@@ -272,6 +305,7 @@ export const InstancesFeature = () => {
           const IconComponent = INSTANCE_ICON_MAP[instance.icon] || LayoutGrid
           const isRecentlySaved = mostRecentSaved?.id === instance.id
           const isRecentlyOpened = mostRecentOpened?.id === instance.id
+          const isLinked = linkedInstanceId === instance.id
           const isMenuOpen = menuOpenId === instance.id
 
           // Prepare tabs preview tooltip
@@ -289,7 +323,7 @@ export const InstancesFeature = () => {
 
           return (
             <div
-              className="relative rounded-lg border border-slate-200/80 bg-white px-2.5 py-2 shadow-2xs transition hover:border-teal-200 hover:shadow-xs"
+              className="group relative rounded-lg border border-slate-200/80 bg-white px-2.5 py-2 shadow-2xs transition hover:border-teal-200 hover:shadow-xs"
               key={instance.id}
               style={{
                 borderLeftWidth: "4px",
@@ -317,20 +351,29 @@ export const InstancesFeature = () => {
                         {instance.tabs.length} tabs
                       </Badge>
 
-                      {isRecentlySaved ? (
+                      {/* Linked Context Menu Badge */}
+                      {isLinked && (
+                        <span
+                          className="flex items-center text-teal-600 bg-teal-50 px-1 py-0 rounded text-[9px] font-semibold gap-0.5"
+                          title="Linked to browser right-click context menu">
+                          <Link2 className="h-3.5 w-3.5" />
+                        </span>
+                      )}
+
+                      {isRecentlySaved && (
                         <span
                           className="flex items-center text-emerald-600"
                           title="Most recently saved">
                           <CloudUpload className="h-3.5 w-3.5" />
                         </span>
-                      ) : null}
-                      {isRecentlyOpened ? (
+                      )}
+                      {isRecentlyOpened && (
                         <span
                           className="flex items-center text-cyan-600"
                           title="Most recently opened">
                           <Clock className="h-3.5 w-3.5" />
                         </span>
-                      ) : null}
+                      )}
                     </div>
 
                     <p className="truncate text-[10px] text-slate-400 leading-tight mt-0.5">
@@ -344,8 +387,8 @@ export const InstancesFeature = () => {
 
                 {/* Right Action Toolbar */}
                 <div className="flex items-center gap-2 shrink-0">
-                  {/* Tab Operations Capsule Toolbar (Add, Push, Pop) */}
-                  <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50/80 p-1 shadow-2xs">
+                  {/* Tab Operations Capsule Toolbar (Add, Push, Pop) - Appears on Hover */}
+                  <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50/80 p-1 shadow-2xs opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                     {/* Add tab (Add active tab, keep browser tab open) */}
                     <button
                       className="flex h-6.5 w-6.5 items-center justify-center rounded-md text-slate-600 transition hover:bg-white hover:text-teal-700 hover:shadow-2xs disabled:opacity-40 cursor-pointer"
@@ -439,8 +482,28 @@ export const InstancesFeature = () => {
                     {/* Compact Dropdown Menu */}
                     {isMenuOpen ? (
                       <div
-                        className="absolute right-0 top-full mt-1 z-30 w-28 rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+                        className="absolute right-0 top-full mt-1 z-30 w-36 rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
                         onClick={(e) => e.stopPropagation()}>
+                        {/* Link / Unlink Context Menu */}
+                        <button
+                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+                          onClick={() =>
+                            void handleToggleLinkContextMenu(instance)
+                          }
+                          type="button">
+                          {isLinked ? (
+                            <>
+                              <Link2Off className="h-3 w-3 text-amber-600" />
+                              <span>Unlink Menu</span>
+                            </>
+                          ) : (
+                            <>
+                              <Link2 className="h-3 w-3 text-teal-600" />
+                              <span>Link Context Menu</span>
+                            </>
+                          )}
+                        </button>
+
                         <button
                           className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"
                           onClick={() => handleOpenEdit(instance)}
