@@ -6,7 +6,7 @@ import {
   HelpCircle,
   MoreVertical,
   Plus,
-  Save,
+
   Trash2,
   Upload,
   UserRound
@@ -104,10 +104,7 @@ export const ProfilesFeature = ({
     }
   }, [menuOpenId])
 
-  const activeProfile = useMemo(
-    () => profiles.find((p) => p.id === activeProfileId) ?? null,
-    [profiles, activeProfileId]
-  )
+
 
   // Sort profiles so the ACTIVE profile is always pinned to the top
   const sortedProfiles = useMemo(() => {
@@ -191,44 +188,6 @@ export const ProfilesFeature = ({
     await refresh()
   }
 
-  const handleSaveCurrentToActive = async () => {
-    if (!activeProfileId) {
-      toast.error("No active profile selected.")
-      return
-    }
-
-    const target = profiles.find((profile) => profile.id === activeProfileId)
-    if (!target) {
-      toast.error("Active profile not found.")
-      return
-    }
-
-    const instances = await getInstances()
-    const appendMode = await getInstanceAppendMode()
-
-    const updated: ProfileRecord = {
-      ...target,
-      modifiedAt: new Date().toISOString(),
-      data: {
-        ...target.data,
-        batchUrl: currentState.batchUrl,
-        exportFormat: currentState.exportFormat,
-        blockedDomains: currentState.blockedDomains,
-        redirectRules: currentState.redirectRules,
-        instances,
-        instanceAppendMode: appendMode
-      }
-    }
-
-    const saved = await saveProfileRecord(updated)
-    if (!saved) {
-      toast.error("Failed to update active profile.")
-      return
-    }
-
-    toast.success(`Saved current settings to "${target.name}".`)
-    await refresh()
-  }
 
   const handleLoadProfile = async (profile: ProfileRecord) => {
     setBusy(true)
@@ -307,20 +266,6 @@ export const ProfilesFeature = ({
             <HelpCircle className="h-4 w-4" />
           </Button>
 
-          {/* Save to Active Profile Button (Enabled if active profile exists) */}
-          {activeProfile ? (
-            <Button
-              className="h-8 w-8 p-0 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 hover:text-emerald-800"
-              onClick={() => {
-                void handleSaveCurrentToActive()
-              }}
-              size="sm"
-              title={`Save current state to active profile "${activeProfile.name}"`}
-              type="button"
-              variant="secondary">
-              <Save className="h-4 w-4 text-emerald-600" />
-            </Button>
-          ) : null}
 
           {/* Export All Profiles JSON Button */}
           <Button
