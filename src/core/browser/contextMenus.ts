@@ -1,14 +1,10 @@
 import {
-  getCurrentState,
   getInstances,
   getLinkedContextMenuInstanceId,
-  saveCurrentState,
   saveInstances
 } from "../storage/stateStore"
-import type { BlockedDomain, InstanceRecord } from "../types"
+import type { InstanceRecord } from "../types"
 import { toIsoNow } from "../utils/date"
-import { createId } from "../utils/id"
-import { applyBlockRules } from "./dnr"
 import { getActiveTab } from "./tabsApi"
 
 const PARENT_MENU_ID = "heta_root"
@@ -16,12 +12,20 @@ const MENU_ADD_TAB = "heta_instance_add"
 const MENU_PUSH_TAB = "heta_instance_push"
 const MENU_POP_TAB = "heta_instance_pop"
 const MENU_SEPARATOR_1 = "heta_sep_1"
-const MENU_ADD_TO_BATCH = "heta_batch_add"
-const MENU_SEPARATOR_2 = "heta_sep_2"
-const MENU_BLOCK_DOMAIN = "heta_block_domain"
+const MENU_OPEN_POPUP = "heta_open_popup"
+
+const ALL_CONTEXTS: chrome.contextMenus.ContextType[] = [
+  "page",
+  "link",
+  "selection",
+  "image",
+  "video",
+  "audio",
+  "frame"
+]
 
 /**
- * Rebuild and sync browser context menus based on linked instance & current state
+ * Rebuild and sync browser context menus based on linked instance
  */
 export const updateContextMenus = async (): Promise<void> => {
   if (typeof chrome === "undefined" || !chrome.contextMenus) {
@@ -37,14 +41,11 @@ export const updateContextMenus = async (): Promise<void> => {
       ? instances.find((inst: InstanceRecord) => inst.id === linkedInstanceId)
       : null
 
-    const currentState = await getCurrentState()
-    const isBatchIdle = (currentState.batchUrl.currentOpenIndex ?? 0) === 0
-
     // Create Root Menu Item
     chrome.contextMenus.create({
       id: PARENT_MENU_ID,
       title: "Heta - Tab Helper",
-      contexts: ["page", "link", "selection"]
+      contexts: ALL_CONTEXTS
     })
 
     // Section 1: Linked Instance Actions (if linked)
@@ -53,54 +54,37 @@ export const updateContextMenus = async (): Promise<void> => {
         id: MENU_ADD_TAB,
         parentId: PARENT_MENU_ID,
         title: `Add to "${linkedInstance.name}" (Keep tab)`,
-        contexts: ["page", "link"]
+        contexts: ALL_CONTEXTS
       })
 
       chrome.contextMenus.create({
         id: MENU_PUSH_TAB,
         parentId: PARENT_MENU_ID,
         title: `Push to "${linkedInstance.name}" (Add & close)`,
-        contexts: ["page", "link"]
+        contexts: ALL_CONTEXTS
       })
 
       chrome.contextMenus.create({
         id: MENU_POP_TAB,
         parentId: PARENT_MENU_ID,
         title: `Pop tab from "${linkedInstance.name}" (${linkedInstance.tabs.length} tabs)`,
-        contexts: ["page", "link"]
+        contexts: ALL_CONTEXTS
       })
 
       chrome.contextMenus.create({
         id: MENU_SEPARATOR_1,
         parentId: PARENT_MENU_ID,
         type: "separator",
-        contexts: ["page", "link"]
+        contexts: ALL_CONTEXTS
       })
     }
 
-    // Section 2: Add to Batch URL (if idle / progress === 0)
-    if (isBatchIdle) {
-      chrome.contextMenus.create({
-        id: MENU_ADD_TO_BATCH,
-        parentId: PARENT_MENU_ID,
-        title: "Add URL to Batch Links",
-        contexts: ["page", "link"]
-      })
-
-      chrome.contextMenus.create({
-        id: MENU_SEPARATOR_2,
-        parentId: PARENT_MENU_ID,
-        type: "separator",
-        contexts: ["page", "link"]
-      })
-    }
-
-    // Section 3: Block Site Domain
+    // Section 2: Open Heta Popup
     chrome.contextMenus.create({
-      id: MENU_BLOCK_DOMAIN,
+      id: MENU_OPEN_POPUP,
       parentId: PARENT_MENU_ID,
-      title: "Block this site / domain",
-      contexts: ["page", "link"]
+      title: "Open Heta Helper",
+      contexts: ALL_CONTEXTS
     })
   } catch (error) {
     console.error("Failed to update context menus", error)
@@ -114,7 +98,22 @@ export const handleContextMenuClick = async (
   info: chrome.contextMenus.OnClickData,
   tab?: chrome.tabs.Tab
 ): Promise<void> => {
-  const targetUrl = info.linkUrl || info.pageUrl || tab?.url || ""
+  // Determine url from tab or context info
+  let rawUrl = info.linkUrl || info.pageUrl || info.frameUrl || tab?.url || ""
+  if (!rawUrl && tab?.id) {
+    try {
+      const currentTab = await chrome.tabs.get(tab.id)
+      rawUrl = currentTab?.url || ""
+    } catch {
+      // ignore
+    }
+  }
+
+  if (!rawUrl) {
+    const active = await getActiveTab()
+    rawUrl = active?.url || ""
+  }
+
   const linkedInstanceId = await getLinkedContextMenuInstanceId()
 
   switch (info.menuItemId) {
@@ -123,15 +122,18 @@ export const handleContextMenuClick = async (
         const instances = await getInstances()
         const target = instances.find((i: InstanceRecord) => i.id === linkedInstanceId)
         if (target) {
-          const active = await getActiveTab()
-          const urlToSave = targetUrl || active?.url || ""
+          const active = tab || (await getActiveTab())
+          const urlToSave = rawUrl || active?.url || ""
           const titleToSave = active?.title || urlToSave
           if (urlToSave && urlToSave.startsWith("http")) {
             target.tabs = [
               {
                 title: titleToSave,
                 url: urlToSave,
-                groupId: active?.groupId !== undefined && active?.groupId !== -1 ? active.groupId : null
+                groupId:
+                  active?.groupId !== undefined && active?.groupId !== -1
+                    ? active.groupId
+                    : null
               },
               ...target.tabs
             ]
@@ -150,15 +152,18 @@ export const handleContextMenuClick = async (
         const instances = await getInstances()
         const target = instances.find((i: InstanceRecord) => i.id === linkedInstanceId)
         if (target) {
-          const active = await getActiveTab()
-          const urlToSave = targetUrl || active?.url || ""
+          const active = tab || (await getActiveTab())
+          const urlToSave = rawUrl || active?.url || ""
           const titleToSave = active?.title || urlToSave
           if (urlToSave && urlToSave.startsWith("http")) {
             target.tabs = [
               {
                 title: titleToSave,
                 url: urlToSave,
-                groupId: active?.groupId !== undefined && active?.groupId !== -1 ? active.groupId : null
+                groupId:
+                  active?.groupId !== undefined && active?.groupId !== -1
+                    ? active.groupId
+                    : null
               },
               ...target.tabs
             ]
@@ -204,41 +209,21 @@ export const handleContextMenuClick = async (
       }
       break
     }
-    case MENU_ADD_TO_BATCH: {
-      if (targetUrl) {
-        const state = await getCurrentState()
-        const existing = state.batchUrl.generatedUrls || []
-        if (!existing.includes(targetUrl)) {
-          state.batchUrl.generatedUrls = [...existing, targetUrl]
-          await saveCurrentState(state)
+    case MENU_OPEN_POPUP: {
+      try {
+        if (typeof chrome !== "undefined" && chrome.action?.openPopup) {
+          await chrome.action.openPopup()
         }
-      }
-      break
-    }
-    case MENU_BLOCK_DOMAIN: {
-      if (targetUrl) {
+      } catch {
+        // Fallback if openPopup is not supported in some context
         try {
-          const urlObj = new URL(targetUrl)
-          const domain = urlObj.hostname
-          if (domain) {
-            const state = await getCurrentState()
-            const exists = (state.blockedDomains || []).some(
-              (d: BlockedDomain) => d.domain.toLowerCase() === domain.toLowerCase()
-            )
-            if (!exists) {
-              const newDomain: BlockedDomain = {
-                id: createId(),
-                domain: domain.toLowerCase(),
-                enabled: true,
-                modifiedAt: toIsoNow()
-              }
-              state.blockedDomains = [newDomain, ...(state.blockedDomains || [])]
-              await saveCurrentState(state)
-              await applyBlockRules(state.blockedDomains)
-            }
+          if (typeof chrome !== "undefined" && chrome.tabs?.create) {
+            await chrome.tabs.create({
+              url: chrome.runtime.getURL("popup.html")
+            })
           }
         } catch {
-          // ignore invalid url
+          // ignore
         }
       }
       break

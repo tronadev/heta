@@ -37,3 +37,6 @@ old-src/
 # vector assets
 assets/*.svg
 *.svg
+
+# Other
+.codegraph/

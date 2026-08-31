@@ -52,13 +52,12 @@ export const applyBlockRules = async (
       .filter((rule) => rule.id < REDIRECT_RULE_ID_OFFSET)
       .map((rule) => rule.id)
 
-    await chrome.declarativeNetRequest.updateDynamicRules({
-      removeRuleIds: removableIds
-    })
-
     const activeDomains = blockedDomains.filter((item) => item.enabled !== false)
 
     if (activeDomains.length === 0) {
+      await chrome.declarativeNetRequest.updateDynamicRules({
+        removeRuleIds: removableIds
+      })
       return { success: true, message: "All block rules cleared." }
     }
 
@@ -87,7 +86,7 @@ export const applyBlockRules = async (
       })
 
       addRules.push({
-        id: blockedDomains.length + index + 1,
+        id: activeDomains.length + index + 1,
         priority: 2,
         action: {
           type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
@@ -107,7 +106,7 @@ export const applyBlockRules = async (
       )
 
       addRules.push({
-        id: blockedDomains.length * 2 + index + 1,
+        id: activeDomains.length * 2 + index + 1,
         priority: 1,
         action: { type: chrome.declarativeNetRequest.RuleActionType.BLOCK },
         condition: {
@@ -117,7 +116,7 @@ export const applyBlockRules = async (
       })
 
       addRules.push({
-        id: blockedDomains.length * 3 + index + 1,
+        id: activeDomains.length * 3 + index + 1,
         priority: 1,
         action: { type: chrome.declarativeNetRequest.RuleActionType.BLOCK },
         condition: {
@@ -127,7 +126,10 @@ export const applyBlockRules = async (
       })
     })
 
-    await chrome.declarativeNetRequest.updateDynamicRules({ addRules })
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds: removableIds,
+      addRules
+    })
 
     return {
       success: true,
@@ -159,13 +161,12 @@ export const applyRedirectRules = async (
       .filter((rule) => rule.id >= REDIRECT_RULE_ID_OFFSET)
       .map((rule) => rule.id)
 
-    await chrome.declarativeNetRequest.updateDynamicRules({
-      removeRuleIds: removableIds
-    })
-
     const activeRules = redirectRules.filter((rule) => rule.enabled !== false)
 
     if (activeRules.length === 0) {
+      await chrome.declarativeNetRequest.updateDynamicRules({
+        removeRuleIds: removableIds
+      })
       return { success: true, message: "All redirect rules cleared." }
     }
 
@@ -188,7 +189,10 @@ export const applyRedirectRules = async (
       })
     )
 
-    await chrome.declarativeNetRequest.updateDynamicRules({ addRules })
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds: removableIds,
+      addRules
+    })
 
     return {
       success: true,
