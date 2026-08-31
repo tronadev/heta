@@ -1,5 +1,6 @@
 import {
   createId,
+  getActiveTab,
   getInstances,
   queryCurrentWindowHttpTabs,
   replaceTabs,
@@ -173,6 +174,99 @@ export const openInstanceTabs = async (
     message: append
       ? `Appended ${target.tabs.length} tab(s).`
       : `Opened ${target.tabs.length} tab(s).`,
+    tabCount: target.tabs.length
+  }
+}
+
+export const addActiveTabToInstance = async (
+  instanceId: string,
+  closeTabAfter = false
+): Promise<{ success: boolean; message: string; tabCount: number }> => {
+  const all = await loadInstances()
+  const target = all.find((entry) => entry.id === instanceId)
+
+  if (!target) {
+    return { success: false, message: "Instance not found.", tabCount: 0 }
+  }
+
+  const activeTab = await getActiveTab()
+  if (!activeTab || !activeTab.url || !activeTab.url.startsWith("http")) {
+    return { success: false, message: "No valid web tab active.", tabCount: target.tabs.length }
+  }
+
+  const newTab = {
+    title: activeTab.title || activeTab.url,
+    url: activeTab.url,
+    groupId: activeTab.groupId !== undefined && activeTab.groupId !== -1 ? activeTab.groupId : null
+  }
+
+  // Prepend to top of list
+  target.tabs = [newTab, ...target.tabs]
+  const now = toIsoNow()
+  target.modifiedAt = now
+  target.lastSavedAt = now
+
+  const saved = await saveInstances(all)
+  if (!saved) {
+    return { success: false, message: "Failed to update instance.", tabCount: target.tabs.length }
+  }
+
+  if (closeTabAfter && activeTab.id) {
+    try {
+      await chrome.tabs.remove(activeTab.id)
+    } catch {
+      // ignore
+    }
+  }
+
+  return {
+    success: true,
+    message: closeTabAfter
+      ? `Pushed tab into "${target.name}".`
+      : `Added tab to "${target.name}".`,
+    tabCount: target.tabs.length
+  }
+}
+
+export const popTabFromInstance = async (
+  instanceId: string
+): Promise<{ success: boolean; message: string; tabCount: number }> => {
+  const all = await loadInstances()
+  const target = all.find((entry) => entry.id === instanceId)
+
+  if (!target) {
+    return { success: false, message: "Instance not found.", tabCount: 0 }
+  }
+
+  if (target.tabs.length === 0) {
+    return { success: false, message: "Instance has no tabs to pop.", tabCount: 0 }
+  }
+
+  // Pop top tab
+  const [poppedTab, ...remainingTabs] = target.tabs
+  target.tabs = remainingTabs
+  const now = toIsoNow()
+  target.modifiedAt = now
+
+  const saved = await saveInstances(all)
+  if (!saved) {
+    return { success: false, message: "Failed to update instance.", tabCount: target.tabs.length }
+  }
+
+  // Open popped tab in browser
+  try {
+    if (typeof chrome !== "undefined" && chrome.tabs?.create) {
+      await chrome.tabs.create({ url: poppedTab.url, active: true })
+    } else {
+      window.open(poppedTab.url, "_blank")
+    }
+  } catch (error) {
+    console.error("Failed to open popped tab", error)
+  }
+
+  return {
+    success: true,
+    message: `Popped tab "${poppedTab.title || poppedTab.url}".`,
     tabCount: target.tabs.length
   }
 }
