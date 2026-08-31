@@ -4,5 +4,7 @@ export const STORAGE_KEYS = {
   CURRENT_STATE: "currentState",
   ACTIVE_TAB: "activeTab",
   INSTANCE_APPEND_MODE: "instanceAppendMode",
-  INSTANCES: "instances"
+  INSTANCES: "instances",
+  URL_EDITOR_PINNED: "urlEditorPinned"
 } as const
+

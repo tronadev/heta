@@ -2,13 +2,20 @@ import {
   Copy,
   ExternalLink,
   HelpCircle,
+  Pin,
+  PinOff,
   Plus,
   RotateCcw,
   X
 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
-import { getActiveTab, updateActiveTabUrl } from "../../core"
+import {
+  getActiveTab,
+  getUrlEditorPinned,
+  saveUrlEditorPinned,
+  updateActiveTabUrl
+} from "../../core"
 import {
   Button,
   Card,
@@ -86,6 +93,7 @@ export const UrlEditorFeature = () => {
   const [path, setPath] = useState("")
   const [fragment, setFragment] = useState("")
   const [queryParams, setQueryParams] = useState<QueryParam[]>([])
+  const [isPinned, setIsPinned] = useState(true)
 
   const toast = useToast()
   const infoDialog = useDialog()
@@ -100,6 +108,9 @@ export const UrlEditorFeature = () => {
 
   useEffect(() => {
     void loadActiveTabUrl()
+    void getUrlEditorPinned().then((pinned) => {
+      setIsPinned(pinned)
+    })
   }, [loadActiveTabUrl])
 
   // Parse when currentUrl changes
@@ -192,6 +203,47 @@ export const UrlEditorFeature = () => {
       }
     }
   ])
+
+  // Render the Preview component block
+  const renderPreviewBox = (isPinnedMode: boolean) => (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+        <span>Preview</span>
+        <button
+          className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium transition cursor-pointer ${
+            isPinnedMode
+              ? "text-teal-700 hover:bg-teal-50 hover:text-teal-800"
+              : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+          }`}
+          onClick={() => {
+            const next = !isPinned
+            setIsPinned(next)
+            void saveUrlEditorPinned(next)
+          }}
+          title={
+            isPinnedMode ? "Unpin preview from bottom" : "Pin preview to bottom"
+          }
+          type="button">
+          {isPinnedMode ? (
+            <>
+              <PinOff className="h-3 w-3 text-teal-600" />
+              <span>Unpin</span>
+            </>
+          ) : (
+            <>
+              <Pin className="h-3 w-3 text-slate-500" />
+              <span>Pin to bottom</span>
+            </>
+          )}
+        </button>
+      </div>
+      <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 font-mono text-[11px] text-slate-800 break-all select-all min-h-[38px] max-h-[56px] overflow-y-auto leading-relaxed shadow-2xs">
+        {previewUrl || (
+          <span className="text-slate-400 italic">No preview available</span>
+        )}
+      </div>
+    </div>
+  )
 
   return (
     <Card className="flex h-full flex-col p-3 space-y-2.5">
@@ -368,23 +420,15 @@ export const UrlEditorFeature = () => {
             value={fragment}
           />
         </div>
+
+        {/* Unpinned Preview Block (Rendered inside scrollable body when not pinned) */}
+        {!isPinned ? renderPreviewBox(false) : null}
       </div>
 
       {/* Sticky Bottom Preview & Action Controls */}
       <div className="space-y-2 pt-1 border-t border-slate-100/90 shrink-0">
-        {/* URL Preview Box */}
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
-            <span>Preview</span>
-          </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 font-mono text-[11px] text-slate-800 break-all select-all min-h-[38px] max-h-[56px] overflow-y-auto leading-relaxed shadow-2xs">
-            {previewUrl || (
-              <span className="text-slate-400 italic">
-                No preview available
-              </span>
-            )}
-          </div>
-        </div>
+        {/* Pinned Preview Box (Sticky at bottom when pinned) */}
+        {isPinned ? renderPreviewBox(true) : null}
 
         {/* Bottom Actions Buttons */}
         <div className="flex items-center gap-2">

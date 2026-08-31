@@ -71,3 +71,13 @@ export const getInstanceAppendMode = async (): Promise<boolean> => {
 export const saveInstanceAppendMode = async (
   value: boolean
 ): Promise<boolean> => saveToStorage(STORAGE_KEYS.INSTANCE_APPEND_MODE, value)
+
+export const getUrlEditorPinned = async (): Promise<boolean> => {
+  const value = await getFromStorage<boolean>(STORAGE_KEYS.URL_EDITOR_PINNED)
+  return value !== false // default to true
+}
+
+export const saveUrlEditorPinned = async (
+  value: boolean
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.URL_EDITOR_PINNED, value)
+
