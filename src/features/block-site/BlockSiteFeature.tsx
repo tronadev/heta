@@ -2,6 +2,7 @@ import {
   Ban,
   Check,
   Edit2,
+  Globe,
   HelpCircle,
   ListPlus,
   Plus,
@@ -11,7 +12,12 @@ import {
 } from "lucide-react"
 import { useState } from "react"
 
-import { applyBlockRules, formatDateTime, type BlockedDomain } from "../../core"
+import {
+  applyBlockRules,
+  formatDateTime,
+  getActiveTab,
+  type BlockedDomain
+} from "../../core"
 import { Button, Card, EmptyState, Input, useDialog, useToast } from "../../ui"
 import {
   createBlockedDomain,
@@ -59,6 +65,35 @@ export const BlockSiteFeature = ({
     syncAndApply(next)
     setDomainInput("")
     toast.success(`Blocked "${validation.domain}".`)
+  }
+
+  const handleAddActiveDomain = async () => {
+    try {
+      const activeTab = await getActiveTab()
+      const currentUrl = activeTab?.url
+      if (!currentUrl || !currentUrl.startsWith("http")) {
+        toast.error("Active tab is not a valid HTTP URL.")
+        return
+      }
+
+      const urlObj = new URL(currentUrl)
+      let domain = urlObj.hostname.toLowerCase()
+      if (domain.startsWith("www.")) {
+        domain = domain.slice(4)
+      }
+
+      const validation = validateDomain(domain, value)
+      if (!validation.valid || !validation.domain) {
+        toast.error(validation.error ?? "Invalid domain.")
+        return
+      }
+
+      const next = [...value, createBlockedDomain(validation.domain)]
+      syncAndApply(next)
+      toast.success(`Blocked active site "${validation.domain}".`)
+    } catch {
+      toast.error("Failed to extract domain from active tab.")
+    }
   }
 
   const handleBulkAdd = (text: string) => {
@@ -247,6 +282,15 @@ export const BlockSiteFeature = ({
           type="button">
           <Plus className="h-3.5 w-3.5" />
           <span>Add</span>
+        </Button>
+        <Button
+          className="h-8 w-8 p-0 bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 hover:text-teal-800"
+          onClick={handleAddActiveDomain}
+          size="sm"
+          title="Block current active site / domain"
+          type="button"
+          variant="secondary">
+          <Globe className="h-4 w-4 text-teal-600" />
         </Button>
         <Button
           className="h-8 w-8 p-0 bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 hover:text-teal-800"

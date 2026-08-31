@@ -1,8 +1,15 @@
-import { ExternalLink, Play, RotateCcw, Trash2, Wand2 } from "lucide-react"
+import {
+  ExternalLink,
+  Play,
+  Plus,
+  RotateCcw,
+  Trash2,
+  Wand2
+} from "lucide-react"
 import { useEffect, useState } from "react"
 
 import type { BatchUrlState } from "../../core"
-import { openSingleBatch, openUrls } from "../../core"
+import { getActiveTab, openSingleBatch, openUrls } from "../../core"
 import { Button, Card, Input, Textarea, useDialog, useToast } from "../../ui"
 import { calculateBatchInfo } from "./batchUrlService"
 import { PatternImportDialog } from "./components/PatternImportDialog"
@@ -88,11 +95,7 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
       currentOpenIndex: result.newIndex
     })
 
-    const info = calculateBatchInfo(
-      urls.length,
-      result.newIndex,
-      batchSize
-    )
+    const info = calculateBatchInfo(urls.length, result.newIndex, batchSize)
 
     if (info.isComplete) {
       toast.success("Completed opening all URLs.")
@@ -127,6 +130,33 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
 
   const rangeEnd = Math.min(value.currentOpenIndex, urls.length)
 
+  const handleAddActiveTab = async () => {
+    try {
+      const activeTab = await getActiveTab()
+      const currentUrl = activeTab?.url
+      if (!currentUrl || !currentUrl.startsWith("http")) {
+        toast.error("Active tab is not a valid HTTP URL.")
+        return
+      }
+
+      if (urls.includes(currentUrl)) {
+        toast.info("This URL is already in the list.")
+        return
+      }
+
+      const nextUrls = [...urls, currentUrl]
+      setRawText(nextUrls.join("\n"))
+      update({
+        generatedUrls: nextUrls
+      })
+      toast.success("Added active tab URL to Batch Links.")
+    } catch {
+      toast.error("Failed to get active tab.")
+    }
+  }
+
+  const isBatchIdle = (value.currentOpenIndex ?? 0) === 0
+
   return (
     <Card className="flex h-full flex-col p-3 space-y-2.5">
       {/* Header Toolbar */}
@@ -139,6 +169,22 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
         </h2>
 
         <div className="flex items-center gap-1.5">
+          {/* Quick Add Active Tab URL button */}
+          <Button
+            className="h-8 w-8 p-0 text-teal-700 bg-teal-50 hover:bg-teal-100 hover:text-teal-800 disabled:opacity-40"
+            disabled={!isBatchIdle}
+            onClick={handleAddActiveTab}
+            size="sm"
+            title={
+              isBatchIdle
+                ? "Add active tab URL to list"
+                : "Cannot add URLs while batch opening is in progress"
+            }
+            type="button"
+            variant="secondary">
+            <Plus className="h-4 w-4 text-teal-600" />
+          </Button>
+
           {/* Pattern Wizard button */}
           <Button
             className="h-8 w-8 p-0 text-teal-700 bg-teal-50 hover:bg-teal-100 hover:text-teal-800"
@@ -202,7 +248,11 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
               min={1}
               onChange={(event) => {
                 const nextBatch = Number.parseInt(event.target.value, 10)
-                update({ batchSize: Number.isNaN(nextBatch) ? 1 : Math.max(1, nextBatch) })
+                update({
+                  batchSize: Number.isNaN(nextBatch)
+                    ? 1
+                    : Math.max(1, nextBatch)
+                })
               }}
               type="number"
               value={String(value.batchSize)}
@@ -255,7 +305,11 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
                   <>
                     Opened{" "}
                     <strong className="text-slate-700">
-                      batch {Math.min(batchInfo.currentBatch - 1, batchInfo.totalBatches)}
+                      batch{" "}
+                      {Math.min(
+                        batchInfo.currentBatch - 1,
+                        batchInfo.totalBatches
+                      )}
                     </strong>{" "}
                     of {batchInfo.totalBatches} ({rangeEnd}/{urls.length})
                   </>
@@ -272,7 +326,9 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
               <div
                 className="h-full rounded-full bg-teal-500 transition-all duration-300 ease-out"
-                style={{ width: `${Math.min(100, Math.max(0, batchInfo.progress))}%` }}
+                style={{
+                  width: `${Math.min(100, Math.max(0, batchInfo.progress))}%`
+                }}
               />
             </div>
           </div>
