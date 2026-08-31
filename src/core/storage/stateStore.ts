@@ -2,6 +2,7 @@ import { STORAGE_KEYS } from "./keys"
 import { getFromStorage, saveToStorage } from "./extensionStorage"
 import type {
   AppTabId,
+  FreezeTabState,
   InstanceRecord,
   PersistedCurrentState,
   ProfileRecord
@@ -87,5 +88,14 @@ export const getLinkedContextMenuInstanceId = async (): Promise<string | null> =
 export const saveLinkedContextMenuInstanceId = async (
   id: string | null
 ): Promise<boolean> => saveToStorage(STORAGE_KEYS.LINKED_CONTEXT_MENU_INSTANCE, id)
+
+export const getFreezeTabState = async (): Promise<FreezeTabState> => {
+  const stored = await getFromStorage<FreezeTabState>(STORAGE_KEYS.FREEZE_TAB_STATE)
+  return stored && typeof stored === "object" ? stored : {}
+}
+
+export const saveFreezeTabState = async (
+  state: FreezeTabState
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.FREEZE_TAB_STATE, state)
 
 

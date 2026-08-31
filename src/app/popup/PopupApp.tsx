@@ -6,6 +6,7 @@ import {
   Layers3,
   ListOrdered,
   ScanSearch,
+  Snowflake,
   SquarePen,
   UserRound
 } from "lucide-react"
@@ -30,6 +31,7 @@ import {
   BatchUrlFeature,
   BlockSiteFeature,
   ExtractorFeature,
+  FreezeTabFeature,
   InstancesFeature,
   ProfilesFeature,
   RedirectFeature,
@@ -44,6 +46,7 @@ const tabIconMap: Record<AppTabId, JSX.Element> = {
   [APP_TABS.EXTRACTOR]: <ScanSearch className="h-4 w-4" />,
   [APP_TABS.BLOCK_SITE]: <Ban className="h-4 w-4" />,
   [APP_TABS.REDIRECT]: <ArrowRightLeft className="h-4 w-4" />,
+  [APP_TABS.FREEZE_TAB]: <Snowflake className="h-4 w-4" />,
   [APP_TABS.INSTANCE]: <Layers3 className="h-4 w-4" />,
   [APP_TABS.PROFILES]: <UserRound className="h-4 w-4" />,
   [APP_TABS.URL_EDITOR]: <SquarePen className="h-4 w-4" />
@@ -201,6 +204,8 @@ export const PopupApp = () => {
                 value={state.redirectRules}
               />
             ) : null}
+
+            {activeTab === APP_TABS.FREEZE_TAB ? <FreezeTabFeature /> : null}
 
             {activeTab === APP_TABS.INSTANCE ? <InstancesFeature /> : null}
 

@@ -6,7 +6,8 @@ export const STORAGE_KEYS = {
   INSTANCE_APPEND_MODE: "instanceAppendMode",
   INSTANCES: "instances",
   URL_EDITOR_PINNED: "urlEditorPinned",
-  LINKED_CONTEXT_MENU_INSTANCE: "linkedContextMenuInstance"
+  LINKED_CONTEXT_MENU_INSTANCE: "linkedContextMenuInstance",
+  FREEZE_TAB_STATE: "freezeTabState"
 } as const
 
 
