@@ -18,10 +18,18 @@ import {
   saveInstanceAppendMode,
   type InstanceRecord
 } from "../../core"
-import { Badge, Button, Card, Checkbox, useDialog, useToast } from "../../ui"
 import {
-  InstanceFormDialog,
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  EmptyState,
+  useDialog,
+  useToast
+} from "../../ui"
+import {
   INSTANCE_ICON_MAP,
+  InstanceFormDialog,
   type InstanceFormData
 } from "./components/InstanceFormDialog"
 import { InstanceInfoDialog } from "./components/InstanceInfoDialog"
@@ -42,7 +50,8 @@ export const InstancesFeature = () => {
   const [appendMode, setAppendMode] = useState(false)
   const [busy, setBusy] = useState(false)
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
-  const [selectedInstance, setSelectedInstance] = useState<InstanceRecord | null>(null)
+  const [selectedInstance, setSelectedInstance] =
+    useState<InstanceRecord | null>(null)
 
   const toast = useToast()
   const formDialog = useDialog()
@@ -240,7 +249,10 @@ export const InstancesFeature = () => {
                     </div>
 
                     <p className="truncate text-[10px] text-slate-400 leading-tight mt-0.5">
-                      Modified: {formatDateTime(instance.modifiedAt || instance.lastSavedAt)}
+                      Modified:{" "}
+                      {formatDateTime(
+                        instance.modifiedAt || instance.lastSavedAt
+                      )}
                     </p>
                   </div>
                 </div>
@@ -331,13 +343,17 @@ export const InstancesFeature = () => {
         })}
 
         {instances.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center py-10 text-center text-xs text-slate-400">
-            <LayoutGrid className="h-8 w-8 mb-1.5 text-slate-300" />
-            <p>No saved instances yet.</p>
-            <p className="text-[11px] text-slate-400">
-              Click <strong>+ Create</strong> to snapshot your current workspace.
-            </p>
-          </div>
+          <EmptyState
+            className="py-12"
+            description={
+              <span>
+                Click <strong>+ Create</strong> to snapshot your current
+                workspace.
+              </span>
+            }
+            icon={<LayoutGrid className="h-5 w-5" />}
+            title="No saved instances yet"
+          />
         ) : null}
       </div>
 

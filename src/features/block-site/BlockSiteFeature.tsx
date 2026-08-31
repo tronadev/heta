@@ -12,7 +12,7 @@ import {
 import { useState } from "react"
 
 import { applyBlockRules, formatDateTime, type BlockedDomain } from "../../core"
-import { Button, Card, Input, useDialog, useToast } from "../../ui"
+import { Button, Card, EmptyState, Input, useDialog, useToast } from "../../ui"
 import {
   createBlockedDomain,
   parseBulkDomains,
@@ -366,13 +366,12 @@ export const BlockSiteFeature = ({
         })}
 
         {value.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center py-10 text-center text-xs text-slate-400">
-            <Ban className="h-8 w-8 mb-1.5 text-slate-300" />
-            <p>No blocked domains yet.</p>
-            <p className="text-[11px] text-slate-400">
-              Add a domain above to get started.
-            </p>
-          </div>
+          <EmptyState
+            className="py-12"
+            description="Add a domain above to get started."
+            icon={<Ban className="h-5 w-5" />}
+            title="No blocked domains yet"
+          />
         ) : null}
       </div>
 

@@ -25,7 +25,7 @@ import {
   type ProfileData,
   type ProfileRecord
 } from "../../core"
-import { Badge, Button, Card, useDialog, useToast } from "../../ui"
+import { Badge, Button, Card, EmptyState, useDialog, useToast } from "../../ui"
 import {
   ProfileFormDialog,
   type ProfileFormData
@@ -460,14 +460,17 @@ export const ProfilesFeature = ({
         })}
 
         {profiles.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center py-10 text-center text-xs text-slate-400">
-            <UserRound className="h-8 w-8 mb-1.5 text-slate-300" />
-            <p>No profiles available.</p>
-            <p className="text-[11px] text-slate-400">
-              Click <strong>+ Create</strong> or <strong>Import</strong> to get
-              started.
-            </p>
-          </div>
+          <EmptyState
+            className="py-12"
+            description={
+              <span>
+                Click <strong>+ Create</strong> or <strong>Import</strong> to
+                get started.
+              </span>
+            }
+            icon={<UserRound className="h-5 w-5" />}
+            title="No profiles available"
+          />
         ) : null}
       </div>
 

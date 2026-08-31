@@ -12,8 +12,12 @@ import {
 } from "lucide-react"
 import { useState } from "react"
 
-import { applyRedirectRules, formatDateTime, type RedirectRule } from "../../core"
-import { Button, Card, Input, useDialog, useToast } from "../../ui"
+import {
+  applyRedirectRules,
+  formatDateTime,
+  type RedirectRule
+} from "../../core"
+import { Button, Card, EmptyState, Input, useDialog, useToast } from "../../ui"
 import { BulkAddRedirectDialog } from "./components/BulkAddRedirectDialog"
 import { RedirectInfoDialog } from "./components/RedirectInfoDialog"
 import {
@@ -79,7 +83,9 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     syncAndApply(next)
     setFromUrl("")
     setToUrl("")
-    toast.success(`Added redirect rule "${validation.fromUrl} → ${validation.toUrl}".`)
+    toast.success(
+      `Added redirect rule "${validation.fromUrl} → ${validation.toUrl}".`
+    )
   }
 
   const handleBulkAdd = (text: string) => {
@@ -447,21 +453,17 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
         })}
 
         {value.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center py-10 text-center text-xs text-slate-400">
-            <ArrowRightLeft className="h-8 w-8 mb-1.5 text-slate-300" />
-            <p>No redirect rules yet.</p>
-            <p className="text-[11px] text-slate-400">
-              Add a redirect pattern above to get started.
-            </p>
-          </div>
+          <EmptyState
+            className="py-12"
+            description="Add a redirect pattern above to get started."
+            icon={<ArrowRightLeft className="h-5 w-5" />}
+            title="No redirect rules yet"
+          />
         ) : null}
       </div>
 
       {/* Info Dialog */}
-      <RedirectInfoDialog
-        onClose={infoDialog.onClose}
-        open={infoDialog.open}
-      />
+      <RedirectInfoDialog onClose={infoDialog.onClose} open={infoDialog.open} />
 
       {/* Bulk Add Dialog */}
       <BulkAddRedirectDialog

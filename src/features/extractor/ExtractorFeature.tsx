@@ -5,6 +5,7 @@ import {
   Eye,
   FileCode2,
   RefreshCw,
+  ScanSearch,
   X
 } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
@@ -14,7 +15,15 @@ import {
   queryCurrentWindowHttpTabs,
   type TabSummary
 } from "../../core"
-import { Button, Card, Checkbox, Input, useDialog, useToast } from "../../ui"
+import {
+  Button,
+  Card,
+  Checkbox,
+  EmptyState,
+  Input,
+  useDialog,
+  useToast
+} from "../../ui"
 import { ExportFormatDialog } from "./components/ExportFormatDialog"
 import { ExtractPreviewDialog } from "./components/ExtractPreviewDialog"
 import { processFormat, validateTemplate } from "./exportFormatService"
@@ -215,9 +224,16 @@ export const ExtractorFeature = ({
           </div>
         ))}
         {filteredTabs.length === 0 ? (
-          <div className="flex h-full items-center justify-center py-8 text-xs text-slate-400">
-            No tab matched current filter.
-          </div>
+          <EmptyState
+            className="py-12"
+            description={
+              filterText
+                ? `No tabs matching "${filterText}"`
+                : "No tabs found in current window."
+            }
+            icon={<ScanSearch className="h-5 w-5" />}
+            title="No tabs found"
+          />
         ) : null}
       </div>
 
