@@ -40,3 +40,4 @@ assets/*.svg
 
 # Other
 .codegraph/
+SPECIFICATION.md

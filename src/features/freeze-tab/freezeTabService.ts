@@ -32,7 +32,10 @@ export const getTabFreezeEntry = async (
 }
 
 /**
- * Enable Freeze or Anti-Redirect mode for a given tab
+ * Enable Freeze or Anti-Redirect mode for a given tab.
+ * Both modes apply a DNR main_frame block rule on the tab.
+ * Anti-Redirect mode additionally watches navigation events in background.ts
+ * to temporarily lift the rule when a trusted user gesture is detected.
  */
 export const enableTabFreeze = async (
   tabId: number,
@@ -43,12 +46,8 @@ export const enableTabFreeze = async (
   const state = await getFreezeTabState()
   const ruleId = getFreezeRuleId(tabId)
 
-  if (mode === "freeze") {
-    await applyTabFreezeRule(tabId, ruleId)
-  } else {
-    // For anti-redirect mode, ensure standard navigation DNR rule is cleared
-    await removeTabFreezeRule(ruleId)
-  }
+  // Both modes use a DNR rule on main_frame for this tab to guard against external redirects.
+  await applyTabFreezeRule(tabId, ruleId, url)
 
   const entry: FreezeEntry = {
     tabId,
@@ -62,6 +61,20 @@ export const enableTabFreeze = async (
   state[String(tabId)] = entry
   await saveFreezeTabState(state)
   await setTabFreezeBadge(tabId, mode)
+
+  try {
+    if (typeof chrome !== "undefined" && chrome.tabs?.sendMessage) {
+      chrome.tabs
+        .sendMessage(tabId, {
+          type: "HETA_SET_FREEZE_STATE",
+          mode,
+          lockedUrl: url
+        })
+        .catch(() => {})
+    }
+  } catch {
+    // ignore
+  }
 
   return entry
 }
@@ -81,6 +94,20 @@ export const disableTabFreeze = async (tabId: number): Promise<void> => {
   }
 
   await clearTabFreezeBadge(tabId)
+
+  try {
+    if (typeof chrome !== "undefined" && chrome.tabs?.sendMessage) {
+      chrome.tabs
+        .sendMessage(tabId, {
+          type: "HETA_SET_FREEZE_STATE",
+          mode: null,
+          lockedUrl: ""
+        })
+        .catch(() => {})
+    }
+  } catch {
+    // ignore
+  }
 }
 
 /**

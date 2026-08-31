@@ -56,8 +56,8 @@ export const clearTabFreezeBadge = async (tabId: number): Promise<void> => {
       tabId,
       text: ""
     })
-  } catch (error) {
-    console.error(`Failed to clear freeze badge for tab ${tabId}`, error)
+  } catch {
+    // Safely ignore if tab has already closed
   }
 }
 
