@@ -112,3 +112,34 @@ export const toggleTabFreeze = async (
 export const cleanupTabFreeze = async (tabId: number): Promise<void> => {
   await disableTabFreeze(tabId)
 }
+
+/**
+ * Open a new browser tab with Freeze or Anti-Redirect mode immediately applied
+ */
+export const openNewProtectedTab = async (
+  rawUrl: string,
+  mode: FreezeMode
+): Promise<FreezeEntry | null> => {
+  let targetUrl = rawUrl.trim()
+  if (!targetUrl) {
+    return null
+  }
+
+  if (!/^https?:\/\//i.test(targetUrl)) {
+    targetUrl = `https://${targetUrl}`
+  }
+
+  try {
+    if (typeof chrome !== "undefined" && chrome.tabs?.create) {
+      const tab = await chrome.tabs.create({ url: targetUrl, active: true })
+      if (tab?.id) {
+        return await enableTabFreeze(tab.id, targetUrl, targetUrl, mode)
+      }
+    }
+  } catch (error) {
+    console.error("Failed to open new protected tab", error)
+  }
+
+  return null
+}
+
