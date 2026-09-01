@@ -18,9 +18,7 @@ import { useEffect, useMemo, useState } from "react"
 
 import {
   formatDateTime,
-  getInstanceAppendMode,
   getLinkedContextMenuInstanceId,
-  saveInstanceAppendMode,
   saveLinkedContextMenuInstanceId,
   updateContextMenus,
   type InstanceRecord
@@ -30,7 +28,6 @@ import {
   Badge,
   Button,
   Card,
-  Checkbox,
   EmptyState,
   useConfirm,
   useDialog,
@@ -58,7 +55,6 @@ import {
 
 export const InstancesFeature = () => {
   const [instances, setInstances] = useState<InstanceRecord[]>([])
-  const [appendMode, setAppendMode] = useState(false)
   const [linkedInstanceId, setLinkedInstanceId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
@@ -81,8 +77,6 @@ export const InstancesFeature = () => {
     const bootstrap = async () => {
       await initializeInstanceSystem()
       await refresh()
-      const savedAppend = await getInstanceAppendMode()
-      setAppendMode(savedAppend)
     }
 
     void bootstrap()
@@ -108,9 +102,41 @@ export const InstancesFeature = () => {
     [instances]
   )
 
-  const handleAppendModeToggle = async (checked: boolean) => {
-    setAppendMode(checked)
-    await saveInstanceAppendMode(checked)
+  const handleOpenAllTabs = async (instance: InstanceRecord) => {
+    if (instance.tabs.length === 0) {
+      toast.info(`Instance "${instance.name}" has no saved tabs.`)
+      return
+    }
+
+    let append = true
+    const ok = await confirm({
+      title: `Open tabs from "${instance.name}"?`,
+      description: `This will open ${instance.tabs.length} saved tab(s) in your browser window.`,
+      checkbox: {
+        label: "Append tabs instead of replacing current tabs",
+        defaultChecked: true,
+        onChange: (checked) => {
+          append = checked
+        }
+      },
+      confirmLabel: "Open Tabs",
+      variant: "primary",
+      defaultFocus: "confirm"
+    })
+    if (!ok) return
+
+    setBusy(true)
+    try {
+      const result = await openInstanceTabs(instance.id, append)
+      if (result.success) {
+        toast.success(result.message)
+        await refresh()
+      } else {
+        toast.error(result.message)
+      }
+    } finally {
+      setBusy(false)
+    }
   }
 
   const handleToggleLinkContextMenu = async (instance: InstanceRecord) => {
@@ -281,20 +307,6 @@ export const InstancesFeature = () => {
 
         {/* Top-right action icons */}
         <div className="flex items-center gap-1.5 ml-auto">
-          {/* Append Mode Checkbox */}
-          <label className="flex items-center gap-1.5 text-slate-600 text-xs cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 hover:bg-slate-100 transition mr-0.5">
-            <Checkbox
-              checked={appendMode}
-              label=""
-              onChange={(event) =>
-                void handleAppendModeToggle(event.target.checked)
-              }
-            />
-            <span className="text-[11px] font-medium text-slate-700">
-              Append
-            </span>
-          </label>
-
           {/* Info Dialog Button */}
           <Button
             className="h-8 w-8 p-0 text-sky-600 bg-sky-50 hover:bg-sky-100 hover:text-sky-700"
@@ -469,16 +481,7 @@ export const InstancesFeature = () => {
                     className="flex h-7.5 w-7.5 items-center justify-center rounded-lg bg-teal-50 text-teal-700 border border-teal-200 transition hover:bg-teal-100 hover:text-teal-800 disabled:opacity-50 cursor-pointer"
                     disabled={busy}
                     onClick={() => {
-                      setBusy(true)
-                      void openInstanceTabs(instance.id, appendMode)
-                        .then((result) => {
-                          if (result.success) {
-                            toast.success(result.message)
-                            return refresh()
-                          }
-                          toast.error(result.message)
-                        })
-                        .finally(() => setBusy(false))
+                      void handleOpenAllTabs(instance)
                     }}
                     title="Open all tabs from this instance"
                     type="button">
