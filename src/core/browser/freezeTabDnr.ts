@@ -168,3 +168,61 @@ export const openProtectedTab = async (
 
   return null
 }
+
+/**
+ * Apply Freeze or Anti-Redirect mode directly to an existing active browser tab
+ */
+export const protectCurrentTab = async (
+  tabId: number,
+  rawUrl: string,
+  title: string,
+  mode: FreezeMode
+): Promise<FreezeEntry | null> => {
+  let targetUrl = rawUrl.trim()
+  if (!targetUrl) {
+    return null
+  }
+
+  if (!/^https?:\/\//i.test(targetUrl)) {
+    targetUrl = `https://${targetUrl}`
+  }
+
+  try {
+    const ruleId = getFreezeRuleId(tabId)
+    await applyTabFreezeRule(tabId, ruleId, targetUrl)
+
+    const state = await getFreezeTabState()
+    const entry: FreezeEntry = {
+      tabId,
+      lockedUrl: targetUrl,
+      title: title || targetUrl,
+      mode,
+      ruleId,
+      createdAt: toIsoNow()
+    }
+
+    state[String(tabId)] = entry
+    await saveFreezeTabState(state)
+    await setTabFreezeBadge(tabId, mode)
+
+    try {
+      if (typeof chrome !== "undefined" && chrome.tabs?.sendMessage) {
+        chrome.tabs
+          .sendMessage(tabId, {
+            type: "HETA_SET_FREEZE_STATE",
+            mode,
+            lockedUrl: targetUrl
+          })
+          .catch(() => {})
+      }
+    } catch {
+      // ignore
+    }
+
+    return entry
+  } catch (error) {
+    console.error("Failed to protect current tab", error)
+    return null
+  }
+}
+

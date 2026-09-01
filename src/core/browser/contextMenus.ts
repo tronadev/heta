@@ -8,25 +8,39 @@ import {
 } from "../storage/stateStore"
 import type { InstanceRecord } from "../types"
 import { toIsoNow } from "../utils/date"
-import { openProtectedTab } from "./freezeTabDnr"
+import { isUrlText, normalizeUrl } from "../utils/url"
+import { openProtectedTab, protectCurrentTab } from "./freezeTabDnr"
 import { getActiveTab } from "./tabsApi"
 
 const PARENT_MENU_ID = "heta_root"
+
+// Section 1: Linked Instance
 const MENU_ADD_TAB = "heta_instance_add"
 const MENU_PUSH_TAB = "heta_instance_push"
 const MENU_POP_TAB = "heta_instance_pop"
 const MENU_SEPARATOR_1 = "heta_sep_1"
 
-const MENU_FREEZE_OPEN = "heta_freeze_open"
-const MENU_ANTI_REDIRECT_OPEN = "heta_anti_redirect_open"
-const MENU_CUSTOMIZE_PROTECTED_OPEN = "heta_freeze_customize_open"
+// Section 2: Tab Protection (Cascading sub-menus)
+// 1. Protect current tab
+const MENU_PROTECT_CURRENT_ROOT = "heta_protect_current_root"
+const MENU_PROTECT_CURRENT_FREEZE = "heta_protect_current_freeze"
+const MENU_PROTECT_CURRENT_ANTI_REDIRECT = "heta_protect_current_anti_redirect"
+
+// 2. Open URL in new protected tab (link / media)
+const MENU_OPEN_URL_ROOT = "heta_open_url_root"
+const MENU_OPEN_URL_FREEZE = "heta_open_url_freeze"
+const MENU_OPEN_URL_ANTI_REDIRECT = "heta_open_url_anti_redirect"
+const MENU_OPEN_URL_CUSTOMIZE = "heta_open_url_customize"
+
+// 3. Open selected URL in new protected tab (selection)
+const MENU_OPEN_SELECTION_ROOT = "heta_open_selection_root"
+const MENU_OPEN_SELECTION_FREEZE = "heta_open_selection_freeze"
+const MENU_OPEN_SELECTION_ANTI_REDIRECT = "heta_open_selection_anti_redirect"
+const MENU_OPEN_SELECTION_CUSTOMIZE = "heta_open_selection_customize"
+
 const MENU_SEPARATOR_2 = "heta_sep_2"
 
-const MENU_SELECTED_FREEZE_OPEN = "heta_selected_freeze_open"
-const MENU_SELECTED_ANTI_REDIRECT_OPEN = "heta_selected_anti_redirect_open"
-const MENU_SELECTED_CUSTOMIZE_OPEN = "heta_selected_customize_open"
-const MENU_SEPARATOR_3 = "heta_sep_3"
-
+// Section 3: Open Popup
 const MENU_OPEN_POPUP = "heta_open_popup"
 
 const ALL_CONTEXTS: chrome.contextMenus.ContextType[] = [
@@ -39,13 +53,69 @@ const ALL_CONTEXTS: chrome.contextMenus.ContextType[] = [
   "frame"
 ]
 
-const normalizeUrlString = (str: string): string => {
-  const trimmed = str.trim()
-  if (!trimmed) return ""
-  if (!/^https?:\/\//i.test(trimmed)) {
-    return `https://${trimmed}`
+const URL_CONTEXTS: chrome.contextMenus.ContextType[] = [
+  "link",
+  "image",
+  "video",
+  "audio"
+]
+
+const openPopupWithPendingUrl = async (url?: string): Promise<void> => {
+  if (url) {
+    await savePendingProtectedUrl(url)
   }
-  return trimmed
+  await saveActivePopupTab(APP_TABS.FREEZE_TAB)
+  try {
+    if (typeof chrome !== "undefined" && chrome.action?.openPopup) {
+      await chrome.action.openPopup()
+    }
+  } catch {
+    try {
+      if (typeof chrome !== "undefined" && chrome.tabs?.create) {
+        await chrome.tabs.create({
+          url: chrome.runtime.getURL("popup.html")
+        })
+      }
+    } catch {
+      // ignore
+    }
+  }
+}
+
+/**
+ * Dynamically adjust context menu items when context menu is opened (onShown event on supported browsers)
+ */
+export const handleContextMenuShown = async (
+  info: { selectionText?: string; linkUrl?: string; srcUrl?: string },
+  _tab?: chrome.tabs.Tab
+): Promise<void> => {
+  if (typeof chrome === "undefined" || !chrome.contextMenus?.update) {
+    return
+  }
+
+  const selection = info.selectionText?.trim() || ""
+  const linkUrl = info.linkUrl || info.srcUrl || ""
+  const hasValidSelectionUrl = isUrlText(selection)
+
+  // Only show selection submenu if selection is a valid URL and not identical to the target linkUrl
+  const isDifferentFromLink =
+    !linkUrl ||
+    normalizeUrl(selection).toLowerCase() !== normalizeUrl(linkUrl).toLowerCase()
+  const showSelectionMenu = hasValidSelectionUrl && isDifferentFromLink
+
+  try {
+    await chrome.contextMenus.update(MENU_OPEN_SELECTION_ROOT, {
+      visible: showSelectionMenu
+    })
+    const contextMenusApi = chrome.contextMenus as unknown as {
+      refresh?: () => void
+    }
+    if (typeof contextMenusApi.refresh === "function") {
+      contextMenusApi.refresh()
+    }
+  } catch {
+    // ignore
+  }
 }
 
 /**
@@ -103,26 +173,86 @@ export const updateContextMenus = async (): Promise<void> => {
       })
     }
 
-    // Section 2: Tab Protection Quick Actions (Target Link or Active Page)
+    // Section 2: Tab Protection (Cascading Submenus)
+
+    // 1. Protect current tab (Freeze and Anti-Redirect only)
     chrome.contextMenus.create({
-      id: MENU_FREEZE_OPEN,
+      id: MENU_PROTECT_CURRENT_ROOT,
       parentId: PARENT_MENU_ID,
-      title: "Open in Freeze Mode",
+      title: "Protect current tab",
       contexts: ALL_CONTEXTS
     })
 
     chrome.contextMenus.create({
-      id: MENU_ANTI_REDIRECT_OPEN,
-      parentId: PARENT_MENU_ID,
-      title: "Open in Anti-Redirect Mode",
+      id: MENU_PROTECT_CURRENT_FREEZE,
+      parentId: MENU_PROTECT_CURRENT_ROOT,
+      title: "Freeze Mode",
       contexts: ALL_CONTEXTS
     })
 
     chrome.contextMenus.create({
-      id: MENU_CUSTOMIZE_PROTECTED_OPEN,
-      parentId: PARENT_MENU_ID,
-      title: "Customize & Open Protected...",
+      id: MENU_PROTECT_CURRENT_ANTI_REDIRECT,
+      parentId: MENU_PROTECT_CURRENT_ROOT,
+      title: "Anti-Redirect Mode",
       contexts: ALL_CONTEXTS
+    })
+
+    // 2. Open URL in new protected tab (shown when context is hyperlink / media)
+    chrome.contextMenus.create({
+      id: MENU_OPEN_URL_ROOT,
+      parentId: PARENT_MENU_ID,
+      title: "Open URL in new protected tab",
+      contexts: URL_CONTEXTS
+    })
+
+    chrome.contextMenus.create({
+      id: MENU_OPEN_URL_FREEZE,
+      parentId: MENU_OPEN_URL_ROOT,
+      title: "Freeze Mode",
+      contexts: URL_CONTEXTS
+    })
+
+    chrome.contextMenus.create({
+      id: MENU_OPEN_URL_ANTI_REDIRECT,
+      parentId: MENU_OPEN_URL_ROOT,
+      title: "Anti-Redirect Mode",
+      contexts: URL_CONTEXTS
+    })
+
+    chrome.contextMenus.create({
+      id: MENU_OPEN_URL_CUSTOMIZE,
+      parentId: MENU_OPEN_URL_ROOT,
+      title: "Customize & Open...",
+      contexts: URL_CONTEXTS
+    })
+
+    // 3. Open selected URL in new protected tab (shown when text is selected/highlighted)
+    chrome.contextMenus.create({
+      id: MENU_OPEN_SELECTION_ROOT,
+      parentId: PARENT_MENU_ID,
+      title: "Open selected URL in new protected tab",
+      contexts: ["selection"]
+    })
+
+    chrome.contextMenus.create({
+      id: MENU_OPEN_SELECTION_FREEZE,
+      parentId: MENU_OPEN_SELECTION_ROOT,
+      title: "Freeze Mode",
+      contexts: ["selection"]
+    })
+
+    chrome.contextMenus.create({
+      id: MENU_OPEN_SELECTION_ANTI_REDIRECT,
+      parentId: MENU_OPEN_SELECTION_ROOT,
+      title: "Anti-Redirect Mode",
+      contexts: ["selection"]
+    })
+
+    chrome.contextMenus.create({
+      id: MENU_OPEN_SELECTION_CUSTOMIZE,
+      parentId: MENU_OPEN_SELECTION_ROOT,
+      title: "Customize & Open...",
+      contexts: ["selection"]
     })
 
     chrome.contextMenus.create({
@@ -132,36 +262,7 @@ export const updateContextMenus = async (): Promise<void> => {
       contexts: ALL_CONTEXTS
     })
 
-    // Section 3: Selected Text URL Protection (Only shown when text is highlighted/selected)
-    chrome.contextMenus.create({
-      id: MENU_SELECTED_FREEZE_OPEN,
-      parentId: PARENT_MENU_ID,
-      title: "Open Selected URL in Freeze Mode",
-      contexts: ["selection"]
-    })
-
-    chrome.contextMenus.create({
-      id: MENU_SELECTED_ANTI_REDIRECT_OPEN,
-      parentId: PARENT_MENU_ID,
-      title: "Open Selected URL in Anti-Redirect Mode",
-      contexts: ["selection"]
-    })
-
-    chrome.contextMenus.create({
-      id: MENU_SELECTED_CUSTOMIZE_OPEN,
-      parentId: PARENT_MENU_ID,
-      title: "Customize Selected URL...",
-      contexts: ["selection"]
-    })
-
-    chrome.contextMenus.create({
-      id: MENU_SEPARATOR_3,
-      parentId: PARENT_MENU_ID,
-      type: "separator",
-      contexts: ["selection"]
-    })
-
-    // Section 4: Open Heta Popup
+    // Section 3: Open Heta Popup
     chrome.contextMenus.create({
       id: MENU_OPEN_POPUP,
       parentId: PARENT_MENU_ID,
@@ -181,7 +282,8 @@ export const handleContextMenuClick = async (
   tab?: chrome.tabs.Tab
 ): Promise<void> => {
   // Determine url from tab or context info
-  let rawUrl = info.linkUrl || info.pageUrl || info.frameUrl || tab?.url || ""
+  let rawUrl =
+    info.linkUrl || info.srcUrl || info.pageUrl || info.frameUrl || tab?.url || ""
   if (!rawUrl && tab?.id) {
     try {
       const currentTab = await chrome.tabs.get(tab.id)
@@ -202,7 +304,9 @@ export const handleContextMenuClick = async (
     case MENU_ADD_TAB: {
       if (linkedInstanceId) {
         const instances = await getInstances()
-        const target = instances.find((i: InstanceRecord) => i.id === linkedInstanceId)
+        const target = instances.find(
+          (i: InstanceRecord) => i.id === linkedInstanceId
+        )
         if (target) {
           const active = tab || (await getActiveTab())
           const urlToSave = rawUrl || active?.url || ""
@@ -232,7 +336,9 @@ export const handleContextMenuClick = async (
     case MENU_PUSH_TAB: {
       if (linkedInstanceId) {
         const instances = await getInstances()
-        const target = instances.find((i: InstanceRecord) => i.id === linkedInstanceId)
+        const target = instances.find(
+          (i: InstanceRecord) => i.id === linkedInstanceId
+        )
         if (target) {
           const active = tab || (await getActiveTab())
           const urlToSave = rawUrl || active?.url || ""
@@ -271,7 +377,9 @@ export const handleContextMenuClick = async (
     case MENU_POP_TAB: {
       if (linkedInstanceId) {
         const instances = await getInstances()
-        const target = instances.find((i: InstanceRecord) => i.id === linkedInstanceId)
+        const target = instances.find(
+          (i: InstanceRecord) => i.id === linkedInstanceId
+        )
         if (target && target.tabs.length > 0) {
           const [poppedTab, ...remaining] = target.tabs
           target.tabs = remaining
@@ -291,77 +399,80 @@ export const handleContextMenuClick = async (
       }
       break
     }
-    case MENU_FREEZE_OPEN: {
-      if (rawUrl && rawUrl.startsWith("http")) {
-        await openProtectedTab(rawUrl, "freeze")
+
+    // 1. Protect current tab actions
+    case MENU_PROTECT_CURRENT_FREEZE: {
+      const active = tab || (await getActiveTab())
+      const tabId = active?.id
+      const currentUrl = active?.url || ""
+      if (tabId && currentUrl && currentUrl.startsWith("http")) {
+        await protectCurrentTab(tabId, currentUrl, active?.title || "", "freeze")
       }
       break
     }
-    case MENU_ANTI_REDIRECT_OPEN: {
-      if (rawUrl && rawUrl.startsWith("http")) {
-        await openProtectedTab(rawUrl, "anti-redirect")
+    case MENU_PROTECT_CURRENT_ANTI_REDIRECT: {
+      const active = tab || (await getActiveTab())
+      const tabId = active?.id
+      const currentUrl = active?.url || ""
+      if (tabId && currentUrl && currentUrl.startsWith("http")) {
+        await protectCurrentTab(
+          tabId,
+          currentUrl,
+          active?.title || "",
+          "anti-redirect"
+        )
       }
       break
     }
-    case MENU_CUSTOMIZE_PROTECTED_OPEN: {
-      if (rawUrl) {
-        await savePendingProtectedUrl(rawUrl)
-      }
-      await saveActivePopupTab(APP_TABS.FREEZE_TAB)
-      try {
-        if (typeof chrome !== "undefined" && chrome.action?.openPopup) {
-          await chrome.action.openPopup()
-        }
-      } catch {
-        try {
-          if (typeof chrome !== "undefined" && chrome.tabs?.create) {
-            await chrome.tabs.create({
-              url: chrome.runtime.getURL("popup.html")
-            })
-          }
-        } catch {
-          // ignore
-        }
+
+    // 2. Open URL in new protected tab (link / media)
+    case MENU_OPEN_URL_FREEZE: {
+      const targetUrl = info.linkUrl || info.srcUrl || rawUrl
+      if (targetUrl && targetUrl.startsWith("http")) {
+        await openProtectedTab(targetUrl, "freeze")
       }
       break
     }
-    case MENU_SELECTED_FREEZE_OPEN: {
-      const selectedUrl = normalizeUrlString(info.selectionText || "")
-      if (selectedUrl && selectedUrl.startsWith("http")) {
+    case MENU_OPEN_URL_ANTI_REDIRECT: {
+      const targetUrl = info.linkUrl || info.srcUrl || rawUrl
+      if (targetUrl && targetUrl.startsWith("http")) {
+        await openProtectedTab(targetUrl, "anti-redirect")
+      }
+      break
+    }
+    case MENU_OPEN_URL_CUSTOMIZE: {
+      const targetUrl = info.linkUrl || info.srcUrl || rawUrl
+      await openPopupWithPendingUrl(targetUrl)
+      break
+    }
+
+    // 3. Open selected URL in new protected tab (selection)
+    case MENU_OPEN_SELECTION_FREEZE: {
+      const selectedText = info.selectionText?.trim() || ""
+      const selectedUrl = normalizeUrl(selectedText)
+      if (selectedUrl && isUrlText(selectedText)) {
         await openProtectedTab(selectedUrl, "freeze")
       }
       break
     }
-    case MENU_SELECTED_ANTI_REDIRECT_OPEN: {
-      const selectedUrl = normalizeUrlString(info.selectionText || "")
-      if (selectedUrl && selectedUrl.startsWith("http")) {
+    case MENU_OPEN_SELECTION_ANTI_REDIRECT: {
+      const selectedText = info.selectionText?.trim() || ""
+      const selectedUrl = normalizeUrl(selectedText)
+      if (selectedUrl && isUrlText(selectedText)) {
         await openProtectedTab(selectedUrl, "anti-redirect")
       }
       break
     }
-    case MENU_SELECTED_CUSTOMIZE_OPEN: {
-      const selectedUrl = normalizeUrlString(info.selectionText || "")
+    case MENU_OPEN_SELECTION_CUSTOMIZE: {
+      const selectedText = info.selectionText?.trim() || ""
+      const selectedUrl = normalizeUrl(selectedText)
       if (selectedUrl) {
-        await savePendingProtectedUrl(selectedUrl)
-      }
-      await saveActivePopupTab(APP_TABS.FREEZE_TAB)
-      try {
-        if (typeof chrome !== "undefined" && chrome.action?.openPopup) {
-          await chrome.action.openPopup()
-        }
-      } catch {
-        try {
-          if (typeof chrome !== "undefined" && chrome.tabs?.create) {
-            await chrome.tabs.create({
-              url: chrome.runtime.getURL("popup.html")
-            })
-          }
-        } catch {
-          // ignore
-        }
+        await openPopupWithPendingUrl(selectedUrl)
       }
       break
     }
+
+    // Section 3: Open Popup
     case MENU_OPEN_POPUP: {
       try {
         if (typeof chrome !== "undefined" && chrome.action?.openPopup) {

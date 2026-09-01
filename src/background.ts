@@ -3,6 +3,7 @@ import {
   getFreezeRuleId,
   getFreezeTabState,
   handleContextMenuClick,
+  handleContextMenuShown,
   removeTabFreezeRule,
   saveFreezeTabState,
   syncFreezeBadge,
@@ -28,6 +29,24 @@ chrome.runtime.onStartup.addListener(() => {
   void updateContextMenus()
   void syncFreezeBadge()
 })
+
+// Dynamically adjust context menus when opened (e.g. only show selected URL if valid URL)
+const contextMenusWithOnShown = chrome.contextMenus as unknown as {
+  onShown?: {
+    addListener: (
+      callback: (
+        info: { selectionText?: string; linkUrl?: string; srcUrl?: string },
+        tab?: chrome.tabs.Tab
+      ) => void
+    ) => void
+  }
+}
+
+if (contextMenusWithOnShown?.onShown?.addListener) {
+  contextMenusWithOnShown.onShown.addListener((info, tab) => {
+    void handleContextMenuShown(info, tab)
+  })
+}
 
 // Listen to context menu clicks
 chrome.contextMenus.onClicked.addListener((info, tab) => {
