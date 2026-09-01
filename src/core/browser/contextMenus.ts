@@ -32,7 +32,7 @@ const MENU_OPEN_URL_FREEZE = "heta_open_url_freeze"
 const MENU_OPEN_URL_ANTI_REDIRECT = "heta_open_url_anti_redirect"
 const MENU_OPEN_URL_CUSTOMIZE = "heta_open_url_customize"
 
-// 3. Open selected URL in new protected tab (selection)
+// 3. Open selected URL in new protected tab (selection or anchor text URL)
 const MENU_OPEN_SELECTION_ROOT = "heta_open_selection_root"
 const MENU_OPEN_SELECTION_FREEZE = "heta_open_selection_freeze"
 const MENU_OPEN_SELECTION_ANTI_REDIRECT = "heta_open_selection_anti_redirect"
@@ -60,6 +60,69 @@ const URL_CONTEXTS: chrome.contextMenus.ContextType[] = [
   "audio"
 ]
 
+const SELECTION_OR_LINK_CONTEXTS: chrome.contextMenus.ContextType[] = [
+  "selection",
+  "link"
+]
+
+// State to store clicked anchor details received from content script
+let lastClickedAnchorInfo: {
+  anchorText: string
+  linkUrl: string
+  tabId?: number
+  timestamp: number
+} | null = null
+
+export const setLastClickedAnchorInfo = (info: {
+  anchorText: string
+  linkUrl: string
+  tabId?: number
+}): void => {
+  lastClickedAnchorInfo = {
+    ...info,
+    timestamp: Date.now()
+  }
+}
+
+export const getLastClickedAnchorInfo = () => {
+  if (!lastClickedAnchorInfo) return null
+  // Expire after 15 seconds
+  if (Date.now() - lastClickedAnchorInfo.timestamp > 15000) {
+    lastClickedAnchorInfo = null
+    return null
+  }
+  return lastClickedAnchorInfo
+}
+
+/**
+ * Extracts target URL from either user selection text or right-clicked anchor text
+ */
+const getSelectedOrAnchorUrl = (
+  info: chrome.contextMenus.OnClickData,
+  tab?: chrome.tabs.Tab
+): string | null => {
+  // 1. If explicit selection text
+  const selection = info.selectionText?.trim() || ""
+  if (selection && isUrlText(selection)) {
+    return normalizeUrl(selection)
+  }
+
+  // 2. If clicked on a hyperlink where the displayed text is a URL
+  const anchorInfo = getLastClickedAnchorInfo()
+  if (anchorInfo && anchorInfo.anchorText && isUrlText(anchorInfo.anchorText)) {
+    if (!anchorInfo.tabId || !tab?.id || anchorInfo.tabId === tab.id) {
+      return normalizeUrl(anchorInfo.anchorText)
+    }
+  }
+
+  // 3. Fallback: if selection itself is available and starts with http
+  if (selection && (selection.startsWith("http://") || selection.startsWith("https://"))) {
+    return normalizeUrl(selection)
+  }
+
+  return null
+}
+
 const openPopupWithPendingUrl = async (url?: string): Promise<void> => {
   if (url) {
     await savePendingProtectedUrl(url)
@@ -79,42 +142,6 @@ const openPopupWithPendingUrl = async (url?: string): Promise<void> => {
     } catch {
       // ignore
     }
-  }
-}
-
-/**
- * Dynamically adjust context menu items when context menu is opened (onShown event on supported browsers)
- */
-export const handleContextMenuShown = async (
-  info: { selectionText?: string; linkUrl?: string; srcUrl?: string },
-  _tab?: chrome.tabs.Tab
-): Promise<void> => {
-  if (typeof chrome === "undefined" || !chrome.contextMenus?.update) {
-    return
-  }
-
-  const selection = info.selectionText?.trim() || ""
-  const linkUrl = info.linkUrl || info.srcUrl || ""
-  const hasValidSelectionUrl = isUrlText(selection)
-
-  // Only show selection submenu if selection is a valid URL and not identical to the target linkUrl
-  const isDifferentFromLink =
-    !linkUrl ||
-    normalizeUrl(selection).toLowerCase() !== normalizeUrl(linkUrl).toLowerCase()
-  const showSelectionMenu = hasValidSelectionUrl && isDifferentFromLink
-
-  try {
-    await chrome.contextMenus.update(MENU_OPEN_SELECTION_ROOT, {
-      visible: showSelectionMenu
-    })
-    const contextMenusApi = chrome.contextMenus as unknown as {
-      refresh?: () => void
-    }
-    if (typeof contextMenusApi.refresh === "function") {
-      contextMenusApi.refresh()
-    }
-  } catch {
-    // ignore
   }
 }
 
@@ -226,33 +253,33 @@ export const updateContextMenus = async (): Promise<void> => {
       contexts: URL_CONTEXTS
     })
 
-    // 3. Open selected URL in new protected tab (shown when text is selected/highlighted)
+    // 3. Open selected URL in new protected tab (shown when text is selected or clicking on hyperlink)
     chrome.contextMenus.create({
       id: MENU_OPEN_SELECTION_ROOT,
       parentId: PARENT_MENU_ID,
       title: "Open selected URL in new protected tab",
-      contexts: ["selection"]
+      contexts: SELECTION_OR_LINK_CONTEXTS
     })
 
     chrome.contextMenus.create({
       id: MENU_OPEN_SELECTION_FREEZE,
       parentId: MENU_OPEN_SELECTION_ROOT,
       title: "Freeze Mode",
-      contexts: ["selection"]
+      contexts: SELECTION_OR_LINK_CONTEXTS
     })
 
     chrome.contextMenus.create({
       id: MENU_OPEN_SELECTION_ANTI_REDIRECT,
       parentId: MENU_OPEN_SELECTION_ROOT,
       title: "Anti-Redirect Mode",
-      contexts: ["selection"]
+      contexts: SELECTION_OR_LINK_CONTEXTS
     })
 
     chrome.contextMenus.create({
       id: MENU_OPEN_SELECTION_CUSTOMIZE,
       parentId: MENU_OPEN_SELECTION_ROOT,
       title: "Customize & Open...",
-      contexts: ["selection"]
+      contexts: SELECTION_OR_LINK_CONTEXTS
     })
 
     chrome.contextMenus.create({
@@ -446,28 +473,25 @@ export const handleContextMenuClick = async (
       break
     }
 
-    // 3. Open selected URL in new protected tab (selection)
+    // 3. Open selected URL in new protected tab (selection or anchor text URL)
     case MENU_OPEN_SELECTION_FREEZE: {
-      const selectedText = info.selectionText?.trim() || ""
-      const selectedUrl = normalizeUrl(selectedText)
-      if (selectedUrl && isUrlText(selectedText)) {
-        await openProtectedTab(selectedUrl, "freeze")
+      const targetUrl = getSelectedOrAnchorUrl(info, tab)
+      if (targetUrl && targetUrl.startsWith("http")) {
+        await openProtectedTab(targetUrl, "freeze")
       }
       break
     }
     case MENU_OPEN_SELECTION_ANTI_REDIRECT: {
-      const selectedText = info.selectionText?.trim() || ""
-      const selectedUrl = normalizeUrl(selectedText)
-      if (selectedUrl && isUrlText(selectedText)) {
-        await openProtectedTab(selectedUrl, "anti-redirect")
+      const targetUrl = getSelectedOrAnchorUrl(info, tab)
+      if (targetUrl && targetUrl.startsWith("http")) {
+        await openProtectedTab(targetUrl, "anti-redirect")
       }
       break
     }
     case MENU_OPEN_SELECTION_CUSTOMIZE: {
-      const selectedText = info.selectionText?.trim() || ""
-      const selectedUrl = normalizeUrl(selectedText)
-      if (selectedUrl) {
-        await openPopupWithPendingUrl(selectedUrl)
+      const targetUrl = getSelectedOrAnchorUrl(info, tab)
+      if (targetUrl) {
+        await openPopupWithPendingUrl(targetUrl)
       }
       break
     }

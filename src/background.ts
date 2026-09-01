@@ -3,9 +3,9 @@ import {
   getFreezeRuleId,
   getFreezeTabState,
   handleContextMenuClick,
-  handleContextMenuShown,
   removeTabFreezeRule,
   saveFreezeTabState,
+  setLastClickedAnchorInfo,
   syncFreezeBadge,
   updateContextMenus
 } from "./core"
@@ -30,24 +30,6 @@ chrome.runtime.onStartup.addListener(() => {
   void syncFreezeBadge()
 })
 
-// Dynamically adjust context menus when opened (e.g. only show selected URL if valid URL)
-const contextMenusWithOnShown = chrome.contextMenus as unknown as {
-  onShown?: {
-    addListener: (
-      callback: (
-        info: { selectionText?: string; linkUrl?: string; srcUrl?: string },
-        tab?: chrome.tabs.Tab
-      ) => void
-    ) => void
-  }
-}
-
-if (contextMenusWithOnShown?.onShown?.addListener) {
-  contextMenusWithOnShown.onShown.addListener((info, tab) => {
-    void handleContextMenuShown(info, tab)
-  })
-}
-
 // Listen to context menu clicks
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   void handleContextMenuClick(info, tab)
@@ -57,6 +39,14 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "HETA_USER_GESTURE" && sender?.tab?.id) {
     tabGestures.set(sender.tab.id, message.timestamp || Date.now())
+  }
+
+  if (message?.type === "HETA_CONTEXT_MENU_TARGET") {
+    setLastClickedAnchorInfo({
+      anchorText: message.anchorText || "",
+      linkUrl: message.linkUrl || "",
+      tabId: sender?.tab?.id
+    })
   }
 
   if (message?.type === "HETA_GET_TAB_FREEZE_STATE" && sender?.tab?.id) {
