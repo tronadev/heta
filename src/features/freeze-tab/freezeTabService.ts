@@ -3,6 +3,7 @@ import {
   clearTabFreezeBadge,
   getFreezeRuleId,
   getFreezeTabState,
+  openProtectedTab,
   removeTabFreezeRule,
   saveFreezeTabState,
   setTabFreezeBadge,
@@ -147,26 +148,6 @@ export const openNewProtectedTab = async (
   rawUrl: string,
   mode: FreezeMode
 ): Promise<FreezeEntry | null> => {
-  let targetUrl = rawUrl.trim()
-  if (!targetUrl) {
-    return null
-  }
-
-  if (!/^https?:\/\//i.test(targetUrl)) {
-    targetUrl = `https://${targetUrl}`
-  }
-
-  try {
-    if (typeof chrome !== "undefined" && chrome.tabs?.create) {
-      const tab = await chrome.tabs.create({ url: targetUrl, active: true })
-      if (tab?.id) {
-        return await enableTabFreeze(tab.id, targetUrl, targetUrl, mode)
-      }
-    }
-  } catch (error) {
-    console.error("Failed to open new protected tab", error)
-  }
-
-  return null
+  return openProtectedTab(rawUrl, mode)
 }
 

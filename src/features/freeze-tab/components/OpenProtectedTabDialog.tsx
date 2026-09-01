@@ -1,5 +1,5 @@
 import { Globe, Lock, Plus, ShieldAlert, X } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import type { FreezeMode } from "../../../core"
 import { Button, Input, Modal, useToast } from "../../../ui"
@@ -9,16 +9,24 @@ interface OpenProtectedTabDialogProps {
   open: boolean
   onClose: () => void
   onSuccess: () => void
+  initialUrl?: string
 }
 
 export const OpenProtectedTabDialog = ({
   open,
   onClose,
-  onSuccess
+  onSuccess,
+  initialUrl = ""
 }: OpenProtectedTabDialogProps) => {
-  const [url, setUrl] = useState("")
+  const [url, setUrl] = useState(initialUrl)
   const [loading, setLoading] = useState(false)
   const toast = useToast()
+
+  useEffect(() => {
+    if (open) {
+      setUrl(initialUrl || "")
+    }
+  }, [open, initialUrl])
 
   const handleOpen = async (mode: FreezeMode) => {
     const trimmed = url.trim()

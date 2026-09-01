@@ -13,7 +13,13 @@ import {
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import { getActiveTab, type FreezeEntry, type FreezeMode } from "../../core"
+import {
+  clearPendingProtectedUrl,
+  getActiveTab,
+  getPendingProtectedUrl,
+  type FreezeEntry,
+  type FreezeMode
+} from "../../core"
 import { Badge, Button, Card, EmptyState, useToast } from "../../ui"
 import { FreezeTabInfoDialog } from "./components/FreezeTabInfoDialog"
 import { OpenProtectedTabDialog } from "./components/OpenProtectedTabDialog"
@@ -35,6 +41,7 @@ export const FreezeTabFeature = () => {
   const [loading, setLoading] = useState(true)
   const [infoDialogOpen, setInfoDialogOpen] = useState(false)
   const [openTabDialogOpen, setOpenTabDialogOpen] = useState(false)
+  const [dialogInitialUrl, setDialogInitialUrl] = useState("")
   const [protectedTabsExpanded, setProtectedTabsExpanded] = useState(true)
   const toast = useToast()
 
@@ -56,6 +63,14 @@ export const FreezeTabFeature = () => {
 
       const entries = await getFreezeEntries()
       setAllEntries(entries)
+
+      // Check if there is a pending URL passed from context menu
+      const pendingUrl = await getPendingProtectedUrl()
+      if (pendingUrl) {
+        setDialogInitialUrl(pendingUrl)
+        setOpenTabDialogOpen(true)
+        await clearPendingProtectedUrl()
+      }
     } catch (error) {
       console.error("Failed to load freeze tab data", error)
     } finally {
@@ -401,7 +416,11 @@ export const FreezeTabFeature = () => {
         open={infoDialogOpen}
       />
       <OpenProtectedTabDialog
-        onClose={() => setOpenTabDialogOpen(false)}
+        initialUrl={dialogInitialUrl}
+        onClose={() => {
+          setOpenTabDialogOpen(false)
+          setDialogInitialUrl("")
+        }}
         onSuccess={() => void refreshData()}
         open={openTabDialogOpen}
       />

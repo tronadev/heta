@@ -1,10 +1,14 @@
+import { APP_TABS } from "../constants/tabs"
 import {
   getInstances,
   getLinkedContextMenuInstanceId,
-  saveInstances
+  saveActivePopupTab,
+  saveInstances,
+  savePendingProtectedUrl
 } from "../storage/stateStore"
 import type { InstanceRecord } from "../types"
 import { toIsoNow } from "../utils/date"
+import { openProtectedTab } from "./freezeTabDnr"
 import { getActiveTab } from "./tabsApi"
 
 const PARENT_MENU_ID = "heta_root"
@@ -12,6 +16,12 @@ const MENU_ADD_TAB = "heta_instance_add"
 const MENU_PUSH_TAB = "heta_instance_push"
 const MENU_POP_TAB = "heta_instance_pop"
 const MENU_SEPARATOR_1 = "heta_sep_1"
+
+const MENU_FREEZE_OPEN = "heta_freeze_open"
+const MENU_ANTI_REDIRECT_OPEN = "heta_anti_redirect_open"
+const MENU_CUSTOMIZE_PROTECTED_OPEN = "heta_freeze_customize_open"
+const MENU_SEPARATOR_2 = "heta_sep_2"
+
 const MENU_OPEN_POPUP = "heta_open_popup"
 
 const ALL_CONTEXTS: chrome.contextMenus.ContextType[] = [
@@ -25,7 +35,7 @@ const ALL_CONTEXTS: chrome.contextMenus.ContextType[] = [
 ]
 
 /**
- * Rebuild and sync browser context menus based on linked instance
+ * Rebuild and sync browser context menus based on linked instance and tab protection actions
  */
 export const updateContextMenus = async (): Promise<void> => {
   if (typeof chrome === "undefined" || !chrome.contextMenus) {
@@ -79,7 +89,36 @@ export const updateContextMenus = async (): Promise<void> => {
       })
     }
 
-    // Section 2: Open Heta Popup
+    // Section 2: Tab Protection Quick Actions
+    chrome.contextMenus.create({
+      id: MENU_FREEZE_OPEN,
+      parentId: PARENT_MENU_ID,
+      title: "Open in Freeze Mode",
+      contexts: ALL_CONTEXTS
+    })
+
+    chrome.contextMenus.create({
+      id: MENU_ANTI_REDIRECT_OPEN,
+      parentId: PARENT_MENU_ID,
+      title: "Open in Anti-Redirect Mode",
+      contexts: ALL_CONTEXTS
+    })
+
+    chrome.contextMenus.create({
+      id: MENU_CUSTOMIZE_PROTECTED_OPEN,
+      parentId: PARENT_MENU_ID,
+      title: "Customize & Open Protected...",
+      contexts: ALL_CONTEXTS
+    })
+
+    chrome.contextMenus.create({
+      id: MENU_SEPARATOR_2,
+      parentId: PARENT_MENU_ID,
+      type: "separator",
+      contexts: ALL_CONTEXTS
+    })
+
+    // Section 3: Open Heta Popup
     chrome.contextMenus.create({
       id: MENU_OPEN_POPUP,
       parentId: PARENT_MENU_ID,
@@ -205,6 +244,40 @@ export const handleContextMenuClick = async (
           }
 
           await updateContextMenus()
+        }
+      }
+      break
+    }
+    case MENU_FREEZE_OPEN: {
+      if (rawUrl && rawUrl.startsWith("http")) {
+        await openProtectedTab(rawUrl, "freeze")
+      }
+      break
+    }
+    case MENU_ANTI_REDIRECT_OPEN: {
+      if (rawUrl && rawUrl.startsWith("http")) {
+        await openProtectedTab(rawUrl, "anti-redirect")
+      }
+      break
+    }
+    case MENU_CUSTOMIZE_PROTECTED_OPEN: {
+      if (rawUrl) {
+        await savePendingProtectedUrl(rawUrl)
+      }
+      await saveActivePopupTab(APP_TABS.FREEZE_TAB)
+      try {
+        if (typeof chrome !== "undefined" && chrome.action?.openPopup) {
+          await chrome.action.openPopup()
+        }
+      } catch {
+        try {
+          if (typeof chrome !== "undefined" && chrome.tabs?.create) {
+            await chrome.tabs.create({
+              url: chrome.runtime.getURL("popup.html")
+            })
+          }
+        } catch {
+          // ignore
         }
       }
       break

@@ -98,4 +98,14 @@ export const saveFreezeTabState = async (
   state: FreezeTabState
 ): Promise<boolean> => saveToStorage(STORAGE_KEYS.FREEZE_TAB_STATE, state)
 
+export const getPendingProtectedUrl = async (): Promise<string | null> =>
+  getFromStorage<string>(STORAGE_KEYS.PENDING_PROTECTED_URL)
+
+export const savePendingProtectedUrl = async (
+  url: string | null
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.PENDING_PROTECTED_URL, url)
+
+export const clearPendingProtectedUrl = async (): Promise<boolean> =>
+  saveToStorage(STORAGE_KEYS.PENDING_PROTECTED_URL, null)
+
 

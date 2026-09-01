@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import type { FreezeTabState } from "../../core/types/freezeTab"
+import type { FreezeMode, FreezeTabState } from "../../core/types/freezeTab"
 import {
   disableTabFreeze,
   enableTabFreeze,
   getFreezeEntries,
   getTabFreezeEntry,
+  openNewProtectedTab,
   toggleTabFreeze
 } from "./freezeTabService"
 
@@ -23,7 +24,15 @@ vi.mock("../../core", () => {
     saveFreezeTabState: vi.fn(async (newState: FreezeTabState) => {
       mockState = { ...newState }
       return true
-    })
+    }),
+    openProtectedTab: vi.fn(async (url: string, mode: FreezeMode) => ({
+      tabId: 999,
+      lockedUrl: url,
+      title: url,
+      mode,
+      ruleId: 30999,
+      createdAt: "2026-08-31T12:00:00.000Z"
+    }))
   }
 })
 
@@ -86,5 +95,12 @@ describe("freezeTabService", () => {
 
     const all = await getFreezeEntries()
     expect(all.length).toBe(2)
+  })
+
+  it("opens a new protected tab via openNewProtectedTab", async () => {
+    const entry = await openNewProtectedTab("https://site.com", "freeze")
+    expect(entry).toBeDefined()
+    expect(entry?.mode).toBe("freeze")
+    expect(entry?.lockedUrl).toBe("https://site.com")
   })
 })

@@ -1,3 +1,8 @@
+import { getFreezeTabState, saveFreezeTabState } from "../storage/stateStore"
+import type { FreezeEntry, FreezeMode } from "../types"
+import { toIsoNow } from "../utils/date"
+import { setTabFreezeBadge } from "./freezeTabBadge"
+
 export const FREEZE_RULE_ID_OFFSET = 30000
 export const FREEZE_RULE_ID_LIMIT = 40000
 
@@ -114,4 +119,52 @@ export const removeAllFreezeRules = async (): Promise<boolean> => {
     console.error("Failed to clean up freeze DNR session rules", error)
     return false
   }
+}
+
+/**
+ * Open a new browser tab with Freeze or Anti-Redirect mode immediately applied
+ */
+export const openProtectedTab = async (
+  rawUrl: string,
+  mode: FreezeMode
+): Promise<FreezeEntry | null> => {
+  let targetUrl = rawUrl.trim()
+  if (!targetUrl) {
+    return null
+  }
+
+  if (!/^https?:\/\//i.test(targetUrl)) {
+    targetUrl = `https://${targetUrl}`
+  }
+
+  try {
+    if (typeof chrome !== "undefined" && chrome.tabs?.create) {
+      const tab = await chrome.tabs.create({ url: targetUrl, active: true })
+      if (tab?.id) {
+        const tabId = tab.id
+        const ruleId = getFreezeRuleId(tabId)
+        await applyTabFreezeRule(tabId, ruleId, targetUrl)
+
+        const state = await getFreezeTabState()
+        const entry: FreezeEntry = {
+          tabId,
+          lockedUrl: targetUrl,
+          title: tab.title || targetUrl,
+          mode,
+          ruleId,
+          createdAt: toIsoNow()
+        }
+
+        state[String(tabId)] = entry
+        await saveFreezeTabState(state)
+        await setTabFreezeBadge(tabId, mode)
+
+        return entry
+      }
+    }
+  } catch (error) {
+    console.error("Failed to open protected tab", error)
+  }
+
+  return null
 }
