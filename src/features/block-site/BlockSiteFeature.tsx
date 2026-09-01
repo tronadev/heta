@@ -18,7 +18,7 @@ import {
   getActiveTab,
   type BlockedDomain
 } from "../../core"
-import { Button, Card, EmptyState, Input, useDialog, useToast } from "../../ui"
+import { Button, Card, EmptyState, Input, useConfirm, useDialog, useToast } from "../../ui"
 import {
   createBlockedDomain,
   parseBulkDomains,
@@ -40,6 +40,7 @@ export const BlockSiteFeature = ({
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingValue, setEditingValue] = useState("")
   const toast = useToast()
+  const confirm = useConfirm()
   const infoDialog = useDialog()
   const bulkAddDialog = useDialog()
 
@@ -197,16 +198,36 @@ export const BlockSiteFeature = ({
     }
   }
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     const target = value.find((i) => i.id === id)
+    if (!target) return
+
+    const ok = await confirm({
+      title: "Remove blocked domain?",
+      description: `Are you sure you want to unblock and remove "${target.domain}"?`,
+      confirmLabel: "Remove",
+      variant: "danger",
+      defaultFocus: "cancel"
+    })
+    if (!ok) return
+
     const updated = value.filter((item) => item.id !== id)
     syncAndApply(updated)
-    if (target) {
-      toast.info(`Removed "${target.domain}".`)
-    }
+    toast.info(`Removed "${target.domain}".`)
   }
 
-  const handleClearAll = () => {
+  const handleClearAll = async () => {
+    if (value.length === 0) return
+
+    const ok = await confirm({
+      title: "Clear all blocked domains?",
+      description: `This will remove all ${value.length} domain(s) from the block list and restore normal access.`,
+      confirmLabel: "Clear All",
+      variant: "danger",
+      defaultFocus: "cancel"
+    })
+    if (!ok) return
+
     syncAndApply([])
     toast.info("Cleared all domains from block list.")
   }

@@ -20,7 +20,7 @@ import {
   type FreezeEntry,
   type FreezeMode
 } from "../../core"
-import { Badge, Button, Card, EmptyState, useToast } from "../../ui"
+import { Badge, Button, Card, EmptyState, useConfirm, useToast } from "../../ui"
 import { FreezeTabInfoDialog } from "./components/FreezeTabInfoDialog"
 import { OpenProtectedTabDialog } from "./components/OpenProtectedTabDialog"
 import {
@@ -44,6 +44,7 @@ export const FreezeTabFeature = () => {
   const [dialogInitialUrl, setDialogInitialUrl] = useState("")
   const [protectedTabsExpanded, setProtectedTabsExpanded] = useState(true)
   const toast = useToast()
+  const confirm = useConfirm()
 
   const refreshData = useCallback(async () => {
     try {
@@ -114,6 +115,16 @@ export const FreezeTabFeature = () => {
   }
 
   const handleUnlockTab = async (tabId: number) => {
+    const target = allEntries.find((e) => e.tabId === tabId)
+    const ok = await confirm({
+      title: "Unlock protected tab?",
+      description: `Disable protection for "${target?.title || "this tab"}"?`,
+      confirmLabel: "Unlock Tab",
+      variant: "warning",
+      defaultFocus: "confirm"
+    })
+    if (!ok) return
+
     try {
       await disableTabFreeze(tabId)
       await refreshData()

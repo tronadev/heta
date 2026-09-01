@@ -25,7 +25,7 @@ import {
   type ProfileData,
   type ProfileRecord
 } from "../../core"
-import { Badge, Button, Card, EmptyState, useDialog, useToast } from "../../ui"
+import { Badge, Button, Card, EmptyState, useConfirm, useDialog, useToast } from "../../ui"
 import {
   ProfileFormDialog,
   type ProfileFormData
@@ -73,14 +73,15 @@ export const ProfilesFeature = ({
 }: ProfilesFeatureProps) => {
   const [profiles, setProfiles] = useState<ProfileRecord[]>([])
   const [activeProfileId, setActiveProfileIdState] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
   const [selectedProfile, setSelectedProfile] = useState<ProfileRecord | null>(null)
-  const [busy, setBusy] = useState(false)
 
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const toast = useToast()
-  const formDialog = useDialog()
+  const confirm = useConfirm()
   const infoDialog = useDialog()
+  const formDialog = useDialog()
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const refresh = async () => {
     const loadedProfiles = await loadProfiles()
@@ -218,6 +219,16 @@ export const ProfilesFeature = ({
 
   const handleDelete = async (profile: ProfileRecord) => {
     setMenuOpenId(null)
+
+    const ok = await confirm({
+      title: `Delete profile "${profile.name}"?`,
+      description: `Are you sure you want to delete profile "${profile.name}"? This action cannot be undone.`,
+      confirmLabel: "Delete Profile",
+      variant: "danger",
+      defaultFocus: "cancel"
+    })
+    if (!ok) return
+
     setBusy(true)
     try {
       const deleted = await deleteProfileRecord(profile.id)

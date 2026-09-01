@@ -17,7 +17,7 @@ import {
   formatDateTime,
   type RedirectRule
 } from "../../core"
-import { Button, Card, EmptyState, Input, useDialog, useToast } from "../../ui"
+import { Button, Card, EmptyState, Input, useConfirm, useDialog, useToast } from "../../ui"
 import { BulkAddRedirectDialog } from "./components/BulkAddRedirectDialog"
 import { RedirectInfoDialog } from "./components/RedirectInfoDialog"
 import {
@@ -48,6 +48,7 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
   const [editingToUrl, setEditingToUrl] = useState("")
 
   const toast = useToast()
+  const confirm = useConfirm()
   const infoDialog = useDialog()
   const bulkAddDialog = useDialog()
 
@@ -199,16 +200,36 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     }
   }
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     const target = value.find((r) => r.id === id)
+    if (!target) return
+
+    const ok = await confirm({
+      title: "Remove redirect rule?",
+      description: `Are you sure you want to remove rule from "${target.fromUrl}" to "${target.toUrl}"?`,
+      confirmLabel: "Remove",
+      variant: "danger",
+      defaultFocus: "cancel"
+    })
+    if (!ok) return
+
     const updated = value.filter((r) => r.id !== id)
     syncAndApply(updated)
-    if (target) {
-      toast.info(`Removed "${target.fromUrl}".`)
-    }
+    toast.info(`Removed "${target.fromUrl}".`)
   }
 
-  const handleClearAll = () => {
+  const handleClearAll = async () => {
+    if (value.length === 0) return
+
+    const ok = await confirm({
+      title: "Clear all redirect rules?",
+      description: `This will remove all ${value.length} redirect rule(s) from your settings.`,
+      confirmLabel: "Clear All",
+      variant: "danger",
+      defaultFocus: "cancel"
+    })
+    if (!ok) return
+
     syncAndApply([])
     toast.info("Cleared all redirect rules.")
   }

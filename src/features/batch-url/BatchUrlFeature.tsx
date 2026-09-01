@@ -8,9 +8,13 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import type { BatchUrlState } from "../../core"
-import { getActiveTab, openSingleBatch, openUrls } from "../../core"
-import { Button, Card, Input, Textarea, useDialog, useToast } from "../../ui"
+import {
+  getActiveTab,
+  openSingleBatch,
+  openUrls,
+  type BatchUrlState
+} from "../../core"
+import { Button, Card, Input, Textarea, useConfirm, useDialog, useToast } from "../../ui"
 import { calculateBatchInfo } from "./batchUrlService"
 import { PatternImportDialog } from "./components/PatternImportDialog"
 
@@ -27,6 +31,7 @@ const toUrls = (text: string): string[] =>
 
 export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
   const toast = useToast()
+  const confirm = useConfirm()
   const patternDialog = useDialog()
 
   // Keep local raw text state so user can freely type, press Enter for newlines without getting stripped immediately
@@ -106,7 +111,19 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
     }
   }
 
-  const handleClearUrls = () => {
+  const handleClearUrls = async () => {
+    const urlsToClear = toUrls(rawText)
+    if (urlsToClear.length === 0) return
+
+    const ok = await confirm({
+      title: "Clear all URLs?",
+      description: `This will remove all ${urlsToClear.length} URLs from the batch list.`,
+      confirmLabel: "Clear URLs",
+      variant: "danger",
+      defaultFocus: "cancel"
+    })
+    if (!ok) return
+
     setRawText("")
     update({
       generatedUrls: [],

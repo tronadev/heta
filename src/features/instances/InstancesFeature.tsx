@@ -26,11 +26,13 @@ import {
   type InstanceRecord
 } from "../../core"
 import {
+  Alert,
   Badge,
   Button,
   Card,
   Checkbox,
   EmptyState,
+  useConfirm,
   useDialog,
   useToast
 } from "../../ui"
@@ -64,8 +66,9 @@ export const InstancesFeature = () => {
     useState<InstanceRecord | null>(null)
 
   const toast = useToast()
-  const formDialog = useDialog()
+  const confirm = useConfirm()
   const infoDialog = useDialog()
+  const formDialog = useDialog()
 
   const refresh = async () => {
     const all = await loadInstances()
@@ -175,6 +178,22 @@ export const InstancesFeature = () => {
 
   const handleDelete = async (instance: InstanceRecord) => {
     setMenuOpenId(null)
+
+    const ok = await confirm({
+      title: `Delete instance "${instance.name}"?`,
+      description: `This will permanently delete this instance and all ${instance.tabs.length} saved tab(s) inside it.`,
+      body:
+        instance.tabs.length > 0 ? (
+          <Alert tone="error">
+            All {instance.tabs.length} saved tabs in this workspace instance will be permanently removed.
+          </Alert>
+        ) : undefined,
+      confirmLabel: "Delete Instance",
+      variant: "danger",
+      defaultFocus: "cancel"
+    })
+    if (!ok) return
+
     setBusy(true)
     try {
       const deleted = await removeInstanceRecord(instance.id)
