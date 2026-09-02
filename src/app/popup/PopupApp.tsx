@@ -6,6 +6,7 @@ import {
   Layers3,
   ListOrdered,
   ScanSearch,
+  Settings,
   Snowflake,
   SquarePen,
   UserRound
@@ -40,6 +41,7 @@ import {
 import { Badge, ConfirmProvider, Tabs, ToastProvider } from "../../ui"
 import { AboutModal } from "./components/AboutModal"
 import { DonateModal } from "./components/DonateModal"
+import { SettingsModal } from "./components/SettingsModal"
 
 const tabIconMap: Record<AppTabId, JSX.Element> = {
   [APP_TABS.BATCH_URL]: <ListOrdered className="h-4 w-4" />,
@@ -90,6 +92,7 @@ export const PopupApp = () => {
 
   const [aboutOpen, setAboutOpen] = useState(false)
   const [donateOpen, setDonateOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   const state = currentState ?? createDefaultCurrentState()
 
@@ -134,6 +137,15 @@ export const PopupApp = () => {
                   title="Support Development (Donate)"
                   type="button">
                   <Heart className="h-4 w-4 transition group-hover:scale-110" />
+                </button>
+
+                {/* Settings Button */}
+                <button
+                  className="group flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                  onClick={() => setSettingsOpen(true)}
+                  title="Extension Settings"
+                  type="button">
+                  <Settings className="h-4 w-4 transition group-hover:rotate-45" />
                 </button>
 
                 {/* About Button */}
@@ -224,6 +236,10 @@ export const PopupApp = () => {
           </div>
 
           {/* Modals */}
+          <SettingsModal
+            onClose={() => setSettingsOpen(false)}
+            open={settingsOpen}
+          />
           <AboutModal onClose={() => setAboutOpen(false)} open={aboutOpen} />
           <DonateModal onClose={() => setDonateOpen(false)} open={donateOpen} />
         </main>

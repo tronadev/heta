@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { isDifferentUrl, isUrlText, normalizeUrl } from "./url"
+import {
+  formatDebugMenuTitle,
+  isDifferentUrl,
+  isUrlText,
+  normalizeUrl
+} from "./url"
 
 describe("url utils", () => {
   describe("isUrlText", () => {
@@ -52,4 +57,25 @@ describe("url utils", () => {
       ).toBe(true)
     })
   })
+
+  describe("formatDebugMenuTitle", () => {
+    it("should format (none) when url is empty or undefined", () => {
+      expect(formatDebugMenuTitle("URL", "")).toBe("URL: (none)")
+      expect(formatDebugMenuTitle("Selected", null)).toBe("Selected: (none)")
+    })
+
+    it("should keep full string if <= 30 characters", () => {
+      expect(formatDebugMenuTitle("URL", "https://example.com")).toBe(
+        "URL: https://example.com"
+      )
+    })
+
+    it("should truncate and add ellipsis if > 30 characters", () => {
+      const longUrl = "https://markdownlivepreview.org/#heading"
+      const result = formatDebugMenuTitle("URL", longUrl)
+      expect(result).toBe("URL: https://markdownlivepreview...")
+      expect(result.length).toBeLessThanOrEqual(35) // "URL: " prefix (5) + 30
+    })
+  })
 })
+

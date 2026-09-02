@@ -1,5 +1,6 @@
 import { APP_TABS } from "../constants/tabs"
 import {
+  getContextMenuUrlInfoEnabled,
   getInstances,
   getLinkedContextMenuInstanceId,
   saveActivePopupTab,
@@ -8,7 +9,7 @@ import {
 } from "../storage/stateStore"
 import type { InstanceRecord } from "../types"
 import { toIsoNow } from "../utils/date"
-import { isUrlText, normalizeUrl } from "../utils/url"
+import { formatDebugMenuTitle, isUrlText, normalizeUrl } from "../utils/url"
 import { openProtectedTab, protectCurrentTab } from "./freezeTabDnr"
 import { getActiveTab } from "./tabsApi"
 
@@ -43,6 +44,11 @@ const MENU_SEPARATOR_2 = "heta_sep_2"
 // Section 3: Open Popup
 const MENU_OPEN_POPUP = "heta_open_popup"
 
+// Section 4: Debug Info (Detected URL and Selected URL, disabled / non-clickable)
+const MENU_SEPARATOR_DEBUG = "heta_sep_debug"
+const MENU_DEBUG_URL = "heta_debug_url"
+const MENU_DEBUG_SELECTED = "heta_debug_selected"
+
 const ALL_CONTEXTS: chrome.contextMenus.ContextType[] = [
   "page",
   "link",
@@ -67,15 +73,19 @@ const SELECTION_OR_LINK_CONTEXTS: chrome.contextMenus.ContextType[] = [
 
 // State to store clicked anchor details received from content script
 let lastClickedAnchorInfo: {
-  anchorText: string
-  linkUrl: string
+  anchorText?: string
+  linkUrl?: string
+  selectedText?: string
+  pageUrl?: string
   tabId?: number
   timestamp: number
 } | null = null
 
 export const setLastClickedAnchorInfo = (info: {
-  anchorText: string
-  linkUrl: string
+  anchorText?: string
+  linkUrl?: string
+  selectedText?: string
+  pageUrl?: string
   tabId?: number
 }): void => {
   lastClickedAnchorInfo = {
@@ -92,6 +102,43 @@ export const getLastClickedAnchorInfo = () => {
     return null
   }
   return lastClickedAnchorInfo
+}
+
+/**
+ * Dynamically update debug menu item titles on right-click if debug info is enabled
+ */
+export const updateContextMenuDebugInfo = async (info: {
+  anchorText?: string
+  linkUrl?: string
+  selectedText?: string
+  pageUrl?: string
+  tabId?: number
+}): Promise<void> => {
+  setLastClickedAnchorInfo(info)
+
+  const showDebugInfo = await getContextMenuUrlInfoEnabled()
+  if (
+    !showDebugInfo ||
+    typeof chrome === "undefined" ||
+    !chrome.contextMenus?.update
+  ) {
+    return
+  }
+
+  try {
+    const targetUrl = info.linkUrl || info.pageUrl || ""
+    const selectedUrl = info.selectedText || info.anchorText || ""
+
+    chrome.contextMenus.update(MENU_DEBUG_URL, {
+      title: formatDebugMenuTitle("URL", targetUrl)
+    })
+
+    chrome.contextMenus.update(MENU_DEBUG_SELECTED, {
+      title: formatDebugMenuTitle("Selected", selectedUrl)
+    })
+  } catch {
+    // Ignore if menu items don't exist yet
+  }
 }
 
 /**
@@ -116,7 +163,10 @@ const getSelectedOrAnchorUrl = (
   }
 
   // 3. Fallback: if selection itself is available and starts with http
-  if (selection && (selection.startsWith("http://") || selection.startsWith("https://"))) {
+  if (
+    selection &&
+    (selection.startsWith("http://") || selection.startsWith("https://"))
+  ) {
     return normalizeUrl(selection)
   }
 
@@ -146,7 +196,7 @@ const openPopupWithPendingUrl = async (url?: string): Promise<void> => {
 }
 
 /**
- * Rebuild and sync browser context menus based on linked instance and tab protection actions
+ * Rebuild and sync browser context menus based on linked instance, tab protection, and settings
  */
 export const updateContextMenus = async (): Promise<void> => {
   if (typeof chrome === "undefined" || !chrome.contextMenus) {
@@ -161,6 +211,8 @@ export const updateContextMenus = async (): Promise<void> => {
     const linkedInstance = linkedInstanceId
       ? instances.find((inst: InstanceRecord) => inst.id === linkedInstanceId)
       : null
+
+    const showDebugInfo = await getContextMenuUrlInfoEnabled()
 
     // Create Root Menu Item
     chrome.contextMenus.create({
@@ -296,6 +348,39 @@ export const updateContextMenus = async (): Promise<void> => {
       title: "Open Heta Helper",
       contexts: ALL_CONTEXTS
     })
+
+    // Section 4: Detected URL Info (when enabled in Settings, non-clickable)
+    if (showDebugInfo) {
+      chrome.contextMenus.create({
+        id: MENU_SEPARATOR_DEBUG,
+        parentId: PARENT_MENU_ID,
+        type: "separator",
+        contexts: ALL_CONTEXTS
+      })
+
+      const targetUrl =
+        lastClickedAnchorInfo?.linkUrl || lastClickedAnchorInfo?.pageUrl || ""
+      const selectedUrl =
+        lastClickedAnchorInfo?.selectedText ||
+        lastClickedAnchorInfo?.anchorText ||
+        ""
+
+      chrome.contextMenus.create({
+        id: MENU_DEBUG_URL,
+        parentId: PARENT_MENU_ID,
+        title: formatDebugMenuTitle("URL", targetUrl),
+        enabled: false,
+        contexts: ALL_CONTEXTS
+      })
+
+      chrome.contextMenus.create({
+        id: MENU_DEBUG_SELECTED,
+        parentId: PARENT_MENU_ID,
+        title: formatDebugMenuTitle("Selected", selectedUrl),
+        enabled: false,
+        contexts: ALL_CONTEXTS
+      })
+    }
   } catch (error) {
     console.error("Failed to update context menus", error)
   }
@@ -310,7 +395,12 @@ export const handleContextMenuClick = async (
 ): Promise<void> => {
   // Determine url from tab or context info
   let rawUrl =
-    info.linkUrl || info.srcUrl || info.pageUrl || info.frameUrl || tab?.url || ""
+    info.linkUrl ||
+    info.srcUrl ||
+    info.pageUrl ||
+    info.frameUrl ||
+    tab?.url ||
+    ""
   if (!rawUrl && tab?.id) {
     try {
       const currentTab = await chrome.tabs.get(tab.id)
@@ -433,7 +523,12 @@ export const handleContextMenuClick = async (
       const tabId = active?.id
       const currentUrl = active?.url || ""
       if (tabId && currentUrl && currentUrl.startsWith("http")) {
-        await protectCurrentTab(tabId, currentUrl, active?.title || "", "freeze")
+        await protectCurrentTab(
+          tabId,
+          currentUrl,
+          active?.title || "",
+          "freeze"
+        )
       }
       break
     }

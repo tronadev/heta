@@ -62,3 +62,21 @@ export const isDifferentUrl = (
   if (!normA || !normB) return true
   return normA !== normB
 }
+
+/**
+ * Formats URL info string for debug menu display truncated to max 30 characters
+ */
+export const formatDebugMenuTitle = (
+  prefix: string,
+  url?: string | null
+): string => {
+  const trimmed = url?.trim() || ""
+  if (!trimmed) {
+    return `${prefix}: (none)`
+  }
+  const maxLen = 30
+  if (trimmed.length <= maxLen) {
+    return `${prefix}: ${trimmed}`
+  }
+  return `${prefix}: ${trimmed.slice(0, maxLen - 3)}...`
+}

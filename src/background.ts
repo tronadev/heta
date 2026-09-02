@@ -5,8 +5,8 @@ import {
   handleContextMenuClick,
   removeTabFreezeRule,
   saveFreezeTabState,
-  setLastClickedAnchorInfo,
   syncFreezeBadge,
+  updateContextMenuDebugInfo,
   updateContextMenus
 } from "./core"
 import { cleanupTabFreeze } from "./features/freeze-tab"
@@ -42,9 +42,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message?.type === "HETA_CONTEXT_MENU_TARGET") {
-    setLastClickedAnchorInfo({
+    void updateContextMenuDebugInfo({
       anchorText: message.anchorText || "",
       linkUrl: message.linkUrl || "",
+      selectedText: message.selectedText || "",
+      pageUrl: message.pageUrl || "",
       tabId: sender?.tab?.id
     })
   }
@@ -99,7 +101,10 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
             await applyTabFreezeRule(tabId, entry.ruleId, entry.lockedUrl)
           }
         } catch (err) {
-          console.error("Error restoring anti-redirect rule after navigation", err)
+          console.error(
+            "Error restoring anti-redirect rule after navigation",
+            err
+          )
         }
       })()
     }
@@ -127,11 +132,19 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
         const isUserInitiated = Date.now() - lastGesture < 2500
 
         if (entry.mode === "freeze") {
-          console.warn(`[Heta Freeze] Reverting URL change: ${newUrl} -> ${entry.lockedUrl}`)
-          await chrome.tabs.update(tabId, { url: entry.lockedUrl }).catch(() => {})
+          console.warn(
+            `[Heta Freeze] Reverting URL change: ${newUrl} -> ${entry.lockedUrl}`
+          )
+          await chrome.tabs
+            .update(tabId, { url: entry.lockedUrl })
+            .catch(() => {})
         } else if (entry.mode === "anti-redirect" && !isUserInitiated) {
-          console.warn(`[Heta Anti-Redirect] Reverting auto redirect: ${newUrl} -> ${entry.lockedUrl}`)
-          await chrome.tabs.update(tabId, { url: entry.lockedUrl }).catch(() => {})
+          console.warn(
+            `[Heta Anti-Redirect] Reverting auto redirect: ${newUrl} -> ${entry.lockedUrl}`
+          )
+          await chrome.tabs
+            .update(tabId, { url: entry.lockedUrl })
+            .catch(() => {})
         }
       } catch (err) {
         console.error("Error checking tab URL update against freeze guard", err)
@@ -165,16 +178,22 @@ if (typeof chrome !== "undefined" && chrome.webNavigation?.onBeforeNavigate) {
       const isUserInitiated = Date.now() - lastGesture < 2500
 
       if (entry.mode === "freeze") {
-        console.warn(`[Heta Freeze] Blocked navigation attempt to ${details.url}`)
+        console.warn(
+          `[Heta Freeze] Blocked navigation attempt to ${details.url}`
+        )
       } else if (entry.mode === "anti-redirect") {
         if (isUserInitiated) {
           // User gesture detected -> allow navigation and temporarily lift session rule
           ruleSuspendedTabs.add(details.tabId)
           const ruleId = getFreezeRuleId(details.tabId)
           await removeTabFreezeRule(ruleId)
-          console.log(`[Heta Anti-Redirect] Allowed user navigation to ${details.url}`)
+          console.log(
+            `[Heta Anti-Redirect] Allowed user navigation to ${details.url}`
+          )
         } else {
-          console.warn(`[Heta Anti-Redirect] Blocked auto navigation to ${details.url}`)
+          console.warn(
+            `[Heta Anti-Redirect] Blocked auto navigation to ${details.url}`
+          )
         }
       }
     } catch (err) {

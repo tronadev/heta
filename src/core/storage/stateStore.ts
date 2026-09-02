@@ -1,5 +1,4 @@
-import { STORAGE_KEYS } from "./keys"
-import { getFromStorage, saveToStorage } from "./extensionStorage"
+import { APP_TABS } from "../constants/tabs"
 import type {
   AppTabId,
   FreezeTabState,
@@ -7,8 +6,9 @@ import type {
   PersistedCurrentState,
   ProfileRecord
 } from "../types"
-import { APP_TABS } from "../constants/tabs"
 import { createDefaultCurrentState } from "../types"
+import { getFromStorage, saveToStorage } from "./extensionStorage"
+import { STORAGE_KEYS } from "./keys"
 
 export const getActivePopupTab = async (): Promise<AppTabId> => {
   const stored = await getFromStorage<AppTabId>(STORAGE_KEYS.ACTIVE_TAB)
@@ -46,17 +46,21 @@ export const getProfiles = async (): Promise<ProfileRecord[]> => {
   return Array.isArray(profiles) ? profiles : []
 }
 
-export const saveProfiles = async (profiles: ProfileRecord[]): Promise<boolean> =>
-  saveToStorage(STORAGE_KEYS.PROFILES, profiles)
+export const saveProfiles = async (
+  profiles: ProfileRecord[]
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.PROFILES, profiles)
 
 export const getActiveProfileId = async (): Promise<string | null> =>
   getFromStorage<string>(STORAGE_KEYS.ACTIVE_PROFILE)
 
-export const saveActiveProfileId = async (id: string | null): Promise<boolean> =>
-  saveToStorage(STORAGE_KEYS.ACTIVE_PROFILE, id)
+export const saveActiveProfileId = async (
+  id: string | null
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.ACTIVE_PROFILE, id)
 
 export const getInstances = async (): Promise<InstanceRecord[]> => {
-  const instances = await getFromStorage<InstanceRecord[]>(STORAGE_KEYS.INSTANCES)
+  const instances = await getFromStorage<InstanceRecord[]>(
+    STORAGE_KEYS.INSTANCES
+  )
   return Array.isArray(instances) ? instances : []
 }
 
@@ -78,19 +82,22 @@ export const getUrlEditorPinned = async (): Promise<boolean> => {
   return value !== false // default to true
 }
 
-export const saveUrlEditorPinned = async (
-  value: boolean
-): Promise<boolean> => saveToStorage(STORAGE_KEYS.URL_EDITOR_PINNED, value)
+export const saveUrlEditorPinned = async (value: boolean): Promise<boolean> =>
+  saveToStorage(STORAGE_KEYS.URL_EDITOR_PINNED, value)
 
-export const getLinkedContextMenuInstanceId = async (): Promise<string | null> =>
-  getFromStorage<string>(STORAGE_KEYS.LINKED_CONTEXT_MENU_INSTANCE)
+export const getLinkedContextMenuInstanceId = async (): Promise<
+  string | null
+> => getFromStorage<string>(STORAGE_KEYS.LINKED_CONTEXT_MENU_INSTANCE)
 
 export const saveLinkedContextMenuInstanceId = async (
   id: string | null
-): Promise<boolean> => saveToStorage(STORAGE_KEYS.LINKED_CONTEXT_MENU_INSTANCE, id)
+): Promise<boolean> =>
+  saveToStorage(STORAGE_KEYS.LINKED_CONTEXT_MENU_INSTANCE, id)
 
 export const getFreezeTabState = async (): Promise<FreezeTabState> => {
-  const stored = await getFromStorage<FreezeTabState>(STORAGE_KEYS.FREEZE_TAB_STATE)
+  const stored = await getFromStorage<FreezeTabState>(
+    STORAGE_KEYS.FREEZE_TAB_STATE
+  )
   return stored && typeof stored === "object" ? stored : {}
 }
 
@@ -108,4 +115,14 @@ export const savePendingProtectedUrl = async (
 export const clearPendingProtectedUrl = async (): Promise<boolean> =>
   saveToStorage(STORAGE_KEYS.PENDING_PROTECTED_URL, null)
 
+export const getContextMenuUrlInfoEnabled = async (): Promise<boolean> => {
+  const stored = await getFromStorage<boolean>(
+    STORAGE_KEYS.SHOW_CONTEXT_MENU_URL_INFO
+  )
+  return stored === true
+}
 
+export const saveContextMenuUrlInfoEnabled = async (
+  enabled: boolean
+): Promise<boolean> =>
+  saveToStorage(STORAGE_KEYS.SHOW_CONTEXT_MENU_URL_INFO, enabled)

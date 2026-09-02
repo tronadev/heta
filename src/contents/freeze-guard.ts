@@ -93,24 +93,26 @@ window.addEventListener("beforeunload", (e) => {
   }
 })
 
-// Track context menu targets (anchor text & link URL) for smart context menu actions
+// Track context menu targets (anchor text, link URL, selected text) for smart context menu actions
 const handleContextMenu = (event: MouseEvent) => {
   try {
     const target = event.target as HTMLElement | null
     const anchor = target?.closest("a")
-    if (anchor) {
-      const anchorText =
-        anchor.innerText?.trim() || anchor.textContent?.trim() || ""
-      const linkUrl = anchor.href || ""
-      if (chrome.runtime?.id) {
-        chrome.runtime
-          .sendMessage({
-            type: "HETA_CONTEXT_MENU_TARGET",
-            anchorText,
-            linkUrl
-          })
-          .catch(() => {})
-      }
+    const anchorText =
+      anchor?.innerText?.trim() || anchor?.textContent?.trim() || ""
+    const linkUrl = anchor?.href || ""
+    const selectedText = window.getSelection()?.toString()?.trim() || ""
+
+    if (chrome.runtime?.id) {
+      chrome.runtime
+        .sendMessage({
+          type: "HETA_CONTEXT_MENU_TARGET",
+          anchorText,
+          linkUrl,
+          selectedText,
+          pageUrl: window.location.href
+        })
+        .catch(() => {})
     }
   } catch {
     // Ignore DOM errors
@@ -118,12 +120,30 @@ const handleContextMenu = (event: MouseEvent) => {
 }
 
 // Set up event listeners
-window.addEventListener("click", recordUserGesture, { capture: true, passive: true })
-window.addEventListener("auxclick", recordUserGesture, { capture: true, passive: true })
-window.addEventListener("keydown", recordUserGesture, { capture: true, passive: true })
-window.addEventListener("submit", recordUserGesture, { capture: true, passive: true })
-window.addEventListener("pointerdown", recordUserGesture, { capture: true, passive: true })
-window.addEventListener("contextmenu", handleContextMenu, { capture: true, passive: true })
+window.addEventListener("click", recordUserGesture, {
+  capture: true,
+  passive: true
+})
+window.addEventListener("auxclick", recordUserGesture, {
+  capture: true,
+  passive: true
+})
+window.addEventListener("keydown", recordUserGesture, {
+  capture: true,
+  passive: true
+})
+window.addEventListener("submit", recordUserGesture, {
+  capture: true,
+  passive: true
+})
+window.addEventListener("pointerdown", recordUserGesture, {
+  capture: true,
+  passive: true
+})
+window.addEventListener("contextmenu", handleContextMenu, {
+  capture: true,
+  passive: true
+})
 window.addEventListener("click", handleLinkClick, { capture: true })
 
 // Observe DOM for newly inserted meta refresh tags

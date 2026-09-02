@@ -8,7 +8,8 @@ export const STORAGE_KEYS = {
   URL_EDITOR_PINNED: "urlEditorPinned",
   LINKED_CONTEXT_MENU_INSTANCE: "linkedContextMenuInstance",
   FREEZE_TAB_STATE: "freezeTabState",
-  PENDING_PROTECTED_URL: "pendingProtectedUrl"
+  PENDING_PROTECTED_URL: "pendingProtectedUrl",
+  SHOW_CONTEXT_MENU_URL_INFO: "showContextMenuUrlInfo"
 } as const
 
 
