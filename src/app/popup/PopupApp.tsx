@@ -8,7 +8,7 @@ import {
   SquarePen,
   UserRound
 } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useMemo, useState, useEffect } from "react"
 
 import { useStorage } from "@plasmohq/storage/hook"
 
@@ -17,7 +17,9 @@ import {
   APP_TABS,
   createDefaultCurrentState,
   DEFAULT_SHORTCUTS,
+  getActivePopupTab,
   getModeForTab,
+  getPendingProtectedUrl,
   navigateTo,
   STORAGE_KEYS,
   TAB_LABELS,
@@ -100,6 +102,32 @@ export const PopupApp = () => {
   const currentTab = activeTab ?? APP_TABS.BATCH_URL
   const mode = getModeForTab(currentTab)
 
+  // Synchronize on popup mount (especially when triggered with a pending URL from context menu)
+  useEffect(() => {
+    const syncInitialNavigation = async () => {
+      try {
+        const pendingUrl = await getPendingProtectedUrl()
+        if (pendingUrl) {
+          void setActiveTab(APP_TABS.FREEZE_TAB)
+          void navigateTo({
+            mode: "active-tab",
+            tabId: APP_TABS.FREEZE_TAB
+          })
+          return
+        }
+
+        const savedTab = await getActivePopupTab()
+        if (savedTab && savedTab !== activeTab) {
+          void setActiveTab(savedTab)
+        }
+      } catch (err) {
+        console.error("Failed to sync initial popup navigation", err)
+      }
+    }
+
+    void syncInitialNavigation()
+  }, [])
+
   const handleModeChange = (newMode: AppMode) => {
     if (newMode === mode) return
     const targetTab =
@@ -139,7 +167,9 @@ export const PopupApp = () => {
           if (currentIndex !== -1) {
             const prevIndex =
               (currentIndex - 1 + visibleTabIds.length) % visibleTabIds.length
-            void setActiveTab(visibleTabIds[prevIndex])
+            const prevTab = visibleTabIds[prevIndex]
+            void setActiveTab(prevTab)
+            void navigateTo({ tabId: prevTab })
           }
         }
       },
@@ -150,7 +180,9 @@ export const PopupApp = () => {
           const currentIndex = visibleTabIds.indexOf(currentTab)
           if (currentIndex !== -1) {
             const nextIndex = (currentIndex + 1) % visibleTabIds.length
-            void setActiveTab(visibleTabIds[nextIndex])
+            const nextTab = visibleTabIds[nextIndex]
+            void setActiveTab(nextTab)
+            void navigateTo({ tabId: nextTab })
           }
         }
       }
@@ -192,6 +224,7 @@ export const PopupApp = () => {
               items={tabItems}
               onChange={(tab) => {
                 void setActiveTab(tab)
+                void navigateTo({ tabId: tab })
               }}
             />
 
