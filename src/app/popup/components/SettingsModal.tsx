@@ -1,4 +1,16 @@
-import { Layers, LayoutGrid, Menu, Settings, Shield, X } from "lucide-react"
+import {
+  Bug,
+  EyeOff,
+  FolderTree,
+  Layers,
+  LayoutGrid,
+  Link2,
+  ListFilter,
+  MousePointerClick,
+  Settings,
+  Shield,
+  X
+} from "lucide-react"
 import { useEffect, useState } from "react"
 
 import {
@@ -13,7 +25,7 @@ import {
   type ContextMenuDisplayModeExtended,
   type ContextMenuSettings
 } from "../../../core"
-import { Button, Card, Checkbox, Modal, SegmentedSwitch } from "../../../ui"
+import { Button, Card, Modal, SegmentedSwitch, SwitchToggle } from "../../../ui"
 
 interface SettingsModalProps {
   open: boolean
@@ -58,23 +70,49 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
     await updateContextMenus()
   }
 
-  const twoModeOptions: { value: ContextMenuDisplayMode; label: string }[] = [
-    { value: "cascading", label: "Cascading (>)" },
-    { value: "flat", label: "Flat Section" }
+  // Options with visual icons for top/bottom stacked layout
+  const twoModeOptions: {
+    value: ContextMenuDisplayMode
+    label: string
+    icon: React.ReactNode
+  }[] = [
+    {
+      value: "cascading",
+      label: "Cascading",
+      icon: <FolderTree className="h-3.5 w-3.5" />
+    },
+    {
+      value: "flat",
+      label: "Flat",
+      icon: <ListFilter className="h-3.5 w-3.5" />
+    }
   ]
 
   const threeModeOptions: {
     value: ContextMenuDisplayModeExtended
     label: string
+    icon: React.ReactNode
   }[] = [
-    { value: "cascading", label: "Cascading (>)" },
-    { value: "flat", label: "Flat" },
-    { value: "hidden", label: "Hidden" }
+    {
+      value: "cascading",
+      label: "Cascading",
+      icon: <FolderTree className="h-3.5 w-3.5" />
+    },
+    {
+      value: "flat",
+      label: "Flat",
+      icon: <ListFilter className="h-3.5 w-3.5" />
+    },
+    {
+      value: "hidden",
+      label: "Hidden",
+      icon: <EyeOff className="h-3.5 w-3.5" />
+    }
   ]
 
   return (
     <Modal
-      className="max-h-[540px] max-w-[480px]"
+      className="max-h-[560px] max-w-[500px]"
       onClose={onClose}
       open={open}>
       {/* Header */}
@@ -105,125 +143,146 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
       {/* Body */}
       <div className="flex-1 space-y-4 overflow-y-auto p-4 text-xs text-slate-600">
         {/* Context Menu Layout Section */}
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           <div className="flex items-center gap-1.5 font-bold text-slate-800">
             <LayoutGrid className="h-3.5 w-3.5 text-teal-600" />
             <span>Context Menu Layout</span>
           </div>
 
-          <Card className="space-y-3.5 border-slate-200 bg-slate-50/60 p-3.5">
-            {/* 1. Instance Section */}
-            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <span className="font-semibold text-slate-800 text-xs flex items-center gap-1.5">
-                  <Layers className="h-3 w-3 text-teal-600" />
-                  Linked Instance Group
-                </span>
-                <p className="text-[10.5px] text-slate-500">
-                  Add, Push, and Pop tab actions
-                </p>
+          <Card className="divide-y divide-slate-150 border-slate-200 bg-slate-50/60 p-0 overflow-hidden shadow-2xs">
+            {/* 1. Linked Instance */}
+            <div className="flex items-center justify-between gap-3 p-3 transition hover:bg-slate-100/40">
+              <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 border border-teal-100/80">
+                  <Layers className="h-3.5 w-3.5" />
+                </div>
+                <div className="min-w-0">
+                  <span className="font-semibold text-slate-800 text-xs block">
+                    Linked Instance Group
+                  </span>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Add, Push, and Pop tab actions
+                  </p>
+                </div>
               </div>
+
               <SegmentedSwitch
+                className="shrink-0"
                 onChange={(val) =>
                   void handleUpdateMenuSetting("instanceSection", val)
                 }
                 options={twoModeOptions}
+                orientation="vertical"
                 value={menuSettings.instanceSection}
               />
             </div>
 
-            <hr className="border-slate-200/70" />
-
             {/* 2. Protect Current Tab */}
-            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <span className="font-semibold text-slate-800 text-xs flex items-center gap-1.5">
-                  <Shield className="h-3 w-3 text-teal-600" />
-                  Protect Current Tab
-                </span>
-                <p className="text-[10.5px] text-slate-500">
-                  Freeze, Anti-Redirect, Unprotect
-                </p>
+            <div className="flex items-center justify-between gap-3 p-3 transition hover:bg-slate-100/40">
+              <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100/80">
+                  <Shield className="h-3.5 w-3.5" />
+                </div>
+                <div className="min-w-0">
+                  <span className="font-semibold text-slate-800 text-xs block">
+                    Protect Current Tab
+                  </span>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Freeze, Anti-Redirect, Unprotect
+                  </p>
+                </div>
               </div>
+
               <SegmentedSwitch
+                className="shrink-0"
                 onChange={(val) =>
                   void handleUpdateMenuSetting("protectCurrentTab", val)
                 }
                 options={twoModeOptions}
+                orientation="vertical"
                 value={menuSettings.protectCurrentTab}
               />
             </div>
 
-            <hr className="border-slate-200/70" />
-
             {/* 3. Open URL in new protected tab */}
-            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <span className="font-semibold text-slate-800 text-xs">
-                  Open URL in protected tab
-                </span>
-                <p className="text-[10.5px] text-slate-500">
-                  Triggered on links and media
-                </p>
+            <div className="flex items-center justify-between gap-3 p-3 transition hover:bg-slate-100/40">
+              <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700 border border-sky-100/80">
+                  <Link2 className="h-3.5 w-3.5" />
+                </div>
+                <div className="min-w-0">
+                  <span className="font-semibold text-slate-800 text-xs block">
+                    Open URL in new protected tab
+                  </span>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Triggered on links and media
+                  </p>
+                </div>
               </div>
+
               <SegmentedSwitch
+                className="shrink-0"
                 onChange={(val) => void handleUpdateMenuSetting("openUrl", val)}
                 options={threeModeOptions}
+                orientation="vertical"
                 value={menuSettings.openUrl}
               />
             </div>
 
-            <hr className="border-slate-200/70" />
-
             {/* 4. Open Selected URL in new protected tab */}
-            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <span className="font-semibold text-slate-800 text-xs">
-                  Open Selected URL in tab
-                </span>
-                <p className="text-[10.5px] text-slate-500">
-                  Triggered on selected text
-                </p>
+            <div className="flex items-center justify-between gap-3 p-3 transition hover:bg-slate-100/40">
+              <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100/80">
+                  <MousePointerClick className="h-3.5 w-3.5" />
+                </div>
+                <div className="min-w-0">
+                  <span className="font-semibold text-slate-800 text-xs block">
+                    Open Selected URL in new protected tab
+                  </span>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Triggered on selected text
+                  </p>
+                </div>
               </div>
+
               <SegmentedSwitch
+                className="shrink-0"
                 onChange={(val) =>
                   void handleUpdateMenuSetting("openSelection", val)
                 }
                 options={threeModeOptions}
+                orientation="vertical"
                 value={menuSettings.openSelection}
               />
             </div>
           </Card>
         </div>
 
-        {/* Debug Info Section */}
+        {/* Diagnostics Section */}
         <div className="space-y-2">
           <div className="flex items-center gap-1.5 font-bold text-slate-800">
-            <Menu className="h-3.5 w-3.5 text-teal-600" />
-            <span>Developer & Diagnostics</span>
+            <Bug className="h-3.5 w-3.5 text-teal-600" />
+            <span>Diagnostics</span>
           </div>
 
-          <Card className="border-slate-200 bg-slate-50/60 p-3">
-            <label className="flex cursor-pointer items-start gap-2.5 select-none">
-              <Checkbox
-                checked={showUrlInfo}
-                className="mt-0.5"
-                disabled={loading}
-                label=""
-                onChange={(e) => void handleToggleUrlInfo(e.target.checked)}
-              />
-              <div className="flex-1">
-                <span className="font-semibold text-slate-800 text-xs">
+          <Card className="border-slate-200 bg-slate-50/60 p-3.5 shadow-2xs">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <span className="font-semibold text-slate-800 text-xs block">
                   Show detected URL info in context menu
                 </span>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
                   Adds 2 non-clickable info items below &ldquo;Open Heta
-                  Helper&rdquo; in the right-click menu showing the detected
-                  target URL and Selected URL (truncated to{" "}
-                  {CONTEXT_MENU_URL_DEBUG_MAX_LENGTH} characters).
+                  Helper&rdquo; showing the detected target URL and Selected URL
+                  (truncated to {CONTEXT_MENU_URL_DEBUG_MAX_LENGTH} characters).
                 </p>
               </div>
-            </label>
+              <SwitchToggle
+                checked={showUrlInfo}
+                disabled={loading}
+                onChange={(checked) => void handleToggleUrlInfo(checked)}
+              />
+            </div>
           </Card>
         </div>
       </div>
