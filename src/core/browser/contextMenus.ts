@@ -3,14 +3,13 @@ import {
   getContextMenuUrlInfoEnabled,
   getInstances,
   getLinkedContextMenuInstanceId,
-  saveActivePopupTab,
-  saveInstances,
-  savePendingProtectedUrl
+  saveInstances
 } from "../storage/stateStore"
 import type { InstanceRecord } from "../types"
 import { toIsoNow } from "../utils/date"
 import { formatDebugMenuTitle, isUrlText, normalizeUrl } from "../utils/url"
 import { openProtectedTab, protectCurrentTab } from "./freezeTabDnr"
+import { openPopupWithNavigation } from "./navigation"
 import { getActiveTab } from "./tabsApi"
 
 const PARENT_MENU_ID = "heta_root"
@@ -171,28 +170,6 @@ const getSelectedOrAnchorUrl = (
   }
 
   return null
-}
-
-const openPopupWithPendingUrl = async (url?: string): Promise<void> => {
-  if (url) {
-    await savePendingProtectedUrl(url)
-  }
-  await saveActivePopupTab(APP_TABS.FREEZE_TAB)
-  try {
-    if (typeof chrome !== "undefined" && chrome.action?.openPopup) {
-      await chrome.action.openPopup()
-    }
-  } catch {
-    try {
-      if (typeof chrome !== "undefined" && chrome.tabs?.create) {
-        await chrome.tabs.create({
-          url: chrome.runtime.getURL("popup.html")
-        })
-      }
-    } catch {
-      // ignore
-    }
-  }
 }
 
 /**
@@ -564,7 +541,11 @@ export const handleContextMenuClick = async (
     }
     case MENU_OPEN_URL_CUSTOMIZE: {
       const targetUrl = info.linkUrl || info.srcUrl || rawUrl
-      await openPopupWithPendingUrl(targetUrl)
+      await openPopupWithNavigation({
+        tabId: APP_TABS.FREEZE_TAB,
+        mode: "active-tab",
+        pendingUrl: targetUrl
+      })
       break
     }
 
@@ -585,30 +566,17 @@ export const handleContextMenuClick = async (
     }
     case MENU_OPEN_SELECTION_CUSTOMIZE: {
       const targetUrl = getSelectedOrAnchorUrl(info, tab)
-      if (targetUrl) {
-        await openPopupWithPendingUrl(targetUrl)
-      }
+      await openPopupWithNavigation({
+        tabId: APP_TABS.FREEZE_TAB,
+        mode: "active-tab",
+        pendingUrl: targetUrl || undefined
+      })
       break
     }
 
     // Section 3: Open Popup
     case MENU_OPEN_POPUP: {
-      try {
-        if (typeof chrome !== "undefined" && chrome.action?.openPopup) {
-          await chrome.action.openPopup()
-        }
-      } catch {
-        // Fallback if openPopup is not supported in some context
-        try {
-          if (typeof chrome !== "undefined" && chrome.tabs?.create) {
-            await chrome.tabs.create({
-              url: chrome.runtime.getURL("popup.html")
-            })
-          }
-        } catch {
-          // ignore
-        }
-      }
+      await openPopupWithNavigation()
       break
     }
   }

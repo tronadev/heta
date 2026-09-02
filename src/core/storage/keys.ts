@@ -3,6 +3,7 @@ export const STORAGE_KEYS = {
   ACTIVE_PROFILE: "activeProfile",
   CURRENT_STATE: "currentState",
   ACTIVE_TAB: "activeTab",
+  ACTIVE_MODE: "activeMode",
   INSTANCE_APPEND_MODE: "instanceAppendMode",
   INSTANCES: "instances",
   URL_EDITOR_PINNED: "urlEditorPinned",

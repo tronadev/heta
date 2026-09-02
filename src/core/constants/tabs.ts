@@ -46,3 +46,14 @@ export const TAB_ORDER: AppTabId[] = [
 export const getModeForTab = (tabId: AppTabId): AppMode => {
   return ACTIVE_TAB_TABS.includes(tabId) ? "active-tab" : "workspace"
 }
+
+export const DEFAULT_MODE_TABS: Record<AppMode, AppTabId> = {
+  workspace: APP_TABS.BATCH_URL,
+  "active-tab": APP_TABS.FREEZE_TAB
+}
+
+export const MODE_LABELS: Record<AppMode, string> = {
+  workspace: "Workspace",
+  "active-tab": "Active Tab"
+}
+
