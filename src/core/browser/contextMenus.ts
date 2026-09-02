@@ -271,9 +271,15 @@ export const updateContextMenus = async (): Promise<void> => {
       })
     }
 
-    // Section 2: Tab Protection
-    // 1. Protect current tab
-    if (settings.protectCurrentTab === "cascading") {
+    // Section 2: Tab Protection (Cascading / Flat / Hidden)
+    const isAllCascading =
+      settings.protectCurrentTab === "cascading" &&
+      (settings.openUrl === "cascading" || settings.openUrl === "hidden") &&
+      (settings.openSelection === "cascading" || settings.openSelection === "hidden")
+
+    if (isAllCascading) {
+      // Clean unified block when all are cascading
+      // 1. Protect current tab
       chrome.contextMenus.create({
         id: MENU_PROTECT_CURRENT_ROOT,
         parentId: PARENT_MENU_ID,
@@ -301,140 +307,284 @@ export const updateContextMenus = async (): Promise<void> => {
         title: "Unprotect Tab (Turn Off)",
         contexts: ALL_CONTEXTS
       })
+
+      // 2. Open URL in new protected tab
+      if (settings.openUrl === "cascading") {
+        chrome.contextMenus.create({
+          id: MENU_OPEN_URL_ROOT,
+          parentId: PARENT_MENU_ID,
+          title: "Open URL in new protected tab",
+          contexts: URL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_URL_FREEZE,
+          parentId: MENU_OPEN_URL_ROOT,
+          title: "Freeze Mode",
+          contexts: URL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_URL_ANTI_REDIRECT,
+          parentId: MENU_OPEN_URL_ROOT,
+          title: "Anti-Redirect Mode",
+          contexts: URL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_URL_CUSTOMIZE,
+          parentId: MENU_OPEN_URL_ROOT,
+          title: "Customize & Open...",
+          contexts: URL_CONTEXTS
+        })
+      }
+
+      // 3. Open selected URL in new protected tab
+      if (settings.openSelection === "cascading") {
+        chrome.contextMenus.create({
+          id: MENU_OPEN_SELECTION_ROOT,
+          parentId: PARENT_MENU_ID,
+          title: "Open selected URL in new protected tab",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_SELECTION_FREEZE,
+          parentId: MENU_OPEN_SELECTION_ROOT,
+          title: "Freeze Mode",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_SELECTION_ANTI_REDIRECT,
+          parentId: MENU_OPEN_SELECTION_ROOT,
+          title: "Anti-Redirect Mode",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_SELECTION_CUSTOMIZE,
+          parentId: MENU_OPEN_SELECTION_ROOT,
+          title: "Customize & Open...",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+      }
+
+      chrome.contextMenus.create({
+        id: MENU_SEPARATOR_2,
+        parentId: PARENT_MENU_ID,
+        type: "separator",
+        contexts: ALL_CONTEXTS
+      })
     } else {
-      // Flat mode: prefix with parent title and '>'
-      chrome.contextMenus.create({
-        id: MENU_PROTECT_CURRENT_FREEZE,
-        parentId: PARENT_MENU_ID,
-        title: "Protect current tab > Freeze Mode",
-        contexts: ALL_CONTEXTS
-      })
+      // Mixed mode: Each group forms its own distinct section separated by dividers
+      // 1. Protect current tab
+      if (settings.protectCurrentTab === "cascading") {
+        chrome.contextMenus.create({
+          id: MENU_PROTECT_CURRENT_ROOT,
+          parentId: PARENT_MENU_ID,
+          title: "Protect current tab",
+          contexts: ALL_CONTEXTS
+        })
 
-      chrome.contextMenus.create({
-        id: MENU_PROTECT_CURRENT_ANTI_REDIRECT,
-        parentId: PARENT_MENU_ID,
-        title: "Protect current tab > Anti-Redirect Mode",
-        contexts: ALL_CONTEXTS
-      })
+        chrome.contextMenus.create({
+          id: MENU_PROTECT_CURRENT_FREEZE,
+          parentId: MENU_PROTECT_CURRENT_ROOT,
+          title: "Freeze Mode",
+          contexts: ALL_CONTEXTS
+        })
 
+        chrome.contextMenus.create({
+          id: MENU_PROTECT_CURRENT_ANTI_REDIRECT,
+          parentId: MENU_PROTECT_CURRENT_ROOT,
+          title: "Anti-Redirect Mode",
+          contexts: ALL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_PROTECT_CURRENT_UNPROTECT,
+          parentId: MENU_PROTECT_CURRENT_ROOT,
+          title: "Unprotect Tab (Turn Off)",
+          contexts: ALL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: "heta_sep_protect_cascading",
+          parentId: PARENT_MENU_ID,
+          type: "separator",
+          contexts: ALL_CONTEXTS
+        })
+      } else {
+        // Flat mode
+        chrome.contextMenus.create({
+          id: MENU_PROTECT_CURRENT_FREEZE,
+          parentId: PARENT_MENU_ID,
+          title: "Protect current tab > Freeze Mode",
+          contexts: ALL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_PROTECT_CURRENT_ANTI_REDIRECT,
+          parentId: PARENT_MENU_ID,
+          title: "Protect current tab > Anti-Redirect Mode",
+          contexts: ALL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_PROTECT_CURRENT_UNPROTECT,
+          parentId: PARENT_MENU_ID,
+          title: "Protect current tab > Unprotect Tab",
+          contexts: ALL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: "heta_sep_protect_flat",
+          parentId: PARENT_MENU_ID,
+          type: "separator",
+          contexts: ALL_CONTEXTS
+        })
+      }
+
+      // 2. Open URL in new protected tab
+      if (settings.openUrl === "cascading") {
+        chrome.contextMenus.create({
+          id: MENU_OPEN_URL_ROOT,
+          parentId: PARENT_MENU_ID,
+          title: "Open URL in new protected tab",
+          contexts: URL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_URL_FREEZE,
+          parentId: MENU_OPEN_URL_ROOT,
+          title: "Freeze Mode",
+          contexts: URL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_URL_ANTI_REDIRECT,
+          parentId: MENU_OPEN_URL_ROOT,
+          title: "Anti-Redirect Mode",
+          contexts: URL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_URL_CUSTOMIZE,
+          parentId: MENU_OPEN_URL_ROOT,
+          title: "Customize & Open...",
+          contexts: URL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: "heta_sep_open_url_cascading",
+          parentId: PARENT_MENU_ID,
+          type: "separator",
+          contexts: URL_CONTEXTS
+        })
+      } else if (settings.openUrl === "flat") {
+        chrome.contextMenus.create({
+          id: MENU_OPEN_URL_FREEZE,
+          parentId: PARENT_MENU_ID,
+          title: "Open URL in new protected tab > Freeze Mode",
+          contexts: URL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_URL_ANTI_REDIRECT,
+          parentId: PARENT_MENU_ID,
+          title: "Open URL in new protected tab > Anti-Redirect Mode",
+          contexts: URL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_URL_CUSTOMIZE,
+          parentId: PARENT_MENU_ID,
+          title: "Open URL in new protected tab > Customize & Open...",
+          contexts: URL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: "heta_sep_open_url_flat",
+          parentId: PARENT_MENU_ID,
+          type: "separator",
+          contexts: URL_CONTEXTS
+        })
+      }
+
+      // 3. Open selected URL in new protected tab
+      if (settings.openSelection === "cascading") {
+        chrome.contextMenus.create({
+          id: MENU_OPEN_SELECTION_ROOT,
+          parentId: PARENT_MENU_ID,
+          title: "Open selected URL in new protected tab",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_SELECTION_FREEZE,
+          parentId: MENU_OPEN_SELECTION_ROOT,
+          title: "Freeze Mode",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_SELECTION_ANTI_REDIRECT,
+          parentId: MENU_OPEN_SELECTION_ROOT,
+          title: "Anti-Redirect Mode",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_SELECTION_CUSTOMIZE,
+          parentId: MENU_OPEN_SELECTION_ROOT,
+          title: "Customize & Open...",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: "heta_sep_open_selection_cascading",
+          parentId: PARENT_MENU_ID,
+          type: "separator",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+      } else if (settings.openSelection === "flat") {
+        chrome.contextMenus.create({
+          id: MENU_OPEN_SELECTION_FREEZE,
+          parentId: PARENT_MENU_ID,
+          title: "Open selected URL in new protected tab > Freeze Mode",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_SELECTION_ANTI_REDIRECT,
+          parentId: PARENT_MENU_ID,
+          title: "Open selected URL in new protected tab > Anti-Redirect Mode",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_OPEN_SELECTION_CUSTOMIZE,
+          parentId: PARENT_MENU_ID,
+          title: "Open selected URL in new protected tab > Customize & Open...",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: "heta_sep_open_selection_flat",
+          parentId: PARENT_MENU_ID,
+          type: "separator",
+          contexts: SELECTION_OR_LINK_CONTEXTS
+        })
+      }
+
+      // Final divider before "Open Heta Helper"
       chrome.contextMenus.create({
-        id: MENU_PROTECT_CURRENT_UNPROTECT,
+        id: MENU_SEPARATOR_2,
         parentId: PARENT_MENU_ID,
-        title: "Protect current tab > Unprotect Tab",
+        type: "separator",
         contexts: ALL_CONTEXTS
       })
     }
-
-    // 2. Open URL in new protected tab
-    if (settings.openUrl === "cascading") {
-      chrome.contextMenus.create({
-        id: MENU_OPEN_URL_ROOT,
-        parentId: PARENT_MENU_ID,
-        title: "Open URL in new protected tab",
-        contexts: URL_CONTEXTS
-      })
-
-      chrome.contextMenus.create({
-        id: MENU_OPEN_URL_FREEZE,
-        parentId: MENU_OPEN_URL_ROOT,
-        title: "Freeze Mode",
-        contexts: URL_CONTEXTS
-      })
-
-      chrome.contextMenus.create({
-        id: MENU_OPEN_URL_ANTI_REDIRECT,
-        parentId: MENU_OPEN_URL_ROOT,
-        title: "Anti-Redirect Mode",
-        contexts: URL_CONTEXTS
-      })
-
-      chrome.contextMenus.create({
-        id: MENU_OPEN_URL_CUSTOMIZE,
-        parentId: MENU_OPEN_URL_ROOT,
-        title: "Customize & Open...",
-        contexts: URL_CONTEXTS
-      })
-    } else if (settings.openUrl === "flat") {
-      chrome.contextMenus.create({
-        id: MENU_OPEN_URL_FREEZE,
-        parentId: PARENT_MENU_ID,
-        title: "Open URL in new protected tab > Freeze Mode",
-        contexts: URL_CONTEXTS
-      })
-
-      chrome.contextMenus.create({
-        id: MENU_OPEN_URL_ANTI_REDIRECT,
-        parentId: PARENT_MENU_ID,
-        title: "Open URL in new protected tab > Anti-Redirect Mode",
-        contexts: URL_CONTEXTS
-      })
-
-      chrome.contextMenus.create({
-        id: MENU_OPEN_URL_CUSTOMIZE,
-        parentId: PARENT_MENU_ID,
-        title: "Open URL in new protected tab > Customize & Open...",
-        contexts: URL_CONTEXTS
-      })
-    }
-
-    // 3. Open selected URL in new protected tab
-    if (settings.openSelection === "cascading") {
-      chrome.contextMenus.create({
-        id: MENU_OPEN_SELECTION_ROOT,
-        parentId: PARENT_MENU_ID,
-        title: "Open selected URL in new protected tab",
-        contexts: SELECTION_OR_LINK_CONTEXTS
-      })
-
-      chrome.contextMenus.create({
-        id: MENU_OPEN_SELECTION_FREEZE,
-        parentId: MENU_OPEN_SELECTION_ROOT,
-        title: "Freeze Mode",
-        contexts: SELECTION_OR_LINK_CONTEXTS
-      })
-
-      chrome.contextMenus.create({
-        id: MENU_OPEN_SELECTION_ANTI_REDIRECT,
-        parentId: MENU_OPEN_SELECTION_ROOT,
-        title: "Anti-Redirect Mode",
-        contexts: SELECTION_OR_LINK_CONTEXTS
-      })
-
-      chrome.contextMenus.create({
-        id: MENU_OPEN_SELECTION_CUSTOMIZE,
-        parentId: MENU_OPEN_SELECTION_ROOT,
-        title: "Customize & Open...",
-        contexts: SELECTION_OR_LINK_CONTEXTS
-      })
-    } else if (settings.openSelection === "flat") {
-      chrome.contextMenus.create({
-        id: MENU_OPEN_SELECTION_FREEZE,
-        parentId: PARENT_MENU_ID,
-        title: "Open selected URL in new protected tab > Freeze Mode",
-        contexts: SELECTION_OR_LINK_CONTEXTS
-      })
-
-      chrome.contextMenus.create({
-        id: MENU_OPEN_SELECTION_ANTI_REDIRECT,
-        parentId: PARENT_MENU_ID,
-        title: "Open selected URL in new protected tab > Anti-Redirect Mode",
-        contexts: SELECTION_OR_LINK_CONTEXTS
-      })
-
-      chrome.contextMenus.create({
-        id: MENU_OPEN_SELECTION_CUSTOMIZE,
-        parentId: PARENT_MENU_ID,
-        title: "Open selected URL in new protected tab > Customize & Open...",
-        contexts: SELECTION_OR_LINK_CONTEXTS
-      })
-    }
-
-    chrome.contextMenus.create({
-      id: MENU_SEPARATOR_2,
-      parentId: PARENT_MENU_ID,
-      type: "separator",
-      contexts: ALL_CONTEXTS
-    })
 
     // Section 3: Open Heta Popup
     chrome.contextMenus.create({
