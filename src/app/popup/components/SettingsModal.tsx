@@ -2,6 +2,7 @@ import { Menu, Settings, X } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import {
+  CONTEXT_MENU_URL_DEBUG_MAX_LENGTH,
   getContextMenuUrlInfoEnabled,
   saveContextMenuUrlInfoEnabled,
   updateContextMenus
@@ -89,7 +90,8 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
                 <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
                   Adds 2 non-clickable info items below &ldquo;Open Heta
                   Helper&rdquo; in the right-click menu showing the detected
-                  target URL and Selected URL (truncated to 30 characters).
+                  target URL and Selected URL (truncated to{" "}
+                  {CONTEXT_MENU_URL_DEBUG_MAX_LENGTH} characters).
                 </p>
               </div>
             </label>

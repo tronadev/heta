@@ -63,18 +63,20 @@ export const isDifferentUrl = (
   return normA !== normB
 }
 
+import { CONTEXT_MENU_URL_DEBUG_MAX_LENGTH } from "../constants/app"
+
 /**
- * Formats URL info string for debug menu display truncated to max 30 characters
+ * Formats URL info string for debug menu display truncated to max characters
  */
 export const formatDebugMenuTitle = (
   prefix: string,
-  url?: string | null
+  url?: string | null,
+  maxLen: number = CONTEXT_MENU_URL_DEBUG_MAX_LENGTH
 ): string => {
   const trimmed = url?.trim() || ""
   if (!trimmed) {
     return `${prefix}: (none)`
   }
-  const maxLen = 30
   if (trimmed.length <= maxLen) {
     return `${prefix}: ${trimmed}`
   }
