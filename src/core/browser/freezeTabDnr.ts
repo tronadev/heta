@@ -1,7 +1,7 @@
 import { getFreezeTabState, saveFreezeTabState } from "../storage/stateStore"
 import type { FreezeEntry, FreezeMode } from "../types"
 import { toIsoNow } from "../utils/date"
-import { setTabFreezeBadge } from "./freezeTabBadge"
+import { clearTabFreezeBadge, setTabFreezeBadge } from "./freezeTabBadge"
 
 export const FREEZE_RULE_ID_OFFSET = 30000
 export const FREEZE_RULE_ID_LIMIT = 40000
@@ -225,4 +225,43 @@ export const protectCurrentTab = async (
     return null
   }
 }
+
+/**
+ * Remove protection (Freeze or Anti-Redirect) from a specific tab ID
+ */
+export const unprotectTab = async (tabId: number): Promise<boolean> => {
+  try {
+    const state = await getFreezeTabState()
+    const key = String(tabId)
+    const entry = state[key]
+
+    if (entry) {
+      await removeTabFreezeRule(entry.ruleId)
+      delete state[key]
+      await saveFreezeTabState(state)
+    }
+
+    await clearTabFreezeBadge(tabId)
+
+    try {
+      if (typeof chrome !== "undefined" && chrome.tabs?.sendMessage) {
+        chrome.tabs
+          .sendMessage(tabId, {
+            type: "HETA_SET_FREEZE_STATE",
+            mode: null,
+            lockedUrl: ""
+          })
+          .catch(() => {})
+      }
+    } catch {
+      // ignore
+    }
+
+    return true
+  } catch (error) {
+    console.error(`Failed to unprotect tab ${tabId}`, error)
+    return false
+  }
+}
+
 

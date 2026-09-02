@@ -8,7 +8,11 @@ import {
 import type { InstanceRecord } from "../types"
 import { toIsoNow } from "../utils/date"
 import { formatDebugMenuTitle, isUrlText, normalizeUrl } from "../utils/url"
-import { openProtectedTab, protectCurrentTab } from "./freezeTabDnr"
+import {
+  openProtectedTab,
+  protectCurrentTab,
+  unprotectTab
+} from "./freezeTabDnr"
 import { openPopupWithNavigation } from "./navigation"
 import { getActiveTab } from "./tabsApi"
 
@@ -25,6 +29,7 @@ const MENU_SEPARATOR_1 = "heta_sep_1"
 const MENU_PROTECT_CURRENT_ROOT = "heta_protect_current_root"
 const MENU_PROTECT_CURRENT_FREEZE = "heta_protect_current_freeze"
 const MENU_PROTECT_CURRENT_ANTI_REDIRECT = "heta_protect_current_anti_redirect"
+const MENU_PROTECT_CURRENT_UNPROTECT = "heta_protect_current_unprotect"
 
 // 2. Open URL in new protected tab (link / media)
 const MENU_OPEN_URL_ROOT = "heta_open_url_root"
@@ -250,6 +255,13 @@ export const updateContextMenus = async (): Promise<void> => {
       id: MENU_PROTECT_CURRENT_ANTI_REDIRECT,
       parentId: MENU_PROTECT_CURRENT_ROOT,
       title: "Anti-Redirect Mode",
+      contexts: ALL_CONTEXTS
+    })
+
+    chrome.contextMenus.create({
+      id: MENU_PROTECT_CURRENT_UNPROTECT,
+      parentId: MENU_PROTECT_CURRENT_ROOT,
+      title: "Unprotect Tab (Turn Off)",
       contexts: ALL_CONTEXTS
     })
 
@@ -520,6 +532,14 @@ export const handleContextMenuClick = async (
           active?.title || "",
           "anti-redirect"
         )
+      }
+      break
+    }
+    case MENU_PROTECT_CURRENT_UNPROTECT: {
+      const active = tab || (await getActiveTab())
+      const tabId = active?.id
+      if (tabId) {
+        await unprotectTab(tabId)
       }
       break
     }
