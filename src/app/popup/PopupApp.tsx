@@ -134,25 +134,9 @@ export const PopupApp = () => {
   const isAnyModalOpen =
     aboutOpen || donateOpen || settingsOpen || shortcutsOpen
 
-  const closeAllModals = () => {
-    setAboutOpen(false)
-    setDonateOpen(false)
-    setSettingsOpen(false)
-    setShortcutsOpen(false)
-  }
-
-  // Register fixed keyboard shortcuts (1, 2, Q, W, `)
+  // Register fixed keyboard shortcuts (1, 2, Q, W)
   const shortcutsList: KeyboardShortcut[] = useMemo(() => {
     return [
-      {
-        key: "`",
-        ignoreInput: true,
-        handler: () => {
-          if (isAnyModalOpen) {
-            closeAllModals()
-          }
-        }
-      },
       {
         key: "1",
         ignoreInput: true,

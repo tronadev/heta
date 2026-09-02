@@ -23,7 +23,7 @@ export const Modal = ({ open, onClose, children, className }: ModalProps) => {
     [
       {
         key: "`",
-        ignoreInput: true,
+        ignoreInput: false,
         preventDefault: true,
         stopPropagation: true,
         handler: () => {
@@ -32,7 +32,8 @@ export const Modal = ({ open, onClose, children, className }: ModalProps) => {
       }
     ],
     {
-      enabled: open
+      enabled: open,
+      capture: true
     }
   )
 
