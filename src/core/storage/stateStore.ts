@@ -1,12 +1,16 @@
 import { APP_TABS } from "../constants/tabs"
 import type {
   AppTabId,
+  ContextMenuSettings,
   FreezeTabState,
   InstanceRecord,
   PersistedCurrentState,
   ProfileRecord
 } from "../types"
-import { createDefaultCurrentState } from "../types"
+import {
+  createDefaultCurrentState,
+  DEFAULT_CONTEXT_MENU_SETTINGS
+} from "../types"
 import { getFromStorage, saveToStorage } from "./extensionStorage"
 import { STORAGE_KEYS } from "./keys"
 
@@ -126,3 +130,19 @@ export const saveContextMenuUrlInfoEnabled = async (
   enabled: boolean
 ): Promise<boolean> =>
   saveToStorage(STORAGE_KEYS.SHOW_CONTEXT_MENU_URL_INFO, enabled)
+
+export const getContextMenuSettings = async (): Promise<ContextMenuSettings> => {
+  const stored = await getFromStorage<Partial<ContextMenuSettings>>(
+    STORAGE_KEYS.CONTEXT_MENU_SETTINGS
+  )
+  return {
+    ...DEFAULT_CONTEXT_MENU_SETTINGS,
+    ...(stored || {})
+  }
+}
+
+export const saveContextMenuSettings = async (
+  settings: ContextMenuSettings
+): Promise<boolean> =>
+  saveToStorage(STORAGE_KEYS.CONTEXT_MENU_SETTINGS, settings)
+

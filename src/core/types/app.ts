@@ -75,6 +75,23 @@ export interface CopyDownloadResult {
   message?: string
 }
 
+export type ContextMenuDisplayMode = "cascading" | "flat"
+export type ContextMenuDisplayModeExtended = "cascading" | "flat" | "hidden"
+
+export interface ContextMenuSettings {
+  instanceSection: ContextMenuDisplayMode
+  protectCurrentTab: ContextMenuDisplayMode
+  openUrl: ContextMenuDisplayModeExtended
+  openSelection: ContextMenuDisplayModeExtended
+}
+
+export const DEFAULT_CONTEXT_MENU_SETTINGS: ContextMenuSettings = {
+  instanceSection: "flat",
+  protectCurrentTab: "cascading",
+  openUrl: "cascading",
+  openSelection: "cascading"
+}
+
 export const DEFAULT_EXPORT_FORMAT = "<url>"
 
 export const createDefaultBatchUrlState = (): BatchUrlState => ({
@@ -93,3 +110,4 @@ export const createDefaultCurrentState = (): PersistedCurrentState => ({
   blockedDomains: [],
   redirectRules: []
 })
+

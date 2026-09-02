@@ -1,5 +1,6 @@
 import { APP_TABS } from "../constants/tabs"
 import {
+  getContextMenuSettings,
   getContextMenuUrlInfoEnabled,
   getInstances,
   getLinkedContextMenuInstanceId,
@@ -19,12 +20,13 @@ import { getActiveTab } from "./tabsApi"
 const PARENT_MENU_ID = "heta_root"
 
 // Section 1: Linked Instance
+const MENU_INSTANCE_ROOT = "heta_instance_root"
 const MENU_ADD_TAB = "heta_instance_add"
 const MENU_PUSH_TAB = "heta_instance_push"
 const MENU_POP_TAB = "heta_instance_pop"
 const MENU_SEPARATOR_1 = "heta_sep_1"
 
-// Section 2: Tab Protection (Cascading sub-menus)
+// Section 2: Tab Protection (Cascading sub-menus or flat sections)
 // 1. Protect current tab
 const MENU_PROTECT_CURRENT_ROOT = "heta_protect_current_root"
 const MENU_PROTECT_CURRENT_FREEZE = "heta_protect_current_freeze"
@@ -180,6 +182,9 @@ const getSelectedOrAnchorUrl = (
 /**
  * Rebuild and sync browser context menus based on linked instance, tab protection, and settings
  */
+/**
+ * Rebuild and sync browser context menus based on linked instance, tab protection, and settings
+ */
 export const updateContextMenus = async (): Promise<void> => {
   if (typeof chrome === "undefined" || !chrome.contextMenus) {
     return
@@ -188,6 +193,7 @@ export const updateContextMenus = async (): Promise<void> => {
   try {
     await chrome.contextMenus.removeAll()
 
+    const settings = await getContextMenuSettings()
     const linkedInstanceId = await getLinkedContextMenuInstanceId()
     const instances = await getInstances()
     const linkedInstance = linkedInstanceId
@@ -205,26 +211,57 @@ export const updateContextMenus = async (): Promise<void> => {
 
     // Section 1: Linked Instance Actions (if linked)
     if (linkedInstance) {
-      chrome.contextMenus.create({
-        id: MENU_ADD_TAB,
-        parentId: PARENT_MENU_ID,
-        title: `Add to "${linkedInstance.name}" (Keep tab)`,
-        contexts: ALL_CONTEXTS
-      })
+      if (settings.instanceSection === "cascading") {
+        chrome.contextMenus.create({
+          id: MENU_INSTANCE_ROOT,
+          parentId: PARENT_MENU_ID,
+          title: `"${linkedInstance.name}" instance`,
+          contexts: ALL_CONTEXTS
+        })
 
-      chrome.contextMenus.create({
-        id: MENU_PUSH_TAB,
-        parentId: PARENT_MENU_ID,
-        title: `Push to "${linkedInstance.name}" (Add & close)`,
-        contexts: ALL_CONTEXTS
-      })
+        chrome.contextMenus.create({
+          id: MENU_ADD_TAB,
+          parentId: MENU_INSTANCE_ROOT,
+          title: "Add tab (Keep tab)",
+          contexts: ALL_CONTEXTS
+        })
 
-      chrome.contextMenus.create({
-        id: MENU_POP_TAB,
-        parentId: PARENT_MENU_ID,
-        title: `Pop tab from "${linkedInstance.name}" (${linkedInstance.tabs.length} tabs)`,
-        contexts: ALL_CONTEXTS
-      })
+        chrome.contextMenus.create({
+          id: MENU_PUSH_TAB,
+          parentId: MENU_INSTANCE_ROOT,
+          title: "Push tab (Add & close)",
+          contexts: ALL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_POP_TAB,
+          parentId: MENU_INSTANCE_ROOT,
+          title: `Pop tab (${linkedInstance.tabs.length} tabs)`,
+          contexts: ALL_CONTEXTS
+        })
+      } else {
+        // Flat mode (default)
+        chrome.contextMenus.create({
+          id: MENU_ADD_TAB,
+          parentId: PARENT_MENU_ID,
+          title: `Add to "${linkedInstance.name}" (Keep tab)`,
+          contexts: ALL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_PUSH_TAB,
+          parentId: PARENT_MENU_ID,
+          title: `Push to "${linkedInstance.name}" (Add & close)`,
+          contexts: ALL_CONTEXTS
+        })
+
+        chrome.contextMenus.create({
+          id: MENU_POP_TAB,
+          parentId: PARENT_MENU_ID,
+          title: `Pop tab from "${linkedInstance.name}" (${linkedInstance.tabs.length} tabs)`,
+          contexts: ALL_CONTEXTS
+        })
+      }
 
       chrome.contextMenus.create({
         id: MENU_SEPARATOR_1,
@@ -234,94 +271,163 @@ export const updateContextMenus = async (): Promise<void> => {
       })
     }
 
-    // Section 2: Tab Protection (Cascading Submenus)
+    // Section 2: Tab Protection
+    // 1. Protect current tab
+    if (settings.protectCurrentTab === "cascading") {
+      chrome.contextMenus.create({
+        id: MENU_PROTECT_CURRENT_ROOT,
+        parentId: PARENT_MENU_ID,
+        title: "Protect current tab",
+        contexts: ALL_CONTEXTS
+      })
 
-    // 1. Protect current tab (Freeze and Anti-Redirect only)
-    chrome.contextMenus.create({
-      id: MENU_PROTECT_CURRENT_ROOT,
-      parentId: PARENT_MENU_ID,
-      title: "Protect current tab",
-      contexts: ALL_CONTEXTS
-    })
+      chrome.contextMenus.create({
+        id: MENU_PROTECT_CURRENT_FREEZE,
+        parentId: MENU_PROTECT_CURRENT_ROOT,
+        title: "Freeze Mode",
+        contexts: ALL_CONTEXTS
+      })
 
-    chrome.contextMenus.create({
-      id: MENU_PROTECT_CURRENT_FREEZE,
-      parentId: MENU_PROTECT_CURRENT_ROOT,
-      title: "Freeze Mode",
-      contexts: ALL_CONTEXTS
-    })
+      chrome.contextMenus.create({
+        id: MENU_PROTECT_CURRENT_ANTI_REDIRECT,
+        parentId: MENU_PROTECT_CURRENT_ROOT,
+        title: "Anti-Redirect Mode",
+        contexts: ALL_CONTEXTS
+      })
 
-    chrome.contextMenus.create({
-      id: MENU_PROTECT_CURRENT_ANTI_REDIRECT,
-      parentId: MENU_PROTECT_CURRENT_ROOT,
-      title: "Anti-Redirect Mode",
-      contexts: ALL_CONTEXTS
-    })
+      chrome.contextMenus.create({
+        id: MENU_PROTECT_CURRENT_UNPROTECT,
+        parentId: MENU_PROTECT_CURRENT_ROOT,
+        title: "Unprotect Tab (Turn Off)",
+        contexts: ALL_CONTEXTS
+      })
+    } else {
+      // Flat mode: prefix with parent title and '>'
+      chrome.contextMenus.create({
+        id: MENU_PROTECT_CURRENT_FREEZE,
+        parentId: PARENT_MENU_ID,
+        title: "Protect current tab > Freeze Mode",
+        contexts: ALL_CONTEXTS
+      })
 
-    chrome.contextMenus.create({
-      id: MENU_PROTECT_CURRENT_UNPROTECT,
-      parentId: MENU_PROTECT_CURRENT_ROOT,
-      title: "Unprotect Tab (Turn Off)",
-      contexts: ALL_CONTEXTS
-    })
+      chrome.contextMenus.create({
+        id: MENU_PROTECT_CURRENT_ANTI_REDIRECT,
+        parentId: PARENT_MENU_ID,
+        title: "Protect current tab > Anti-Redirect Mode",
+        contexts: ALL_CONTEXTS
+      })
 
-    // 2. Open URL in new protected tab (shown when context is hyperlink / media)
-    chrome.contextMenus.create({
-      id: MENU_OPEN_URL_ROOT,
-      parentId: PARENT_MENU_ID,
-      title: "Open URL in new protected tab",
-      contexts: URL_CONTEXTS
-    })
+      chrome.contextMenus.create({
+        id: MENU_PROTECT_CURRENT_UNPROTECT,
+        parentId: PARENT_MENU_ID,
+        title: "Protect current tab > Unprotect Tab",
+        contexts: ALL_CONTEXTS
+      })
+    }
 
-    chrome.contextMenus.create({
-      id: MENU_OPEN_URL_FREEZE,
-      parentId: MENU_OPEN_URL_ROOT,
-      title: "Freeze Mode",
-      contexts: URL_CONTEXTS
-    })
+    // 2. Open URL in new protected tab
+    if (settings.openUrl === "cascading") {
+      chrome.contextMenus.create({
+        id: MENU_OPEN_URL_ROOT,
+        parentId: PARENT_MENU_ID,
+        title: "Open URL in new protected tab",
+        contexts: URL_CONTEXTS
+      })
 
-    chrome.contextMenus.create({
-      id: MENU_OPEN_URL_ANTI_REDIRECT,
-      parentId: MENU_OPEN_URL_ROOT,
-      title: "Anti-Redirect Mode",
-      contexts: URL_CONTEXTS
-    })
+      chrome.contextMenus.create({
+        id: MENU_OPEN_URL_FREEZE,
+        parentId: MENU_OPEN_URL_ROOT,
+        title: "Freeze Mode",
+        contexts: URL_CONTEXTS
+      })
 
-    chrome.contextMenus.create({
-      id: MENU_OPEN_URL_CUSTOMIZE,
-      parentId: MENU_OPEN_URL_ROOT,
-      title: "Customize & Open...",
-      contexts: URL_CONTEXTS
-    })
+      chrome.contextMenus.create({
+        id: MENU_OPEN_URL_ANTI_REDIRECT,
+        parentId: MENU_OPEN_URL_ROOT,
+        title: "Anti-Redirect Mode",
+        contexts: URL_CONTEXTS
+      })
 
-    // 3. Open selected URL in new protected tab (shown when text is selected or clicking on hyperlink)
-    chrome.contextMenus.create({
-      id: MENU_OPEN_SELECTION_ROOT,
-      parentId: PARENT_MENU_ID,
-      title: "Open selected URL in new protected tab",
-      contexts: SELECTION_OR_LINK_CONTEXTS
-    })
+      chrome.contextMenus.create({
+        id: MENU_OPEN_URL_CUSTOMIZE,
+        parentId: MENU_OPEN_URL_ROOT,
+        title: "Customize & Open...",
+        contexts: URL_CONTEXTS
+      })
+    } else if (settings.openUrl === "flat") {
+      chrome.contextMenus.create({
+        id: MENU_OPEN_URL_FREEZE,
+        parentId: PARENT_MENU_ID,
+        title: "Open URL in new protected tab > Freeze Mode",
+        contexts: URL_CONTEXTS
+      })
 
-    chrome.contextMenus.create({
-      id: MENU_OPEN_SELECTION_FREEZE,
-      parentId: MENU_OPEN_SELECTION_ROOT,
-      title: "Freeze Mode",
-      contexts: SELECTION_OR_LINK_CONTEXTS
-    })
+      chrome.contextMenus.create({
+        id: MENU_OPEN_URL_ANTI_REDIRECT,
+        parentId: PARENT_MENU_ID,
+        title: "Open URL in new protected tab > Anti-Redirect Mode",
+        contexts: URL_CONTEXTS
+      })
 
-    chrome.contextMenus.create({
-      id: MENU_OPEN_SELECTION_ANTI_REDIRECT,
-      parentId: MENU_OPEN_SELECTION_ROOT,
-      title: "Anti-Redirect Mode",
-      contexts: SELECTION_OR_LINK_CONTEXTS
-    })
+      chrome.contextMenus.create({
+        id: MENU_OPEN_URL_CUSTOMIZE,
+        parentId: PARENT_MENU_ID,
+        title: "Open URL in new protected tab > Customize & Open...",
+        contexts: URL_CONTEXTS
+      })
+    }
 
-    chrome.contextMenus.create({
-      id: MENU_OPEN_SELECTION_CUSTOMIZE,
-      parentId: MENU_OPEN_SELECTION_ROOT,
-      title: "Customize & Open...",
-      contexts: SELECTION_OR_LINK_CONTEXTS
-    })
+    // 3. Open selected URL in new protected tab
+    if (settings.openSelection === "cascading") {
+      chrome.contextMenus.create({
+        id: MENU_OPEN_SELECTION_ROOT,
+        parentId: PARENT_MENU_ID,
+        title: "Open selected URL in new protected tab",
+        contexts: SELECTION_OR_LINK_CONTEXTS
+      })
+
+      chrome.contextMenus.create({
+        id: MENU_OPEN_SELECTION_FREEZE,
+        parentId: MENU_OPEN_SELECTION_ROOT,
+        title: "Freeze Mode",
+        contexts: SELECTION_OR_LINK_CONTEXTS
+      })
+
+      chrome.contextMenus.create({
+        id: MENU_OPEN_SELECTION_ANTI_REDIRECT,
+        parentId: MENU_OPEN_SELECTION_ROOT,
+        title: "Anti-Redirect Mode",
+        contexts: SELECTION_OR_LINK_CONTEXTS
+      })
+
+      chrome.contextMenus.create({
+        id: MENU_OPEN_SELECTION_CUSTOMIZE,
+        parentId: MENU_OPEN_SELECTION_ROOT,
+        title: "Customize & Open...",
+        contexts: SELECTION_OR_LINK_CONTEXTS
+      })
+    } else if (settings.openSelection === "flat") {
+      chrome.contextMenus.create({
+        id: MENU_OPEN_SELECTION_FREEZE,
+        parentId: PARENT_MENU_ID,
+        title: "Open selected URL in new protected tab > Freeze Mode",
+        contexts: SELECTION_OR_LINK_CONTEXTS
+      })
+
+      chrome.contextMenus.create({
+        id: MENU_OPEN_SELECTION_ANTI_REDIRECT,
+        parentId: PARENT_MENU_ID,
+        title: "Open selected URL in new protected tab > Anti-Redirect Mode",
+        contexts: SELECTION_OR_LINK_CONTEXTS
+      })
+
+      chrome.contextMenus.create({
+        id: MENU_OPEN_SELECTION_CUSTOMIZE,
+        parentId: PARENT_MENU_ID,
+        title: "Open selected URL in new protected tab > Customize & Open...",
+        contexts: SELECTION_OR_LINK_CONTEXTS
+      })
+    }
 
     chrome.contextMenus.create({
       id: MENU_SEPARATOR_2,
