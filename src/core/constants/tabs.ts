@@ -11,6 +11,22 @@ export const APP_TABS = {
 
 export type AppTabId = (typeof APP_TABS)[keyof typeof APP_TABS]
 
+export type AppMode = "workspace" | "active-tab"
+
+export const WORKSPACE_TABS: AppTabId[] = [
+  APP_TABS.BATCH_URL,
+  APP_TABS.EXTRACTOR,
+  APP_TABS.BLOCK_SITE,
+  APP_TABS.REDIRECT,
+  APP_TABS.INSTANCE,
+  APP_TABS.PROFILES
+]
+
+export const ACTIVE_TAB_TABS: AppTabId[] = [
+  APP_TABS.FREEZE_TAB,
+  APP_TABS.URL_EDITOR
+]
+
 export const TAB_LABELS: Record<AppTabId, string> = {
   [APP_TABS.BATCH_URL]: "Batch",
   [APP_TABS.EXTRACTOR]: "Extractor",
@@ -23,12 +39,10 @@ export const TAB_LABELS: Record<AppTabId, string> = {
 }
 
 export const TAB_ORDER: AppTabId[] = [
-  APP_TABS.BATCH_URL,
-  APP_TABS.EXTRACTOR,
-  APP_TABS.BLOCK_SITE,
-  APP_TABS.REDIRECT,
-  APP_TABS.INSTANCE,
-  APP_TABS.PROFILES,
-  APP_TABS.FREEZE_TAB,
-  APP_TABS.URL_EDITOR
+  ...WORKSPACE_TABS,
+  ...ACTIVE_TAB_TABS
 ]
+
+export const getModeForTab = (tabId: AppTabId): AppMode => {
+  return ACTIVE_TAB_TABS.includes(tabId) ? "active-tab" : "workspace"
+}

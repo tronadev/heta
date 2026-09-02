@@ -7,23 +7,26 @@ import {
   ListOrdered,
   ScanSearch,
   Settings,
+  ShieldCheck,
   Snowflake,
   SquarePen,
   UserRound
 } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 
 import { useStorage } from "@plasmohq/storage/hook"
 
 import {
+  ACTIVE_TAB_TABS,
   APP_ASSETS,
   APP_NAME,
   APP_TABS,
   createDefaultCurrentState,
-  PROJECT_LINKS,
+  getModeForTab,
   STORAGE_KEYS,
   TAB_LABELS,
-  TAB_ORDER,
+  WORKSPACE_TABS,
+  type AppMode,
   type AppTabId,
   type PersistedCurrentState,
   type ProfileData
@@ -38,7 +41,7 @@ import {
   RedirectFeature,
   UrlEditorFeature
 } from "../../features"
-import { Badge, ConfirmProvider, Tabs, ToastProvider } from "../../ui"
+import { cn, ConfirmProvider, Tabs, ToastProvider } from "../../ui"
 import { AboutModal } from "./components/AboutModal"
 import { DonateModal } from "./components/DonateModal"
 import { SettingsModal } from "./components/SettingsModal"
@@ -48,38 +51,27 @@ const tabIconMap: Record<AppTabId, JSX.Element> = {
   [APP_TABS.EXTRACTOR]: <ScanSearch className="h-4 w-4" />,
   [APP_TABS.BLOCK_SITE]: <Ban className="h-4 w-4" />,
   [APP_TABS.REDIRECT]: <ArrowRightLeft className="h-4 w-4" />,
-  [APP_TABS.FREEZE_TAB]: <Snowflake className="h-4 w-4" />,
   [APP_TABS.INSTANCE]: <Layers3 className="h-4 w-4" />,
   [APP_TABS.PROFILES]: <UserRound className="h-4 w-4" />,
+  [APP_TABS.FREEZE_TAB]: <Snowflake className="h-4 w-4" />,
   [APP_TABS.URL_EDITOR]: <SquarePen className="h-4 w-4" />
 }
 
-const normalizeProfileState = (data: ProfileData): PersistedCurrentState => {
-  const defaults = createDefaultCurrentState()
-
+const normalizeProfileState = (
+  profileData: ProfileData
+): PersistedCurrentState => {
+  const defaultState = createDefaultCurrentState()
   return {
-    ...defaults,
-    ...data,
+    ...defaultState,
+    ...profileData,
     batchUrl: {
-      ...defaults.batchUrl,
-      ...(data.batchUrl ?? {})
-    },
-    blockedDomains: Array.isArray(data.blockedDomains)
-      ? data.blockedDomains
-      : [],
-    redirectRules: Array.isArray(data.redirectRules) ? data.redirectRules : []
+      ...defaultState.batchUrl,
+      ...(profileData.batchUrl ?? {})
+    }
   }
 }
 
 export const PopupApp = () => {
-  // Scope popup dimensions to popup-only (not injected into tab pages like blocked.html)
-  useEffect(() => {
-    document.documentElement.classList.add("popup-mode")
-    return () => {
-      document.documentElement.classList.remove("popup-mode")
-    }
-  }, [])
-
   const [activeTab, setActiveTab] = useStorage<AppTabId>(
     STORAGE_KEYS.ACTIVE_TAB,
     APP_TABS.BATCH_URL
@@ -94,16 +86,30 @@ export const PopupApp = () => {
   const [donateOpen, setDonateOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
 
+  const currentTab = activeTab ?? APP_TABS.BATCH_URL
+  const mode = getModeForTab(currentTab)
+
+  const handleModeChange = (newMode: AppMode) => {
+    if (newMode === mode) return
+    if (newMode === "workspace") {
+      void setActiveTab(APP_TABS.BATCH_URL)
+    } else {
+      void setActiveTab(APP_TABS.FREEZE_TAB)
+    }
+  }
+
+  const visibleTabIds = mode === "workspace" ? WORKSPACE_TABS : ACTIVE_TAB_TABS
+
   const state = currentState ?? createDefaultCurrentState()
 
   const tabItems = useMemo(
     () =>
-      TAB_ORDER.map((tabId) => ({
+      visibleTabIds.map((tabId) => ({
         id: tabId,
         label: TAB_LABELS[tabId],
         icon: tabIconMap[tabId]
       })),
-    []
+    [visibleTabIds]
   )
 
   return (
@@ -113,6 +119,7 @@ export const PopupApp = () => {
           <div className="flex flex-1 flex-col space-y-2.5 overflow-hidden">
             {/* Compact Appbar */}
             <header className="flex items-center justify-between rounded-xl border border-[var(--heta-border)] bg-white/85 px-3 py-2 shadow-soft backdrop-blur-sm">
+              {/* Brand Logo & Name */}
               <div className="flex items-center gap-2">
                 <img
                   alt="Heta"
@@ -123,12 +130,38 @@ export const PopupApp = () => {
                   <h1 className="text-sm font-bold tracking-tight text-slate-800">
                     {APP_NAME}
                   </h1>
-                  <Badge className="bg-teal-50 text-teal-700 font-mono text-[9.5px]">
-                    v{PROJECT_LINKS.VERSION}
-                  </Badge>
                 </div>
               </div>
 
+              {/* Mode Switch (Workspace vs Active Tab) */}
+              <div className="flex items-center rounded-lg bg-slate-100/90 p-0.5 border border-slate-200/80 shadow-2xs">
+                <button
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] transition-all duration-150",
+                    mode === "workspace"
+                      ? "bg-white text-teal-800 shadow-xs font-bold"
+                      : "text-slate-500 font-medium hover:text-slate-800"
+                  )}
+                  onClick={() => handleModeChange("workspace")}
+                  type="button">
+                  <Layers3 className="h-3.5 w-3.5" />
+                  <span>Workspace</span>
+                </button>
+                <button
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] transition-all duration-150",
+                    mode === "active-tab"
+                      ? "bg-white text-teal-800 shadow-xs font-bold"
+                      : "text-slate-500 font-medium hover:text-slate-800"
+                  )}
+                  onClick={() => handleModeChange("active-tab")}
+                  type="button">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>Active Tab</span>
+                </button>
+              </div>
+
+              {/* Action Buttons */}
               <div className="flex items-center gap-1">
                 {/* Donate Button */}
                 <button
@@ -159,9 +192,9 @@ export const PopupApp = () => {
               </div>
             </header>
 
-            {/* Navigation Tabs */}
+            {/* Navigation Tabs (filtered by active mode) */}
             <Tabs
-              activeTab={activeTab ?? APP_TABS.BATCH_URL}
+              activeTab={currentTab}
               items={tabItems}
               onChange={(tab) => {
                 void setActiveTab(tab)
@@ -172,11 +205,8 @@ export const PopupApp = () => {
             <section className="flex-1 overflow-y-auto rounded-xl pb-0.5 pr-0.5 flex flex-col min-h-0">
               {activeTab === APP_TABS.BATCH_URL ? (
                 <BatchUrlFeature
-                  onChange={(batchUrl) =>
-                    setCurrentState({
-                      ...state,
-                      batchUrl
-                    })
+                  onChange={(val) =>
+                    setCurrentState({ ...state, batchUrl: val })
                   }
                   value={state.batchUrl}
                 />
@@ -185,22 +215,16 @@ export const PopupApp = () => {
               {activeTab === APP_TABS.EXTRACTOR ? (
                 <ExtractorFeature
                   exportFormat={state.exportFormat}
-                  onExportFormatChange={(exportFormat) =>
-                    setCurrentState({
-                      ...state,
-                      exportFormat
-                    })
+                  onExportFormatChange={(format) =>
+                    setCurrentState({ ...state, exportFormat: format })
                   }
                 />
               ) : null}
 
               {activeTab === APP_TABS.BLOCK_SITE ? (
                 <BlockSiteFeature
-                  onChange={(blockedDomains) =>
-                    setCurrentState({
-                      ...state,
-                      blockedDomains
-                    })
+                  onChange={(domains) =>
+                    setCurrentState({ ...state, blockedDomains: domains })
                   }
                   value={state.blockedDomains}
                 />
@@ -208,11 +232,8 @@ export const PopupApp = () => {
 
               {activeTab === APP_TABS.REDIRECT ? (
                 <RedirectFeature
-                  onChange={(redirectRules) =>
-                    setCurrentState({
-                      ...state,
-                      redirectRules
-                    })
+                  onChange={(rules) =>
+                    setCurrentState({ ...state, redirectRules: rules })
                   }
                   value={state.redirectRules}
                 />

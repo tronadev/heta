@@ -19,7 +19,11 @@ export const Tabs = <T extends string>({
   activeTab,
   onChange
 }: TabsProps<T>) => (
-  <div className="grid grid-cols-8 gap-1 rounded-xl border border-[var(--heta-border)] bg-white/75 p-1 shadow-soft backdrop-blur-sm">
+  <div
+    className="grid gap-1 rounded-xl border border-[var(--heta-border)] bg-white/75 p-1 shadow-soft backdrop-blur-sm"
+    style={{
+      gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`
+    }}>
     {items.map((item) => (
       <button
         className={cn(

@@ -70,9 +70,9 @@ describe("url utils", () => {
       )
     })
 
-    it("should truncate and add ellipsis if > 30 characters", () => {
+    it("should truncate and add ellipsis if > maxLen characters", () => {
       const longUrl = "https://markdownlivepreview.org/#heading"
-      const result = formatDebugMenuTitle("URL", longUrl)
+      const result = formatDebugMenuTitle("URL", longUrl, 30)
       expect(result).toBe("URL: https://markdownlivepreview...")
       expect(result.length).toBeLessThanOrEqual(35) // "URL: " prefix (5) + 30
     })
