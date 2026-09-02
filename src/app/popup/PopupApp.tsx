@@ -8,7 +8,7 @@ import {
   SquarePen,
   UserRound
 } from "lucide-react"
-import { useMemo, useState, useEffect } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import { useStorage } from "@plasmohq/storage/hook"
 
@@ -16,7 +16,6 @@ import {
   ACTIVE_TAB_TABS,
   APP_TABS,
   createDefaultCurrentState,
-  DEFAULT_SHORTCUTS,
   getActivePopupTab,
   getModeForTab,
   getPendingProtectedUrl,
@@ -25,7 +24,6 @@ import {
   TAB_LABELS,
   WORKSPACE_TABS,
   type AppMode,
-  type AppShortcutsConfig,
   type AppTabId,
   type PersistedCurrentState,
   type ProfileData
@@ -89,11 +87,6 @@ export const PopupApp = () => {
     createDefaultCurrentState()
   )
 
-  const [customShortcuts] = useStorage<AppShortcutsConfig>(
-    STORAGE_KEYS.CUSTOM_SHORTCUTS,
-    DEFAULT_SHORTCUTS
-  )
-
   const [aboutOpen, setAboutOpen] = useState(false)
   const [donateOpen, setDonateOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -141,28 +134,48 @@ export const PopupApp = () => {
   const isAnyModalOpen =
     aboutOpen || donateOpen || settingsOpen || shortcutsOpen
 
-  // Register configurable keyboard shortcuts
+  const closeAllModals = () => {
+    setAboutOpen(false)
+    setDonateOpen(false)
+    setSettingsOpen(false)
+    setShortcutsOpen(false)
+  }
+
+  // Register fixed keyboard shortcuts (1, 2, Q, W, `)
   const shortcutsList: KeyboardShortcut[] = useMemo(() => {
-    const sc = customShortcuts || DEFAULT_SHORTCUTS
     return [
       {
-        key: sc.switchWorkspace,
+        key: "`",
         ignoreInput: true,
         handler: () => {
-          handleModeChange("workspace")
+          if (isAnyModalOpen) {
+            closeAllModals()
+          }
         }
       },
       {
-        key: sc.switchActiveTab,
+        key: "1",
         ignoreInput: true,
         handler: () => {
-          handleModeChange("active-tab")
+          if (!isAnyModalOpen) {
+            handleModeChange("workspace")
+          }
         }
       },
       {
-        key: sc.prevTab,
+        key: "2",
         ignoreInput: true,
         handler: () => {
+          if (!isAnyModalOpen) {
+            handleModeChange("active-tab")
+          }
+        }
+      },
+      {
+        key: "q",
+        ignoreInput: true,
+        handler: () => {
+          if (isAnyModalOpen) return
           const currentIndex = visibleTabIds.indexOf(currentTab)
           if (currentIndex !== -1) {
             const prevIndex =
@@ -174,9 +187,10 @@ export const PopupApp = () => {
         }
       },
       {
-        key: sc.nextTab,
+        key: "w",
         ignoreInput: true,
         handler: () => {
+          if (isAnyModalOpen) return
           const currentIndex = visibleTabIds.indexOf(currentTab)
           if (currentIndex !== -1) {
             const nextIndex = (currentIndex + 1) % visibleTabIds.length
@@ -187,9 +201,9 @@ export const PopupApp = () => {
         }
       }
     ]
-  }, [customShortcuts, visibleTabIds, currentTab, mode])
+  }, [visibleTabIds, currentTab, mode, isAnyModalOpen])
 
-  useKeyboardShortcuts(shortcutsList, { enabled: !isAnyModalOpen })
+  useKeyboardShortcuts(shortcutsList, { enabled: true })
 
   const state = currentState ?? createDefaultCurrentState()
 
