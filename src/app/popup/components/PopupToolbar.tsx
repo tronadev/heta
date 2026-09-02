@@ -1,4 +1,11 @@
-import { Heart, Info, Layers3, Settings, ShieldCheck } from "lucide-react"
+import {
+  Heart,
+  Info,
+  Keyboard,
+  Layers3,
+  Settings,
+  ShieldCheck
+} from "lucide-react"
 
 import {
   APP_ASSETS,
@@ -11,6 +18,7 @@ interface PopupToolbarProps {
   mode: AppMode
   onModeChange: (mode: AppMode) => void
   onOpenDonate: () => void
+  onOpenShortcuts: () => void
   onOpenSettings: () => void
   onOpenAbout: () => void
 }
@@ -32,6 +40,7 @@ export const PopupToolbar = ({
   mode,
   onModeChange,
   onOpenDonate,
+  onOpenShortcuts,
   onOpenSettings,
   onOpenAbout
 }: PopupToolbarProps) => {
@@ -67,6 +76,15 @@ export const PopupToolbar = ({
           title="Support Development (Donate)"
           type="button">
           <Heart className="h-4 w-4 transition group-hover:scale-110" />
+        </button>
+
+        {/* Shortcuts Button */}
+        <button
+          className="group flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+          onClick={onOpenShortcuts}
+          title="Keyboard Shortcuts"
+          type="button">
+          <Keyboard className="h-4 w-4 transition group-hover:scale-110" />
         </button>
 
         {/* Settings Button */}

@@ -1,3 +1,7 @@
+import {
+  DEFAULT_SHORTCUTS,
+  type AppShortcutsConfig
+} from "../constants/shortcuts"
 import { APP_TABS } from "../constants/tabs"
 import type {
   AppTabId,
@@ -126,3 +130,18 @@ export const saveContextMenuUrlInfoEnabled = async (
   enabled: boolean
 ): Promise<boolean> =>
   saveToStorage(STORAGE_KEYS.SHOW_CONTEXT_MENU_URL_INFO, enabled)
+
+export const getCustomShortcuts = async (): Promise<AppShortcutsConfig> => {
+  const stored = await getFromStorage<Partial<AppShortcutsConfig>>(
+    STORAGE_KEYS.CUSTOM_SHORTCUTS
+  )
+  return {
+    ...DEFAULT_SHORTCUTS,
+    ...(stored && typeof stored === "object" ? stored : {})
+  }
+}
+
+export const saveCustomShortcuts = async (
+  shortcuts: AppShortcutsConfig
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.CUSTOM_SHORTCUTS, shortcuts)
+

@@ -16,12 +16,14 @@ import {
   ACTIVE_TAB_TABS,
   APP_TABS,
   createDefaultCurrentState,
+  DEFAULT_SHORTCUTS,
   getModeForTab,
   navigateTo,
   STORAGE_KEYS,
   TAB_LABELS,
   WORKSPACE_TABS,
   type AppMode,
+  type AppShortcutsConfig,
   type AppTabId,
   type PersistedCurrentState,
   type ProfileData
@@ -36,11 +38,18 @@ import {
   RedirectFeature,
   UrlEditorFeature
 } from "../../features"
-import { ConfirmProvider, Tabs, ToastProvider } from "../../ui"
+import {
+  ConfirmProvider,
+  Tabs,
+  ToastProvider,
+  useKeyboardShortcuts,
+  type KeyboardShortcut
+} from "../../ui"
 import { AboutModal } from "./components/AboutModal"
 import { DonateModal } from "./components/DonateModal"
 import { PopupToolbar } from "./components/PopupToolbar"
 import { SettingsModal } from "./components/SettingsModal"
+import { ShortcutsModal } from "./components/ShortcutsModal"
 
 const tabIconMap: Record<AppTabId, JSX.Element> = {
   [APP_TABS.BATCH_URL]: <ListOrdered className="h-4 w-4" />,
@@ -78,9 +87,15 @@ export const PopupApp = () => {
     createDefaultCurrentState()
   )
 
+  const [customShortcuts] = useStorage<AppShortcutsConfig>(
+    STORAGE_KEYS.CUSTOM_SHORTCUTS,
+    DEFAULT_SHORTCUTS
+  )
+
   const [aboutOpen, setAboutOpen] = useState(false)
   const [donateOpen, setDonateOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
 
   const currentTab = activeTab ?? APP_TABS.BATCH_URL
   const mode = getModeForTab(currentTab)
@@ -94,6 +109,55 @@ export const PopupApp = () => {
   }
 
   const visibleTabIds = mode === "workspace" ? WORKSPACE_TABS : ACTIVE_TAB_TABS
+
+  const isAnyModalOpen =
+    aboutOpen || donateOpen || settingsOpen || shortcutsOpen
+
+  // Register configurable keyboard shortcuts
+  const shortcutsList: KeyboardShortcut[] = useMemo(() => {
+    const sc = customShortcuts || DEFAULT_SHORTCUTS
+    return [
+      {
+        key: sc.switchWorkspace,
+        ignoreInput: true,
+        handler: () => {
+          handleModeChange("workspace")
+        }
+      },
+      {
+        key: sc.switchActiveTab,
+        ignoreInput: true,
+        handler: () => {
+          handleModeChange("active-tab")
+        }
+      },
+      {
+        key: sc.prevTab,
+        ignoreInput: true,
+        handler: () => {
+          const currentIndex = visibleTabIds.indexOf(currentTab)
+          if (currentIndex !== -1) {
+            const prevIndex =
+              (currentIndex - 1 + visibleTabIds.length) % visibleTabIds.length
+            void setActiveTab(visibleTabIds[prevIndex])
+          }
+        }
+      },
+      {
+        key: sc.nextTab,
+        ignoreInput: true,
+        handler: () => {
+          const currentIndex = visibleTabIds.indexOf(currentTab)
+          if (currentIndex !== -1) {
+            const nextIndex = (currentIndex + 1) % visibleTabIds.length
+            void setActiveTab(visibleTabIds[nextIndex])
+          }
+        }
+      }
+    ]
+  }, [customShortcuts, visibleTabIds, currentTab, mode])
+
+  useKeyboardShortcuts(shortcutsList, { enabled: !isAnyModalOpen })
 
   const state = currentState ?? createDefaultCurrentState()
 
@@ -119,6 +183,7 @@ export const PopupApp = () => {
               onOpenAbout={() => setAboutOpen(true)}
               onOpenDonate={() => setDonateOpen(true)}
               onOpenSettings={() => setSettingsOpen(true)}
+              onOpenShortcuts={() => setShortcutsOpen(true)}
             />
 
             {/* Navigation Tabs (filtered by active mode) */}
@@ -186,6 +251,10 @@ export const PopupApp = () => {
           </div>
 
           {/* Modals */}
+          <ShortcutsModal
+            onClose={() => setShortcutsOpen(false)}
+            open={shortcutsOpen}
+          />
           <SettingsModal
             onClose={() => setSettingsOpen(false)}
             open={settingsOpen}
