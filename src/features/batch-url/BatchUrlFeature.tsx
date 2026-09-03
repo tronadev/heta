@@ -13,14 +13,11 @@ import {
 import { useEffect, useRef, useState } from "react"
 
 import {
-  applyBlockRules,
   getActiveTab,
-  getCurrentState,
   openSingleBatch,
   openUrls,
-  saveCurrentState,
-  toIsoNow,
   type BatchUrlState,
+  type BlockedDomain,
   type InstanceRecord
 } from "../../core"
 import {
@@ -32,23 +29,27 @@ import {
   useDialog,
   useToast
 } from "../../ui"
-import { createBlockedDomain } from "../block-site/blockSiteService"
+import {
+  addMultipleBlockedDomains,
+  loadBlockedDomains
+} from "../block-site/blockSiteService"
 import {
   InstanceFormDialog,
   type InstanceFormData
 } from "../instances/components/InstanceFormDialog"
+import { SelectInstanceDialog } from "../instances/components/SelectInstanceDialog"
 import {
+  addMultipleUrlsToInstance,
   createNewInstance,
-  loadInstances,
-  saveInstanceRecord
+  loadInstances
 } from "../instances/instanceService"
 import { calculateBatchInfo } from "./batchUrlService"
 import { PatternImportDialog } from "./components/PatternImportDialog"
-import { SelectInstanceDialog } from "./components/SelectInstanceDialog"
 
 interface BatchUrlFeatureProps {
   value: BatchUrlState
   onChange: (next: BatchUrlState) => void | Promise<void>
+  onBlockDomains?: (domains: BlockedDomain[]) => void | Promise<void>
 }
 
 const toUrls = (text: string): string[] =>
@@ -57,7 +58,11 @@ const toUrls = (text: string): string[] =>
     .map((item) => item.trim())
     .filter(Boolean)
 
-export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
+export const BatchUrlFeature = ({
+  value,
+  onChange,
+  onBlockDomains
+}: BatchUrlFeatureProps) => {
   const toast = useToast()
   const confirm = useConfirm()
   const patternDialog = useDialog()
@@ -239,29 +244,12 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
 
   // Confirm Add to Existing Instance
   const handleConfirmAddToInstance = async (instanceId: string) => {
-    const instList = await loadInstances()
-    const target = instList.find((i: InstanceRecord) => i.id === instanceId)
-    if (!target) {
-      toast.error("Instance not found.")
+    const res = await addMultipleUrlsToInstance(instanceId, urls)
+    if (!res.success) {
+      toast.error(res.message)
       return
     }
-
-    const newTabs = urls.map((u) => {
-      let title = u
-      try {
-        title = new URL(u.startsWith("http") ? u : `https://${u}`).hostname
-      } catch {
-        // ignore
-      }
-      return { title, url: u, groupId: null }
-    })
-
-    target.tabs = [...newTabs, ...target.tabs]
-    target.modifiedAt = toIsoNow()
-    target.lastSavedAt = toIsoNow()
-
-    await saveInstanceRecord(target)
-    toast.success(`Added ${urls.length} URL(s) to "${target.name}".`)
+    toast.success(res.message)
   }
 
   // 2. Open Create New Instance with URLs
@@ -347,29 +335,21 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
     })
     if (!ok) return
 
-    const currentState = await getCurrentState()
-    const existing = currentState.blockedDomains || []
-    const existingMap = new Set(
-      existing.map((item) => item.domain.toLowerCase())
-    )
+    const currentBlocked = await loadBlockedDomains()
+    const res = await addMultipleBlockedDomains(extractedDomains, currentBlocked)
 
-    const addedList = extractedDomains
-      .filter((d) => !existingMap.has(d))
-      .map((d) => createBlockedDomain(d))
+    if (onBlockDomains) {
+      await onBlockDomains(res.list)
+    }
 
-    if (addedList.length === 0) {
+    if (res.successCount === 0 && res.duplicates.length > 0) {
       toast.info("All extracted domains are already in the block list.")
       return
     }
 
-    const nextBlocked = [...existing, ...addedList]
-    await saveCurrentState({
-      ...currentState,
-      blockedDomains: nextBlocked
-    })
-    await applyBlockRules(nextBlocked)
-
-    toast.success(`Added ${addedList.length} new domain(s) to block list.`)
+    if (res.successCount > 0) {
+      toast.success(`Added ${res.successCount} new domain(s) to block list.`)
+    }
   }
 
   return (

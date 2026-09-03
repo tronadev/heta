@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 
 import type { InstanceRecord } from "../../../core"
 import { Alert, Badge, Button, Modal } from "../../../ui"
-import { INSTANCE_ICON_MAP } from "../../instances/components/InstanceFormDialog"
+import { INSTANCE_ICON_MAP } from "./InstanceFormDialog"
 
 interface SelectInstanceDialogProps {
   open: boolean

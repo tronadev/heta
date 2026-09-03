@@ -13,16 +13,19 @@ import {
 import { useState } from "react"
 
 import {
-  applyBlockRules,
   formatDateTime,
   getActiveTab,
   type BlockedDomain
 } from "../../core"
 import { Button, Card, EmptyState, Input, useConfirm, useDialog, useToast } from "../../ui"
 import {
-  createBlockedDomain,
+  addMultipleBlockedDomains,
+  addSingleBlockedDomain,
+  clearAllBlockedDomains,
+  deleteBlockedDomain,
   parseBulkDomains,
-  validateDomain
+  toggleBlockedDomainEnable,
+  updateBlockedDomain
 } from "./blockSiteService"
 import { BlockSiteInfoDialog } from "./components/BlockSiteInfoDialog"
 import { BulkAddDialog } from "./components/BulkAddDialog"
@@ -44,28 +47,17 @@ export const BlockSiteFeature = ({
   const infoDialog = useDialog()
   const bulkAddDialog = useDialog()
 
-  const syncAndApply = (domains: BlockedDomain[]) => {
-    void onChange(domains)
-    void applyBlockRules(domains)
-  }
 
-  const handleAdd = () => {
-    const trimmed = domainInput.trim()
-    if (!trimmed) {
-      toast.error("Domain cannot be empty.")
+  const handleAdd = async () => {
+    const res = await addSingleBlockedDomain(domainInput, value)
+    if (!res.success) {
+      toast.error(res.error ?? "Invalid domain.")
       return
     }
 
-    const validation = validateDomain(trimmed, value)
-    if (!validation.valid || !validation.domain) {
-      toast.error(validation.error ?? "Invalid domain.")
-      return
-    }
-
-    const next = [...value, createBlockedDomain(validation.domain)]
-    syncAndApply(next)
+    void onChange(res.list)
     setDomainInput("")
-    toast.success(`Blocked "${validation.domain}".`)
+    toast.success(`Blocked "${res.domain}".`)
   }
 
   const handleAddActiveDomain = async () => {
@@ -77,65 +69,42 @@ export const BlockSiteFeature = ({
         return
       }
 
-      const urlObj = new URL(currentUrl)
-      let domain = urlObj.hostname.toLowerCase()
-      if (domain.startsWith("www.")) {
-        domain = domain.slice(4)
-      }
-
-      const validation = validateDomain(domain, value)
-      if (!validation.valid || !validation.domain) {
-        toast.error(validation.error ?? "Invalid domain.")
+      const res = await addSingleBlockedDomain(currentUrl, value)
+      if (!res.success) {
+        toast.error(res.error ?? "Invalid domain.")
         return
       }
 
-      const next = [...value, createBlockedDomain(validation.domain)]
-      syncAndApply(next)
-      toast.success(`Blocked active site "${validation.domain}".`)
+      void onChange(res.list)
+      toast.success(`Blocked active site "${res.domain}".`)
     } catch {
       toast.error("Failed to extract domain from active tab.")
     }
   }
 
-  const handleBulkAdd = (text: string) => {
+  const handleBulkAdd = async (text: string) => {
     const lines = parseBulkDomains(text)
     if (lines.length === 0) {
       toast.error("No valid domains provided.")
       return
     }
 
-    const next = [...value]
-    let success = 0
-    const duplicateList: string[] = []
-    const invalidList: string[] = []
+    const res = await addMultipleBlockedDomains(lines, value)
+    void onChange(res.list)
 
-    lines.forEach((item) => {
-      const validation = validateDomain(item, next)
-      if (validation.valid && validation.domain) {
-        next.push(createBlockedDomain(validation.domain))
-        success += 1
-      } else if (validation.error?.toLowerCase().includes("already exists")) {
-        duplicateList.push(item)
-      } else {
-        invalidList.push(item)
-      }
-    })
-
-    syncAndApply(next)
-
-    if (success > 0) {
-      toast.success(`Bulk add: Blocked ${success} new domain(s).`)
+    if (res.successCount > 0) {
+      toast.success(`Bulk add: Blocked ${res.successCount} new domain(s).`)
     }
 
-    if (duplicateList.length > 0) {
+    if (res.duplicates.length > 0) {
       toast.error(
-        `Duplicate skipped (${duplicateList.length}): ${duplicateList.slice(0, 3).join(", ")}${duplicateList.length > 3 ? "..." : ""}`
+        `Duplicate skipped (${res.duplicates.length}): ${res.duplicates.slice(0, 3).join(", ")}${res.duplicates.length > 3 ? "..." : ""}`
       )
     }
 
-    if (invalidList.length > 0) {
+    if (res.invalids.length > 0) {
       toast.error(
-        `Invalid format (${invalidList.length}): ${invalidList.slice(0, 3).join(", ")}${invalidList.length > 3 ? "..." : ""}`
+        `Invalid format (${res.invalids.length}): ${res.invalids.slice(0, 3).join(", ")}${res.invalids.length > 3 ? "..." : ""}`
       )
     }
   }
@@ -150,51 +119,27 @@ export const BlockSiteFeature = ({
     setEditingValue("")
   }
 
-  const handleSaveEdit = (id: string) => {
-    const trimmed = editingValue.trim()
-    const validation = validateDomain(trimmed, value, id)
-    if (!validation.valid || !validation.domain) {
-      toast.error(validation.error ?? "Invalid domain.")
+  const handleSaveEdit = async (id: string) => {
+    const res = await updateBlockedDomain(id, editingValue, value)
+    if (!res.success) {
+      toast.error(res.error ?? "Invalid domain.")
       return
     }
 
-    const validatedDomain = validation.domain
-
-    const updated: BlockedDomain[] = value.map((item) =>
-      item.id === id
-        ? {
-            ...item,
-            domain: validatedDomain,
-            modifiedAt: new Date().toISOString()
-          }
-        : item
-    )
-
-    syncAndApply(updated)
+    void onChange(res.list)
     setEditingId(null)
     setEditingValue("")
-    toast.success(`Updated domain to "${validatedDomain}".`)
+    toast.success(`Updated domain to "${res.domain}".`)
   }
 
-  const handleToggleEnable = (id: string) => {
-    const updated = value.map((item) => {
-      if (item.id === id) {
-        const nextState = item.enabled === false ? true : false
-        return {
-          ...item,
-          enabled: nextState,
-          modifiedAt: new Date().toISOString()
-        }
-      }
-      return item
-    })
+  const handleToggleEnable = async (id: string) => {
+    const res = await toggleBlockedDomainEnable(id, value)
+    void onChange(res.list)
 
-    syncAndApply(updated)
-    const target = updated.find((i) => i.id === id)
-    if (target?.enabled === false) {
-      toast.info(`Unblocked "${target.domain}".`)
+    if (res.target?.enabled === false) {
+      toast.info(`Unblocked "${res.target.domain}".`)
     } else {
-      toast.success(`Blocked "${target?.domain}".`)
+      toast.success(`Blocked "${res.target?.domain}".`)
     }
   }
 
@@ -211,8 +156,8 @@ export const BlockSiteFeature = ({
     })
     if (!ok) return
 
-    const updated = value.filter((item) => item.id !== id)
-    syncAndApply(updated)
+    const res = await deleteBlockedDomain(id, value)
+    void onChange(res.list)
     toast.info(`Removed "${target.domain}".`)
   }
 
@@ -228,7 +173,8 @@ export const BlockSiteFeature = ({
     })
     if (!ok) return
 
-    syncAndApply([])
+    const res = await clearAllBlockedDomains()
+    void onChange(res)
     toast.info("Cleared all domains from block list.")
   }
 

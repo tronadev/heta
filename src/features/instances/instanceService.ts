@@ -233,6 +233,49 @@ export const addActiveTabToInstance = async (
   }
 }
 
+export const addMultipleUrlsToInstance = async (
+  instanceId: string,
+  urls: string[]
+): Promise<{ success: boolean; message: string; instance?: InstanceRecord }> => {
+  const all = await loadInstances()
+  const target = all.find((entry) => entry.id === instanceId)
+
+  if (!target) {
+    return { success: false, message: "Instance not found." }
+  }
+
+  const validUrls = urls.map((u) => u.trim()).filter(Boolean)
+  if (validUrls.length === 0) {
+    return { success: false, message: "No valid URLs to add." }
+  }
+
+  const newTabs = validUrls.map((u) => {
+    let title = u
+    try {
+      title = new URL(u.startsWith("http") ? u : `https://${u}`).hostname
+    } catch {
+      // ignore
+    }
+    return { title, url: u, groupId: null }
+  })
+
+  target.tabs = [...newTabs, ...target.tabs]
+  const now = toIsoNow()
+  target.modifiedAt = now
+  target.lastSavedAt = now
+
+  const saved = await saveInstances(all)
+  if (!saved) {
+    return { success: false, message: "Failed to update instance." }
+  }
+
+  return {
+    success: true,
+    message: `Added ${validUrls.length} URL(s) to "${target.name}".`,
+    instance: target
+  }
+}
+
 export const popTabFromInstance = async (
   instanceId: string
 ): Promise<{ success: boolean; message: string; tabCount: number }> => {
