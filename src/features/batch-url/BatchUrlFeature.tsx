@@ -2,6 +2,7 @@ import {
   Ban,
   ExternalLink,
   Layers,
+  Link,
   MoreVertical,
   Play,
   Plus,
@@ -13,6 +14,8 @@ import {
 import { useEffect, useRef, useState } from "react"
 
 import {
+  extractDomain,
+  extractUrlPath,
   getActiveTab,
   openSingleBatch,
   openUrls,
@@ -301,13 +304,9 @@ export const BatchUrlFeature = ({
     // Extract unique domains
     const domainSet = new Set<string>()
     for (const u of urls) {
-      try {
-        const parsed = new URL(u.startsWith("http") ? u : `https://${u}`)
-        if (parsed.hostname) {
-          domainSet.add(parsed.hostname.toLowerCase())
-        }
-      } catch {
-        // ignore invalid urls
+      const d = extractDomain(u)
+      if (d) {
+        domainSet.add(d)
       }
     }
 
@@ -336,7 +335,10 @@ export const BatchUrlFeature = ({
     if (!ok) return
 
     const currentBlocked = await loadBlockedDomains()
-    const res = await addMultipleBlockedDomains(extractedDomains, currentBlocked)
+    const res = await addMultipleBlockedDomains(
+      extractedDomains,
+      currentBlocked
+    )
 
     if (onBlockDomains) {
       await onBlockDomains(res.list)
@@ -349,6 +351,64 @@ export const BatchUrlFeature = ({
 
     if (res.successCount > 0) {
       toast.success(`Added ${res.successCount} new domain(s) to block list.`)
+    }
+  }
+
+  // 4. Block URL Paths
+  const handleBlockUrlPaths = async () => {
+    setMoreMenuOpen(false)
+    if (urls.length === 0) {
+      toast.error("No URLs in the list to extract paths.")
+      return
+    }
+
+    // Extract unique URL paths (without queries/hash)
+    const pathSet = new Set<string>()
+    for (const u of urls) {
+      const p = extractUrlPath(u)
+      if (p) {
+        pathSet.add(p)
+      }
+    }
+
+    const extractedPaths = Array.from(pathSet)
+    if (extractedPaths.length === 0) {
+      toast.error("No valid URL paths could be extracted from URLs.")
+      return
+    }
+
+    const ok = await confirm({
+      title: "Block extracted URL paths?",
+      description: `Found ${extractedPaths.length} unique URL path(s) from current URLs. Do you want to add them to your blocked list?`,
+      body: (
+        <div className="max-h-32 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/80 p-2 font-mono text-[11px] text-slate-600 space-y-0.5">
+          {extractedPaths.map((p) => (
+            <div className="truncate" key={p}>
+              • {p}
+            </div>
+          ))}
+        </div>
+      ),
+      confirmLabel: "Block URL Paths",
+      variant: "danger",
+      defaultFocus: "cancel"
+    })
+    if (!ok) return
+
+    const currentBlocked = await loadBlockedDomains()
+    const res = await addMultipleBlockedDomains(extractedPaths, currentBlocked)
+
+    if (onBlockDomains) {
+      await onBlockDomains(res.list)
+    }
+
+    if (res.successCount === 0 && res.duplicates.length > 0) {
+      toast.info("All extracted URL paths are already in the block list.")
+      return
+    }
+
+    if (res.successCount > 0) {
+      toast.success(`Added ${res.successCount} new URL path(s) to block list.`)
     }
   }
 
@@ -530,6 +590,14 @@ export const BatchUrlFeature = ({
                   type="button">
                   <Ban className="h-4 w-4 text-rose-500 shrink-0" />
                   <span>Block domains</span>
+                </button>
+
+                <button
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-rose-600 transition hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
+                  onClick={() => void handleBlockUrlPaths()}
+                  type="button">
+                  <Link className="h-4 w-4 text-rose-500 shrink-0" />
+                  <span>Block URL paths</span>
                 </button>
               </div>
             )}

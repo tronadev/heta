@@ -64,65 +64,79 @@ export const applyBlockRules = async (
     const addRules: chrome.declarativeNetRequest.Rule[] = []
 
     activeDomains.forEach((item, index) => {
-      const domain = item.domain.trim()
-      if (!domain) {
+      const pattern = item.domain.trim()
+      if (!pattern) {
         return
       }
 
-      // Main frame navigation -> Redirect to stylish blocked page using extensionPath
-      addRules.push({
-        id: index + 1,
-        priority: 2,
-        action: {
-          type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
-          redirect: {
-            extensionPath: `/tabs/blocked.html?url=${encodeURIComponent(domain)}`
-          }
-        },
-        condition: {
-          urlFilter: `*://*.${domain}/*`,
-          resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME]
-        }
-      })
+      // Check if item is a URL path pattern (contains a slash after domain) or custom wildcard
+      const hasPath = pattern.includes("/")
+      const hasWildcard = pattern.includes("*")
 
-      addRules.push({
-        id: activeDomains.length + index + 1,
-        priority: 2,
-        action: {
-          type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
-          redirect: {
-            extensionPath: `/tabs/blocked.html?url=${encodeURIComponent(domain)}`
-          }
-        },
-        condition: {
-          urlFilter: `*://${domain}/*`,
-          resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME]
-        }
-      })
+      // Generate urlFilters for main frame redirect and sub-resources block
+      let mainFilters: string[] = []
+      let subFilters: string[] = []
+
+      if (hasWildcard) {
+        mainFilters = [pattern]
+        subFilters = [pattern]
+      } else if (hasPath) {
+        // e.g. "youtube.com/shorts" -> match "*://*.youtube.com/shorts*" and "*://youtube.com/shorts*"
+        const cleanPattern = pattern.replace(/^\*:\/\//, "").replace(/^\*\./, "")
+        mainFilters = [
+          `*://*.${cleanPattern}*`,
+          `*://${cleanPattern}*`
+        ]
+        subFilters = [
+          `*://*.${cleanPattern}*`,
+          `*://${cleanPattern}*`
+        ]
+      } else {
+        // Standard domain blocking
+        mainFilters = [
+          `*://*.${pattern}/*`,
+          `*://${pattern}/*`
+        ]
+        subFilters = [
+          `*://*.${pattern}/*`,
+          `*://${pattern}/*`
+        ]
+      }
 
       // Sub-resources (scripts, images, fetch, sub-frames, etc.) -> Block immediately
       const subResourceTypes = resourceTypes.filter(
         (t) => t !== chrome.declarativeNetRequest.ResourceType.MAIN_FRAME
       )
 
-      addRules.push({
-        id: activeDomains.length * 2 + index + 1,
-        priority: 1,
-        action: { type: chrome.declarativeNetRequest.RuleActionType.BLOCK },
-        condition: {
-          urlFilter: `*://*.${domain}/*`,
-          resourceTypes: subResourceTypes
-        }
+      // Main frame navigation -> Redirect to stylish blocked page
+      mainFilters.forEach((filter, fIndex) => {
+        addRules.push({
+          id: index * 10 + fIndex + 1,
+          priority: 2,
+          action: {
+            type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
+            redirect: {
+              extensionPath: `/tabs/blocked.html?url=${encodeURIComponent(pattern)}`
+            }
+          },
+          condition: {
+            urlFilter: filter,
+            resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME]
+          }
+        })
       })
 
-      addRules.push({
-        id: activeDomains.length * 3 + index + 1,
-        priority: 1,
-        action: { type: chrome.declarativeNetRequest.RuleActionType.BLOCK },
-        condition: {
-          urlFilter: `*://${domain}/*`,
-          resourceTypes: subResourceTypes
-        }
+      // Sub-resources block
+      subFilters.forEach((filter, fIndex) => {
+        addRules.push({
+          id: index * 10 + fIndex + 5,
+          priority: 1,
+          action: { type: chrome.declarativeNetRequest.RuleActionType.BLOCK },
+          condition: {
+            urlFilter: filter,
+            resourceTypes: subResourceTypes
+          }
+        })
       })
     })
 

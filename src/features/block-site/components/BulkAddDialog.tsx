@@ -56,10 +56,10 @@ export const BulkAddDialog = ({ open, onClose, onAdd }: BulkAddDialogProps) => {
           </div>
           <div>
             <h2 className="text-sm font-bold tracking-tight text-slate-800">
-              Add Multiple Domains
+              Add Multiple Domains / URLs
             </h2>
             <p className="text-[11px] text-slate-500">
-              Paste multiple domains (one domain per line)
+              Paste multiple domains or URL paths (one per line)
             </p>
           </div>
         </div>
@@ -68,17 +68,17 @@ export const BulkAddDialog = ({ open, onClose, onAdd }: BulkAddDialogProps) => {
       {/* Body */}
       <div className="space-y-2.5 p-4 text-xs">
         <label className="block text-[11px] font-semibold text-slate-700">
-          Domain List
+          Domain & URL Pattern List
         </label>
         <Textarea
           autoFocus
           className="h-[180px] font-mono text-xs leading-relaxed p-2.5 bg-white resize-none"
           onChange={(event) => setInputText(event.target.value)}
-          placeholder={`example.com\nfacebook.com\ntwitter.com`}
+          placeholder={`example.com\nyoutube.com/shorts\nfacebook.com/reel/*`}
           value={inputText}
         />
         <p className="text-[11px] text-slate-400">
-          Duplicate or invalid domains will be automatically reported.
+          Duplicate or invalid items will be automatically reported.
         </p>
       </div>
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  extractDomain,
+  extractUrlPath,
   formatDebugMenuTitle,
   isDifferentUrl,
   isUrlText,
@@ -75,6 +77,49 @@ describe("url utils", () => {
       const result = formatDebugMenuTitle("URL", longUrl, 30)
       expect(result).toBe("URL: https://markdownlivepreview...")
       expect(result.length).toBeLessThanOrEqual(35) // "URL: " prefix (5) + 30
+    })
+  })
+
+  describe("extractDomain", () => {
+    it("should extract clean domain from full URLs", () => {
+      expect(extractDomain("https://www.youtube.com/watch?v=123")).toBe(
+        "youtube.com"
+      )
+      expect(extractDomain("http://sub.domain.org/path/index.html")).toBe(
+        "sub.domain.org"
+      )
+    })
+
+    it("should extract clean domain from domain strings", () => {
+      expect(extractDomain("facebook.com")).toBe("facebook.com")
+      expect(extractDomain("www.facebook.com")).toBe("facebook.com")
+    })
+
+    it("should return empty string for invalid or empty input", () => {
+      expect(extractDomain("")).toBe("")
+      expect(extractDomain(null)).toBe("")
+    })
+  })
+
+  describe("extractUrlPath", () => {
+    it("should extract hostname and pathname while removing query and hash", () => {
+      expect(
+        extractUrlPath("https://www.youtube.com/shorts/abc?feature=share#top")
+      ).toBe("youtube.com/shorts/abc")
+      expect(extractUrlPath("http://sub.domain.org/path/subpath/")).toBe(
+        "sub.domain.org/path/subpath"
+      )
+    })
+
+    it("should return domain if pathname is root or empty", () => {
+      expect(extractUrlPath("https://youtube.com/")).toBe("youtube.com")
+      expect(extractUrlPath("https://youtube.com")).toBe("youtube.com")
+      expect(extractUrlPath("youtube.com")).toBe("youtube.com")
+    })
+
+    it("should return empty string for empty input", () => {
+      expect(extractUrlPath("")).toBe("")
+      expect(extractUrlPath(null)).toBe("")
     })
   })
 })

@@ -4,20 +4,31 @@ import {
   Edit2,
   Globe,
   HelpCircle,
+  Link,
   ListPlus,
   Plus,
   Power,
   Trash2,
   X
 } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import {
+  extractDomain,
+  extractUrlPath,
   formatDateTime,
   getActiveTab,
   type BlockedDomain
 } from "../../core"
-import { Button, Card, EmptyState, Input, useConfirm, useDialog, useToast } from "../../ui"
+import {
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  useConfirm,
+  useDialog,
+  useToast
+} from "../../ui"
 import {
   addMultipleBlockedDomains,
   addSingleBlockedDomain,
@@ -42,16 +53,35 @@ export const BlockSiteFeature = ({
   const [domainInput, setDomainInput] = useState("")
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingValue, setEditingValue] = useState("")
+  const [activeMenuOpen, setActiveMenuOpen] = useState(false)
+  const activeMenuRef = useRef<HTMLDivElement>(null)
+
   const toast = useToast()
   const confirm = useConfirm()
   const infoDialog = useDialog()
   const bulkAddDialog = useDialog()
 
+  // Close active menu on click outside
+  useEffect(() => {
+    if (!activeMenuOpen) return
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        activeMenuRef.current &&
+        !activeMenuRef.current.contains(e.target as Node)
+      ) {
+        setActiveMenuOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [activeMenuOpen])
 
   const handleAdd = async () => {
     const res = await addSingleBlockedDomain(domainInput, value)
     if (!res.success) {
-      toast.error(res.error ?? "Invalid domain.")
+      toast.error(res.error ?? "Invalid domain or URL pattern.")
       return
     }
 
@@ -60,7 +90,8 @@ export const BlockSiteFeature = ({
     toast.success(`Blocked "${res.domain}".`)
   }
 
-  const handleAddActiveDomain = async () => {
+  const handleBlockActiveDomain = async () => {
+    setActiveMenuOpen(false)
     try {
       const activeTab = await getActiveTab()
       const currentUrl = activeTab?.url
@@ -69,16 +100,51 @@ export const BlockSiteFeature = ({
         return
       }
 
-      const res = await addSingleBlockedDomain(currentUrl, value)
+      const domain = extractDomain(currentUrl)
+      if (!domain) {
+        toast.error("Failed to extract domain from active tab.")
+        return
+      }
+
+      const res = await addSingleBlockedDomain(domain, value)
       if (!res.success) {
         toast.error(res.error ?? "Invalid domain.")
         return
       }
 
       void onChange(res.list)
-      toast.success(`Blocked active site "${res.domain}".`)
+      toast.success(`Blocked domain "${res.domain}".`)
     } catch {
       toast.error("Failed to extract domain from active tab.")
+    }
+  }
+
+  const handleBlockActiveUrlPath = async () => {
+    setActiveMenuOpen(false)
+    try {
+      const activeTab = await getActiveTab()
+      const currentUrl = activeTab?.url
+      if (!currentUrl || !currentUrl.startsWith("http")) {
+        toast.error("Active tab is not a valid HTTP URL.")
+        return
+      }
+
+      const urlPath = extractUrlPath(currentUrl)
+      if (!urlPath) {
+        toast.error("Failed to extract URL path from active tab.")
+        return
+      }
+
+      const res = await addSingleBlockedDomain(urlPath, value)
+      if (!res.success) {
+        toast.error(res.error ?? "Invalid URL pattern.")
+        return
+      }
+
+      void onChange(res.list)
+      toast.success(`Blocked URL path "${res.domain}".`)
+    } catch {
+      toast.error("Failed to extract URL path from active tab.")
     }
   }
 
@@ -219,7 +285,7 @@ export const BlockSiteFeature = ({
               className="h-8 w-8 p-0 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
               onClick={handleClearAll}
               size="sm"
-              title="Clear all domains"
+              title="Clear all blocked sites"
               type="button"
               variant="ghost">
               <Trash2 className="h-4 w-4" />
@@ -239,7 +305,7 @@ export const BlockSiteFeature = ({
               handleAdd()
             }
           }}
-          placeholder="Domain to block (e.g. example.com)"
+          placeholder="Domain or URL to block (e.g. example.com or site.com/path)"
           value={domainInput}
         />
         <Button
@@ -250,20 +316,59 @@ export const BlockSiteFeature = ({
           <Plus className="h-3.5 w-3.5" />
           <span>Add</span>
         </Button>
-        <Button
-          className="h-8 w-8 p-0 bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 hover:text-teal-800"
-          onClick={handleAddActiveDomain}
-          size="sm"
-          title="Block current active site / domain"
-          type="button"
-          variant="secondary">
-          <Globe className="h-4 w-4 text-teal-600" />
-        </Button>
+        {/* Active Tab Block Menu */}
+        <div className="relative" ref={activeMenuRef}>
+          <Button
+            className="h-8 w-8 p-0 bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 hover:text-teal-800"
+            onClick={() => setActiveMenuOpen((prev) => !prev)}
+            size="sm"
+            title="Block current active site / URL"
+            type="button"
+            variant="secondary">
+            <Globe className="h-4 w-4 text-teal-600" />
+          </Button>
+
+          {/* Popup Menu */}
+          {activeMenuOpen && (
+            <div className="absolute right-0 top-full mt-1 z-30 w-52 rounded-xl border border-slate-200 bg-white p-1 shadow-xl animate-in fade-in zoom-in-95 duration-100">
+              <button
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-teal-50 hover:text-teal-800 cursor-pointer"
+                onClick={() => void handleBlockActiveDomain()}
+                type="button">
+                <Globe className="h-4 w-4 text-teal-600 shrink-0" />
+                <div className="min-w-0">
+                  <div className="font-semibold text-slate-800">
+                    Block Domain
+                  </div>
+                  <div className="text-[10px] text-slate-400 truncate">
+                    Block entire domain (*.site.com)
+                  </div>
+                </div>
+              </button>
+
+              <button
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-teal-50 hover:text-teal-800 cursor-pointer"
+                onClick={() => void handleBlockActiveUrlPath()}
+                type="button">
+                <Link className="h-4 w-4 text-teal-600 shrink-0" />
+                <div className="min-w-0">
+                  <div className="font-semibold text-slate-800">
+                    Block URL Path
+                  </div>
+                  <div className="text-[10px] text-slate-400 truncate">
+                    Block path only (strip queries)
+                  </div>
+                </div>
+              </button>
+            </div>
+          )}
+        </div>
+
         <Button
           className="h-8 w-8 p-0 bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 hover:text-teal-800"
           onClick={bulkAddDialog.onOpen}
           size="sm"
-          title="Add multiple domains (Bulk Add)"
+          title="Add multiple domains / URLs (Bulk Add)"
           type="button"
           variant="secondary">
           <ListPlus className="h-4 w-4 text-teal-600" />

@@ -66,6 +66,68 @@ export const isDifferentUrl = (
 import { CONTEXT_MENU_URL_DEBUG_MAX_LENGTH } from "../constants/app"
 
 /**
+ * Extracts normalized domain from a URL or domain string (e.g. "https://www.youtube.com/watch?v=1" -> "youtube.com")
+ */
+export const extractDomain = (str?: string | null): string => {
+  if (!str) return ""
+  let trimmed = str.trim()
+  if (!trimmed) return ""
+
+  if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
+    trimmed = `https://${trimmed}`
+  }
+
+  try {
+    const parsed = new URL(trimmed)
+    let hostname = parsed.hostname.toLowerCase()
+    if (hostname.startsWith("www.")) {
+      hostname = hostname.slice(4)
+    }
+    return hostname
+  } catch {
+    return ""
+  }
+}
+
+/**
+ * Extracts URL path (stripping query string and hash).
+ * Returns `hostname/path` (without protocol and query params).
+ * E.g. "https://www.youtube.com/shorts/abc?feature=share" -> "youtube.com/shorts/abc"
+ * If path is just "/" or empty, returns domain.
+ */
+export const extractUrlPath = (str?: string | null): string => {
+  if (!str) return ""
+  let trimmed = str.trim()
+  if (!trimmed) return ""
+
+  if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
+    trimmed = `https://${trimmed}`
+  }
+
+  try {
+    const parsed = new URL(trimmed)
+    let hostname = parsed.hostname.toLowerCase()
+    if (hostname.startsWith("www.")) {
+      hostname = hostname.slice(4)
+    }
+
+    let pathname = parsed.pathname
+    // Remove trailing slash if not root
+    if (pathname.length > 1 && pathname.endsWith("/")) {
+      pathname = pathname.slice(0, -1)
+    }
+
+    if (!pathname || pathname === "/") {
+      return hostname
+    }
+
+    return `${hostname}${pathname}`
+  } catch {
+    return ""
+  }
+}
+
+/**
  * Formats URL info string for debug menu display truncated to max characters
  */
 export const formatDebugMenuTitle = (

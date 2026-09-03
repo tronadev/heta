@@ -1,60 +1,93 @@
-import {
-  applyBlockRules,
-  createId,
-  getCurrentState,
-  saveCurrentState,
-  toIsoNow,
-  type BlockedDomain
-} from "../../core"
+import { applyBlockRules } from "../../core/browser/dnr"
+import { getCurrentState, saveCurrentState } from "../../core/storage/stateStore"
+import type { BlockedDomain } from "../../core/types"
+import { toIsoNow } from "../../core/utils/date"
+import { createId } from "../../core/utils/id"
 
 const DOMAIN_REGEX =
   /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/
 
-export const normalizeDomainString = (input: string): string => {
-  let domain = input.trim().toLowerCase()
-  if (domain.startsWith("http://") || domain.startsWith("https://")) {
-    try {
-      domain = new URL(domain).hostname.toLowerCase()
-    } catch {
-      // ignore
+export const normalizeDomainOrUrl = (input: string): string => {
+  let text = input.trim()
+  if (!text) return ""
+
+  // If text starts with www., strip it
+  if (text.toLowerCase().startsWith("www.")) {
+    text = text.slice(4)
+  }
+
+  // Parse as URL (prepending https:// if protocol is missing)
+  const toParse =
+    text.startsWith("http://") || text.startsWith("https://")
+      ? text
+      : `https://${text}`
+
+  try {
+    const parsed = new URL(toParse)
+    let hostname = parsed.hostname.toLowerCase()
+    if (hostname.startsWith("www.")) {
+      hostname = hostname.slice(4)
     }
+    let pathname = parsed.pathname
+    if (pathname.length > 1 && pathname.endsWith("/")) {
+      pathname = pathname.slice(0, -1)
+    }
+    const search = parsed.search || ""
+    if ((!pathname || pathname === "/") && !search) {
+      return hostname
+    }
+    return `${hostname}${pathname === "/" ? "" : pathname}${search}`
+  } catch {
+    // If URL parsing fails, fallback to simple clean string
+    if (text.endsWith("/") && !text.includes("?")) {
+      text = text.slice(0, -1)
+    }
+    return text
   }
-  if (domain.startsWith("www.")) {
-    domain = domain.slice(4)
-  }
-  return domain
 }
 
 export const validateDomain = (
-  domain: string,
+  rawInput: string,
   blockedDomains: BlockedDomain[],
   editingId: string | null = null
 ): { valid: boolean; domain?: string; error?: string } => {
-  const normalized = normalizeDomainString(domain)
+  const normalized = normalizeDomainOrUrl(rawInput)
 
   if (!normalized) {
-    return { valid: false, error: "Domain cannot be empty." }
+    return { valid: false, error: "Input cannot be empty." }
   }
 
-  const parts = normalized.split(".")
-  if (parts.length < 2 || parts.some((item) => item.trim().length === 0)) {
-    return {
-      valid: false,
-      error: "Domain must have at least two segments (example.com)."
+  // Check if it has a path or wildcard pattern
+  if (normalized.includes("/") || normalized.includes("*")) {
+    // Extract base domain portion to verify it's a valid host
+    const hostPart = normalized.split("/")[0].replace(/^\*\.?/, "").split(":")[0]
+    if (hostPart && !DOMAIN_REGEX.test(hostPart)) {
+      return { valid: false, error: "Invalid domain/host in URL pattern." }
+    }
+  } else {
+    // Plain domain validation
+    const parts = normalized.split(".")
+    if (parts.length < 2 || parts.some((item) => item.trim().length === 0)) {
+      return {
+        valid: false,
+        error: "Domain must have at least two segments (e.g. example.com)."
+      }
+    }
+
+    if (!DOMAIN_REGEX.test(normalized)) {
+      return { valid: false, error: "Domain format is invalid." }
     }
   }
 
-  if (!DOMAIN_REGEX.test(normalized)) {
-    return { valid: false, error: "Domain format is invalid." }
-  }
-
+  const normalizedLower = normalized.toLowerCase()
   const exists = blockedDomains.some(
     (entry) =>
-      entry.domain.toLowerCase() === normalized && entry.id !== editingId
+      normalizeDomainOrUrl(entry.domain).toLowerCase() === normalizedLower &&
+      entry.id !== editingId
   )
 
   if (exists) {
-    return { valid: false, error: "Domain already exists." }
+    return { valid: false, error: "This domain or pattern is already blocked." }
   }
 
   return { valid: true, domain: normalized }
@@ -62,7 +95,7 @@ export const validateDomain = (
 
 export const createBlockedDomain = (domain: string): BlockedDomain => ({
   id: createId(),
-  domain: normalizeDomainString(domain),
+  domain: normalizeDomainOrUrl(domain),
   modifiedAt: toIsoNow()
 })
 
