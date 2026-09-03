@@ -1,6 +1,4 @@
 import {
-  ChevronDown,
-  ChevronUp,
   ExternalLink,
   HelpCircle,
   Lock,
@@ -42,7 +40,6 @@ export const FreezeTabFeature = () => {
   const [infoDialogOpen, setInfoDialogOpen] = useState(false)
   const [openTabDialogOpen, setOpenTabDialogOpen] = useState(false)
   const [dialogInitialUrl, setDialogInitialUrl] = useState("")
-  const [protectedTabsExpanded, setProtectedTabsExpanded] = useState(true)
   const toast = useToast()
   const confirm = useConfirm()
 
@@ -150,38 +147,38 @@ export const FreezeTabFeature = () => {
   return (
     <div className="space-y-2.5">
       {/* Current Active Tab Control Card */}
-      <Card className="border-[var(--heta-border)] bg-white p-3.5 shadow-soft">
-        <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
+      <Card className="border-[var(--heta-border)] bg-white p-3 space-y-2 shadow-soft">
+        <div className="flex items-center justify-between border-b border-slate-100">
           <div className="flex items-center gap-1.5 min-w-0">
             <Snowflake className="h-4 w-4 shrink-0 text-cyan-600" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <h2 className="text-sm font-bold text-slate-800">
               Active Tab Protection
-            </h3>
+            </h2>
           </div>
 
           {/* Colored action buttons in header */}
           <div className="flex items-center gap-1">
             {/* 1. Mode Explanation */}
             <Button
-              className="h-6 w-6 p-0 text-sky-600 hover:bg-sky-50 hover:text-sky-700"
+              className="h-7 w-7 p-0 text-sky-600 hover:bg-sky-50 hover:text-sky-700"
               onClick={() => setInfoDialogOpen(true)}
               title="Mode Explanation & Help"
               variant="ghost">
-              <HelpCircle className="h-3.5 w-3.5" />
+              <HelpCircle className="h-4 w-4" />
             </Button>
 
             {/* 2. Open in Protected Tab */}
             <Button
-              className="h-6 w-6 p-0 text-teal-600 hover:bg-teal-50 hover:text-teal-700"
+              className="h-7 w-7 p-0 text-teal-600 hover:bg-teal-50 hover:text-teal-700"
               onClick={() => setOpenTabDialogOpen(true)}
               title="Open in Protected Tab"
               variant="ghost">
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-4 w-4" />
             </Button>
 
             {/* 3. Refresh Tab */}
             <Button
-              className="h-6 w-6 p-0 text-indigo-600 hover:bg-indigo-50 hover:text-indigo-700"
+              className="h-7 w-7 p-0 text-indigo-600 hover:bg-indigo-50 hover:text-indigo-700"
               onClick={() => void refreshData()}
               title="Refresh Tab State"
               variant="ghost">
@@ -191,11 +188,11 @@ export const FreezeTabFeature = () => {
         </div>
 
         {/* Tab URL Preview */}
-        <div className="mt-2.5">
+        <div>
           {activeTabInfo ? (
-            <div className="rounded-lg bg-slate-50 p-2 border border-slate-100">
+            <div className="rounded-lg bg-slate-50 px-2.5 py-1 border border-slate-100 space-y-0.5">
               <div
-                className="text-[12px] font-semibold text-slate-800 truncate"
+                className="text-xs font-semibold text-slate-800 truncate"
                 title={activeTabInfo.title}>
                 {activeTabInfo.title}
               </div>
@@ -206,7 +203,7 @@ export const FreezeTabFeature = () => {
               </div>
             </div>
           ) : (
-            <div className="rounded-lg bg-amber-50 p-2 text-[11.5px] text-amber-700 border border-amber-200/60">
+            <div className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11.5px] text-amber-700 border border-amber-200/60">
               Please focus an active web page (http/https) to enable tab freeze
               protection.
             </div>
@@ -214,13 +211,13 @@ export const FreezeTabFeature = () => {
         </div>
 
         {/* Mode Selector Buttons */}
-        <div className="mt-3 grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {/* Freeze Mode Button */}
           <button
             type="button"
             disabled={!isHttpTab}
             onClick={() => void handleToggleMode("freeze")}
-            className={`flex flex-col items-start gap-1 p-2.5 rounded-xl border transition-all text-left ${
+            className={`flex flex-col items-start gap-0.5 p-2 rounded-xl border transition-all text-left ${
               currentMode === "freeze"
                 ? "bg-amber-50 border-amber-300 ring-2 ring-amber-400/30 shadow-xs"
                 : "bg-white border-slate-200 hover:border-amber-300 hover:bg-amber-50/40"
@@ -244,17 +241,17 @@ export const FreezeTabFeature = () => {
                 F
               </Badge>
             </div>
-            <p className="text-[10px] text-slate-500 leading-tight mt-0.5">
+            <p className="text-[10px] text-slate-500 leading-tight">
               Strict lock: Blocks all navigations & clicks
             </p>
           </button>
 
-          {/* Anti-Redirect Mode Button */}
+          {/* Anti-Redirect Button */}
           <button
             type="button"
             disabled={!isHttpTab}
             onClick={() => void handleToggleMode("anti-redirect")}
-            className={`flex flex-col items-start gap-1 p-2.5 rounded-xl border transition-all text-left ${
+            className={`flex flex-col items-start gap-0.5 p-2 rounded-xl border transition-all text-left ${
               currentMode === "anti-redirect"
                 ? "bg-violet-50 border-violet-300 ring-2 ring-violet-400/30 shadow-xs"
                 : "bg-white border-slate-200 hover:border-violet-300 hover:bg-violet-50/40"
@@ -278,7 +275,7 @@ export const FreezeTabFeature = () => {
                 A
               </Badge>
             </div>
-            <p className="text-[10px] text-slate-500 leading-tight mt-0.5">
+            <p className="text-[10px] text-slate-500 leading-tight">
               Smart lock: Blocks auto-redirects, allows clicks
             </p>
           </button>
@@ -286,7 +283,7 @@ export const FreezeTabFeature = () => {
 
         {/* Current Active Status Footer */}
         {activeTabEntry ? (
-          <div className="mt-2.5 flex items-center justify-between pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-between pt-1 border-t border-slate-100">
             <div className="flex items-center gap-1.5">
               <span className="relative flex h-2 w-2">
                 <span
@@ -321,104 +318,86 @@ export const FreezeTabFeature = () => {
         ) : null}
       </Card>
 
-      {/* List of All Frozen Tabs (Collapsible / Expandable) */}
-      <Card className="border-[var(--heta-border)] bg-white p-3 shadow-soft">
-        <button
-          type="button"
-          onClick={() => setProtectedTabsExpanded(!protectedTabsExpanded)}
-          className="flex w-full items-center justify-between text-left group">
+      {/* List of All Frozen Tabs (Always Expanded) */}
+      <Card className="border-[var(--heta-border)] bg-white p-3 space-y-2 shadow-soft">
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-xs font-bold text-slate-700 group-hover:text-slate-900">
-              Protected Tabs
-            </h3>
+            <h3 className="text-xs font-bold text-slate-700">Protected Tabs</h3>
             <Badge className="bg-slate-100 text-slate-600 text-[10px]">
               {allEntries.length}
             </Badge>
           </div>
+        </div>
 
-          <div className="flex items-center gap-1 text-slate-400 group-hover:text-slate-600">
-            <span className="text-[10.5px] font-medium">
-              {protectedTabsExpanded ? "Collapse" : "Expand"}
-            </span>
-            {protectedTabsExpanded ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )}
-          </div>
-        </button>
+        <div className="pt-1 border-t border-slate-100">
+          {loading ? (
+            <div className="py-4 text-center text-xs text-slate-400">
+              Loading protected tabs...
+            </div>
+          ) : allEntries.length === 0 ? (
+            <EmptyState
+              description="Focus any browser tab and select Freeze or Anti-Redirect to protect it from unwanted navigation."
+              title="No tabs currently locked"
+            />
+          ) : (
+            <div className="max-h-[160px] overflow-y-auto space-y-1.5 pr-0.5">
+              {allEntries.map((item) => {
+                const isCurrent = activeTabInfo?.id === item.tabId
 
-        {protectedTabsExpanded ? (
-          <div className="mt-2.5 pt-2 border-t border-slate-100">
-            {loading ? (
-              <div className="py-4 text-center text-xs text-slate-400">
-                Loading protected tabs...
-              </div>
-            ) : allEntries.length === 0 ? (
-              <EmptyState
-                description="Focus any browser tab and select Freeze or Anti-Redirect to protect it from unwanted navigation."
-                title="No tabs currently locked"
-              />
-            ) : (
-              <div className="max-h-[160px] overflow-y-auto space-y-1.5 pr-0.5">
-                {allEntries.map((item) => {
-                  const isCurrent = activeTabInfo?.id === item.tabId
+                return (
+                  <div
+                    key={item.tabId}
+                    className={`flex items-center justify-between gap-2 rounded-lg border p-2 text-xs transition-colors ${
+                      isCurrent
+                        ? "border-teal-300 bg-teal-50/40"
+                        : "border-slate-100 bg-slate-50/60 hover:bg-slate-50"
+                    }`}>
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <Badge
+                        className={
+                          item.mode === "freeze"
+                            ? "bg-amber-500 text-white font-mono text-[9px] px-1 py-0 shrink-0"
+                            : "bg-violet-500 text-white font-mono text-[9px] px-1 py-0 shrink-0"
+                        }>
+                        {item.mode === "freeze" ? "F" : "A"}
+                      </Badge>
 
-                  return (
-                    <div
-                      key={item.tabId}
-                      className={`flex items-center justify-between gap-2 rounded-lg border p-2 text-xs transition-colors ${
-                        isCurrent
-                          ? "border-teal-300 bg-teal-50/40"
-                          : "border-slate-100 bg-slate-50/60 hover:bg-slate-50"
-                      }`}>
-                      <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <Badge
-                          className={
-                            item.mode === "freeze"
-                              ? "bg-amber-500 text-white font-mono text-[9px] px-1 py-0 shrink-0"
-                              : "bg-violet-500 text-white font-mono text-[9px] px-1 py-0 shrink-0"
-                          }>
-                          {item.mode === "freeze" ? "F" : "A"}
-                        </Badge>
-
-                        <div className="min-w-0 flex-1">
-                          <div
-                            className="font-medium text-slate-800 truncate text-[11.5px]"
-                            title={item.title}>
-                            {item.title}
-                          </div>
-                          <div
-                            className="font-mono text-slate-400 truncate text-[10px]"
-                            title={item.lockedUrl}>
-                            {item.lockedUrl}
-                          </div>
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className="font-medium text-slate-800 truncate text-[11.5px]"
+                          title={item.title}>
+                          {item.title}
+                        </div>
+                        <div
+                          className="font-mono text-slate-400 truncate text-[10px]"
+                          title={item.lockedUrl}>
+                          {item.lockedUrl}
                         </div>
                       </div>
-
-                      <div className="flex items-center gap-1 shrink-0">
-                        <Button
-                          className="h-6 w-6 p-0 text-slate-400 hover:text-teal-600"
-                          onClick={() => void handleSwitchToTab(item.tabId)}
-                          title="Switch to this tab"
-                          variant="ghost">
-                          <ExternalLink className="h-3 w-3" />
-                        </Button>
-                        <Button
-                          className="h-6 w-6 p-0 text-slate-400 hover:text-rose-600"
-                          onClick={() => void handleUnlockTab(item.tabId)}
-                          title="Unlock tab"
-                          variant="ghost">
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
                     </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        ) : null}
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        className="h-6 w-6 p-0 text-slate-400 hover:text-teal-600"
+                        onClick={() => void handleSwitchToTab(item.tabId)}
+                        title="Switch to this tab"
+                        variant="ghost">
+                        <ExternalLink className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        className="h-6 w-6 p-0 text-slate-400 hover:text-rose-600"
+                        onClick={() => void handleUnlockTab(item.tabId)}
+                        title="Unlock tab"
+                        variant="ghost">
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
       </Card>
 
       {/* Dialogs */}
