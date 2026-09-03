@@ -21,11 +21,11 @@ import {
   Checkbox,
   EmptyState,
   Input,
+  OutputPreviewModal,
   useDialog,
   useToast
 } from "../../ui"
 import { ExportFormatDialog } from "./components/ExportFormatDialog"
-import { ExtractPreviewDialog } from "./components/ExtractPreviewDialog"
 import { processFormat, validateTemplate } from "./exportFormatService"
 
 interface ExtractorFeatureProps {
@@ -310,10 +310,13 @@ export const ExtractorFeature = ({
       />
 
       {/* Extract Preview Dialog */}
-      <ExtractPreviewDialog
+      <OutputPreviewModal
+        description="Formatted tab records based on current template"
+        exportPrefix="extract"
         onClose={previewDialog.onClose}
         open={previewDialog.open}
         rows={formattedOutput}
+        title="Extracted Output Preview"
       />
     </Card>
   )

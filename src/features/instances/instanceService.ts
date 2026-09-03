@@ -368,3 +368,27 @@ export const getMostRecentlyOpened = (instances: InstanceRecord[]): InstanceReco
       : latest
   }, null)
 }
+
+export const emptyInstanceTabs = async (
+  instanceId: string
+): Promise<{ success: boolean; message: string }> => {
+  const all = await loadInstances()
+  const target = all.find((entry) => entry.id === instanceId)
+
+  if (!target) {
+    return { success: false, message: "Instance not found." }
+  }
+
+  target.tabs = []
+  const now = toIsoNow()
+  target.modifiedAt = now
+  target.lastSavedAt = now
+
+  const saved = await saveInstances(all)
+  if (!saved) {
+    return { success: false, message: "Failed to empty instance." }
+  }
+
+  return { success: true, message: `Emptied all tabs in "${target.name}".` }
+}
+

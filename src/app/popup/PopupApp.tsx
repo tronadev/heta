@@ -269,7 +269,25 @@ export const PopupApp = () => {
 
               {activeTab === APP_TABS.FREEZE_TAB ? <FreezeTabFeature /> : null}
 
-              {activeTab === APP_TABS.INSTANCE ? <InstancesFeature /> : null}
+              {activeTab === APP_TABS.INSTANCE ? (
+                <InstancesFeature
+                  onOpenInBatch={async (urls) => {
+                    await setCurrentState({
+                      ...state,
+                      batchUrl: {
+                        ...state.batchUrl,
+                        generatedUrls: urls,
+                        currentOpenIndex: 0
+                      }
+                    })
+                    void setActiveTab(APP_TABS.BATCH_URL)
+                    void navigateTo({
+                      mode: "workspace",
+                      tabId: APP_TABS.BATCH_URL
+                    })
+                  }}
+                />
+              ) : null}
 
               {activeTab === APP_TABS.PROFILES ? (
                 <ProfilesFeature

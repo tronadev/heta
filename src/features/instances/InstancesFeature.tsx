@@ -4,11 +4,14 @@ import {
   Clock,
   CloudUpload,
   Edit2,
+  Eraser,
+  Eye,
   FolderOpen,
   HelpCircle,
   LayoutGrid,
   Link2,
   Link2Off,
+  ListOrdered,
   MoreVertical,
   Plus,
   Save,
@@ -29,6 +32,7 @@ import {
   Button,
   Card,
   EmptyState,
+  OutputPreviewModal,
   useConfirm,
   useDialog,
   useToast
@@ -42,6 +46,7 @@ import { InstanceInfoDialog } from "./components/InstanceInfoDialog"
 import {
   addActiveTabToInstance,
   createNewInstance,
+  emptyInstanceTabs,
   getMostRecentlyOpened,
   getMostRecentlySaved,
   initializeInstanceSystem,
@@ -53,18 +58,26 @@ import {
   saveInstanceRecord
 } from "./instanceService"
 
-export const InstancesFeature = () => {
+interface InstancesFeatureProps {
+  onOpenInBatch?: (urls: string[]) => void | Promise<void>
+}
+
+export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
   const [instances, setInstances] = useState<InstanceRecord[]>([])
   const [linkedInstanceId, setLinkedInstanceId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
   const [selectedInstance, setSelectedInstance] =
     useState<InstanceRecord | null>(null)
+  const [previewInstance, setPreviewInstance] = useState<InstanceRecord | null>(
+    null
+  )
 
   const toast = useToast()
   const confirm = useConfirm()
   const infoDialog = useDialog()
   const formDialog = useDialog()
+  const previewDialog = useDialog()
 
   const refresh = async () => {
     const all = await loadInstances()
@@ -211,7 +224,8 @@ export const InstancesFeature = () => {
       body:
         instance.tabs.length > 0 ? (
           <Alert tone="error">
-            All {instance.tabs.length} saved tabs in this workspace instance will be permanently removed.
+            All {instance.tabs.length} saved tabs in this workspace instance
+            will be permanently removed.
           </Alert>
         ) : undefined,
       confirmLabel: "Delete Instance",
@@ -233,6 +247,64 @@ export const InstancesFeature = () => {
         await refresh()
       } else {
         toast.error("Failed to delete instance.")
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleShowUrls = (instance: InstanceRecord) => {
+    setMenuOpenId(null)
+    setPreviewInstance(instance)
+    previewDialog.onOpen()
+  }
+
+  const handleOpenInBatch = async (instance: InstanceRecord) => {
+    setMenuOpenId(null)
+    if (instance.tabs.length === 0) {
+      toast.info(`"${instance.name}" has no tabs to open in Batch.`)
+      return
+    }
+
+    const ok = await confirm({
+      title: `Open in Batch Links?`,
+      description: `Load all ${instance.tabs.length} URL(s) from "${instance.name}" into Batch Links and switch to the Batch tab?`,
+      confirmLabel: "Open in Batch",
+      defaultFocus: "confirm"
+    })
+    if (!ok) return
+
+    if (onOpenInBatch) {
+      const urls = instance.tabs.map((t) => t.url).filter(Boolean)
+      await onOpenInBatch(urls)
+      toast.success(`Loaded ${urls.length} URL(s) into Batch Links.`)
+    }
+  }
+
+  const handleEmptyInstance = async (instance: InstanceRecord) => {
+    setMenuOpenId(null)
+    if (instance.tabs.length === 0) {
+      toast.info(`"${instance.name}" is already empty.`)
+      return
+    }
+
+    const ok = await confirm({
+      title: `Empty tabs in "${instance.name}"?`,
+      description: `This will clear all ${instance.tabs.length} saved tab(s) from this instance. The instance itself will not be deleted.`,
+      confirmLabel: "Empty Instance",
+      variant: "danger",
+      defaultFocus: "cancel"
+    })
+    if (!ok) return
+
+    setBusy(true)
+    try {
+      const res = await emptyInstanceTabs(instance.id)
+      if (res.success) {
+        toast.info(res.message)
+        await refresh()
+      } else {
+        toast.error(res.message)
       }
     } finally {
       setBusy(false)
@@ -375,10 +447,14 @@ export const InstancesFeature = () => {
                         {instance.name}
                       </span>
 
-                      {/* Tabs Badge with Hover Tooltip */}
+                      {/* Tabs Badge with Click to Show URLs and Hover Tooltip */}
                       <Badge
-                        className="cursor-help bg-slate-100 font-mono text-[9.5px] text-slate-600 hover:bg-teal-100 hover:text-teal-800 transition px-1.5 py-0 h-4"
-                        title={tabsTooltip}>
+                        className="cursor-pointer bg-slate-100 font-mono text-[9.5px] text-slate-600 hover:bg-teal-100 hover:text-teal-800 transition px-1.5 py-0 h-4"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleShowUrls(instance)
+                        }}
+                        title={`Click to view URLs\n\n${tabsTooltip}`}>
                         {instance.tabs.length} tabs
                       </Badge>
 
@@ -504,8 +580,28 @@ export const InstancesFeature = () => {
                     {/* Compact Dropdown Menu */}
                     {isMenuOpen ? (
                       <div
-                        className="absolute right-0 top-full mt-1 z-30 w-36 rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+                        className="absolute right-0 top-full mt-1 z-30 w-40 rounded-lg border border-slate-200 bg-white py-1 shadow-lg animate-in fade-in zoom-in-95 duration-100"
                         onClick={(e) => e.stopPropagation()}>
+                        {/* Show URLs */}
+                        <button
+                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+                          onClick={() => handleShowUrls(instance)}
+                          type="button">
+                          <Eye className="h-3.5 w-3.5 text-teal-600" />
+                          <span>Show</span>
+                        </button>
+
+                        {/* Open in Batch */}
+                        <button
+                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+                          onClick={() => void handleOpenInBatch(instance)}
+                          type="button">
+                          <ListOrdered className="h-3.5 w-3.5 text-teal-600" />
+                          <span>Open in Batch</span>
+                        </button>
+
+                        <div className="my-1 border-t border-slate-100" />
+
                         {/* Link / Unlink Context Menu */}
                         <button
                           className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"
@@ -515,12 +611,12 @@ export const InstancesFeature = () => {
                           type="button">
                           {isLinked ? (
                             <>
-                              <Link2Off className="h-3 w-3 text-amber-600" />
+                              <Link2Off className="h-3.5 w-3.5 text-amber-600" />
                               <span>Unlink Menu</span>
                             </>
                           ) : (
                             <>
-                              <Link2 className="h-3 w-3 text-teal-600" />
+                              <Link2 className="h-3.5 w-3.5 text-teal-600" />
                               <span>Link Context Menu</span>
                             </>
                           )}
@@ -530,14 +626,27 @@ export const InstancesFeature = () => {
                           className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"
                           onClick={() => handleOpenEdit(instance)}
                           type="button">
-                          <Edit2 className="h-3 w-3 text-slate-500" />
+                          <Edit2 className="h-3.5 w-3.5 text-slate-500" />
                           <span>Edit</span>
                         </button>
+
+                        <div className="my-1 border-t border-slate-100" />
+
+                        {/* Empty instance tabs */}
+                        <button
+                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-amber-700 transition hover:bg-amber-50 cursor-pointer"
+                          onClick={() => void handleEmptyInstance(instance)}
+                          type="button">
+                          <Eraser className="h-3.5 w-3.5 text-amber-600" />
+                          <span>Empty</span>
+                        </button>
+
+                        {/* Delete instance */}
                         <button
                           className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-rose-600 transition hover:bg-rose-50 cursor-pointer"
                           onClick={() => void handleDelete(instance)}
                           type="button">
-                          <Trash2 className="h-3 w-3 text-rose-500" />
+                          <Trash2 className="h-3.5 w-3.5 text-rose-500" />
                           <span>Delete</span>
                         </button>
                       </div>
@@ -576,6 +685,25 @@ export const InstancesFeature = () => {
         }}
         onSubmit={handleFormSubmit}
         open={formDialog.open}
+      />
+
+      {/* Instance Tabs Output Preview Modal */}
+      <OutputPreviewModal
+        countLabel="tabs"
+        description={`Saved tabs inside "${previewInstance?.name || "Instance"}"`}
+        exportPrefix="instance"
+        icon={Eye}
+        onClose={() => {
+          previewDialog.onClose()
+          setPreviewInstance(null)
+        }}
+        open={previewDialog.open}
+        rows={
+          previewInstance
+            ? previewInstance.tabs.map((t) => t.url).filter(Boolean)
+            : []
+        }
+        title={`Instance: ${previewInstance?.name || "Tabs"}`}
       />
     </Card>
   )
