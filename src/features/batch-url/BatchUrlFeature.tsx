@@ -1,22 +1,50 @@
 import {
+  Ban,
   ExternalLink,
+  Layers,
+  MoreVertical,
   Play,
   Plus,
+  PlusCircle,
   RotateCcw,
   Trash2,
   Wand2
 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import {
+  applyBlockRules,
   getActiveTab,
+  getCurrentState,
   openSingleBatch,
   openUrls,
-  type BatchUrlState
+  saveCurrentState,
+  toIsoNow,
+  type BatchUrlState,
+  type InstanceRecord
 } from "../../core"
-import { Button, Card, Input, Textarea, useConfirm, useDialog, useToast } from "../../ui"
+import {
+  Button,
+  Card,
+  Input,
+  Textarea,
+  useConfirm,
+  useDialog,
+  useToast
+} from "../../ui"
+import { createBlockedDomain } from "../block-site/blockSiteService"
+import {
+  InstanceFormDialog,
+  type InstanceFormData
+} from "../instances/components/InstanceFormDialog"
+import {
+  createNewInstance,
+  loadInstances,
+  saveInstanceRecord
+} from "../instances/instanceService"
 import { calculateBatchInfo } from "./batchUrlService"
 import { PatternImportDialog } from "./components/PatternImportDialog"
+import { SelectInstanceDialog } from "./components/SelectInstanceDialog"
 
 interface BatchUrlFeatureProps {
   value: BatchUrlState
@@ -33,6 +61,12 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
   const toast = useToast()
   const confirm = useConfirm()
   const patternDialog = useDialog()
+  const selectInstanceDialog = useDialog()
+  const createInstanceDialog = useDialog()
+
+  const [instances, setInstances] = useState<InstanceRecord[]>([])
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false)
+  const moreMenuRef = useRef<HTMLDivElement>(null)
 
   // Keep local raw text state so user can freely type, press Enter for newlines without getting stripped immediately
   const [rawText, setRawText] = useState(() => value.generatedUrls.join("\n"))
@@ -45,6 +79,23 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
       setRawText(canonical)
     }
   }, [value.generatedUrls])
+
+  // Click outside listener for more actions menu
+  useEffect(() => {
+    if (!moreMenuOpen) return
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        moreMenuRef.current &&
+        !moreMenuRef.current.contains(e.target as Node)
+      ) {
+        setMoreMenuOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [moreMenuOpen])
 
   const update = (patch: Partial<BatchUrlState>) => {
     void onChange({ ...value, ...patch })
@@ -173,6 +224,153 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
   }
 
   const isBatchIdle = (value.currentOpenIndex ?? 0) === 0
+
+  // 1. Open Select Existing Instance Dialog
+  const handleOpenAddToInstance = async () => {
+    setMoreMenuOpen(false)
+    if (urls.length === 0) {
+      toast.error("No URLs in the list to add.")
+      return
+    }
+    const instList = await loadInstances()
+    setInstances(instList)
+    selectInstanceDialog.onOpen()
+  }
+
+  // Confirm Add to Existing Instance
+  const handleConfirmAddToInstance = async (instanceId: string) => {
+    const instList = await loadInstances()
+    const target = instList.find((i: InstanceRecord) => i.id === instanceId)
+    if (!target) {
+      toast.error("Instance not found.")
+      return
+    }
+
+    const newTabs = urls.map((u) => {
+      let title = u
+      try {
+        title = new URL(u.startsWith("http") ? u : `https://${u}`).hostname
+      } catch {
+        // ignore
+      }
+      return { title, url: u, groupId: null }
+    })
+
+    target.tabs = [...newTabs, ...target.tabs]
+    target.modifiedAt = toIsoNow()
+    target.lastSavedAt = toIsoNow()
+
+    await saveInstanceRecord(target)
+    toast.success(`Added ${urls.length} URL(s) to "${target.name}".`)
+  }
+
+  // 2. Open Create New Instance with URLs
+  const handleOpenCreateInstance = () => {
+    setMoreMenuOpen(false)
+    if (urls.length === 0) {
+      toast.error("No URLs in the list to create instance.")
+      return
+    }
+    createInstanceDialog.onOpen()
+  }
+
+  // Submit Create New Instance
+  const handleSubmitCreateInstance = async (formData: InstanceFormData) => {
+    const newTabs = urls.map((u) => {
+      let title = u
+      try {
+        title = new URL(u.startsWith("http") ? u : `https://${u}`).hostname
+      } catch {
+        // ignore
+      }
+      return { title, url: u, groupId: null }
+    })
+
+    await createNewInstance(
+      {
+        name: formData.name,
+        color: formData.color,
+        icon: formData.icon
+      },
+      false,
+      newTabs
+    )
+
+    createInstanceDialog.onClose()
+    toast.success(
+      `Created instance "${formData.name}" with ${urls.length} URL(s).`
+    )
+  }
+
+  // 3. Block Domains
+  const handleBlockDomains = async () => {
+    setMoreMenuOpen(false)
+    if (urls.length === 0) {
+      toast.error("No URLs in the list to extract domains.")
+      return
+    }
+
+    // Extract unique domains
+    const domainSet = new Set<string>()
+    for (const u of urls) {
+      try {
+        const parsed = new URL(u.startsWith("http") ? u : `https://${u}`)
+        if (parsed.hostname) {
+          domainSet.add(parsed.hostname.toLowerCase())
+        }
+      } catch {
+        // ignore invalid urls
+      }
+    }
+
+    const extractedDomains = Array.from(domainSet)
+    if (extractedDomains.length === 0) {
+      toast.error("No valid domains could be extracted from URLs.")
+      return
+    }
+
+    const ok = await confirm({
+      title: "Block extracted domains?",
+      description: `Found ${extractedDomains.length} unique domain(s) from current URLs. Do you want to add them to your blocked sites list?`,
+      body: (
+        <div className="max-h-32 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/80 p-2 font-mono text-[11px] text-slate-600 space-y-0.5">
+          {extractedDomains.map((d) => (
+            <div className="truncate" key={d}>
+              • {d}
+            </div>
+          ))}
+        </div>
+      ),
+      confirmLabel: "Block Domains",
+      variant: "danger",
+      defaultFocus: "cancel"
+    })
+    if (!ok) return
+
+    const currentState = await getCurrentState()
+    const existing = currentState.blockedDomains || []
+    const existingMap = new Set(
+      existing.map((item) => item.domain.toLowerCase())
+    )
+
+    const addedList = extractedDomains
+      .filter((d) => !existingMap.has(d))
+      .map((d) => createBlockedDomain(d))
+
+    if (addedList.length === 0) {
+      toast.info("All extracted domains are already in the block list.")
+      return
+    }
+
+    const nextBlocked = [...existing, ...addedList]
+    await saveCurrentState({
+      ...currentState,
+      blockedDomains: nextBlocked
+    })
+    await applyBlockRules(nextBlocked)
+
+    toast.success(`Added ${addedList.length} new domain(s) to block list.`)
+  }
 
   return (
     <Card className="flex h-full flex-col p-3 space-y-2.5">
@@ -311,6 +509,51 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
             variant="ghost">
             <RotateCcw className="h-4 w-4" />
           </Button>
+
+          {/* More Actions Dropdown */}
+          <div className="relative" ref={moreMenuRef}>
+            <Button
+              className="h-8 w-8 p-0 text-slate-600 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-40"
+              disabled={urls.length === 0}
+              onClick={() => setMoreMenuOpen((prev) => !prev)}
+              size="sm"
+              title="More actions for current URLs"
+              type="button"
+              variant="ghost">
+              <MoreVertical className="h-4 w-4" />
+            </Button>
+
+            {/* Dropdown Popup Menu (opens upwards) */}
+            {moreMenuOpen && (
+              <div className="absolute right-0 bottom-full mb-1.5 z-30 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-xl animate-in fade-in zoom-in-95 duration-100">
+                <button
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-teal-50 hover:text-teal-800 cursor-pointer"
+                  onClick={() => void handleOpenAddToInstance()}
+                  type="button">
+                  <Layers className="h-4 w-4 text-teal-600 shrink-0" />
+                  <span>Add to instance</span>
+                </button>
+
+                <button
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-teal-50 hover:text-teal-800 cursor-pointer"
+                  onClick={handleOpenCreateInstance}
+                  type="button">
+                  <PlusCircle className="h-4 w-4 text-teal-600 shrink-0" />
+                  <span>Create new instance</span>
+                </button>
+
+                <div className="my-1 border-t border-slate-100" />
+
+                <button
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-rose-600 transition hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
+                  onClick={() => void handleBlockDomains()}
+                  type="button">
+                  <Ban className="h-4 w-4 text-rose-500 shrink-0" />
+                  <span>Block domains</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Visual Progress Bar and Stats */}
@@ -370,6 +613,24 @@ export const BatchUrlFeature = ({ value, onChange }: BatchUrlFeatureProps) => {
           toast.success(`Imported ${importedUrls.length} URLs from pattern.`)
         }}
         open={patternDialog.open}
+      />
+
+      {/* Select Existing Instance Dialog */}
+      <SelectInstanceDialog
+        instances={instances}
+        onClose={selectInstanceDialog.onClose}
+        onConfirm={handleConfirmAddToInstance}
+        open={selectInstanceDialog.open}
+        urlCount={urls.length}
+      />
+
+      {/* Create New Instance Dialog (with hidden/disabled current tabs checkbox) */}
+      <InstanceFormDialog
+        disableWithCurrentTabs
+        initialWithCurrentTabs={false}
+        onClose={createInstanceDialog.onClose}
+        onSubmit={handleSubmitCreateInstance}
+        open={createInstanceDialog.open}
       />
     </Card>
   )

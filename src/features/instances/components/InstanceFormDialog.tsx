@@ -16,7 +16,11 @@ import {
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import { INSTANCE_COLORS, INSTANCE_ICONS, type InstanceRecord } from "../../../core"
+import {
+  INSTANCE_COLORS,
+  INSTANCE_ICONS,
+  type InstanceRecord
+} from "../../../core"
 import {
   Alert,
   Button,
@@ -54,6 +58,8 @@ export interface InstanceFormData {
 interface InstanceFormDialogProps {
   open: boolean
   instance?: InstanceRecord | null
+  initialWithCurrentTabs?: boolean
+  disableWithCurrentTabs?: boolean
   onClose: () => void
   onSubmit: (data: InstanceFormData) => Promise<void>
 }
@@ -61,6 +67,8 @@ interface InstanceFormDialogProps {
 export const InstanceFormDialog = ({
   open,
   instance,
+  initialWithCurrentTabs = true,
+  disableWithCurrentTabs = false,
   onClose,
   onSubmit
 }: InstanceFormDialogProps) => {
@@ -68,7 +76,9 @@ export const InstanceFormDialog = ({
   const [name, setName] = useState("")
   const [color, setColor] = useState<string>(INSTANCE_COLORS[0])
   const [icon, setIcon] = useState<string>(INSTANCE_ICONS[0])
-  const [withCurrentTabs, setWithCurrentTabs] = useState(true)
+  const [withCurrentTabs, setWithCurrentTabs] = useState(
+    disableWithCurrentTabs ? false : initialWithCurrentTabs
+  )
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
 
@@ -83,12 +93,14 @@ export const InstanceFormDialog = ({
         setName("")
         setColor(INSTANCE_COLORS[0])
         setIcon(INSTANCE_ICONS[0])
-        setWithCurrentTabs(true)
+        setWithCurrentTabs(
+          disableWithCurrentTabs ? false : initialWithCurrentTabs
+        )
       }
       setError("")
       setBusy(false)
     }
-  }, [open, instance])
+  }, [open, instance, initialWithCurrentTabs, disableWithCurrentTabs])
 
   const handleSubmit = useCallback(async () => {
     if (busy || !name.trim()) return
@@ -121,7 +133,17 @@ export const InstanceFormDialog = ({
     } finally {
       setBusy(false)
     }
-  }, [busy, color, icon, instance?.id, isEdit, name, onClose, onSubmit, withCurrentTabs])
+  }, [
+    busy,
+    color,
+    icon,
+    instance?.id,
+    isEdit,
+    name,
+    onClose,
+    onSubmit,
+    withCurrentTabs
+  ])
 
   // Support Ctrl+Enter (or Cmd+Enter) to submit
   useKeyboardShortcuts(
@@ -151,7 +173,11 @@ export const InstanceFormDialog = ({
 
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
-            {isEdit ? <Edit2 className="h-4 w-4" /> : <PlusCircle className="h-4 w-4" />}
+            {isEdit ? (
+              <Edit2 className="h-4 w-4" />
+            ) : (
+              <PlusCircle className="h-4 w-4" />
+            )}
           </div>
           <div>
             <h2 className="text-sm font-bold tracking-tight text-slate-800">
@@ -236,7 +262,7 @@ export const InstanceFormDialog = ({
         </div>
 
         {/* Checkbox: Create with current tabs (only in Create mode) */}
-        {!isEdit ? (
+        {!isEdit && !disableWithCurrentTabs ? (
           <div className="pt-1">
             <Checkbox
               checked={withCurrentTabs}

@@ -75,10 +75,15 @@ export const removeInstanceRecord = async (instanceId: string): Promise<boolean>
 
 export const createNewInstance = async (
   options: CreateInstanceOptions,
-  withCurrentTabs: boolean
+  withCurrentTabs: boolean,
+  initialTabs?: { title: string; url: string; groupId?: number | null }[]
 ): Promise<InstanceRecord> => {
   const now = toIsoNow()
-  const tabs = withCurrentTabs ? await queryCurrentWindowHttpTabs() : []
+  const tabs = initialTabs
+    ? initialTabs
+    : withCurrentTabs
+      ? await queryCurrentWindowHttpTabs()
+      : []
 
   const instance: InstanceRecord = {
     id: createId(),
@@ -92,7 +97,7 @@ export const createNewInstance = async (
     })),
     createdAt: now,
     modifiedAt: now,
-    lastSavedAt: withCurrentTabs ? now : null,
+    lastSavedAt: tabs.length > 0 ? now : null,
     lastOpenedAt: null
   }
 
