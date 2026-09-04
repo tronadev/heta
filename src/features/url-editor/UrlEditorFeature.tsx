@@ -1,89 +1,43 @@
 import {
   Copy,
   ExternalLink,
+  Eye,
+  FolderTree,
+  Globe,
+  Hash,
   HelpCircle,
+  Link,
+  Lock,
   Pin,
   PinOff,
   Plus,
+  Radio,
   RotateCcw,
+  Sliders,
+  Trash2,
   X
 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import {
-  getActiveTab,
-  getUrlEditorPinned,
-  saveUrlEditorPinned,
-  updateActiveTabUrl
-} from "../../core"
-import {
   Button,
   Card,
   Input,
+  useConfirm,
   useDialog,
   useKeyboardShortcuts,
   useToast
 } from "../../ui"
 import { UrlEditorInfoDialog } from "./components/UrlEditorInfoDialog"
-
-interface QueryParam {
-  key: string
-  value: string
-}
-
-interface ParsedUrlParts {
-  scheme: string
-  host: string
-  port: string
-  path: string
-  queryParams: QueryParam[]
-  fragment: string
-}
-
-const parseUrlSafe = (urlString: string) => {
-  try {
-    return new URL(urlString)
-  } catch {
-    return null
-  }
-}
-
-const buildUrlFromParts = ({
-  scheme,
-  host,
-  port,
-  path,
-  queryParams,
-  fragment
-}: ParsedUrlParts): string => {
-  if (!host || host.trim() === "") return ""
-  const normalizedScheme = (scheme || "https").replace(":", "")
-  const base = `${normalizedScheme}://${host.trim()}${
-    port ? `:${String(port).trim()}` : ""
-  }`
-
-  let u: URL
-  try {
-    u = new URL(base)
-  } catch {
-    return ""
-  }
-
-  const normalizedPath = path?.startsWith("/") ? path : `/${path || ""}`
-  u.pathname = normalizedPath
-  u.search = ""
-  ;(queryParams || []).forEach(({ key, value }) => {
-    if (key.trim()) {
-      u.searchParams.append(key.trim(), value ?? "")
-    }
-  })
-
-  if (fragment) {
-    u.hash = fragment.startsWith("#") ? fragment : `#${fragment}`
-  }
-
-  return u.toString()
-}
+import type { QueryParam } from "./types"
+import {
+  applyUrlToActiveTab,
+  buildUrlFromParts,
+  loadActiveTabUrl,
+  loadPinnedState,
+  parseUrlParts,
+  savePinnedState
+} from "./urlEditorService"
 
 export const UrlEditorFeature = () => {
   const [currentUrl, setCurrentUrl] = useState("")
@@ -96,35 +50,33 @@ export const UrlEditorFeature = () => {
   const [isPinned, setIsPinned] = useState(true)
 
   const toast = useToast()
+  const confirm = useConfirm()
   const infoDialog = useDialog()
 
-  const loadActiveTabUrl = useCallback(async () => {
-    const tab = await getActiveTab()
-    const url = tab?.url ?? ""
+  const refreshActiveTabUrl = useCallback(async () => {
+    const url = await loadActiveTabUrl()
     if (url) {
       setCurrentUrl(url)
     }
   }, [])
 
   useEffect(() => {
-    void loadActiveTabUrl()
-    void getUrlEditorPinned().then((pinned) => {
+    void refreshActiveTabUrl()
+    void loadPinnedState().then((pinned) => {
       setIsPinned(pinned)
     })
-  }, [loadActiveTabUrl])
+  }, [refreshActiveTabUrl])
 
-  // Parse when currentUrl changes
+  // Parse whenever currentUrl changes
   useEffect(() => {
-    const u = parseUrlSafe(currentUrl)
-    if (!u) return
-    setScheme(u.protocol.replace(":", ""))
-    setHost(u.hostname || "")
-    setPort(u.port || "")
-    setPath(u.pathname || "")
-    setFragment(u.hash ? u.hash.replace(/^#/, "") : "")
-    const qp: QueryParam[] = []
-    u.searchParams.forEach((value, key) => qp.push({ key, value }))
-    setQueryParams(qp)
+    const parsed = parseUrlParts(currentUrl)
+    if (!parsed) return
+    setScheme(parsed.scheme)
+    setHost(parsed.host)
+    setPort(parsed.port)
+    setPath(parsed.path)
+    setFragment(parsed.fragment)
+    setQueryParams(parsed.queryParams)
   }, [currentUrl])
 
   const previewUrl = useMemo(() => {
@@ -162,6 +114,23 @@ export const UrlEditorFeature = () => {
     setQueryParams((prev) => prev.filter((_, i) => i !== idx))
   }
 
+  const handleClearAllParams = async () => {
+    if (queryParams.length === 0) return
+
+    const ok = await confirm({
+      title: "Clear all parameters?",
+      description: `Remove all ${queryParams.length} query parameter${queryParams.length > 1 ? "s" : ""}? This cannot be undone.`,
+      confirmLabel: "Clear All",
+      variant: "danger",
+      defaultFocus: "cancel"
+    })
+
+    if (ok) {
+      setQueryParams([])
+      toast.info("Cleared all query parameters.")
+    }
+  }
+
   const handleCopy = async () => {
     if (!previewUrl) {
       toast.error("No valid URL to copy.")
@@ -181,7 +150,7 @@ export const UrlEditorFeature = () => {
       return
     }
     try {
-      const success = await updateActiveTabUrl(previewUrl)
+      const success = await applyUrlToActiveTab(previewUrl)
       if (success) {
         toast.success("Applied to active tab.")
         setCurrentUrl(previewUrl)
@@ -208,7 +177,10 @@ export const UrlEditorFeature = () => {
   const renderPreviewBox = (isPinnedMode: boolean) => (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
-        <span>Preview</span>
+        <div className="flex items-center gap-1.5">
+          <Eye className="h-3.5 w-3.5 text-teal-600" />
+          <span>Preview</span>
+        </div>
         <button
           className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium transition cursor-pointer ${
             isPinnedMode
@@ -218,7 +190,7 @@ export const UrlEditorFeature = () => {
           onClick={() => {
             const next = !isPinned
             setIsPinned(next)
-            void saveUrlEditorPinned(next)
+            void savePinnedState(next)
           }}
           title={
             isPinnedMode ? "Unpin preview from bottom" : "Pin preview to bottom"
@@ -269,7 +241,7 @@ export const UrlEditorFeature = () => {
           <Button
             className="h-8 w-8 p-0 text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100 hover:text-slate-800"
             onClick={() => {
-              void loadActiveTabUrl()
+              void refreshActiveTabUrl()
               toast.info("Reloaded active tab URL.")
             }}
             size="sm"
@@ -296,8 +268,9 @@ export const UrlEditorFeature = () => {
       <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[var(--heta-border)] bg-white/80 p-2 space-y-2.5">
         {/* Current URL Input */}
         <div className="space-y-1">
-          <label className="block text-[11px] font-semibold text-slate-600">
-            Current URL
+          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+            <Link className="h-3.5 w-3.5 text-slate-500" />
+            <span>Current URL</span>
           </label>
           <Input
             className="h-8 text-xs font-mono"
@@ -310,8 +283,9 @@ export const UrlEditorFeature = () => {
         {/* Scheme, Host, Port (Single Row) */}
         <div className="grid grid-cols-12 gap-1.5">
           <div className="col-span-3 space-y-1">
-            <label className="block text-[11px] font-semibold text-slate-600">
-              Scheme
+            <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+              <Lock className="h-3 w-3 text-slate-500" />
+              <span>Scheme</span>
             </label>
             <Input
               className="h-8 text-xs font-mono px-2"
@@ -322,8 +296,9 @@ export const UrlEditorFeature = () => {
           </div>
 
           <div className="col-span-6 space-y-1">
-            <label className="block text-[11px] font-semibold text-slate-600">
-              Host
+            <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+              <Globe className="h-3 w-3 text-slate-500" />
+              <span>Host</span>
             </label>
             <Input
               className="h-8 text-xs font-mono px-2"
@@ -334,8 +309,9 @@ export const UrlEditorFeature = () => {
           </div>
 
           <div className="col-span-3 space-y-1">
-            <label className="block text-[11px] font-semibold text-slate-600">
-              Port
+            <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+              <Radio className="h-3 w-3 text-slate-500" />
+              <span>Port</span>
             </label>
             <Input
               className="h-8 text-xs font-mono px-2"
@@ -348,8 +324,9 @@ export const UrlEditorFeature = () => {
 
         {/* Path Input */}
         <div className="space-y-1">
-          <label className="block text-[11px] font-semibold text-slate-600">
-            Path
+          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+            <FolderTree className="h-3.5 w-3.5 text-slate-500" />
+            <span>Path</span>
           </label>
           <Input
             className="h-8 text-xs font-mono"
@@ -359,23 +336,38 @@ export const UrlEditorFeature = () => {
           />
         </div>
 
-        {/* Query Parameters Section */}
+        {/* Query Parameters Section (Unlimited height) */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-700">
-              Query Parameters
-            </span>
-            <button
-              className="flex items-center gap-1 text-[11px] font-semibold text-teal-700 hover:text-teal-800 cursor-pointer"
-              onClick={addQueryRow}
-              type="button">
-              <Plus className="h-3 w-3" />
-              <span>Add parameter</span>
-            </button>
+            <div className="flex items-center gap-1.5">
+              <Sliders className="h-3.5 w-3.5 text-slate-500" />
+              <span className="text-[11px] font-bold text-slate-700">
+                Query Parameters
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              {queryParams.length > 0 && (
+                <button
+                  className="flex items-center gap-1 text-[11px] font-medium text-rose-600 hover:text-rose-700 cursor-pointer"
+                  onClick={() => void handleClearAllParams()}
+                  title="Clear all query parameters"
+                  type="button">
+                  <Trash2 className="h-3 w-3" />
+                  <span>Clear all</span>
+                </button>
+              )}
+              <button
+                className="flex items-center gap-1 text-[11px] font-semibold text-teal-700 hover:text-teal-800 cursor-pointer"
+                onClick={addQueryRow}
+                type="button">
+                <Plus className="h-3 w-3" />
+                <span>Add parameter</span>
+              </button>
+            </div>
           </div>
 
           {queryParams.length > 0 ? (
-            <div className="space-y-1.5 max-h-36 overflow-y-auto pr-0.5">
+            <div className="space-y-1.5">
               {queryParams.map((param, idx) => (
                 <div className="flex items-center gap-1.5" key={idx}>
                   <Input
@@ -410,8 +402,9 @@ export const UrlEditorFeature = () => {
 
         {/* Fragment / Hash */}
         <div className="space-y-1">
-          <label className="block text-[11px] font-semibold text-slate-600">
-            Fragment
+          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+            <Hash className="h-3.5 w-3.5 text-slate-500" />
+            <span>Fragment</span>
           </label>
           <Input
             className="h-8 text-xs font-mono"
