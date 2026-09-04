@@ -3,11 +3,14 @@ import {
   ExternalLink,
   Layers,
   Link,
+  Lock,
   MoreVertical,
   Play,
   Plus,
   PlusCircle,
   RotateCcw,
+  Settings,
+  ShieldAlert,
   Trash2,
   Wand2
 } from "lucide-react"
@@ -17,8 +20,6 @@ import {
   extractDomain,
   extractUrlPath,
   getActiveTab,
-  openSingleBatch,
-  openUrls,
   type BatchUrlState,
   type BlockedDomain,
   type InstanceRecord
@@ -27,10 +28,12 @@ import {
   Button,
   Card,
   Input,
+  SegmentedSwitch,
   Textarea,
   useConfirm,
   useDialog,
-  useToast
+  useToast,
+  type SegmentedSwitchOption
 } from "../../ui"
 import {
   addMultipleBlockedDomains,
@@ -46,8 +49,15 @@ import {
   createNewInstance,
   loadInstances
 } from "../instances/instanceService"
-import { calculateBatchInfo } from "./batchUrlService"
+import {
+  calculateBatchInfo,
+  loadBatchOpenMode,
+  openSingleBatchWithMode,
+  openUrlsWithMode,
+  persistBatchOpenMode
+} from "./batchUrlService"
 import { PatternImportDialog } from "./components/PatternImportDialog"
+import type { BatchOpenMode } from "./types"
 
 interface BatchUrlFeatureProps {
   value: BatchUrlState
@@ -60,6 +70,24 @@ const toUrls = (text: string): string[] =>
     .split(/\r?\n/)
     .map((item) => item.trim())
     .filter(Boolean)
+
+const BATCH_MODE_OPTIONS: SegmentedSwitchOption<BatchOpenMode>[] = [
+  {
+    value: "normal",
+    label: "Normal",
+    icon: <ExternalLink className="h-3 w-3" />
+  },
+  {
+    value: "anti-redirect",
+    label: "Anti-Redirect",
+    icon: <ShieldAlert className="h-3 w-3" />
+  },
+  {
+    value: "freeze",
+    label: "Freeze",
+    icon: <Lock className="h-3 w-3" />
+  }
+]
 
 export const BatchUrlFeature = ({
   value,
@@ -76,8 +104,19 @@ export const BatchUrlFeature = ({
   const [moreMenuOpen, setMoreMenuOpen] = useState(false)
   const moreMenuRef = useRef<HTMLDivElement>(null)
 
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const settingsRef = useRef<HTMLDivElement>(null)
+  const [openMode, setOpenMode] = useState<BatchOpenMode>("normal")
+
   // Keep local raw text state so user can freely type, press Enter for newlines without getting stripped immediately
   const [rawText, setRawText] = useState(() => value.generatedUrls.join("\n"))
+
+  // Load persisted batch open mode on mount
+  useEffect(() => {
+    void loadBatchOpenMode().then((mode) => {
+      setOpenMode(mode)
+    })
+  }, [])
 
   // Sync from props if external value changes (e.g. from Pattern Import or Profile load)
   useEffect(() => {
@@ -88,22 +127,30 @@ export const BatchUrlFeature = ({
     }
   }, [value.generatedUrls])
 
-  // Click outside listener for more actions menu
+  // Click outside listener for more actions menu & settings popover
   useEffect(() => {
-    if (!moreMenuOpen) return
+    if (!moreMenuOpen && !settingsOpen) return
     const handleClickOutside = (e: MouseEvent) => {
       if (
+        moreMenuOpen &&
         moreMenuRef.current &&
         !moreMenuRef.current.contains(e.target as Node)
       ) {
         setMoreMenuOpen(false)
+      }
+      if (
+        settingsOpen &&
+        settingsRef.current &&
+        !settingsRef.current.contains(e.target as Node)
+      ) {
+        setSettingsOpen(false)
       }
     }
     document.addEventListener("mousedown", handleClickOutside)
     return () => {
       document.removeEventListener("mousedown", handleClickOutside)
     }
-  }, [moreMenuOpen])
+  }, [moreMenuOpen, settingsOpen])
 
   const update = (patch: Partial<BatchUrlState>) => {
     void onChange({ ...value, ...patch })
@@ -117,6 +164,18 @@ export const BatchUrlFeature = ({
     })
   }
 
+  const handleModeChange = async (mode: BatchOpenMode) => {
+    setOpenMode(mode)
+    await persistBatchOpenMode(mode)
+    toast.success(
+      mode === "freeze"
+        ? "Batch open mode set to Freeze (strict protection)."
+        : mode === "anti-redirect"
+          ? "Batch open mode set to Anti-Redirect (smart protection)."
+          : "Batch open mode set to Normal."
+    )
+  }
+
   const handleOpenAll = async () => {
     const urls = toUrls(rawText)
     if (urls.length === 0) {
@@ -124,12 +183,19 @@ export const BatchUrlFeature = ({
       return
     }
 
-    await openUrls(urls)
+    await openUrlsWithMode(urls, openMode)
     update({
       generatedUrls: urls,
       currentOpenIndex: urls.length
     })
-    toast.success(`Opened all ${urls.length} URL(s).`)
+
+    const modeLabel =
+      openMode === "freeze"
+        ? " with Freeze"
+        : openMode === "anti-redirect"
+          ? " with Anti-Redirect"
+          : ""
+    toast.success(`Opened all ${urls.length} URL(s)${modeLabel}.`)
   }
 
   const handleOpenNextBatch = async () => {
@@ -148,10 +214,11 @@ export const BatchUrlFeature = ({
       return
     }
 
-    const result = await openSingleBatch(
+    const result = await openSingleBatchWithMode(
       urls,
       value.currentOpenIndex,
-      batchSize
+      batchSize,
+      openMode
     )
 
     update({
@@ -161,11 +228,18 @@ export const BatchUrlFeature = ({
 
     const info = calculateBatchInfo(urls.length, result.newIndex, batchSize)
 
+    const modeLabel =
+      openMode === "freeze"
+        ? " [Freeze]"
+        : openMode === "anti-redirect"
+          ? " [Anti-Redirect]"
+          : ""
+
     if (info.isComplete) {
-      toast.success("Completed opening all URLs.")
+      toast.success(`Completed opening all URLs${modeLabel}.`)
     } else {
       toast.info(
-        `Opened batch ${info.currentBatch - 1}/${info.totalBatches} (${result.urlsOpened.length} URLs).`
+        `Opened batch ${info.currentBatch - 1}/${info.totalBatches} (${result.urlsOpened.length} URLs)${modeLabel}.`
       )
     }
   }
@@ -248,14 +322,16 @@ export const BatchUrlFeature = ({
   // Confirm Add to Existing Instance
   const handleConfirmAddToInstance = async (instanceId: string) => {
     const res = await addMultipleUrlsToInstance(instanceId, urls)
-    if (!res.success) {
-      toast.error(res.message)
-      return
+    if (res.success && res.instance) {
+      toast.success(
+        res.message || `Added URLs to instance "${res.instance.name}".`
+      )
+    } else {
+      toast.error(res.message || "Failed to add URLs to instance.")
     }
-    toast.success(res.message)
   }
 
-  // 2. Open Create New Instance with URLs
+  // 2. Open Create New Instance Dialog
   const handleOpenCreateInstance = () => {
     setMoreMenuOpen(false)
     if (urls.length === 0) {
@@ -265,31 +341,24 @@ export const BatchUrlFeature = ({
     createInstanceDialog.onOpen()
   }
 
-  // Submit Create New Instance
-  const handleSubmitCreateInstance = async (formData: InstanceFormData) => {
-    const newTabs = urls.map((u) => {
-      let title = u
-      try {
-        title = new URL(u.startsWith("http") ? u : `https://${u}`).hostname
-      } catch {
-        // ignore
-      }
-      return { title, url: u, groupId: null }
-    })
-
-    await createNewInstance(
+  // Confirm Create New Instance
+  const handleSubmitCreateInstance = async (data: InstanceFormData) => {
+    const newInst = await createNewInstance(
       {
-        name: formData.name,
-        color: formData.color,
-        icon: formData.icon
+        name: data.name,
+        color: data.color,
+        icon: data.icon
       },
       false,
-      newTabs
+      urls.map((u) => ({
+        url: u,
+        title: u,
+        groupId: null
+      }))
     )
 
-    createInstanceDialog.onClose()
     toast.success(
-      `Created instance "${formData.name}" with ${urls.length} URL(s).`
+      `Created new instance "${newInst.name}" with ${urls.length} URLs.`
     )
   }
 
@@ -476,6 +545,7 @@ export const BatchUrlFeature = ({
           onChange={(event) => handleTextChange(event.target.value)}
           placeholder="Paste URLs here (one per line) or import from pattern..."
           readOnly={value.currentOpenIndex > 0}
+          spellCheck={false}
           title={
             value.currentOpenIndex > 0
               ? "Batch opening in progress. Reset progress to edit URLs."
@@ -549,6 +619,58 @@ export const BatchUrlFeature = ({
             variant="ghost">
             <RotateCcw className="h-4 w-4" />
           </Button>
+
+          {/* Batch Settings Popover (Between Reset & More Actions) */}
+          <div className="relative" ref={settingsRef}>
+            <Button
+              className={`h-8 w-8 p-0 transition-colors ${
+                settingsOpen || openMode !== "normal"
+                  ? "text-teal-700 bg-teal-50 hover:bg-teal-100"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-800"
+              }`}
+              onClick={() => setSettingsOpen((prev) => !prev)}
+              size="sm"
+              title="Batch opening settings"
+              type="button"
+              variant="ghost">
+              <Settings className="h-4 w-4" />
+            </Button>
+
+            {/* Settings Popover (opens upwards) */}
+            {settingsOpen && (
+              <div className="absolute right-0 bottom-full mb-1.5 z-30 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl animate-in fade-in zoom-in-95 duration-100 space-y-2.5">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <Settings className="h-3.5 w-3.5 text-teal-600" />
+                    <span className="text-xs font-bold text-slate-800">
+                      Batch Settings
+                    </span>
+                  </div>
+                </div>
+
+                {/* Option 1: Open Mode */}
+                <div className="space-y-1.5">
+                  <label className="block text-[11px] font-semibold text-slate-700">
+                    Open Mode:
+                  </label>
+                  <SegmentedSwitch
+                    className="w-full justify-between"
+                    onChange={(val) => void handleModeChange(val)}
+                    options={BATCH_MODE_OPTIONS}
+                    value={openMode}
+                  />
+                  <p className="text-[10px] text-slate-400 leading-tight pt-0.5">
+                    {openMode === "normal" &&
+                      "Standard tab opening without protection."}
+                    {openMode === "anti-redirect" &&
+                      "Blocks background auto-redirects while permitting user clicks."}
+                    {openMode === "freeze" &&
+                      "Strictly freezes each opened tab at its destination URL."}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* More Actions Dropdown */}
           <div className="relative" ref={moreMenuRef}>

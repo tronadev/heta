@@ -11,7 +11,8 @@ export const STORAGE_KEYS = {
   FREEZE_TAB_STATE: "freezeTabState",
   PENDING_PROTECTED_URL: "pendingProtectedUrl",
   SHOW_CONTEXT_MENU_URL_INFO: "showContextMenuUrlInfo",
-  CONTEXT_MENU_SETTINGS: "contextMenuSettings"
+  CONTEXT_MENU_SETTINGS: "contextMenuSettings",
+  BATCH_OPEN_MODE: "batchOpenMode"
 } as const
 
 

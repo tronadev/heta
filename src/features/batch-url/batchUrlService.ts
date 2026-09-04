@@ -1,16 +1,16 @@
-export interface BatchValidationResult {
-  valid: boolean
-  error?: string
-}
+import {
+  getBatchOpenMode,
+  openProtectedTab,
+  openUrls,
+  saveBatchOpenMode
+} from "../../core"
+import type { BatchInfo, BatchOpenMode, BatchValidationResult } from "./types"
 
-export interface BatchInfo {
-  totalBatches: number
-  currentBatch: number
-  urlsInNextBatch: number
-  isComplete: boolean
-  progress: number
-}
+export * from "./types"
 
+/**
+ * Validate batch generator inputs
+ */
 export const validateBatchInputs = (
   pattern: string,
   startId: string,
@@ -42,6 +42,9 @@ export const validateBatchInputs = (
   return { valid: true }
 }
 
+/**
+ * Generate formatted URLs from pattern and range
+ */
 export const generateBatchUrls = (
   pattern: string,
   startId: string,
@@ -63,6 +66,9 @@ export const generateBatchUrls = (
   return urls
 }
 
+/**
+ * Calculate batch progress and stats
+ */
 export const calculateBatchInfo = (
   totalUrls: number,
   currentIndex: number,
@@ -78,5 +84,60 @@ export const calculateBatchInfo = (
     urlsInNextBatch: Math.min(safeBatchSize, totalUrls - currentIndex),
     isComplete: currentIndex >= totalUrls,
     progress: totalUrls > 0 ? (currentIndex / totalUrls) * 100 : 0
+  }
+}
+
+/**
+ * Retrieve saved batch open mode across sessions
+ */
+export const loadBatchOpenMode = async (): Promise<BatchOpenMode> => {
+  return getBatchOpenMode<BatchOpenMode>("normal")
+}
+
+/**
+ * Persist batch open mode across sessions
+ */
+export const persistBatchOpenMode = async (
+  mode: BatchOpenMode
+): Promise<boolean> => {
+  return saveBatchOpenMode<BatchOpenMode>(mode)
+}
+
+/**
+ * Open a list of URLs according to the selected mode (normal, anti-redirect, freeze)
+ */
+export const openUrlsWithMode = async (
+  urls: string[],
+  mode: BatchOpenMode = "normal"
+): Promise<void> => {
+  if (urls.length === 0) return
+
+  if (mode === "freeze" || mode === "anti-redirect") {
+    for (const url of urls) {
+      await openProtectedTab(url, mode)
+    }
+  } else {
+    await openUrls(urls)
+  }
+}
+
+/**
+ * Open a single batch slice with the specified mode
+ */
+export const openSingleBatchWithMode = async (
+  urls: string[],
+  startIndex: number,
+  batchSize: number,
+  mode: BatchOpenMode = "normal"
+): Promise<{ newIndex: number; urlsOpened: string[]; isComplete: boolean }> => {
+  const endIndex = Math.min(startIndex + batchSize, urls.length)
+  const batchUrls = urls.slice(startIndex, endIndex)
+
+  await openUrlsWithMode(batchUrls, mode)
+
+  return {
+    newIndex: endIndex,
+    urlsOpened: batchUrls,
+    isComplete: endIndex >= urls.length
   }
 }

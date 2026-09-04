@@ -1,4 +1,4 @@
-export { BatchUrlFeature } from "./batch-url/BatchUrlFeature"
+export * from "./batch-url"
 export { BlockSiteFeature } from "./block-site/BlockSiteFeature"
 export { ExtractorFeature } from "./extractor/ExtractorFeature"
 export { FreezeTabFeature } from "./freeze-tab/FreezeTabFeature"

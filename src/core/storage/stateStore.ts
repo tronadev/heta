@@ -146,3 +146,14 @@ export const saveContextMenuSettings = async (
 ): Promise<boolean> =>
   saveToStorage(STORAGE_KEYS.CONTEXT_MENU_SETTINGS, settings)
 
+export const getBatchOpenMode = async <T extends string = string>(
+  defaultMode: T = "normal" as T
+): Promise<T> => {
+  const stored = await getFromStorage<T>(STORAGE_KEYS.BATCH_OPEN_MODE)
+  return stored || defaultMode
+}
+
+export const saveBatchOpenMode = async <T extends string = string>(
+  mode: T
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.BATCH_OPEN_MODE, mode)
+
