@@ -204,8 +204,8 @@ export const PopupApp = () => {
   return (
     <ConfirmProvider>
       <ToastProvider>
-        <main className="flex h-[590px] w-[520px] flex-col overflow-hidden bg-[var(--heta-bg)] p-3 text-slate-800">
-          <div className="flex flex-1 flex-col space-y-2.5 overflow-hidden">
+        <main className="flex h-[590px] w-[520px] flex-col overflow-hidden bg-[var(--heta-bg)] text-slate-800">
+          <div className="flex flex-1 flex-col overflow-hidden">
             {/* Modular Popup Toolbar */}
             <PopupToolbar
               mode={mode}
@@ -227,7 +227,7 @@ export const PopupApp = () => {
             />
 
             {/* Feature Views Container */}
-            <section className="flex-1 overflow-y-auto rounded-xl pb-0.5 pr-0.5 flex flex-col min-h-0">
+            <section className="flex flex-1 min-h-0 flex-col overflow-y-auto bg-white/85 px-2.5 py-2">
               {activeTab === APP_TABS.BATCH_URL ? (
                 <BatchUrlFeature
                   onBlockDomains={async (domains) => {

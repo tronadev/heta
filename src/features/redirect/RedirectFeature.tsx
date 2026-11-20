@@ -17,7 +17,7 @@ import {
   formatDateTime,
   type RedirectRule
 } from "../../core"
-import { Button, Card, EmptyState, Input, useConfirm, useDialog, useToast } from "../../ui"
+import { Button, EmptyState, Input, useConfirm, useDialog, useToast } from "../../ui"
 import { BulkAddRedirectDialog } from "./components/BulkAddRedirectDialog"
 import { RedirectInfoDialog } from "./components/RedirectInfoDialog"
 import {
@@ -237,7 +237,7 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
   const enabledCount = value.filter((r) => r.enabled !== false).length
 
   return (
-    <Card className="flex h-full flex-col p-3 space-y-2.5">
+    <div className="flex h-full flex-col space-y-2">
       {/* Header Toolbar */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -492,6 +492,6 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
         onClose={bulkAddDialog.onClose}
         open={bulkAddDialog.open}
       />
-    </Card>
+    </div>
   )
 }

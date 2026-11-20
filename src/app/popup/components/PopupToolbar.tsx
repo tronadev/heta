@@ -45,7 +45,7 @@ export const PopupToolbar = ({
   onOpenAbout
 }: PopupToolbarProps) => {
   return (
-    <header className="flex items-center justify-between rounded-xl border border-[var(--heta-border)] bg-white/85 px-3 py-2 shadow-soft backdrop-blur-sm">
+    <header className="flex items-center justify-between border-b border-[var(--heta-border)] bg-white/95 px-2.5 py-1.5 backdrop-blur-sm">
       {/* Brand Logo & Name */}
       <div className="flex items-center gap-2">
         <img

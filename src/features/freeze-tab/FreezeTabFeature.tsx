@@ -145,9 +145,9 @@ export const FreezeTabFeature = () => {
   const currentMode = activeTabEntry?.mode
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       {/* Current Active Tab Control Card */}
-      <Card className="border-[var(--heta-border)] bg-white p-3 space-y-2 shadow-soft">
+      <Card className="border-[var(--heta-border)] bg-white p-2.5 space-y-1.5 shadow-2xs">
         <div className="flex items-center justify-between border-b border-slate-100">
           <div className="flex items-center gap-1.5 min-w-0">
             <Snowflake className="h-4 w-4 shrink-0 text-cyan-600" />
@@ -319,7 +319,7 @@ export const FreezeTabFeature = () => {
       </Card>
 
       {/* List of All Frozen Tabs (Always Expanded) */}
-      <Card className="border-[var(--heta-border)] bg-white p-3 space-y-2 shadow-soft">
+      <Card className="border-[var(--heta-border)] bg-white p-2.5 space-y-1.5 shadow-2xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <h3 className="text-xs font-bold text-slate-700">Protected Tabs</h3>

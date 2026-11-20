@@ -21,7 +21,6 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 
 import {
   Button,
-  Card,
   Input,
   useConfirm,
   useDialog,
@@ -218,7 +217,7 @@ export const UrlEditorFeature = () => {
   )
 
   return (
-    <Card className="flex h-full flex-col p-3 space-y-2.5">
+    <div className="flex h-full flex-col space-y-2">
       {/* Header Toolbar */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -458,6 +457,6 @@ export const UrlEditorFeature = () => {
         onClose={infoDialog.onClose}
         open={infoDialog.open}
       />
-    </Card>
+    </div>
   )
 }

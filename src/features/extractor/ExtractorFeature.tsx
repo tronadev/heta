@@ -17,7 +17,6 @@ import {
 } from "../../core"
 import {
   Button,
-  Card,
   Checkbox,
   EmptyState,
   Input,
@@ -135,7 +134,7 @@ export const ExtractorFeature = ({
   const anyVisibleSelected = filteredTabs.some((tab) => selectedIds.has(tab.id))
 
   return (
-    <Card className="flex h-full flex-col p-3 space-y-2.5">
+    <div className="flex h-full flex-col space-y-2">
       {/* Header Toolbar */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -318,6 +317,6 @@ export const ExtractorFeature = ({
         rows={formattedOutput}
         title="Extracted Output Preview"
       />
-    </Card>
+    </div>
   )
 }

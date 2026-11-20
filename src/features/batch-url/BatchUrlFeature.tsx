@@ -26,7 +26,6 @@ import {
 } from "../../core"
 import {
   Button,
-  Card,
   Input,
   SegmentedSwitch,
   Textarea,
@@ -482,7 +481,7 @@ export const BatchUrlFeature = ({
   }
 
   return (
-    <Card className="flex h-full flex-col p-3 space-y-2.5">
+    <div className="flex h-full flex-col space-y-2">
       {/* Header Toolbar */}
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-bold text-slate-800">
@@ -802,6 +801,6 @@ export const BatchUrlFeature = ({
         onSubmit={handleSubmitCreateInstance}
         open={createInstanceDialog.open}
       />
-    </Card>
+    </div>
   )
 }

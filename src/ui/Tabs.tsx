@@ -20,26 +20,26 @@ export const Tabs = <T extends string>({
   onChange
 }: TabsProps<T>) => (
   <div
-    className="grid gap-1 rounded-xl border border-[var(--heta-border)] bg-white/75 p-1 shadow-soft backdrop-blur-sm"
+    className="grid gap-1 border-b border-[var(--heta-border)] bg-slate-50/85 px-2 py-1 backdrop-blur-sm"
     style={{
       gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`
     }}>
     {items.map((item) => (
       <button
         className={cn(
-          "group flex flex-col items-center justify-center rounded-lg px-1 py-1.5 text-[10px] font-semibold transition-all duration-150 overflow-hidden",
+          "group flex items-center justify-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-semibold transition-all duration-150 overflow-hidden",
           activeTab === item.id
-            ? "bg-[var(--heta-primary)] text-white shadow-sm"
+            ? "bg-[var(--heta-primary)] text-white shadow-2xs"
             : "text-slate-600 hover:bg-white hover:text-slate-900"
         )}
         key={item.id}
         onClick={() => onChange(item.id)}
         title={item.label}
         type="button">
-        <span className="mb-0.5 h-4 w-4 shrink-0">{item.icon}</span>
-        <span className="w-full truncate text-center leading-tight">
-          {item.label}
+        <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center">
+          {item.icon}
         </span>
+        <span className="truncate leading-tight">{item.label}</span>
       </button>
     ))}
   </div>

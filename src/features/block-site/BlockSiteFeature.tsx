@@ -22,7 +22,6 @@ import {
 } from "../../core"
 import {
   Button,
-  Card,
   EmptyState,
   Input,
   useConfirm,
@@ -247,7 +246,7 @@ export const BlockSiteFeature = ({
   const enabledCount = value.filter((i) => i.enabled !== false).length
 
   return (
-    <Card className="flex h-full flex-col p-3 space-y-2.5">
+    <div className="flex h-full flex-col space-y-2">
       {/* Header Toolbar */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -503,6 +502,6 @@ export const BlockSiteFeature = ({
         onClose={bulkAddDialog.onClose}
         open={bulkAddDialog.open}
       />
-    </Card>
+    </div>
   )
 }

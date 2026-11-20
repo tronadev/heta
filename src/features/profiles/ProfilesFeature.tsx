@@ -25,7 +25,7 @@ import {
   type ProfileData,
   type ProfileRecord
 } from "../../core"
-import { Badge, Button, Card, EmptyState, useConfirm, useDialog, useToast } from "../../ui"
+import { Badge, Button, EmptyState, useConfirm, useDialog, useToast } from "../../ui"
 import {
   ProfileFormDialog,
   type ProfileFormData
@@ -248,7 +248,7 @@ export const ProfilesFeature = ({
   }
 
   return (
-    <Card className="flex h-full flex-col p-3 space-y-2.5">
+    <div className="flex h-full flex-col space-y-2">
       {/* Header Toolbar */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -487,6 +487,6 @@ export const ProfilesFeature = ({
         open={formDialog.open}
         profile={selectedProfile}
       />
-    </Card>
+    </div>
   )
 }
