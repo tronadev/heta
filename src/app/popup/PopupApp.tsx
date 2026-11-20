@@ -220,10 +220,30 @@ export const PopupApp = () => {
             <Tabs
               activeTab={currentTab}
               items={tabItems}
+              nextGroupTitle={
+                mode === "workspace"
+                  ? "Switch to Active Tab (2)"
+                  : "Switch to Workspace (1)"
+              }
               onChange={(tab) => {
                 void setActiveTab(tab)
                 void navigateTo({ tabId: tab })
               }}
+              onNextGroup={() =>
+                handleModeChange(
+                  mode === "workspace" ? "active-tab" : "workspace"
+                )
+              }
+              onPrevGroup={() =>
+                handleModeChange(
+                  mode === "workspace" ? "active-tab" : "workspace"
+                )
+              }
+              prevGroupTitle={
+                mode === "workspace"
+                  ? "Switch to Active Tab (2)"
+                  : "Switch to Workspace (1)"
+              }
             />
 
             {/* Feature Views Container */}
