@@ -37,20 +37,22 @@ const neutralizeMetaRefresh = () => {
 
 // Track trusted user interactions
 const recordUserGesture = (event: Event) => {
-  if (event.isTrusted) {
-    lastUserInteraction = Date.now()
-    try {
-      if (chrome.runtime?.id) {
-        chrome.runtime
-          .sendMessage({
-            type: "HETA_USER_GESTURE",
-            timestamp: lastUserInteraction
-          })
-          .catch(() => {})
-      }
-    } catch {
-      // Ignore context invalidated
+  if (!event.isTrusted) return
+
+  lastUserInteraction = Date.now()
+  if (currentFreezeState.mode !== "anti-redirect") return
+
+  try {
+    if (chrome.runtime?.id) {
+      chrome.runtime
+        .sendMessage({
+          type: "HETA_USER_GESTURE",
+          timestamp: lastUserInteraction
+        })
+        .catch(() => {})
     }
+  } catch {
+    // Ignore context invalidated
   }
 }
 
@@ -146,20 +148,28 @@ window.addEventListener("contextmenu", handleContextMenu, {
 })
 window.addEventListener("click", handleLinkClick, { capture: true })
 
-// Observe DOM for newly inserted meta refresh tags
-try {
-  const observer = new MutationObserver(() => {
-    neutralizeMetaRefresh()
-  })
+// Observe DOM for newly inserted meta refresh tags only while protection is active
+let metaRefreshObserver: MutationObserver | null = null
 
-  if (document.documentElement) {
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true
-    })
+const syncMutationObserver = () => {
+  if (currentFreezeState.mode) {
+    if (!metaRefreshObserver && document.documentElement) {
+      try {
+        metaRefreshObserver = new MutationObserver(() => {
+          neutralizeMetaRefresh()
+        })
+        metaRefreshObserver.observe(document.documentElement, {
+          childList: true,
+          subtree: true
+        })
+      } catch {
+        // Ignore
+      }
+    }
+  } else if (metaRefreshObserver) {
+    metaRefreshObserver.disconnect()
+    metaRefreshObserver = null
   }
-} catch {
-  // Ignore
 }
 
 // Fetch initial freeze state from background
@@ -174,6 +184,7 @@ try {
             lockedUrl: res.entry.lockedUrl
           }
           neutralizeMetaRefresh()
+          syncMutationObserver()
         }
       })
       .catch(() => {})
@@ -190,6 +201,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       lockedUrl: message.lockedUrl || ""
     }
     neutralizeMetaRefresh()
+    syncMutationObserver()
     sendResponse({ success: true })
     return true
   }

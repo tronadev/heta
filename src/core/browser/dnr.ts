@@ -1,6 +1,10 @@
 import type { BlockedDomain, RedirectRule } from "../types"
 
-const REDIRECT_RULE_ID_OFFSET = 100000
+const BLOCK_RULE_ID_OFFSET = 10000
+const BLOCK_RULE_ID_LIMIT = 20000
+const REDIRECT_RULE_ID_OFFSET = 20000
+const REDIRECT_RULE_ID_LIMIT = 30000
+const LEGACY_REDIRECT_RULE_ID_OFFSET = 100000
 
 const getCommonResourceTypes = (): chrome.declarativeNetRequest.ResourceType[] => {
   const { ResourceType } = chrome.declarativeNetRequest
@@ -49,7 +53,12 @@ export const applyBlockRules = async (
     const resourceTypes = getCommonResourceTypes()
     const existingRules = await getDynamicRules()
     const removableIds = existingRules
-      .filter((rule) => rule.id < REDIRECT_RULE_ID_OFFSET)
+      .filter(
+        (rule) =>
+          (rule.id >= BLOCK_RULE_ID_OFFSET &&
+            rule.id < BLOCK_RULE_ID_LIMIT) ||
+          rule.id < BLOCK_RULE_ID_OFFSET
+      )
       .map((rule) => rule.id)
 
     const activeDomains = blockedDomains.filter((item) => item.enabled !== false)
@@ -111,7 +120,7 @@ export const applyBlockRules = async (
       // Main frame navigation -> Redirect to stylish blocked page
       mainFilters.forEach((filter, fIndex) => {
         addRules.push({
-          id: index * 10 + fIndex + 1,
+          id: BLOCK_RULE_ID_OFFSET + index * 10 + fIndex + 1,
           priority: 2,
           action: {
             type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
@@ -129,7 +138,7 @@ export const applyBlockRules = async (
       // Sub-resources block
       subFilters.forEach((filter, fIndex) => {
         addRules.push({
-          id: index * 10 + fIndex + 5,
+          id: BLOCK_RULE_ID_OFFSET + index * 10 + fIndex + 5,
           priority: 1,
           action: { type: chrome.declarativeNetRequest.RuleActionType.BLOCK },
           condition: {
@@ -172,7 +181,12 @@ export const applyRedirectRules = async (
     const resourceTypes = getCommonResourceTypes()
     const existingRules = await getDynamicRules()
     const removableIds = existingRules
-      .filter((rule) => rule.id >= REDIRECT_RULE_ID_OFFSET)
+      .filter(
+        (rule) =>
+          (rule.id >= REDIRECT_RULE_ID_OFFSET &&
+            rule.id < REDIRECT_RULE_ID_LIMIT) ||
+          rule.id >= LEGACY_REDIRECT_RULE_ID_OFFSET
+      )
       .map((rule) => rule.id)
 
     const activeRules = redirectRules.filter((rule) => rule.enabled !== false)

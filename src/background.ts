@@ -18,6 +18,9 @@ const tabGestures = new Map<number, number>()
 // Set of tabs where the freeze rule is temporarily suspended for user navigation
 const ruleSuspendedTabs = new Set<number>()
 
+const isHttpUrl = (url?: string): boolean =>
+  Boolean(url && (url.startsWith("http://") || url.startsWith("https://")))
+
 // Setup context menus & sync badges on extension install or update
 chrome.runtime.onInstalled.addListener(() => {
   void updateContextMenus()
@@ -119,12 +122,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
         if (!entry) return
 
         const newUrl = changeInfo.url
-        if (
-          !newUrl ||
-          newUrl === entry.lockedUrl ||
-          newUrl.startsWith("chrome-extension://") ||
-          newUrl === "about:blank"
-        ) {
+        if (!isHttpUrl(newUrl) || newUrl === entry.lockedUrl) {
           return
         }
 
@@ -166,11 +164,7 @@ if (typeof chrome !== "undefined" && chrome.webNavigation?.onBeforeNavigate) {
 
       if (!entry) return
 
-      if (
-        details.url.startsWith("chrome-extension://") ||
-        details.url === "about:blank" ||
-        details.url === entry.lockedUrl
-      ) {
+      if (!isHttpUrl(details.url) || details.url === entry.lockedUrl) {
         return
       }
 
