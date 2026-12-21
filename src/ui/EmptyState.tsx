@@ -22,23 +22,23 @@ export const EmptyState = ({
   return (
     <div
       className={cn(
-        "flex h-full min-h-[140px] flex-col items-center justify-center p-6 text-center text-xs text-slate-400 select-none",
+        "flex h-full min-h-[140px] select-none flex-col items-center justify-center p-6 text-center text-xs text-heta-muted",
         className
       )}>
       {icon ? (
-        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100/80 text-slate-400">
+        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-heta-surface-subtle text-heta-muted">
           {icon}
         </div>
       ) : null}
 
       {title ? (
-        <p className="font-semibold text-slate-600 text-xs tracking-tight">
+        <p className="text-xs font-semibold tracking-tight text-heta-text-secondary">
           {title}
         </p>
       ) : null}
 
       {description ? (
-        <p className="mt-0.5 max-w-[280px] text-[11px] text-slate-400 leading-relaxed">
+        <p className="mt-0.5 max-w-[280px] text-[11px] leading-relaxed text-heta-muted">
           {description}
         </p>
       ) : null}

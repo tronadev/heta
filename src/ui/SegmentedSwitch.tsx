@@ -13,6 +13,7 @@ interface SegmentedSwitchProps<T extends string> {
   value: T
   onChange: (value: T) => void
   orientation?: "horizontal" | "vertical"
+  size?: "sm" | "md"
   className?: string
 }
 
@@ -21,28 +22,33 @@ export const SegmentedSwitch = <T extends string>({
   value,
   onChange,
   orientation = "horizontal",
+  size = "md",
   className
 }: SegmentedSwitchProps<T>) => {
   const isVertical = orientation === "vertical"
+  const isSm = size === "sm"
 
   return (
     <div
       className={cn(
-        "inline-flex items-center rounded-lg bg-slate-100/90 p-0.5 border border-slate-200/80 shadow-2xs",
+        "inline-flex items-center rounded-lg border border-heta-border bg-heta-surface-subtle p-0.5",
         className
       )}>
       {options.map((opt) => {
         const isSelected = value === opt.value
         return (
           <button
+            aria-pressed={isSelected}
             className={cn(
-              "rounded-md transition-all duration-150 shrink-0",
+              "shrink-0 rounded-md transition-colors duration-150",
               isVertical
-                ? "flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 text-[10px] min-w-[54px]"
-                : "flex items-center gap-1.5 px-2.5 py-1 text-[11px]",
+                ? "flex min-w-[54px] flex-col items-center justify-center gap-0.5 px-2.5 py-1 text-[10px]"
+                : isSm
+                  ? "flex items-center gap-1 px-2 py-1 text-[10.5px]"
+                  : "flex items-center gap-1.5 px-2.5 py-1 text-[11px]",
               isSelected
-                ? "bg-white text-teal-800 shadow-xs font-bold"
-                : "text-slate-500 font-medium hover:text-slate-800 hover:bg-slate-200/50"
+                ? "border border-heta-border bg-heta-surface font-semibold text-heta-accent"
+                : "border border-transparent font-medium text-heta-muted hover:text-heta-text"
             )}
             key={opt.value}
             onClick={() => onChange(opt.value)}
@@ -51,12 +57,12 @@ export const SegmentedSwitch = <T extends string>({
               <span
                 className={cn(
                   "shrink-0",
-                  isSelected ? "text-teal-700" : "text-slate-400"
+                  isSelected ? "text-heta-accent" : "text-heta-muted"
                 )}>
                 {opt.icon}
               </span>
             ) : null}
-            <span className="leading-tight text-center">{opt.label}</span>
+            <span className="text-center leading-tight">{opt.label}</span>
           </button>
         )
       })}

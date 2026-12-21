@@ -11,13 +11,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    "bg-heta-primary text-white hover:bg-heta-primary-strong shadow-soft",
-  secondary:
-    "bg-heta-secondary text-white hover:bg-heta-secondary-strong shadow-soft",
+  primary: "bg-heta-primary text-white hover:bg-heta-primary-strong",
+  secondary: "bg-heta-secondary text-white hover:bg-heta-secondary-strong",
   ghost:
-    "bg-white/80 text-heta-text border border-heta-border hover:bg-white",
-  danger: "bg-heta-danger text-white hover:bg-heta-danger-strong shadow-soft"
+    "border border-heta-border bg-transparent text-heta-text hover:bg-heta-surface-subtle",
+  danger: "bg-heta-danger text-white hover:bg-heta-danger-strong"
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -38,7 +36,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ) => (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition disabled:cursor-not-allowed disabled:opacity-60",
+        "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
         variantClasses[variant],
         sizeClasses[size],
         className

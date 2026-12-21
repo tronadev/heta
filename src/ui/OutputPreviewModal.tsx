@@ -1,10 +1,9 @@
-import { Check, Copy, Download, Eye, X } from "lucide-react"
+import { Check, Copy, Download, Eye } from "lucide-react"
 import { useState } from "react"
 
 import { Badge } from "./Badge"
 import { Button } from "./Button"
-import { IconButton } from "./IconButton"
-import { Modal } from "./Modal"
+import { Modal, ModalFooter, ModalHeader } from "./Modal"
 
 const triggerTextDownload = (content: string, filename: string): void => {
   const blob = new Blob([content], { type: "text/plain;charset=utf-8" })
@@ -76,38 +75,21 @@ export const OutputPreviewModal = ({
       className="max-h-[500px] max-w-[460px]"
       onClose={onClose}
       open={open}>
-      {/* Header */}
-      <div className="relative border-b border-teal-100/80 bg-teal-50/85 px-4 py-3 text-slate-800">
-        <IconButton
-          className="absolute right-3 top-3 text-slate-400 hover:bg-teal-100 hover:text-slate-700"
-          onClick={onClose}
-          size="sm"
-          title="Close (` or Esc)"
-          variant="ghost">
-          <X className="h-4 w-4" />
-        </IconButton>
-
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
-            <Icon className="h-4 w-4" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold tracking-tight text-slate-800">
-                {title}
-              </h2>
-              <Badge className="bg-teal-100 text-teal-800 font-mono text-[9.5px]">
-                {rows.length} {countLabel}
-              </Badge>
-            </div>
-            <p className="text-[11px] text-slate-500">{description}</p>
-          </div>
-        </div>
-      </div>
+      <ModalHeader
+        badge={
+          <Badge className="bg-teal-50 font-mono text-[9.5px] text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
+            {rows.length} {countLabel}
+          </Badge>
+        }
+        description={description}
+        icon={<Icon className="h-4 w-4" />}
+        onClose={onClose}
+        title={title}
+      />
 
       {/* Modal Body */}
       <div className="flex-1 overflow-hidden p-4 text-xs">
-        <div className="h-[260px] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2.5 font-mono text-[11px] leading-relaxed text-slate-800 selection:bg-teal-100">
+        <div className="h-[260px] overflow-y-auto rounded-lg border border-heta-border bg-heta-surface-subtle/60 p-2.5 font-mono text-[11px] leading-relaxed text-heta-text selection:bg-teal-200 dark:selection:bg-teal-500/40">
           {rows.length > 0 ? (
             rows.map((row, idx) => (
               <div className="whitespace-pre-wrap break-all py-0.5" key={idx}>
@@ -115,15 +97,14 @@ export const OutputPreviewModal = ({
               </div>
             ))
           ) : (
-            <p className="py-6 text-center text-slate-400">
+            <p className="py-6 text-center text-heta-muted">
               No items available to display.
             </p>
           )}
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/75 p-3">
+      <ModalFooter className="justify-between">
         <Button onClick={onClose} size="sm" variant="ghost">
           Close
         </Button>
@@ -140,7 +121,7 @@ export const OutputPreviewModal = ({
           </Button>
 
           <Button
-            className="gap-1 min-w-[90px]"
+            className="min-w-[90px] gap-1"
             disabled={rows.length === 0}
             onClick={() => {
               void handleCopy()
@@ -159,7 +140,7 @@ export const OutputPreviewModal = ({
             )}
           </Button>
         </div>
-      </div>
+      </ModalFooter>
     </Modal>
   )
 }

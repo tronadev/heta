@@ -28,11 +28,11 @@ export const Tabs = <T extends string>({
   prevGroupTitle = "Previous tab group",
   nextGroupTitle = "Next tab group"
 }: TabsProps<T>) => (
-  <div className="flex items-stretch gap-1 border-b border-heta-border bg-slate-50/85 px-1.5 py-1 backdrop-blur-sm">
+  <div className="flex items-stretch gap-1 border-b border-heta-border bg-heta-bg px-1.5 py-1">
     {onPrevGroup ? (
       <button
         aria-label={prevGroupTitle}
-        className="flex w-6 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-white hover:text-slate-800 hover:shadow-2xs active:scale-95"
+        className="flex w-6 shrink-0 items-center justify-center rounded-md text-heta-muted transition hover:bg-heta-surface-subtle hover:text-heta-text active:scale-95"
         onClick={onPrevGroup}
         title={prevGroupTitle}
         type="button">
@@ -48,10 +48,10 @@ export const Tabs = <T extends string>({
       {items.map((item) => (
         <button
           className={cn(
-            "group flex flex-col items-center justify-center rounded-md px-1 py-1 text-[10px] font-semibold transition-all duration-150 overflow-hidden",
+            "group flex flex-col items-center justify-center overflow-hidden rounded-md px-1 py-1 text-[10px] font-semibold transition-colors duration-150",
             activeTab === item.id
-              ? "bg-heta-primary text-white shadow-2xs"
-              : "text-slate-600 hover:bg-white hover:text-slate-900"
+              ? "bg-heta-primary text-white"
+              : "text-heta-muted hover:bg-heta-surface-subtle hover:text-heta-text"
           )}
           key={item.id}
           onClick={() => onChange(item.id)}
@@ -70,7 +70,7 @@ export const Tabs = <T extends string>({
     {onNextGroup ? (
       <button
         aria-label={nextGroupTitle}
-        className="flex w-6 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-white hover:text-slate-800 hover:shadow-2xs active:scale-95"
+        className="flex w-6 shrink-0 items-center justify-center rounded-md text-heta-muted transition hover:bg-heta-surface-subtle hover:text-heta-text active:scale-95"
         onClick={onNextGroup}
         title={nextGroupTitle}
         type="button">

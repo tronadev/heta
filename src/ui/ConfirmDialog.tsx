@@ -1,10 +1,10 @@
-import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react"
+import { AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 import { Button } from "./Button"
 import { Checkbox } from "./Checkbox"
-import { Modal } from "./Modal"
 import { cn } from "./cn"
+import { Modal, ModalFooter, ModalHeader } from "./Modal"
 
 export type ConfirmVariant = "danger" | "warning" | "primary" | "info"
 
@@ -38,8 +38,6 @@ const VARIANT_CONFIG: Record<
   ConfirmVariant,
   {
     icon: typeof AlertTriangle
-    headerBg: string
-    iconBg: string
     iconColor: string
     buttonVariant: "danger" | "primary" | "secondary"
     focusRing: string
@@ -47,35 +45,27 @@ const VARIANT_CONFIG: Record<
 > = {
   danger: {
     icon: AlertCircle,
-    headerBg: "border-rose-100/80 bg-rose-50/85 text-slate-800",
-    iconBg: "bg-rose-100 text-rose-600",
-    iconColor: "text-rose-600",
+    iconColor: "text-rose-600 dark:text-rose-400",
     buttonVariant: "danger",
-    focusRing: "ring-2 ring-rose-500 ring-offset-2 shadow-md"
+    focusRing: "ring-2 ring-rose-500 ring-offset-2 ring-offset-heta-bg"
   },
   warning: {
     icon: AlertTriangle,
-    headerBg: "border-amber-100/80 bg-amber-50/85 text-slate-800",
-    iconBg: "bg-amber-100 text-amber-600",
-    iconColor: "text-amber-600",
+    iconColor: "text-amber-600 dark:text-amber-400",
     buttonVariant: "primary",
-    focusRing: "ring-2 ring-amber-500 ring-offset-2 shadow-md"
+    focusRing: "ring-2 ring-amber-500 ring-offset-2 ring-offset-heta-bg"
   },
   primary: {
     icon: CheckCircle2,
-    headerBg: "border-teal-100/80 bg-teal-50/85 text-slate-800",
-    iconBg: "bg-teal-100 text-teal-700",
-    iconColor: "text-teal-700",
+    iconColor: "text-teal-600 dark:text-teal-400",
     buttonVariant: "primary",
-    focusRing: "ring-2 ring-teal-500 ring-offset-2 shadow-md"
+    focusRing: "ring-2 ring-teal-500 ring-offset-2 ring-offset-heta-bg"
   },
   info: {
     icon: Info,
-    headerBg: "border-sky-100/80 bg-sky-50/85 text-slate-800",
-    iconBg: "bg-sky-100 text-sky-600",
-    iconColor: "text-sky-600",
+    iconColor: "text-sky-600 dark:text-sky-400",
     buttonVariant: "primary",
-    focusRing: "ring-2 ring-sky-500 ring-offset-2 shadow-md"
+    focusRing: "ring-2 ring-sky-500 ring-offset-2 ring-offset-heta-bg"
   }
 }
 
@@ -156,65 +146,43 @@ export const ConfirmDialog = ({
       className={cn("max-h-[500px] max-w-[420px]", className)}
       onClose={onCancel}
       open={open}>
-      <div onKeyDown={handleKeyDown} tabIndex={-1} className="outline-none">
-        {/* Header */}
-        <div className={cn("relative border-b px-4 py-3", config.headerBg)}>
-          <button
-            className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-black/5 hover:text-slate-700"
-            onClick={onCancel}
-            title="Close (`)"
-            type="button">
-            <X className="h-4 w-4" />
-          </button>
-
-          <div className="flex items-center gap-2.5">
-            <div
-              className={cn(
-                "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl",
-                config.iconBg
-              )}>
-              <Icon className="h-4 w-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold tracking-tight text-slate-800">
-                {title}
-              </h2>
-            </div>
-          </div>
-        </div>
+      <div className="outline-none" onKeyDown={handleKeyDown} tabIndex={-1}>
+        <ModalHeader
+          closeTitle="Close (`)"
+          icon={<Icon className={cn("h-4 w-4", config.iconColor)} />}
+          onClose={onCancel}
+          title={title}
+        />
 
         {/* Body */}
-        <div className="space-y-3 p-4 text-xs text-slate-600">
+        <div className="space-y-3 p-4 text-xs text-heta-text-secondary">
           {description ? (
-            <p className="text-xs leading-relaxed text-slate-600">{description}</p>
+            <p className="text-xs leading-relaxed text-heta-text-secondary">
+              {description}
+            </p>
           ) : null}
 
           {body ? <div className="space-y-2">{body}</div> : null}
 
           {checkbox ? (
             <div className="pt-1">
-              <label className="flex items-center gap-2 cursor-pointer select-none rounded-lg border border-slate-200 bg-slate-50/80 p-2.5 hover:bg-slate-100 transition">
-                <Checkbox
-                  checked={isChecked}
-                  label=""
-                  onChange={(e) => handleCheckboxChange(e.target.checked)}
-                />
-                <span className="text-xs font-medium text-slate-700">
-                  {checkbox.label}
-                </span>
-              </label>
+              <Checkbox
+                checked={isChecked}
+                containerClassName="w-full select-none rounded-lg border border-heta-border bg-heta-surface-subtle/60 px-2.5 py-2 font-medium text-heta-text transition hover:bg-heta-surface-subtle"
+                label={checkbox.label}
+                onChange={(e) => handleCheckboxChange(e.target.checked)}
+              />
             </div>
           ) : null}
         </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/75 p-2.5">
+        <ModalFooter>
           {!hideCancel && (
             <Button
               className={cn(
                 "transition-all duration-150",
                 focusedButton === "cancel" &&
-                  "ring-2 ring-slate-400 ring-offset-2 border-slate-400 bg-slate-100 text-slate-900 shadow-sm"
+                  "ring-2 ring-slate-400 ring-offset-2 ring-offset-heta-bg dark:ring-slate-500"
               )}
               onClick={onCancel}
               onFocus={() => setFocusedButton("cancel")}
@@ -236,7 +204,7 @@ export const ConfirmDialog = ({
             variant={config.buttonVariant}>
             {confirmLabel}
           </Button>
-        </div>
+        </ModalFooter>
       </div>
     </Modal>
   )

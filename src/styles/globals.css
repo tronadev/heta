@@ -1,13 +1,23 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  /* Semantic colors mapped to CSS variables */
+  /* Semantic flat surface, text, border, and brand tokens */
+  --color-heta-bg: var(--heta-bg);
+  --color-heta-surface: var(--heta-surface);
+  --color-heta-surface-subtle: var(--heta-surface-subtle);
+  --color-heta-surface-hover: var(--heta-surface-hover);
   --color-heta-text: var(--heta-text);
+  --color-heta-text-secondary: var(--heta-text-secondary);
   --color-heta-muted: var(--heta-muted);
-  --color-heta-card: var(--heta-card);
+  --color-heta-card: var(--heta-surface);
   --color-heta-border: var(--heta-border);
+  --color-heta-border-subtle: var(--heta-border-subtle);
   --color-heta-primary: var(--heta-primary);
   --color-heta-primary-strong: var(--heta-primary-strong);
+  --color-heta-primary-soft: var(--heta-primary-soft);
+  --color-heta-accent: var(--heta-accent);
   --color-heta-secondary: var(--heta-secondary);
   --color-heta-secondary-strong: var(--heta-secondary-strong);
   --color-heta-danger: var(--heta-danger);
@@ -18,10 +28,6 @@
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
-
-  /* Custom elevation shadows */
-  --shadow-panel: 0 12px 40px -20px rgba(13, 64, 61, 0.55);
-  --shadow-soft: 0 8px 28px -18px rgba(32, 56, 74, 0.5);
 
   /* Native entrance animations */
   --animate-fade-in: heta-fade-in 150ms ease-out both;
@@ -60,22 +66,46 @@
   }
 }
 
-@utility bg-heta-bg {
-  background: var(--heta-bg);
-}
-
 :root {
-  --heta-bg: radial-gradient(circle at 12% 10%, #b6f2e5 0%, #f6f2e8 45%, #fefefe 100%);
-  --heta-text: #0f2f3a;
-  --heta-muted: #4a5f67;
-  --heta-card: rgba(255, 255, 255, 0.88);
-  --heta-border: rgba(12, 71, 74, 0.14);
+  color-scheme: light;
+  --heta-bg: #f8fafc;
+  --heta-surface: #ffffff;
+  --heta-surface-subtle: #f1f5f9;
+  --heta-surface-hover: #e2e8f0;
+  --heta-text: #0f172a;
+  --heta-text-secondary: #334155;
+  --heta-muted: #64748b;
+  --heta-border: #e2e8f0;
+  --heta-border-subtle: #f1f5f9;
   --heta-primary: #0f766e;
   --heta-primary-strong: #115e59;
+  --heta-primary-soft: #f0fdfa;
+  --heta-accent: #0f766e;
   --heta-secondary: #ea580c;
-  --heta-secondary-strong: #c54b10;
-  --heta-danger: #c2410c;
-  --heta-danger-strong: #9a3412;
+  --heta-secondary-strong: #c2410c;
+  --heta-danger: #dc2626;
+  --heta-danger-strong: #b91c1c;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --heta-bg: #0b1117;
+  --heta-surface: #111822;
+  --heta-surface-subtle: #182230;
+  --heta-surface-hover: #1f2b3a;
+  --heta-text: #f1f5f9;
+  --heta-text-secondary: #cbd5e1;
+  --heta-muted: #94a3b8;
+  --heta-border: #243041;
+  --heta-border-subtle: #1b2533;
+  --heta-primary: #0d9488;
+  --heta-primary-strong: #0f766e;
+  --heta-primary-soft: rgba(20, 184, 166, 0.14);
+  --heta-accent: #2dd4bf;
+  --heta-secondary: #ea580c;
+  --heta-secondary-strong: #c2410c;
+  --heta-danger: #dc2626;
+  --heta-danger-strong: #b91c1c;
 }
 
 @layer base {
@@ -87,6 +117,7 @@
   body {
     margin: 0;
     padding: 0;
+    background-color: var(--heta-bg);
     color: var(--heta-text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -108,42 +139,11 @@
   min-height: 590px !important;
   max-height: 590px !important;
   overflow: hidden !important;
-  background: var(--heta-bg);
-}
-
-.popup-mode body {
-  position: relative;
-}
-
-.popup-mode body::before,
-.popup-mode body::after {
-  content: "";
-  position: fixed;
-  z-index: 0;
-  pointer-events: none;
-  border-radius: 999px;
-  filter: blur(40px);
-}
-
-.popup-mode body::before {
-  width: 180px;
-  height: 180px;
-  top: -60px;
-  right: -30px;
-  background: rgba(14, 165, 233, 0.22);
-}
-
-.popup-mode body::after {
-  width: 220px;
-  height: 220px;
-  bottom: -80px;
-  left: -90px;
-  background: rgba(251, 146, 60, 0.16);
+  background-color: var(--heta-bg);
 }
 
 #heta-popup-root {
   position: relative;
-  z-index: 1;
   width: 520px !important;
   min-width: 520px !important;
   max-width: 520px !important;

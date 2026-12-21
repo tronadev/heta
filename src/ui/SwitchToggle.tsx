@@ -26,19 +26,19 @@ export const SwitchToggle = ({
   return (
     <label
       className={cn(
-        "inline-flex items-center justify-between gap-3 cursor-pointer select-none",
+        "inline-flex cursor-pointer select-none items-center justify-between gap-3",
         disabled && "cursor-not-allowed opacity-60",
         className
       )}>
       {(label || description) && (
         <div className="flex flex-col">
           {label && (
-            <span className="text-xs font-semibold text-slate-800">
+            <span className="text-xs font-semibold text-heta-text">
               {label}
             </span>
           )}
           {description && (
-            <span className="text-[11px] text-slate-500 leading-relaxed">
+            <span className="text-[11px] leading-relaxed text-heta-muted">
               {description}
             </span>
           )}
@@ -50,8 +50,8 @@ export const SwitchToggle = ({
           "relative inline-flex shrink-0 items-center rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40",
           isSm ? "h-5 w-9 p-0.5" : "h-6 w-11 p-0.5",
           checked
-            ? "bg-teal-600 shadow-xs"
-            : "bg-slate-300 hover:bg-slate-400/80"
+            ? "bg-heta-primary"
+            : "bg-slate-300 hover:bg-slate-400/80 dark:bg-slate-700 dark:hover:bg-slate-600"
         )}
         disabled={disabled}
         onClick={(e) => {
@@ -63,7 +63,7 @@ export const SwitchToggle = ({
         {...props}>
         <span
           className={cn(
-            "pointer-events-none inline-block transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out",
+            "pointer-events-none inline-block transform rounded-full bg-white ring-0 transition duration-200 ease-in-out",
             isSm ? "h-4 w-4" : "h-5 w-5",
             checked
               ? isSm
