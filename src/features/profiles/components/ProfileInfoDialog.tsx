@@ -56,15 +56,16 @@ export const ProfileInfoDialog = ({
               selective scopes
             </li>
             <li>
-              Use <strong>Save to Active</strong> to update the current active
-              profile
+              Click the <strong>Save</strong> button on any profile card to
+              update its saved snapshot from your current workspace
             </li>
             <li>
-              Click the load/activate button on any profile to switch settings
+              Click the <strong>Load</strong> button to apply only that
+              profile&apos;s included scopes without overwriting unselected ones
             </li>
             <li>
-              Use the options menu (<code>...</code>) to edit name, description
-              or delete
+              Use the options menu (<code>...</code>) to edit details/scopes,
+              export, or delete
             </li>
           </ol>
         </div>

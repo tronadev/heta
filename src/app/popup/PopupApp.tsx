@@ -30,8 +30,7 @@ import {
   type AppMode,
   type AppTabId,
   type InstanceRecord,
-  type PersistedCurrentState,
-  type ProfileData
+  type PersistedCurrentState
 } from "../../core"
 import {
   BatchUrlFeature,
@@ -70,20 +69,6 @@ const tabIconMap: Record<AppTabId, JSX.Element> = {
   [APP_TABS.PROFILES]: <UserRound className="h-4 w-4" />,
   [APP_TABS.FREEZE_TAB]: <Snowflake className="h-4 w-4" />,
   [APP_TABS.URL_EDITOR]: <SquarePen className="h-4 w-4" />
-}
-
-const normalizeProfileState = (
-  profileData: ProfileData
-): PersistedCurrentState => {
-  const defaultState = createDefaultCurrentState()
-  return {
-    ...defaultState,
-    ...profileData,
-    batchUrl: {
-      ...defaultState.batchUrl,
-      ...(profileData.batchUrl ?? {})
-    }
-  }
 }
 
 const PopupShell = () => {
@@ -382,8 +367,8 @@ const PopupShell = () => {
               {activeTab === APP_TABS.PROFILES ? (
                 <ProfilesFeature
                   currentState={state}
-                  onLoadProfile={(profileData) =>
-                    setCurrentState(normalizeProfileState(profileData))
+                  onApplyCurrentState={(nextState) =>
+                    setCurrentState(nextState)
                   }
                 />
               ) : null}

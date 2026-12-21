@@ -44,8 +44,14 @@ export const ProfilesHeader = ({
         </IconButton>
 
         <IconButton
+          aria-label="Export all profiles to JSON"
+          disabled={profileCount === 0}
           onClick={onExportAll}
-          title="Export all profiles to JSON"
+          title={
+            profileCount === 0
+              ? "No profiles to export"
+              : "Export all profiles to JSON"
+          }
           tone="neutral"
           variant="outline">
           <Download className="h-4 w-4" />

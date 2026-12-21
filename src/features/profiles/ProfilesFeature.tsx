@@ -1,18 +1,7 @@
 import { UserRound } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 
-import {
-  getActiveProfileId,
-  getInstanceOpenMode,
-  loadInstances,
-  reconcileLinkedInstanceAfterBulkReplace,
-  replaceAllInstances,
-  saveActiveProfileId,
-  saveInstanceOpenMode,
-  type PersistedCurrentState,
-  type ProfileData,
-  type ProfileRecord
-} from "../../core"
+import type { PersistedCurrentState, ProfileRecord } from "../../core"
 import { EmptyState, useConfirm, useDialog, useToast } from "../../ui"
 import { ProfileCard } from "./components/ProfileCard"
 import {
@@ -21,30 +10,37 @@ import {
 } from "./components/ProfileFormDialog"
 import { ProfileInfoDialog } from "./components/ProfileInfoDialog"
 import { ProfilesHeader } from "./components/ProfilesHeader"
+import { useProfiles } from "./hooks/useProfiles"
+import { getIncludedProfileScopes } from "./profileScopes"
 import {
-  createProfile,
-  deleteProfileRecord,
+  applyProfile,
+  createProfileFromCurrentState,
+  deleteProfileWithActiveCleanup,
   exportProfiles,
   exportSingleProfile,
   importProfilesFromJson,
-  loadProfiles,
-  saveProfileRecord
+  saveCurrentStateToProfile,
+  updateProfileFromForm
 } from "./profileService"
 
 interface ProfilesFeatureProps {
   currentState: PersistedCurrentState
-  onLoadProfile: (profileData: ProfileData) => void | Promise<void>
+  onApplyCurrentState: (nextState: PersistedCurrentState) => void | Promise<void>
 }
 
 export const ProfilesFeature = ({
   currentState,
-  onLoadProfile
+  onApplyCurrentState
 }: ProfilesFeatureProps) => {
-  const [profiles, setProfiles] = useState<ProfileRecord[]>([])
-  const [activeProfileId, setActiveProfileIdState] = useState<string | null>(
-    null
-  )
-  const [busy, setBusy] = useState(false)
+  const {
+    profiles,
+    sortedProfiles,
+    activeProfileId,
+    busy,
+    refresh,
+    runOperation
+  } = useProfiles()
+
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
   const [selectedProfile, setSelectedProfile] = useState<ProfileRecord | null>(
     null
@@ -55,17 +51,6 @@ export const ProfilesFeature = ({
   const infoDialog = useDialog()
   const formDialog = useDialog()
 
-  const refresh = async () => {
-    const loadedProfiles = await loadProfiles()
-    setProfiles(loadedProfiles)
-    const active = await getActiveProfileId()
-    setActiveProfileIdState(active)
-  }
-
-  useEffect(() => {
-    void refresh()
-  }, [])
-
   useEffect(() => {
     const handleDocumentClick = () => {
       if (menuOpenId) setMenuOpenId(null)
@@ -75,14 +60,6 @@ export const ProfilesFeature = ({
       document.removeEventListener("click", handleDocumentClick)
     }
   }, [menuOpenId])
-
-  const sortedProfiles = useMemo(() => {
-    return [...profiles].sort((a, b) => {
-      if (a.id === activeProfileId) return -1
-      if (b.id === activeProfileId) return 1
-      return new Date(b.modifiedAt).getTime() - new Date(a.modifiedAt).getTime()
-    })
-  }, [profiles, activeProfileId])
 
   const handleOpenCreate = () => {
     setSelectedProfile(null)
@@ -96,63 +73,31 @@ export const ProfilesFeature = ({
   }
 
   const handleFormSubmit = async (formData: ProfileFormData) => {
-    const instances = await loadInstances()
-    const openMode = await getInstanceOpenMode()
-
     if (formData.id) {
-      const target = profiles.find((p) => p.id === formData.id)
-      if (!target) return
-
-      const updated: ProfileRecord = {
-        ...target,
-        name: formData.name,
-        description: formData.description,
-        modifiedAt: new Date().toISOString()
-      }
-
-      const saved = await saveProfileRecord(updated)
-      if (saved) {
-        toast.success(`Updated profile "${formData.name}".`)
-      } else {
-        toast.error("Failed to update profile.")
-      }
-    } else {
-      const dataToSave: Partial<ProfileData> = {}
-
-      if (formData.scopes.batchUrl) {
-        dataToSave.batchUrl = currentState.batchUrl
-      }
-      if (formData.scopes.extractor) {
-        dataToSave.exportFormat = currentState.exportFormat
-      }
-      if (formData.scopes.blockSite) {
-        dataToSave.blockedDomains = currentState.blockedDomains
-      }
-      if (formData.scopes.redirect) {
-        dataToSave.redirectRules = currentState.redirectRules
-      }
-      if (formData.scopes.instances) {
-        dataToSave.instances = instances
-        dataToSave.instanceOpenMode = openMode
-      }
-
-      const newProfile = createProfile(
-        formData.name,
-        formData.description,
-        dataToSave as ProfileData
+      await runOperation(() =>
+        updateProfileFromForm(
+          {
+            id: formData.id!,
+            name: formData.name,
+            description: formData.description,
+            scopes: formData.scopes
+          },
+          currentState
+        )
       )
-
-      const saved = await saveProfileRecord(newProfile)
-      if (!saved) {
-        toast.error("Failed to create profile.")
-        return
-      }
-
-      await saveActiveProfileId(newProfile.id)
-      setActiveProfileIdState(newProfile.id)
-      toast.success(`Created and activated "${formData.name}".`)
+      return
     }
-    await refresh()
+
+    await runOperation(() =>
+      createProfileFromCurrentState(
+        {
+          name: formData.name,
+          description: formData.description,
+          scopes: formData.scopes
+        },
+        currentState
+      )
+    )
   }
 
   const handleImportFile = (file: File) => {
@@ -163,35 +108,55 @@ export const ProfilesFeature = ({
         toast.success(`Imported ${count} profile(s).`)
         return refresh()
       })
-      .catch(() => {
-        toast.error("Invalid profile JSON file.")
+      .catch((err) => {
+        toast.error(
+          err instanceof Error && err.message
+            ? err.message
+            : "Invalid profile JSON file."
+        )
       })
   }
 
+  const handleSaveSnapshot = async (profile: ProfileRecord) => {
+    const scopeLabels = getIncludedProfileScopes(profile.data).map(
+      (def) => def.label
+    )
+    const ok = await confirm({
+      title: `Update profile "${profile.name}"?`,
+      description: `Overwrite saved snapshot for: ${scopeLabels.join(", ")} with your current workspace state?`,
+      confirmLabel: "Save Snapshot",
+      variant: "warning"
+    })
+    if (!ok) return
+
+    await runOperation(() => saveCurrentStateToProfile(profile.id, currentState))
+  }
+
   const handleLoadProfile = async (profile: ProfileRecord) => {
-    setBusy(true)
-    try {
-      await saveActiveProfileId(profile.id)
-      setActiveProfileIdState(profile.id)
+    const scopeSummaries = getIncludedProfileScopes(profile.data).map((def) =>
+      def.formatSummary(profile.data)
+    )
+    const ok = await confirm({
+      title: `Load profile "${profile.name}"?`,
+      description: `This will replace the following scope(s) in your current workspace: ${scopeSummaries.join(", ")}. Unselected scopes will be kept intact.`,
+      confirmLabel: "Load Profile",
+      variant: "primary"
+    })
+    if (!ok) return
 
-      if (profile.data.instances) {
-        await replaceAllInstances(profile.data.instances)
-        await reconcileLinkedInstanceAfterBulkReplace()
+    await runOperation(() =>
+      applyProfile(profile, { onStateApplied: onApplyCurrentState })
+    )
+  }
+
+  const handleExportAll = () => {
+    void exportProfiles().then((count) => {
+      if (count === 0) {
+        toast.info("No profiles to export.")
+        return
       }
-
-      if (profile.data.instanceOpenMode) {
-        await saveInstanceOpenMode(profile.data.instanceOpenMode)
-      } else if (typeof profile.data.instanceAppendMode === "boolean") {
-        await saveInstanceOpenMode(
-          profile.data.instanceAppendMode ? "append" : "replace"
-        )
-      }
-
-      await onLoadProfile(profile.data)
-      toast.success(`Activated profile "${profile.name}".`)
-    } finally {
-      setBusy(false)
-    }
+      toast.success(`Exported ${count} profile(s).`)
+    })
   }
 
   const handleExportSingle = (profile: ProfileRecord) => {
@@ -212,32 +177,15 @@ export const ProfilesFeature = ({
     })
     if (!ok) return
 
-    setBusy(true)
-    try {
-      const deleted = await deleteProfileRecord(profile.id)
-      if (deleted) {
-        if (activeProfileId === profile.id) {
-          await saveActiveProfileId(null)
-          setActiveProfileIdState(null)
-        }
-        toast.info(`Deleted profile "${profile.name}".`)
-        await refresh()
-      } else {
-        toast.error("Failed to delete profile.")
-      }
-    } finally {
-      setBusy(false)
-    }
+    await runOperation(() => deleteProfileWithActiveCleanup(profile), {
+      toastVariant: "info"
+    })
   }
 
   return (
     <div className="flex h-full flex-col space-y-2">
       <ProfilesHeader
-        onExportAll={() => {
-          void exportProfiles().then((count) => {
-            toast.success(`Exported ${count} profile(s).`)
-          })
-        }}
+        onExportAll={handleExportAll}
         onImportFile={handleImportFile}
         onOpenCreate={handleOpenCreate}
         onOpenInfo={infoDialog.onOpen}
@@ -245,20 +193,26 @@ export const ProfilesFeature = ({
       />
 
       <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pt-0.5">
-        {sortedProfiles.map((profile) => (
+        {sortedProfiles.map((profile, index) => (
           <ProfileCard
-            busy={busy}
-            isActive={activeProfileId === profile.id}
-            isMenuOpen={menuOpenId === profile.id}
+            actions={{
+              onDelete: (target) => void handleDelete(target),
+              onEdit: handleOpenEdit,
+              onExport: handleExportSingle,
+              onLoad: (target) => void handleLoadProfile(target),
+              onSaveSnapshot: (target) => void handleSaveSnapshot(target),
+              onToggleMenu: () =>
+                setMenuOpenId(menuOpenId === profile.id ? null : profile.id)
+            }}
             key={profile.id}
-            onDelete={(target) => void handleDelete(target)}
-            onEdit={handleOpenEdit}
-            onExport={handleExportSingle}
-            onLoad={(target) => void handleLoadProfile(target)}
-            onToggleMenu={() =>
-              setMenuOpenId(menuOpenId === profile.id ? null : profile.id)
-            }
             profile={profile}
+            status={{
+              busy,
+              isActive: activeProfileId === profile.id,
+              isMenuOpen: menuOpenId === profile.id,
+              openUpward:
+                sortedProfiles.length >= 4 && index >= sortedProfiles.length - 1
+            }}
           />
         ))}
 

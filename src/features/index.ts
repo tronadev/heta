@@ -8,6 +8,6 @@ export {
   SelectInstanceDialog,
   type InstanceFormData
 } from "./instances"
-export { ProfilesFeature } from "./profiles/ProfilesFeature"
+export { ProfilesFeature } from "./profiles"
 export { RedirectFeature } from "./redirect/RedirectFeature"
 export * from "./url-editor"

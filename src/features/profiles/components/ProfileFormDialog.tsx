@@ -5,11 +5,16 @@ import {
   Layers3,
   ListOrdered,
   PlusCircle,
-  ScanSearch
+  ScanSearch,
+  type LucideIcon
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import type { ProfileRecord } from "../../../core"
+import type {
+  ProfileRecord,
+  ProfileScopeId,
+  ProfileScopeSelection
+} from "../../../core"
 import {
   Alert,
   Button,
@@ -21,22 +26,19 @@ import {
   Textarea,
   useKeyboardShortcuts
 } from "../../../ui"
-import { validateProfileName } from "../profileService"
+import { validateProfileName } from "../profileDomain"
+import {
+  DEFAULT_PROFILE_SCOPES,
+  extractProfileScopeSelection,
+  PROFILE_SCOPE_DEFINITIONS
+} from "../profileScopes"
 
-export interface ProfileScopeSelection {
-  batchUrl: boolean
-  extractor: boolean
-  blockSite: boolean
-  redirect: boolean
-  instances: boolean
-}
-
-export const DEFAULT_PROFILE_SCOPES: ProfileScopeSelection = {
-  batchUrl: true,
-  extractor: true,
-  blockSite: true,
-  redirect: true,
-  instances: true
+const SCOPE_ICONS: Record<ProfileScopeId, LucideIcon> = {
+  batchUrl: ListOrdered,
+  extractor: ScanSearch,
+  blockSite: Ban,
+  redirect: ArrowRightLeft,
+  instances: Layers3
 }
 
 export interface ProfileFormData {
@@ -75,14 +77,7 @@ export const ProfileFormDialog = ({
       if (profile) {
         setName(profile.name)
         setDescription(profile.description || "")
-        // In edit mode, check which scopes are present in the profile data
-        setScopes({
-          batchUrl: Boolean(profile.data.batchUrl),
-          extractor: Boolean(profile.data.exportFormat),
-          blockSite: Array.isArray(profile.data.blockedDomains),
-          redirect: Array.isArray(profile.data.redirectRules),
-          instances: Array.isArray(profile.data.instances)
-        })
+        setScopes(extractProfileScopeSelection(profile.data))
       } else {
         setName("")
         setDescription("")
@@ -93,7 +88,7 @@ export const ProfileFormDialog = ({
     }
   }, [open, profile])
 
-  const toggleScope = (key: keyof ProfileScopeSelection) => {
+  const toggleScope = (key: ProfileScopeId) => {
     setScopes((prev) => ({
       ...prev,
       [key]: !prev[key]
@@ -101,13 +96,7 @@ export const ProfileFormDialog = ({
   }
 
   const selectAllScopes = () => {
-    setScopes({
-      batchUrl: true,
-      extractor: true,
-      blockSite: true,
-      redirect: true,
-      instances: true
-    })
+    setScopes({ ...DEFAULT_PROFILE_SCOPES })
   }
 
   const handleSubmit = useCallback(async () => {
@@ -162,7 +151,6 @@ export const ProfileFormDialog = ({
     scopes
   ])
 
-  // Support Ctrl+Enter (or Cmd+Enter) to submit
   useKeyboardShortcuts(
     [
       {
@@ -196,7 +184,6 @@ export const ProfileFormDialog = ({
         title={isEdit ? "Edit Profile" : "Create New Profile"}
       />
 
-      {/* Body */}
       <div className="space-y-3 p-4 text-xs">
         <div className="space-y-1">
           <label className="block text-[11px] font-semibold text-heta-text-secondary">
@@ -241,71 +228,38 @@ export const ProfileFormDialog = ({
           </div>
 
           <div className="grid grid-cols-2 gap-2 border-t border-heta-border pt-2.5">
-            <Checkbox
-              checked={scopes.batchUrl}
-              className="h-3.5 w-3.5"
-              containerClassName="select-none text-[11.5px] text-heta-text-secondary hover:text-heta-text"
-              label={
-                <span className="flex items-center gap-1.5">
-                  <ListOrdered className="h-3.5 w-3.5 text-heta-muted" />
-                  <span>Batch Links</span>
-                </span>
-              }
-              onChange={() => toggleScope("batchUrl")}
-            />
-
-            <Checkbox
-              checked={scopes.extractor}
-              className="h-3.5 w-3.5"
-              containerClassName="select-none text-[11.5px] text-heta-text-secondary hover:text-heta-text"
-              label={
-                <span className="flex items-center gap-1.5">
-                  <ScanSearch className="h-3.5 w-3.5 text-heta-muted" />
-                  <span>URL Extractor</span>
-                </span>
-              }
-              onChange={() => toggleScope("extractor")}
-            />
-
-            <Checkbox
-              checked={scopes.blockSite}
-              className="h-3.5 w-3.5"
-              containerClassName="select-none text-[11.5px] text-heta-text-secondary hover:text-heta-text"
-              label={
-                <span className="flex items-center gap-1.5">
-                  <Ban className="h-3.5 w-3.5 text-heta-muted" />
-                  <span>Block Site</span>
-                </span>
-              }
-              onChange={() => toggleScope("blockSite")}
-            />
-
-            <Checkbox
-              checked={scopes.redirect}
-              className="h-3.5 w-3.5"
-              containerClassName="select-none text-[11.5px] text-heta-text-secondary hover:text-heta-text"
-              label={
-                <span className="flex items-center gap-1.5">
-                  <ArrowRightLeft className="h-3.5 w-3.5 text-heta-muted" />
-                  <span>Redirect Rules</span>
-                </span>
-              }
-              onChange={() => toggleScope("redirect")}
-            />
-
-            <Checkbox
-              checked={scopes.instances}
-              className="h-3.5 w-3.5"
-              containerClassName="col-span-2 mt-0.5 select-none border-t border-heta-border-subtle pt-2 text-[11.5px] text-heta-text-secondary hover:text-heta-text"
-              label={
-                <span className="flex items-center gap-1.5">
-                  <Layers3 className="h-3.5 w-3.5 text-heta-muted" />
-                  <span>Instances (Saved workspaces &amp; tabs)</span>
-                </span>
-              }
-              onChange={() => toggleScope("instances")}
-            />
+            {PROFILE_SCOPE_DEFINITIONS.map((def) => {
+              const Icon = SCOPE_ICONS[def.id]
+              const isFullWidth = def.id === "instances"
+              return (
+                <Checkbox
+                  checked={scopes[def.id]}
+                  className="h-3.5 w-3.5"
+                  containerClassName={
+                    isFullWidth
+                      ? "col-span-2 mt-0.5 select-none border-t border-heta-border-subtle pt-2 text-[11.5px] text-heta-text-secondary hover:text-heta-text"
+                      : "select-none text-[11.5px] text-heta-text-secondary hover:text-heta-text"
+                  }
+                  key={def.id}
+                  label={
+                    <span className="flex items-center gap-1.5">
+                      <Icon className="h-3.5 w-3.5 text-heta-muted" />
+                      <span>{def.description}</span>
+                    </span>
+                  }
+                  onChange={() => toggleScope(def.id)}
+                />
+              )
+            })}
           </div>
+
+          {isEdit ? (
+            <p className="text-[10.5px] leading-snug text-heta-muted">
+              Unchecked scopes will be removed; newly checked scopes capture
+              your current workspace; unchanged scopes keep their saved
+              snapshot.
+            </p>
+          ) : null}
         </div>
 
         {error ? <Alert tone="error">{error}</Alert> : null}
