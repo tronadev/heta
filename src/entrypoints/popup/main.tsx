@@ -2,7 +2,10 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
 import { PopupApp } from "../../app/popup/PopupApp"
+import { applyInitialThemeFromCache } from "../../core/theme/theme"
 import "../../styles/globals.css"
+
+applyInitialThemeFromCache()
 
 const container = document.getElementById("root")
 

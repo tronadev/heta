@@ -75,6 +75,9 @@ export interface CopyDownloadResult {
   message?: string
 }
 
+export type ThemePreference = "system" | "light" | "dark"
+export const DEFAULT_THEME_PREFERENCE: ThemePreference = "system"
+
 export type ContextMenuDisplayMode = "cascading" | "flat"
 export type ContextMenuDisplayModeExtended = "cascading" | "flat" | "hidden"
 

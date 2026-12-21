@@ -5,11 +5,13 @@ import type {
   FreezeTabState,
   InstanceRecord,
   PersistedCurrentState,
-  ProfileRecord
+  ProfileRecord,
+  ThemePreference
 } from "../types"
 import {
   createDefaultCurrentState,
-  DEFAULT_CONTEXT_MENU_SETTINGS
+  DEFAULT_CONTEXT_MENU_SETTINGS,
+  DEFAULT_THEME_PREFERENCE
 } from "../types"
 import { getFromStorage, saveToStorage } from "./extensionStorage"
 import { STORAGE_KEYS } from "./keys"
@@ -156,4 +158,18 @@ export const getBatchOpenMode = async <T extends string = string>(
 export const saveBatchOpenMode = async <T extends string = string>(
   mode: T
 ): Promise<boolean> => saveToStorage(STORAGE_KEYS.BATCH_OPEN_MODE, mode)
+
+const isValidThemePreference = (value: unknown): value is ThemePreference =>
+  value === "system" || value === "light" || value === "dark"
+
+export const getThemePreference = async (): Promise<ThemePreference> => {
+  const stored = await getFromStorage<ThemePreference>(
+    STORAGE_KEYS.THEME_PREFERENCE
+  )
+  return isValidThemePreference(stored) ? stored : DEFAULT_THEME_PREFERENCE
+}
+
+export const saveThemePreference = async (
+  theme: ThemePreference
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.THEME_PREFERENCE, theme)
 
