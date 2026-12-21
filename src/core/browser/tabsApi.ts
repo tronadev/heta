@@ -291,7 +291,8 @@ export const getTabById = async (
 
 export const updateTabUrl = async (
   tabId: number,
-  url: string
+  url: string,
+  options?: { active?: boolean }
 ): Promise<boolean> => {
   try {
     if (
@@ -300,7 +301,10 @@ export const updateTabUrl = async (
     ) {
       return false
     }
-    await chrome.tabs.update(tabId, { url })
+    await chrome.tabs.update(tabId, {
+      url,
+      ...(options?.active !== undefined ? { active: options.active } : {})
+    })
     return true
   } catch {
     return false

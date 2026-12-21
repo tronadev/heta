@@ -2,19 +2,26 @@ import { applyTabFreezeRule, removeTabFreezeRule } from "../browser/freezeTabDnr
 import { getTabById, sendTabMessage, updateTabUrl } from "../browser/tabsApi"
 import type {
   FreezeEntry,
+  OpenProtectedTabMessage,
   SetFreezeStateMessage,
   UserGestureMessage
 } from "../types"
 import {
   isEquivalentFreezeUrl,
+  isRelatedFreezeHost,
   isUserInitiatedBrowserTransition,
   normalizeFreezeTargetUrl
 } from "./freezeDomain"
 import {
   FREEZE_MESSAGES,
-  FREEZE_SUSPEND_AUTO_RESTORE_MS
+  FREEZE_SUSPEND_AUTO_RESTORE_MS,
+  isValidFreezeMode
 } from "./freezeModes"
-import { reconcileFreezeState, unprotectTab } from "./freezeOperations"
+import {
+  openProtectedTabWithResult,
+  reconcileFreezeState,
+  unprotectTab
+} from "./freezeOperations"
 import { getFreezeEntryById, upsertFreezeEntry } from "./freezeRepository"
 import {
   clearRuleSuspended,
@@ -103,17 +110,27 @@ const finalizeInitializingTab = async (tabId: number): Promise<void> => {
   const initializing = await getTabInitializing(tabId)
   if (!initializing) return
 
+  const tab = await getTabById(tabId)
+  // Ignore about:blank completion during two-phase launch so initializing stays active
+  // until the actual target HTTP(S) document finishes loading.
+  if (!tab?.url || !isHttpUrl(tab.url)) {
+    return
+  }
+
   await clearTabInitializing(tabId)
 
   const entry = await getFreezeEntryById(tabId)
   if (!entry) return
 
+  const canonicalUrl = normalizeFreezeTargetUrl(tab.url)
+  const isRelatedHost =
+    Boolean(canonicalUrl) &&
+    isRelatedFreezeHost(canonicalUrl, initializing.targetUrl)
+
   const updatedEntry: FreezeEntry = { ...entry }
-  const tab = await getTabById(tabId)
-  const canonicalUrl = normalizeFreezeTargetUrl(tab?.url)
-  if (canonicalUrl) {
+  if (canonicalUrl && isRelatedHost) {
     updatedEntry.lockedUrl = canonicalUrl
-    updatedEntry.title = tab?.title?.trim() || canonicalUrl
+    updatedEntry.title = tab.title?.trim() || canonicalUrl
     await upsertFreezeEntry(updatedEntry)
   }
 
@@ -126,6 +143,10 @@ const finalizeInitializingTab = async (tabId: number): Promise<void> => {
     allowSameDomain: false
   })
   await notifyTabEntry(tabId, updatedEntry)
+
+  if (canonicalUrl && !isRelatedHost) {
+    await updateTabUrl(tabId, updatedEntry.lockedUrl)
+  }
 }
 
 export const handleFreezeStartup = async (): Promise<void> => {
@@ -146,12 +167,51 @@ export const handleFreezeMessage = (
   sender: chrome.runtime.MessageSender,
   sendResponse: (response?: unknown) => void
 ): boolean => {
-  const tabId = sender?.tab?.id
-  if (typeof tabId !== "number" || !message || typeof message !== "object") {
+  if (!message || typeof message !== "object") {
     return false
   }
 
-  const msg = message as Partial<UserGestureMessage> & { type?: string }
+  const msg = message as Partial<Omit<UserGestureMessage, "type">> &
+    Partial<Omit<OpenProtectedTabMessage, "type">> & {
+      type?: string
+    }
+
+  // Popup-initiated launch has no sender.tab; execute in background so focusing
+  // the new tab cannot tear down the popup mid-operation.
+  if (msg.type === FREEZE_MESSAGES.OPEN_PROTECTED_TAB) {
+    if (typeof msg.url !== "string" || !isValidFreezeMode(msg.mode)) {
+      return false
+    }
+
+    const active = typeof msg.active === "boolean" ? msg.active : true
+    const windowId =
+      typeof msg.windowId === "number" ? msg.windowId : undefined
+
+    void (async () => {
+      try {
+        const result = await openProtectedTabWithResult(msg.url!, msg.mode!, {
+          active,
+          windowId
+        })
+        sendResponse({ result })
+      } catch (err) {
+        console.error("Failed to open protected tab in background", err)
+        sendResponse({
+          result: {
+            success: false,
+            message: "Failed to launch protected tab."
+          }
+        })
+      }
+    })()
+
+    return true
+  }
+
+  const tabId = sender?.tab?.id
+  if (typeof tabId !== "number") {
+    return false
+  }
 
   if (msg.type === FREEZE_MESSAGES.USER_GESTURE) {
     const timestamp =
@@ -226,7 +286,7 @@ export const handleFreezeTabUpdated = (
         }
 
         const initializing = await getTabInitializing(tabId)
-        if (initializing) {
+        if (initializing && isRelatedFreezeHost(newUrl, initializing.targetUrl)) {
           return
         }
 

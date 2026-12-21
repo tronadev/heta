@@ -11,6 +11,7 @@ import {
 import { FREEZE_MESSAGES, FREEZE_SUSPEND_AUTO_RESTORE_MS } from "./freezeModes"
 import { getFreezeEntryById } from "./freezeRepository"
 import {
+  getTabInitializing,
   isRuleSuspended,
   markTabInitializing,
   resetFallbackFreezeSessionState
@@ -228,6 +229,115 @@ describe("freezeBackgroundController", () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it("handles OPEN_PROTECTED_TAB message from popup without sender.tab", async () => {
+    const mockDnr = createMockDnrApi()
+    const mockAction = createMockActionApi()
+    const create = vi.fn(async ({ url }: { url: string }) => ({
+      id: 77,
+      title: "",
+      url
+    }))
+    const update = vi.fn(async (id: number, props: { url?: string }) => ({
+      id,
+      url: props.url
+    }))
+    const sendResponse = vi.fn()
+
+    vi.stubGlobal("chrome", {
+      storage: globalThis.chrome.storage,
+      declarativeNetRequest: mockDnr.api,
+      action: mockAction.api,
+      tabs: { create, update, remove: vi.fn(async () => {}), sendMessage: vi.fn(async () => ({})) }
+    })
+
+    const handled = handleFreezeMessage(
+      {
+        type: FREEZE_MESSAGES.OPEN_PROTECTED_TAB,
+        url: "https://example.com/",
+        mode: "freeze",
+        active: true,
+        windowId: 5
+      },
+      {} as chrome.runtime.MessageSender,
+      sendResponse
+    )
+    expect(handled).toBe(true)
+    await flushAsync()
+
+    expect(create).toHaveBeenCalledWith({
+      url: "about:blank",
+      active: false,
+      windowId: 5
+    })
+    expect(update).toHaveBeenCalledWith(77, {
+      url: "https://example.com/",
+      active: true
+    })
+    expect(sendResponse).toHaveBeenCalledWith(
+      expect.objectContaining({
+        result: expect.objectContaining({ success: true })
+      })
+    )
+    expect(mockAction.badges.get(77)).toEqual({ text: "F", color: "#f97316" })
+  })
+
+  it("ignores about:blank complete and reverts cross-domain ad redirects during initializing", async () => {
+    const mockDnr = createMockDnrApi()
+    const mockAction = createMockActionApi()
+    const tabsUpdate = vi.fn(async () => ({}))
+    const tabsGet = vi.fn(async () => ({
+      id: 13,
+      url: "about:blank",
+      title: ""
+    }))
+
+    vi.stubGlobal("chrome", {
+      storage: globalThis.chrome.storage,
+      declarativeNetRequest: mockDnr.api,
+      action: mockAction.api,
+      tabs: { get: tabsGet, update: tabsUpdate, sendMessage: vi.fn(async () => ({})) }
+    })
+
+    await saveFreezeTabState({
+      "13": {
+        tabId: 13,
+        lockedUrl: "https://site.com/",
+        title: "https://site.com/",
+        mode: "freeze",
+        ruleId: 30026,
+        allowRuleId: 30027,
+        createdAt: "2026-01-01T00:00:00.000Z"
+      }
+    })
+    await markTabInitializing(13, "https://site.com/")
+
+    // about:blank complete must NOT finalize or clear initializing
+    handleFreezeTabUpdated(13, { status: "complete" })
+    await flushAsync()
+    expect(await getTabInitializing(13)).not.toBeNull()
+    expect(mockDnr.getSessionRulesSnapshot()).toHaveLength(0)
+
+    // Cross-domain ad redirect during initializing MUST be reverted immediately
+    handleFreezeTabUpdated(13, { url: "https://ad-network.xyz/landing" })
+    await flushAsync()
+    expect(tabsUpdate).toHaveBeenCalledWith(13, { url: "https://site.com/" })
+
+    // If an unrelated cross-domain URL reached complete, finalize keeps original lockedUrl and reverts
+    tabsUpdate.mockClear()
+    tabsGet.mockResolvedValueOnce({
+      id: 13,
+      url: "https://ad-network.xyz/landing",
+      title: "Ad"
+    })
+    handleFreezeTabUpdated(13, { status: "complete" })
+    await flushAsync()
+
+    expect(await getTabInitializing(13)).toBeNull()
+    expect((await getFreezeEntryById(13))?.lockedUrl).toBe("https://site.com/")
+    expect(tabsUpdate).toHaveBeenCalledWith(13, { url: "https://site.com/" })
+    expect(mockDnr.getSessionRulesSnapshot()).toHaveLength(2)
   })
 
   it("reverts unauthorized URL updates in freeze mode", async () => {

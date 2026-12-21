@@ -1,15 +1,17 @@
 import {
   getFreezeEntry,
   listFreezeEntries,
-  openProtectedTabWithResult,
   reconcileFreezeState,
+  requestOpenProtectedTab,
   toggleTabProtection,
   unprotectAllTabs,
   unprotectTab,
+  updateProtectedTabUrlWithResult,
   type FreezeEntry,
   type FreezeMode,
   type FreezeOperationResult,
-  type OpenProtectedTabOptions
+  type OpenProtectedTabOptions,
+  type UpdateProtectedTabUrlOptions
 } from "../../core"
 
 /**
@@ -66,4 +68,14 @@ export const openNewProtectedTab = async (
   mode: FreezeMode,
   options?: OpenProtectedTabOptions
 ): Promise<FreezeOperationResult<FreezeEntry>> =>
-  openProtectedTabWithResult(rawUrl, mode, options)
+  requestOpenProtectedTab(rawUrl, mode, options)
+
+/**
+ * Update the locked URL for an existing protected tab.
+ */
+export const updateProtectedTabUrl = async (
+  tabId: number,
+  rawUrl: string,
+  options?: UpdateProtectedTabUrlOptions
+): Promise<FreezeOperationResult<FreezeEntry>> =>
+  updateProtectedTabUrlWithResult(tabId, rawUrl, options)

@@ -8,7 +8,8 @@ import {
   protectCurrentTabWithResult,
   reconcileFreezeState,
   unprotectAllTabs,
-  unprotectTab
+  unprotectTab,
+  updateProtectedTabUrlWithResult
 } from "./freezeOperations"
 import {
   clearTabGesture,
@@ -51,21 +52,40 @@ describe("freezeOperations", () => {
     expect(mockAction.badges.get(15)).toBeUndefined()
   })
 
-  it("marks newly opened protected tabs as initializing with allowSameDomain DNR rule", async () => {
+  it("uses two-phase tab creation (about:blank -> DNR/badge/initializing -> navigate)", async () => {
+    const events: string[] = []
     const mockDnr = createMockDnrApi()
+    const origUpdateSessionRules = mockDnr.api.updateSessionRules
+    mockDnr.api.updateSessionRules = vi.fn(async (opts) => {
+      events.push("dnr")
+      return origUpdateSessionRules(opts)
+    })
+
     const mockAction = createMockActionApi()
-    const create = vi.fn(async ({ url }: { url: string }) => ({
-      id: 88,
-      title: "",
-      url
-    }))
+    const origSetBadgeText = mockAction.api.setBadgeText
+    mockAction.api.setBadgeText = vi.fn(async (details) => {
+      events.push("badge")
+      return origSetBadgeText(details)
+    })
+
+    const create = vi.fn(async ({ url }: { url: string }) => {
+      events.push(`create:${url}`)
+      return { id: 88, title: "", url }
+    })
+    const update = vi.fn(
+      async (tabId: number, props: { url?: string; active?: boolean }) => {
+        events.push(`update:${tabId}:${props.url}`)
+        return { id: tabId, url: props.url }
+      }
+    )
+    const remove = vi.fn(async () => {})
     const sendMessage = vi.fn(async () => ({ success: true }))
 
     vi.stubGlobal("chrome", {
       storage: globalThis.chrome.storage,
       declarativeNetRequest: mockDnr.api,
       action: mockAction.api,
-      tabs: { create, sendMessage }
+      tabs: { create, update, remove, sendMessage }
     })
 
     const res = await openProtectedTabWithResult("google.com", "freeze", {
@@ -73,9 +93,23 @@ describe("freezeOperations", () => {
     })
     expect(res.success).toBe(true)
     expect(create).toHaveBeenCalledWith({
+      url: "about:blank",
+      active: false
+    })
+    expect(update).toHaveBeenCalledWith(88, {
       url: "https://google.com/",
       active: false
     })
+    expect(events.indexOf("create:about:blank")).toBeLessThan(
+      events.indexOf("dnr")
+    )
+    expect(events.indexOf("dnr")).toBeLessThan(
+      events.indexOf("update:88:https://google.com/")
+    )
+    expect(events.indexOf("badge")).toBeLessThan(
+      events.indexOf("update:88:https://google.com/")
+    )
+    expect(mockAction.badges.get(88)).toEqual({ text: "F", color: "#f97316" })
     expect(await getTabInitializing(88)).toMatchObject({
       targetUrl: "https://google.com/"
     })
@@ -234,6 +268,58 @@ describe("freezeOperations", () => {
     expect(await getTabGesture(101)).toBe(0)
     expect(await getTabGesture(102)).toBe(2000)
     expect(await getTabGesture(103)).toBe(0)
+  })
+
+  it("updates locked URL with allowSameDomain + initializing when navigating, or strict when not navigating", async () => {
+    const mockDnr = createMockDnrApi()
+    const mockAction = createMockActionApi()
+    const tabsUpdate = vi.fn(async () => ({}))
+    const sendMessage = vi.fn(async () => ({}))
+
+    vi.stubGlobal("chrome", {
+      storage: globalThis.chrome.storage,
+      declarativeNetRequest: mockDnr.api,
+      action: mockAction.api,
+      tabs: { update: tabsUpdate, sendMessage }
+    })
+
+    await protectCurrentTabWithResult(
+      40,
+      "https://old.example.com/",
+      "Old Page",
+      "freeze"
+    )
+
+    const navRes = await updateProtectedTabUrlWithResult(
+      40,
+      "new.example.com/page",
+      { navigate: true }
+    )
+    expect(navRes.success).toBe(true)
+    expect(navRes.data?.lockedUrl).toBe("https://new.example.com/page")
+    expect(await getTabInitializing(40)).toMatchObject({
+      targetUrl: "https://new.example.com/page"
+    })
+    expect(tabsUpdate).toHaveBeenCalledWith(40, {
+      url: "https://new.example.com/page"
+    })
+
+    tabsUpdate.mockClear()
+    const stayRes = await updateProtectedTabUrlWithResult(
+      40,
+      "https://strict.example.com/",
+      { navigate: false }
+    )
+    expect(stayRes.success).toBe(true)
+    expect(await getTabInitializing(40)).toBeNull()
+    expect(tabsUpdate).not.toHaveBeenCalled()
+    expect(mockDnr.getSessionRulesSnapshot()).toHaveLength(2)
+
+    const invalidRes = await updateProtectedTabUrlWithResult(
+      40,
+      "javascript:alert(1)"
+    )
+    expect(invalidRes.success).toBe(false)
   })
 
   it("unlocks all tabs and clears the freeze DNR partition", async () => {

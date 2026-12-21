@@ -57,8 +57,17 @@ export interface ContextMenuTargetMessage {
   pageUrl: string
 }
 
+export interface OpenProtectedTabMessage {
+  type: "HETA_OPEN_PROTECTED_TAB"
+  url: string
+  mode: FreezeMode
+  active?: boolean
+  windowId?: number
+}
+
 export type FreezeTabRuntimeMessage =
   | SetFreezeStateMessage
   | GetTabFreezeStateMessage
+  | OpenProtectedTabMessage
   | UserGestureMessage
   | ContextMenuTargetMessage

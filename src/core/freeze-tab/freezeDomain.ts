@@ -84,6 +84,32 @@ export const isEquivalentFreezeUrl = (
 }
 
 /**
+ * Check whether two URLs share the same host, subdomain relationship, or bare domain
+ * (ignoring a leading "www." prefix). Used during initial protected-tab load to allow
+ * canonical redirects (e.g. google.com -> www.google.com) while rejecting ad redirects.
+ */
+export const isRelatedFreezeHost = (
+  urlA?: string | null,
+  urlB?: string | null
+): boolean => {
+  const normA = normalizeFreezeTargetUrl(urlA)
+  const normB = normalizeFreezeTargetUrl(urlB)
+  if (!normA || !normB) {
+    return false
+  }
+
+  try {
+    const hostA = new URL(normA).hostname.toLowerCase()
+    const hostB = new URL(normB).hostname.toLowerCase()
+    if (hostA === hostB) return true
+    if (hostA.endsWith(`.${hostB}`) || hostB.endsWith(`.${hostA}`)) return true
+    return hostA.replace(/^www\./, "") === hostB.replace(/^www\./, "")
+  } catch {
+    return false
+  }
+}
+
+/**
  * Deterministic base rule ID for a tab within the 30000-39999 freeze partition.
  * Uses 2-ID slots so Freeze Mode can pair REDIRECT + exact ALLOW rules cleanly.
  */

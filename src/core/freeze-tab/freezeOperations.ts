@@ -6,7 +6,13 @@ import {
   removeFreezeRuleIds,
   removeTabFreezeRule
 } from "../browser/freezeTabDnr"
-import { openTab, queryAllTabs, sendTabMessage } from "../browser/tabsApi"
+import {
+  closeTabs,
+  openTab,
+  queryAllTabs,
+  sendTabMessage,
+  updateTabUrl
+} from "../browser/tabsApi"
 import type {
   FreezeEntry,
   FreezeMode,
@@ -28,6 +34,7 @@ import {
   upsertFreezeEntry
 } from "./freezeRepository"
 import {
+  clearTabInitializing,
   clearTabSessionState,
   getTabInitializing,
   isRuleSuspended,
@@ -36,6 +43,11 @@ import {
 
 export interface OpenProtectedTabOptions {
   active?: boolean
+  windowId?: number
+}
+
+export interface UpdateProtectedTabUrlOptions {
+  navigate?: boolean
 }
 
 const notifyTabFreezeState = async (
@@ -147,9 +159,10 @@ export const protectCurrentTab = async (
 
 /**
  * Open a new browser tab with Freeze or Anti-Redirect mode immediately applied.
- * Marks the tab as initializing with allowSameDomain=true during initial canonical load
- * (e.g. google.com -> www.google.com/) so Freeze Mode never hits an infinite redirect loop.
- * Upgraded to strict exact-URL matching on the first tabs.onUpdated(status: "complete").
+ * Uses two-phase tab creation when tabs.update is available:
+ *   1. Open an inactive about:blank tab (no network request yet).
+ *   2. Arm DNR session rule, persist state, set toolbar badge, and mark initializing.
+ *   3. Navigate & activate targetUrl so the very first HTTP packet is protected.
  */
 export const openProtectedTabWithResult = async (
   rawUrl: string,
@@ -164,7 +177,20 @@ export const openProtectedTabWithResult = async (
     }
   }
 
-  const tab = await openTab(targetUrl, { active: options.active ?? true })
+  const supportsTwoPhase =
+    typeof chrome !== "undefined" && typeof chrome.tabs?.update === "function"
+  const desiredActive = options.active ?? true
+
+  const tab = supportsTwoPhase
+    ? await openTab("about:blank", {
+        active: false,
+        windowId: options.windowId
+      })
+    : await openTab(targetUrl, {
+        active: desiredActive,
+        windowId: options.windowId
+      })
+
   if (!tab?.id) {
     return {
       success: false,
@@ -176,8 +202,6 @@ export const openProtectedTabWithResult = async (
   const currentState = await loadFreezeState()
   const { ruleId, allowRuleId } = allocateFreezeRuleIds(tabId, currentState)
 
-  await markTabInitializing(tabId, targetUrl)
-
   const ruleApplied = await applyTabFreezeRule({
     tabId,
     ruleId,
@@ -188,18 +212,21 @@ export const openProtectedTabWithResult = async (
   })
 
   if (!ruleApplied) {
-    await clearTabSessionState(tabId)
+    if (supportsTwoPhase) {
+      await closeTabs([tabId])
+    }
     return {
       success: false,
-      message:
-        "Tab opened, but protection rule could not be applied. Check site permissions."
+      message: supportsTwoPhase
+        ? "Could not apply protection rule. Check site permissions."
+        : "Tab opened, but protection rule could not be applied. Check site permissions."
     }
   }
 
   const entry: FreezeEntry = {
     tabId,
     lockedUrl: targetUrl,
-    title: tab.title?.trim() || targetUrl,
+    title: supportsTwoPhase ? targetUrl : tab.title?.trim() || targetUrl,
     mode,
     ruleId,
     allowRuleId,
@@ -209,7 +236,9 @@ export const openProtectedTabWithResult = async (
   const saved = await upsertFreezeEntry(entry)
   if (!saved) {
     await removeTabFreezeRule(ruleId, allowRuleId)
-    await clearTabSessionState(tabId)
+    if (supportsTwoPhase) {
+      await closeTabs([tabId])
+    }
     return {
       success: false,
       message: "Failed to persist protection state for new tab."
@@ -217,12 +246,92 @@ export const openProtectedTabWithResult = async (
   }
 
   await setTabFreezeBadge(tabId, mode)
+  await markTabInitializing(tabId, targetUrl)
+
+  if (supportsTwoPhase) {
+    const navigated = await updateTabUrl(tabId, targetUrl, {
+      active: desiredActive
+    })
+    if (!navigated) {
+      await deleteFreezeEntries([tabId])
+      await removeTabFreezeRule(ruleId, allowRuleId)
+      await clearTabSessionState(tabId)
+      await clearTabFreezeBadge(tabId)
+      await closeTabs([tabId])
+      return {
+        success: false,
+        message: "Failed to navigate protected tab."
+      }
+    }
+  }
+
   await notifyTabFreezeState(tabId, mode, targetUrl)
 
   return {
     success: true,
     data: entry
   }
+}
+
+/**
+ * Request the background worker to launch a new protected tab so focusing the
+ * new tab never tears down the popup mid-operation. Falls back to direct
+ * execution when background messaging is unavailable (e.g. unit tests).
+ */
+export const requestOpenProtectedTab = async (
+  rawUrl: string,
+  mode: FreezeMode,
+  options: OpenProtectedTabOptions = {}
+): Promise<FreezeOperationResult<FreezeEntry>> => {
+  const targetUrl = normalizeFreezeTargetUrl(rawUrl)
+  if (!targetUrl) {
+    return {
+      success: false,
+      message: "Please enter a valid http/https URL."
+    }
+  }
+
+  let windowId = options.windowId
+  try {
+    if (
+      windowId === undefined &&
+      typeof chrome !== "undefined" &&
+      typeof chrome.windows?.getCurrent === "function"
+    ) {
+      const currentWindow = await chrome.windows.getCurrent()
+      if (typeof currentWindow?.id === "number") {
+        windowId = currentWindow.id
+      }
+    }
+  } catch {
+    // Proceed without explicit windowId
+  }
+
+  if (
+    typeof chrome !== "undefined" &&
+    typeof chrome.runtime?.sendMessage === "function"
+  ) {
+    try {
+      const response = (await chrome.runtime.sendMessage({
+        type: FREEZE_MESSAGES.OPEN_PROTECTED_TAB,
+        url: targetUrl,
+        mode,
+        active: options.active,
+        windowId
+      })) as { result?: FreezeOperationResult<FreezeEntry> } | undefined
+
+      if (response?.result && typeof response.result.success === "boolean") {
+        return response.result
+      }
+    } catch {
+      // Fall through to direct execution when background listener is unavailable
+    }
+  }
+
+  return openProtectedTabWithResult(targetUrl, mode, {
+    ...options,
+    windowId
+  })
 }
 
 /**
@@ -235,6 +344,91 @@ export const openProtectedTab = async (
 ): Promise<FreezeEntry | null> => {
   const res = await openProtectedTabWithResult(rawUrl, mode, options)
   return res.success && res.data ? res.data : null
+}
+
+/**
+ * Update the locked URL of an already-protected tab.
+ * When navigate is true (default), uses allowSameDomain=true + initializing so
+ * canonical redirects (e.g. example.com -> www.example.com) settle cleanly.
+ */
+export const updateProtectedTabUrlWithResult = async (
+  tabId: number,
+  rawUrl: string,
+  options: UpdateProtectedTabUrlOptions = {}
+): Promise<FreezeOperationResult<FreezeEntry>> => {
+  const targetUrl = normalizeFreezeTargetUrl(rawUrl)
+  if (!targetUrl) {
+    return {
+      success: false,
+      message: "Please enter a valid http/https URL."
+    }
+  }
+
+  const current = await getFreezeEntryById(tabId)
+  if (!current) {
+    return {
+      success: false,
+      message: "Protected tab entry was not found."
+    }
+  }
+
+  const shouldNavigate = options.navigate ?? true
+  const ruleApplied = await applyTabFreezeRule({
+    tabId,
+    ruleId: current.ruleId,
+    allowRuleId: current.allowRuleId,
+    lockedUrl: targetUrl,
+    mode: current.mode,
+    allowSameDomain: shouldNavigate
+  })
+
+  if (!ruleApplied) {
+    return {
+      success: false,
+      message:
+        "Could not update browser protection rule. Check site access permissions."
+    }
+  }
+
+  const updatedEntry: FreezeEntry = {
+    ...current,
+    lockedUrl: targetUrl,
+    title:
+      !current.title || current.title === current.lockedUrl
+        ? targetUrl
+        : current.title
+  }
+
+  const saved = await upsertFreezeEntry(updatedEntry)
+  if (!saved) {
+    await applyTabFreezeRule({
+      tabId,
+      ruleId: current.ruleId,
+      allowRuleId: current.allowRuleId,
+      lockedUrl: current.lockedUrl,
+      mode: current.mode
+    })
+    return {
+      success: false,
+      message: "Failed to save updated protection URL."
+    }
+  }
+
+  await setTabFreezeBadge(tabId, updatedEntry.mode)
+
+  if (shouldNavigate) {
+    await markTabInitializing(tabId, targetUrl)
+    await updateTabUrl(tabId, targetUrl)
+  } else {
+    await clearTabInitializing(tabId)
+  }
+
+  await notifyTabFreezeState(tabId, updatedEntry.mode, targetUrl)
+
+  return {
+    success: true,
+    data: updatedEntry
+  }
 }
 
 /**

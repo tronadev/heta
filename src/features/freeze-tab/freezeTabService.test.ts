@@ -22,13 +22,18 @@ describe("freezeTabService", () => {
       title: "Opened Tab",
       url
     }))
+    const update = vi.fn(async (id: number, props: { url?: string }) => ({
+      id,
+      url: props.url
+    }))
+    const remove = vi.fn(async () => {})
     const sendMessage = vi.fn(async () => ({ success: true }))
 
     vi.stubGlobal("chrome", {
       storage: globalThis.chrome.storage,
       declarativeNetRequest: mockDnr.api,
       action: mockAction.api,
-      tabs: { create, sendMessage }
+      tabs: { create, update, remove, sendMessage }
     })
 
     return { mockDnr, mockAction, create, sendMessage }

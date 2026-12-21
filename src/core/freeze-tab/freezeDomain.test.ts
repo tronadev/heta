@@ -9,6 +9,7 @@ import {
   FREEZE_RULE_SLOT_COUNT,
   getFreezeRuleId,
   isEquivalentFreezeUrl,
+  isRelatedFreezeHost,
   isUserInitiatedBrowserTransition,
   normalizeFreezeState,
   normalizeFreezeTargetUrl,
@@ -54,6 +55,27 @@ describe("freezeDomain", () => {
       )
     ).toBe(false)
     expect(isEquivalentFreezeUrl("javascript:void(0)", "https://a.com")).toBe(
+      false
+    )
+  })
+
+  it("identifies related hosts for canonical redirects and rejects unrelated domains", () => {
+    expect(
+      isRelatedFreezeHost("https://google.com/", "https://www.google.com/")
+    ).toBe(true)
+    expect(
+      isRelatedFreezeHost("https://example.com/", "https://m.example.com/home")
+    ).toBe(true)
+    expect(
+      isRelatedFreezeHost("https://sub.example.com/", "https://example.com/")
+    ).toBe(true)
+    expect(
+      isRelatedFreezeHost("https://site.com/", "https://ad-network.xyz/pop")
+    ).toBe(false)
+    expect(
+      isRelatedFreezeHost("https://example.com/", "https://notexample.com/")
+    ).toBe(false)
+    expect(isRelatedFreezeHost("javascript:void(0)", "https://a.com")).toBe(
       false
     )
   })
