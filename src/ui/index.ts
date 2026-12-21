@@ -1,3 +1,4 @@
+export * from "./AddWithBulkButton"
 export * from "./Alert"
 export * from "./Badge"
 export * from "./BulkActionsButton"
