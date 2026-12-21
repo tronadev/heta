@@ -1,84 +1,300 @@
 import {
-  createId,
+  applyBlockRules,
+  applyRedirectRules,
   downloadTextFile,
-  getProfiles,
-  saveProfiles,
+  getActiveProfileId,
+  getCurrentState,
+  getInstanceOpenMode,
+  loadInstances,
+  reconcileLinkedInstanceAfterBulkReplace,
+  replaceAllInstances,
+  saveActiveProfileId,
+  saveCurrentState,
+  saveInstanceOpenMode,
   toIsoNow,
-  type ProfileData,
-  type ProfileRecord
+  type PersistedCurrentState,
+  type ProfileOperationResult,
+  type ProfileRecord,
+  type ProfileScopeSelection
 } from "../../core"
+import {
+  createProfile,
+  parseImportedProfilesJson,
+  validateProfileName
+} from "./profileDomain"
+import {
+  appendImportedProfiles,
+  deleteProfileRecord,
+  loadProfiles,
+  saveProfileRecord
+} from "./profileRepository"
+import {
+  buildProfileDataForScopes,
+  extractProfileScopeSelection,
+  getIncludedProfileScopes,
+  hasPersistedCurrentStateScope,
+  mergeProfileIntoCurrentState,
+  type ProfileSnapshotSource
+} from "./profileScopes"
 
-export const validateProfileName = (
-  name: string,
-  existing: ProfileRecord[],
-  excludeId: string | null = null
-): { valid: boolean; error?: string } => {
-  const trimmed = name.trim()
-  if (!trimmed) {
-    return { valid: false, error: "Profile name is required." }
+export {
+  createProfile,
+  deleteProfileRecord,
+  loadProfiles,
+  saveProfileRecord,
+  validateProfileName
+}
+
+const buildSnapshotSource = async (
+  currentState: PersistedCurrentState,
+  includeInstances: boolean
+): Promise<ProfileSnapshotSource> => {
+  if (!includeInstances) {
+    return {
+      currentState,
+      instances: [],
+      instanceOpenMode: "append"
+    }
   }
 
-  if (trimmed.length < 2) {
-    return { valid: false, error: "Profile name must be at least 2 characters." }
+  const [instances, instanceOpenMode] = await Promise.all([
+    loadInstances(),
+    getInstanceOpenMode()
+  ])
+
+  return {
+    currentState,
+    instances,
+    instanceOpenMode
+  }
+}
+
+export const createProfileFromCurrentState = async (
+  input: {
+    name: string
+    description: string
+    scopes: ProfileScopeSelection
+  },
+  currentState: PersistedCurrentState
+): Promise<ProfileOperationResult<ProfileRecord>> => {
+  const existing = await loadProfiles()
+  const validation = validateProfileName(input.name, existing)
+  if (!validation.valid) {
+    return {
+      success: false,
+      message: validation.error ?? "Invalid profile name."
+    }
   }
 
-  const duplicate = existing.some(
-    (profile) =>
-      profile.id !== excludeId && profile.name.toLowerCase() === trimmed.toLowerCase()
+  if (!Object.values(input.scopes).some(Boolean)) {
+    return {
+      success: false,
+      message: "Please select at least one scope to include in this profile."
+    }
+  }
+
+  const source = await buildSnapshotSource(currentState, input.scopes.instances)
+  const data = buildProfileDataForScopes(input.scopes, source)
+  const newProfile = createProfile(input.name, input.description, data)
+
+  const saved = await saveProfileRecord(newProfile)
+  if (!saved) {
+    return { success: false, message: "Failed to create profile." }
+  }
+
+  await saveActiveProfileId(newProfile.id)
+  return {
+    success: true,
+    message: `Created and activated "${newProfile.name}".`,
+    data: newProfile
+  }
+}
+
+export const updateProfileFromForm = async (
+  input: {
+    id: string
+    name: string
+    description: string
+    scopes: ProfileScopeSelection
+  },
+  currentState: PersistedCurrentState
+): Promise<ProfileOperationResult<ProfileRecord>> => {
+  const existing = await loadProfiles()
+  const target = existing.find((p) => p.id === input.id)
+  if (!target) {
+    return { success: false, message: "Profile not found." }
+  }
+
+  const validation = validateProfileName(input.name, existing, input.id)
+  if (!validation.valid) {
+    return {
+      success: false,
+      message: validation.error ?? "Invalid profile name."
+    }
+  }
+
+  if (!Object.values(input.scopes).some(Boolean)) {
+    return {
+      success: false,
+      message: "Please select at least one scope to include in this profile."
+    }
+  }
+
+  // Only read instances from storage when newly adding the instances scope
+  const needsNewInstanceSnapshot =
+    input.scopes.instances && !Array.isArray(target.data.instances)
+  const source = await buildSnapshotSource(
+    currentState,
+    needsNewInstanceSnapshot
   )
 
-  if (duplicate) {
-    return { valid: false, error: "Profile name already exists." }
+  const nextData = buildProfileDataForScopes(input.scopes, source, target.data)
+  const updated: ProfileRecord = {
+    ...target,
+    name: input.name.trim(),
+    description: input.description.trim(),
+    data: nextData,
+    modifiedAt: toIsoNow()
   }
 
-  return { valid: true }
-}
-
-export const loadProfiles = async (): Promise<ProfileRecord[]> => {
-  const profiles = await getProfiles()
-  return profiles
-    .filter((item) => typeof item === "object" && item !== null)
-    .map((item) => ({
-      id: item.id,
-      name: item.name,
-      description: item.description ?? "",
-      data: item.data,
-      modifiedAt: item.modifiedAt
-    }))
-}
-
-export const saveProfileRecord = async (profile: ProfileRecord): Promise<boolean> => {
-  const all = await loadProfiles()
-  const index = all.findIndex((entry) => entry.id === profile.id)
-
-  if (index >= 0) {
-    all[index] = profile
-  } else {
-    all.push(profile)
+  const saved = await saveProfileRecord(updated)
+  if (!saved) {
+    return { success: false, message: "Failed to update profile." }
   }
 
-  return saveProfiles(all)
+  return {
+    success: true,
+    message: `Updated profile "${updated.name}".`,
+    data: updated
+  }
 }
 
-export const deleteProfileRecord = async (profileId: string): Promise<boolean> => {
-  const all = await loadProfiles()
-  return saveProfiles(all.filter((profile) => profile.id !== profileId))
+export const saveCurrentStateToProfile = async (
+  profileId: string,
+  currentState: PersistedCurrentState
+): Promise<ProfileOperationResult<ProfileRecord>> => {
+  const existing = await loadProfiles()
+  const target = existing.find((p) => p.id === profileId)
+  if (!target) {
+    return { success: false, message: "Profile not found." }
+  }
+
+  const scopes = extractProfileScopeSelection(target.data)
+  const source = await buildSnapshotSource(currentState, scopes.instances)
+  const nextData = buildProfileDataForScopes(scopes, source)
+
+  const updated: ProfileRecord = {
+    ...target,
+    data: nextData,
+    modifiedAt: toIsoNow()
+  }
+
+  const saved = await saveProfileRecord(updated)
+  if (!saved) {
+    return { success: false, message: "Failed to update profile snapshot." }
+  }
+
+  return {
+    success: true,
+    message: `Saved current workspace to "${updated.name}".`,
+    data: updated
+  }
 }
 
-export const createProfile = (
-  name: string,
-  description: string,
-  data: ProfileData
-): ProfileRecord => ({
-  id: createId(),
-  name: name.trim(),
-  description: description.trim(),
-  data,
-  modifiedAt: toIsoNow()
-})
+export const applyProfile = async (
+  profile: ProfileRecord,
+  options: {
+    onStateApplied?: (nextState: PersistedCurrentState) => Promise<void> | void
+  } = {}
+): Promise<ProfileOperationResult<{ appliedScopeLabels: string[] }>> => {
+  try {
+    const baseState = await getCurrentState()
+    const nextState = mergeProfileIntoCurrentState(baseState, profile.data)
+
+    if (hasPersistedCurrentStateScope(profile.data)) {
+      if (options.onStateApplied) {
+        await options.onStateApplied(nextState)
+      } else {
+        const saved = await saveCurrentState(nextState)
+        if (!saved) {
+          return { success: false, message: "Failed to apply profile state." }
+        }
+      }
+    }
+
+    if (Array.isArray(profile.data.blockedDomains)) {
+      await applyBlockRules(nextState.blockedDomains)
+    }
+
+    if (Array.isArray(profile.data.redirectRules)) {
+      await applyRedirectRules(nextState.redirectRules)
+    }
+
+    if (Array.isArray(profile.data.instances)) {
+      const replaced = await replaceAllInstances(profile.data.instances)
+      if (!replaced) {
+        return {
+          success: false,
+          message: "Failed to restore profile instances."
+        }
+      }
+      await reconcileLinkedInstanceAfterBulkReplace()
+    }
+
+    if (profile.data.instanceOpenMode) {
+      await saveInstanceOpenMode(profile.data.instanceOpenMode)
+    } else if (typeof profile.data.instanceAppendMode === "boolean") {
+      await saveInstanceOpenMode(
+        profile.data.instanceAppendMode ? "append" : "replace"
+      )
+    }
+
+    // Only mark profile active after every scoped update succeeds
+    await saveActiveProfileId(profile.id)
+
+    const appliedScopeLabels = getIncludedProfileScopes(profile.data).map(
+      (def) => def.label
+    )
+
+    return {
+      success: true,
+      message: `Activated profile "${profile.name}".`,
+      data: { appliedScopeLabels }
+    }
+  } catch (err) {
+    console.error("Failed to apply profile", err)
+    return {
+      success: false,
+      message:
+        err instanceof Error ? err.message : "Failed to activate profile."
+    }
+  }
+}
+
+export const deleteProfileWithActiveCleanup = async (
+  profile: ProfileRecord
+): Promise<ProfileOperationResult> => {
+  const deleted = await deleteProfileRecord(profile.id)
+  if (!deleted) {
+    return { success: false, message: "Failed to delete profile." }
+  }
+
+  const activeId = await getActiveProfileId()
+  if (activeId === profile.id) {
+    await saveActiveProfileId(null)
+  }
+
+  return {
+    success: true,
+    message: `Deleted profile "${profile.name}".`
+  }
+}
 
 export const exportProfiles = async (): Promise<number> => {
   const all = await loadProfiles()
+  if (all.length === 0) {
+    return 0
+  }
   const payload = JSON.stringify(all, null, 2)
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-")
   downloadTextFile(payload, `heta-profiles-${timestamp}.json`)
@@ -87,74 +303,22 @@ export const exportProfiles = async (): Promise<number> => {
 
 export const exportSingleProfile = (profile: ProfileRecord): void => {
   const payload = JSON.stringify(profile, null, 2)
-  const sanitizedName = profile.name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9-_]+/gi, "-")
-    .replace(/^-+|-+$/g, "") || "profile"
+  const sanitizedName =
+    profile.name
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9-_]+/gi, "-")
+      .replace(/^-+|-+$/g, "") || "profile"
   downloadTextFile(payload, `heta-profile-${sanitizedName}.json`)
 }
 
-const ensureUniqueName = (desiredName: string, existingNames: Set<string>): string => {
-  const base = desiredName.trim() || "Imported profile"
-  let candidate = base
-  let suffix = 1
-
-  while (existingNames.has(candidate.toLowerCase())) {
-    candidate = `${base} (${suffix})`
-    suffix += 1
+export const importProfilesFromJson = async (
+  rawText: string
+): Promise<number> => {
+  const candidates = parseImportedProfilesJson(rawText)
+  const result = await appendImportedProfiles(candidates)
+  if (!result.saved) {
+    throw new Error("Failed to save imported profiles.")
   }
-
-  return candidate
-}
-
-export const importProfilesFromJson = async (rawText: string): Promise<number> => {
-  const parsed = JSON.parse(rawText) as unknown
-  const incoming = Array.isArray(parsed) ? parsed : [parsed]
-
-  const existing = await loadProfiles()
-  const existingNames = new Set(existing.map((profile) => profile.name.toLowerCase()))
-  const existingIds = new Set(existing.map((profile) => profile.id))
-
-  let importedCount = 0
-
-  incoming.forEach((item) => {
-    if (typeof item !== "object" || item === null) {
-      return
-    }
-
-    const candidate = item as Partial<ProfileRecord>
-    const resolvedName = ensureUniqueName(candidate.name ?? "Imported profile", existingNames)
-    const resolvedId =
-      candidate.id && !existingIds.has(candidate.id) ? candidate.id : createId()
-
-    const normalized: ProfileRecord = {
-      id: resolvedId,
-      name: resolvedName,
-      description: candidate.description ?? "",
-      modifiedAt: candidate.modifiedAt ?? toIsoNow(),
-      data: (candidate.data as ProfileData) ?? ({
-        batchUrl: {
-          urlPattern: "",
-          startId: "",
-          endId: "",
-          generatedUrls: [],
-          batchSize: 8,
-          currentOpenIndex: 0,
-          expanded: true
-        },
-        exportFormat: "<url>",
-        blockedDomains: [],
-        redirectRules: []
-      } as ProfileData)
-    }
-
-    existing.push(normalized)
-    existingNames.add(resolvedName.toLowerCase())
-    existingIds.add(resolvedId)
-    importedCount += 1
-  })
-
-  await saveProfiles(existing)
-  return importedCount
+  return result.count
 }
