@@ -32,7 +32,7 @@ export const InstancesHeader = ({
           onClick={onOpenInfo}
           title="About Instance feature"
           tone="sky"
-          variant="tinted">
+          variant="outline">
           <HelpCircle className="h-4 w-4" />
         </IconButton>
 

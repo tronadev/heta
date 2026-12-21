@@ -37,7 +37,7 @@ export const BlockSiteHeader = ({
           onClick={onOpenInfo}
           title="About Block Site feature"
           tone="sky"
-          variant="tinted">
+          variant="outline">
           <HelpCircle className="h-4 w-4" />
         </IconButton>
 
@@ -45,7 +45,8 @@ export const BlockSiteHeader = ({
           <IconButton
             onClick={onClearAll}
             title="Clear all blocked sites"
-            variant="danger">
+            tone="rose"
+            variant="outline">
             <Trash2 className="h-4 w-4" />
           </IconButton>
         ) : null}

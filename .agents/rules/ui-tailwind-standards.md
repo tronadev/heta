@@ -13,6 +13,7 @@
    - Prefer hairline dividers (`divide-y divide-heta-border-subtle`, `border-t border-heta-border`) for simple rows, settings, info dialogs, and lists.
    - Reserve single-layer bordered cards (`InstanceCard`, `ProfileCard`) for rich multi-action entities directly on the main canvas.
    - Reserve drop shadows (`shadow-lg`, `shadow-md`) exclusively for floating overlays (`Modal`, dropdown popovers, `Toast`).
+   - Use the crisp `@theme` border-radius scale in `src/styles/globals.css` (`--radius-sm: 2px`, `--radius-md: 3px`, `--radius-lg: 4px`, `--radius-xl: 6px`, `--radius-2xl: 8px`) instead of arbitrary oversized radii.
 
 3. **Dark Mode (`System` / `Light` / `Dark`)**:
    - Dark mode uses Tailwind CSS v4 `@custom-variant dark (&:where(.dark, .dark *));` toggled via `src/core/theme/theme.ts` and `useTheme()`.

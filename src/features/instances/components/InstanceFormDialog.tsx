@@ -34,7 +34,7 @@ import { validateInstanceName } from "../instanceService"
 
 export const INSTANCE_ICON_MAP: Record<
   string,
-  React.ComponentType<{ className?: string }>
+  React.ComponentType<{ className?: string; style?: React.CSSProperties }>
 > = {
   grid: LayoutGrid,
   briefcase: Briefcase,

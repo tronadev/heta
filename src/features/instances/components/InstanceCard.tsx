@@ -86,11 +86,10 @@ export const InstanceCard = ({
       <div className="flex items-center justify-between gap-2">
         {/* Left info: Icon + Name + Badges + Modified Time */}
         <div className="flex min-w-0 items-center gap-2">
-          <div
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white"
-            style={{ backgroundColor: instance.color }}>
-            <IconComponent className="h-4 w-4" />
-          </div>
+          <IconComponent
+            className="h-5 w-5 shrink-0"
+            style={{ color: instance.color || "#0f766e" }}
+          />
 
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">

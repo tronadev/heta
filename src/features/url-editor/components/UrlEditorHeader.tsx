@@ -40,7 +40,7 @@ export const UrlEditorHeader = ({
           onClick={onOpenInfo}
           title="About URL Editor feature"
           tone="sky"
-          variant="tinted">
+          variant="outline">
           <HelpCircle className="h-4 w-4" />
         </IconButton>
       </div>

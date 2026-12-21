@@ -168,7 +168,7 @@ export const FreezeTabFeature = () => {
               size="sm"
               title="Mode Explanation & Help"
               tone="sky"
-              variant="tinted">
+              variant="outline">
               <HelpCircle className="h-4 w-4" />
             </IconButton>
 
@@ -177,7 +177,7 @@ export const FreezeTabFeature = () => {
               size="sm"
               title="Open in Protected Tab"
               tone="teal"
-              variant="tinted">
+              variant="outline">
               <Plus className="h-4 w-4" />
             </IconButton>
 
@@ -186,7 +186,7 @@ export const FreezeTabFeature = () => {
               size="sm"
               title="Refresh Tab State"
               tone="neutral"
-              variant="ghost">
+              variant="outline">
               <RefreshCw className="h-3.5 w-3.5" />
             </IconButton>
           </div>

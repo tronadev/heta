@@ -34,7 +34,7 @@ export const BatchToolbar = ({
               : "Cannot add URLs while batch opening is in progress"
           }
           tone="teal"
-          variant="tinted">
+          variant="outline">
           <Plus className="h-4 w-4" />
         </IconButton>
 
@@ -42,7 +42,7 @@ export const BatchToolbar = ({
           onClick={onOpenPatternImport}
           title="Import from Pattern"
           tone="teal"
-          variant="tinted">
+          variant="outline">
           <Wand2 className="h-4 w-4" />
         </IconButton>
 
@@ -50,7 +50,8 @@ export const BatchToolbar = ({
           disabled={urlCount === 0}
           onClick={onClearUrls}
           title="Clear links"
-          variant="danger">
+          tone="rose"
+          variant="outline">
           <Trash2 className="h-4 w-4" />
         </IconButton>
       </div>

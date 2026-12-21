@@ -39,7 +39,7 @@ export const ProfilesHeader = ({
           onClick={onOpenInfo}
           title="About Profile Manager feature"
           tone="sky"
-          variant="tinted">
+          variant="outline">
           <HelpCircle className="h-4 w-4" />
         </IconButton>
 

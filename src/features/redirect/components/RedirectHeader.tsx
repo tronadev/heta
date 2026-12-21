@@ -37,7 +37,7 @@ export const RedirectHeader = ({
           onClick={onOpenInfo}
           title="About Redirect feature"
           tone="sky"
-          variant="tinted">
+          variant="outline">
           <HelpCircle className="h-4 w-4" />
         </IconButton>
 
@@ -45,7 +45,8 @@ export const RedirectHeader = ({
           <IconButton
             onClick={onClearAll}
             title="Clear all redirect rules"
-            variant="danger">
+            tone="rose"
+            variant="outline">
             <Trash2 className="h-4 w-4" />
           </IconButton>
         ) : null}

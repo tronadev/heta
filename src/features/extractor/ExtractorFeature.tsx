@@ -132,7 +132,6 @@ export const ExtractorFeature = ({
   const allVisibleSelected =
     filteredTabs.length > 0 &&
     filteredTabs.every((tab) => selectedIds.has(tab.id))
-  const anyVisibleSelected = filteredTabs.some((tab) => selectedIds.has(tab.id))
 
   return (
     <div className="flex h-full flex-col space-y-2">
@@ -152,24 +151,26 @@ export const ExtractorFeature = ({
 
         {/* Action icons & filter search */}
         <div className="ml-auto flex items-center gap-1">
-          <IconButton
-            disabled={allVisibleSelected || filteredTabs.length === 0}
-            onClick={handleSelectAllVisible}
-            size="md"
-            title="Select all visible"
-            tone="teal"
-            variant="tinted">
-            <CheckCheck className="h-4 w-4" />
-          </IconButton>
-
-          <IconButton
-            disabled={!anyVisibleSelected}
-            onClick={handleClearVisible}
-            size="md"
-            title="Clear selection"
-            variant="danger">
-            <X className="h-4 w-4" />
-          </IconButton>
+          {allVisibleSelected ? (
+            <IconButton
+              onClick={handleClearVisible}
+              size="md"
+              title="Clear selection"
+              tone="rose"
+              variant="outline">
+              <X className="h-4 w-4" />
+            </IconButton>
+          ) : (
+            <IconButton
+              disabled={filteredTabs.length === 0}
+              onClick={handleSelectAllVisible}
+              size="md"
+              title="Select all visible"
+              tone="teal"
+              variant="outline">
+              <CheckCheck className="h-4 w-4" />
+            </IconButton>
+          )}
 
           <IconButton
             onClick={() => {
@@ -178,7 +179,7 @@ export const ExtractorFeature = ({
             size="md"
             title="Refresh tabs"
             tone="neutral"
-            variant="ghost">
+            variant="outline">
             <RefreshCw className="h-3.5 w-3.5" />
           </IconButton>
 

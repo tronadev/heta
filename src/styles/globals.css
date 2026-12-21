@@ -29,6 +29,14 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
 
+  /* Crisp flat border-radius scale */
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.1875rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+
   /* Native entrance animations */
   --animate-fade-in: heta-fade-in 150ms ease-out both;
   --animate-pop-in: heta-pop-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
