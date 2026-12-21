@@ -1,14 +1,14 @@
 import { Plus, Sliders, Trash2, X } from "lucide-react"
 
 import { IconButton, Input } from "../../../ui"
-import type { QueryParam } from "../types"
+import type { QueryParamRow } from "../types"
 
 interface UrlQueryParamsSectionProps {
-  queryParams: QueryParam[]
-  onKeyChange: (index: number, key: string) => void
-  onValueChange: (index: number, value: string) => void
+  queryParams: QueryParamRow[]
+  onKeyChange: (id: string, key: string) => void
+  onValueChange: (id: string, value: string) => void
   onAdd: () => void
-  onRemove: (index: number) => void
+  onRemove: (id: string) => void
   onClearAll: () => void
 }
 
@@ -53,22 +53,27 @@ export const UrlQueryParamsSection = ({
       {queryParams.length > 0 ? (
         <div className="space-y-1.5">
           {queryParams.map((param, idx) => (
-            <div className="flex items-center gap-1.5" key={idx}>
+            <div className="flex items-center gap-1.5" key={param.id}>
               <Input
+                aria-label={`Parameter ${idx + 1} key`}
                 className="h-7.5 flex-1 px-2 font-mono text-xs"
-                onChange={(event) => onKeyChange(idx, event.target.value)}
+                onChange={(event) => onKeyChange(param.id, event.target.value)}
                 placeholder="Key"
                 value={param.key}
               />
               <span className="font-mono text-xs text-heta-muted">=</span>
               <Input
+                aria-label={`Parameter ${idx + 1} value`}
                 className="h-7.5 flex-1 px-2 font-mono text-xs"
-                onChange={(event) => onValueChange(idx, event.target.value)}
+                onChange={(event) =>
+                  onValueChange(param.id, event.target.value)
+                }
                 placeholder="Value"
                 value={param.value}
               />
               <IconButton
-                onClick={() => onRemove(idx)}
+                aria-label={`Remove parameter ${param.key || idx + 1}`}
+                onClick={() => onRemove(param.id)}
                 size="sm"
                 title="Remove parameter"
                 variant="danger">

@@ -1,112 +1,87 @@
-import {
-  Copy,
-  ExternalLink,
-  FolderTree,
-  Globe,
-  Hash,
-  Link,
-  Lock,
-  Radio
-} from "lucide-react"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { Copy, ExternalLink } from "lucide-react"
+import { useCallback, useMemo } from "react"
 
 import {
   Button,
-  Input,
   useConfirm,
   useDialog,
   useKeyboardShortcuts,
   useToast
 } from "../../ui"
+import { UrlComponentsForm } from "./components/UrlComponentsForm"
 import { UrlEditorHeader } from "./components/UrlEditorHeader"
 import { UrlEditorInfoDialog } from "./components/UrlEditorInfoDialog"
 import { UrlPreviewBox } from "./components/UrlPreviewBox"
 import { UrlQueryParamsSection } from "./components/UrlQueryParamsSection"
-import type { QueryParam } from "./types"
-import {
-  applyUrlToActiveTab,
-  buildUrlFromParts,
-  loadActiveTabUrl,
-  loadPinnedState,
-  parseUrlParts,
-  savePinnedState
-} from "./urlEditorService"
+import { useUrlEditor } from "./hooks/useUrlEditor"
 
 export const UrlEditorFeature = () => {
-  const [currentUrl, setCurrentUrl] = useState("")
-  const [scheme, setScheme] = useState("https")
-  const [host, setHost] = useState("")
-  const [port, setPort] = useState("")
-  const [path, setPath] = useState("")
-  const [fragment, setFragment] = useState("")
-  const [queryParams, setQueryParams] = useState<QueryParam[]>([])
-  const [isPinned, setIsPinned] = useState(true)
+  const {
+    currentUrl,
+    currentUrlError,
+    scheme,
+    host,
+    port,
+    path,
+    fragment,
+    queryParams,
+    isPinned,
+    previewUrl,
+    buildError,
+    invalidField,
+    cleanResult,
+    setScheme,
+    setHost,
+    setPort,
+    setPath,
+    setFragment,
+    handleCurrentUrlChange,
+    reloadActiveTab,
+    updateQueryKey,
+    updateQueryValue,
+    addQueryRow,
+    removeQueryRow,
+    clearAllQueryRows,
+    cleanUrl,
+    togglePin,
+    copyPreview,
+    applyToActiveTab
+  } = useUrlEditor()
 
   const toast = useToast()
   const confirm = useConfirm()
   const infoDialog = useDialog()
 
-  const refreshActiveTabUrl = useCallback(async () => {
-    const url = await loadActiveTabUrl()
-    if (url) {
-      setCurrentUrl(url)
+  const handleReload = useCallback(async () => {
+    const result = await reloadActiveTab()
+    if (result.loaded) {
+      toast.info("Reloaded active tab URL.")
+    } else {
+      toast.error("No active tab URL to reload.")
     }
-  }, [])
+  }, [reloadActiveTab, toast])
 
-  useEffect(() => {
-    void refreshActiveTabUrl()
-    void loadPinnedState().then((pinned) => {
-      setIsPinned(pinned)
-    })
-  }, [refreshActiveTabUrl])
+  const handleClean = useCallback(() => {
+    const result = cleanUrl()
+    if (!result) return
 
-  useEffect(() => {
-    const parsed = parseUrlParts(currentUrl)
-    if (!parsed) return
-    setScheme(parsed.scheme)
-    setHost(parsed.host)
-    setPort(parsed.port)
-    setPath(parsed.path)
-    setFragment(parsed.fragment)
-    setQueryParams(parsed.queryParams)
-  }, [currentUrl])
+    const details: string[] = []
+    if (result.unwrappedFrom) {
+      details.push(`unwrapped ${result.unwrappedFrom}`)
+    }
+    if (result.pathCleaned) {
+      details.push("cleaned path")
+    }
+    if (result.removedParamCount > 0) {
+      details.push(
+        `removed ${result.removedParamCount} tracking param${result.removedParamCount === 1 ? "" : "s"}`
+      )
+    }
 
-  const previewUrl = useMemo(() => {
-    return buildUrlFromParts({
-      scheme,
-      host,
-      port,
-      path,
-      queryParams,
-      fragment
-    })
-  }, [scheme, host, port, path, queryParams, fragment])
+    toast.success(`Cleaned URL: ${details.join(", ")}.`)
+  }, [cleanUrl, toast])
 
-  const setQueryKey = (idx: number, key: string) => {
-    setQueryParams((prev) => {
-      const next = [...prev]
-      next[idx] = { ...next[idx], key }
-      return next
-    })
-  }
-
-  const setQueryValue = (idx: number, value: string) => {
-    setQueryParams((prev) => {
-      const next = [...prev]
-      next[idx] = { ...next[idx], value }
-      return next
-    })
-  }
-
-  const addQueryRow = () => {
-    setQueryParams((prev) => [...prev, { key: "", value: "" }])
-  }
-
-  const removeQueryRow = (idx: number) => {
-    setQueryParams((prev) => prev.filter((_, i) => i !== idx))
-  }
-
-  const handleClearAllParams = async () => {
+  const handleClearAllParams = useCallback(async () => {
     if (queryParams.length === 0) return
 
     const ok = await confirm({
@@ -118,161 +93,102 @@ export const UrlEditorFeature = () => {
     })
 
     if (ok) {
-      setQueryParams([])
+      clearAllQueryRows()
       toast.info("Cleared all query parameters.")
     }
-  }
+  }, [clearAllQueryRows, confirm, queryParams.length, toast])
 
-  const handleTogglePin = () => {
-    const next = !isPinned
-    setIsPinned(next)
-    void savePinnedState(next)
-  }
+  const handleTogglePin = useCallback(() => {
+    void togglePin().then((saved) => {
+      if (!saved) {
+        toast.error("Failed to save preview pin preference.")
+      }
+    })
+  }, [toast, togglePin])
 
-  const handleCopy = async () => {
+  const handleCopy = useCallback(async () => {
     if (!previewUrl) {
-      toast.error("No valid URL to copy.")
+      toast.error(buildError || "No valid URL to copy.")
       return
     }
-    try {
-      await navigator.clipboard.writeText(previewUrl)
+    const ok = await copyPreview()
+    if (ok) {
       toast.success("Preview URL copied.")
-    } catch {
+    } else {
       toast.error("Failed to copy URL.")
     }
-  }
+  }, [buildError, copyPreview, previewUrl, toast])
 
   const handleApply = useCallback(async () => {
-    if (!previewUrl || !host.trim()) {
-      toast.error("Host is required to apply URL.")
-      return
+    const result = await applyToActiveTab()
+    if (result.success) {
+      toast.success(result.message)
+    } else {
+      toast.error(result.message)
     }
-    try {
-      const success = await applyUrlToActiveTab(previewUrl)
-      if (success) {
-        toast.success("Applied to active tab.")
-        setCurrentUrl(previewUrl)
-      } else {
-        toast.error("Failed to apply URL to active tab.")
-      }
-    } catch {
-      toast.error("Failed to apply URL to active tab.")
-    }
-  }, [host, previewUrl, toast])
+  }, [applyToActiveTab, toast])
 
-  useKeyboardShortcuts([
-    {
-      key: "Enter",
-      ctrlOrMeta: true,
-      handler: () => {
-        void handleApply()
+  const shortcuts = useMemo(
+    () => [
+      {
+        key: "Enter",
+        ctrlOrMeta: true,
+        handler: () => {
+          void handleApply()
+        }
       }
-    }
-  ])
+    ],
+    [handleApply]
+  )
+
+  useKeyboardShortcuts(shortcuts, { enabled: !infoDialog.open })
 
   return (
     <div className="flex h-full flex-col space-y-2">
       <UrlEditorHeader
+        cleanResult={cleanResult}
+        onClean={handleClean}
         onOpenInfo={infoDialog.onOpen}
         onReload={() => {
-          void refreshActiveTabUrl()
-          toast.info("Reloaded active tab URL.")
+          void handleReload()
         }}
         paramCount={queryParams.length}
       />
 
       <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto border-t border-heta-border pt-2.5">
-        <div className="space-y-1">
-          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-heta-text-secondary">
-            <Link className="h-3.5 w-3.5 text-heta-muted" />
-            <span>Current URL</span>
-          </label>
-          <Input
-            className="h-8 font-mono text-xs"
-            onChange={(event) => setCurrentUrl(event.target.value)}
-            placeholder="https://example.com/path?query=1#section"
-            value={currentUrl}
-          />
-        </div>
-
-        <div className="grid grid-cols-12 gap-1.5">
-          <div className="col-span-3 space-y-1">
-            <label className="flex items-center gap-1 text-[11px] font-semibold text-heta-text-secondary">
-              <Lock className="h-3 w-3 text-heta-muted" />
-              <span>Scheme</span>
-            </label>
-            <Input
-              className="h-8 px-2 font-mono text-xs"
-              onChange={(event) => setScheme(event.target.value)}
-              placeholder="https"
-              value={scheme}
+        <UrlComponentsForm
+          buildError={buildError}
+          currentUrl={currentUrl}
+          currentUrlError={currentUrlError}
+          fragment={fragment}
+          host={host}
+          invalidField={invalidField}
+          onCurrentUrlChange={handleCurrentUrlChange}
+          onFragmentChange={setFragment}
+          onHostChange={setHost}
+          onPathChange={setPath}
+          onPortChange={setPort}
+          onSchemeChange={setScheme}
+          path={path}
+          port={port}
+          queryParamsSlot={
+            <UrlQueryParamsSection
+              onAdd={addQueryRow}
+              onClearAll={() => {
+                void handleClearAllParams()
+              }}
+              onKeyChange={updateQueryKey}
+              onRemove={removeQueryRow}
+              onValueChange={updateQueryValue}
+              queryParams={queryParams}
             />
-          </div>
-
-          <div className="col-span-6 space-y-1">
-            <label className="flex items-center gap-1 text-[11px] font-semibold text-heta-text-secondary">
-              <Globe className="h-3 w-3 text-heta-muted" />
-              <span>Host</span>
-            </label>
-            <Input
-              className="h-8 px-2 font-mono text-xs"
-              onChange={(event) => setHost(event.target.value)}
-              placeholder="example.com"
-              value={host}
-            />
-          </div>
-
-          <div className="col-span-3 space-y-1">
-            <label className="flex items-center gap-1 text-[11px] font-semibold text-heta-text-secondary">
-              <Radio className="h-3 w-3 text-heta-muted" />
-              <span>Port</span>
-            </label>
-            <Input
-              className="h-8 px-2 font-mono text-xs"
-              onChange={(event) => setPort(event.target.value)}
-              placeholder="443"
-              value={port}
-            />
-          </div>
-        </div>
-
-        <div className="space-y-1">
-          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-heta-text-secondary">
-            <FolderTree className="h-3.5 w-3.5 text-heta-muted" />
-            <span>Path</span>
-          </label>
-          <Input
-            className="h-8 font-mono text-xs"
-            onChange={(event) => setPath(event.target.value)}
-            placeholder="/path/to/resource"
-            value={path}
-          />
-        </div>
-
-        <UrlQueryParamsSection
-          onAdd={addQueryRow}
-          onClearAll={() => void handleClearAllParams()}
-          onKeyChange={setQueryKey}
-          onRemove={removeQueryRow}
-          onValueChange={setQueryValue}
-          queryParams={queryParams}
+          }
+          scheme={scheme}
         />
-
-        <div className="space-y-1">
-          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-heta-text-secondary">
-            <Hash className="h-3.5 w-3.5 text-heta-muted" />
-            <span>Fragment</span>
-          </label>
-          <Input
-            className="h-8 font-mono text-xs"
-            onChange={(event) => setFragment(event.target.value)}
-            placeholder="section-name"
-            value={fragment}
-          />
-        </div>
 
         {!isPinned ? (
           <UrlPreviewBox
+            error={buildError}
             isPinned={false}
             onTogglePin={handleTogglePin}
             previewUrl={previewUrl}
@@ -283,6 +199,7 @@ export const UrlEditorFeature = () => {
       <div className="shrink-0 space-y-2 border-t border-heta-border pt-2">
         {isPinned ? (
           <UrlPreviewBox
+            error={buildError}
             isPinned={true}
             onTogglePin={handleTogglePin}
             previewUrl={previewUrl}
@@ -305,7 +222,7 @@ export const UrlEditorFeature = () => {
 
           <Button
             className="h-8 flex-1 gap-1.5 font-semibold"
-            disabled={!previewUrl || !host.trim()}
+            disabled={!previewUrl}
             onClick={() => {
               void handleApply()
             }}

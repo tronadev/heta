@@ -1,13 +1,17 @@
 import { Eye, Pin, PinOff } from "lucide-react"
 
+import { cn } from "../../../ui"
+
 interface UrlPreviewBoxProps {
   previewUrl: string
+  error?: string | null
   isPinned: boolean
   onTogglePin: () => void
 }
 
 export const UrlPreviewBox = ({
   previewUrl,
+  error,
   isPinned,
   onTogglePin
 }: UrlPreviewBoxProps) => {
@@ -19,11 +23,12 @@ export const UrlPreviewBox = ({
           <span>Preview</span>
         </div>
         <button
-          className={`flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium transition ${
+          className={cn(
+            "flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium transition",
             isPinned
               ? "text-heta-accent hover:bg-heta-primary-soft"
               : "text-heta-muted hover:bg-heta-surface-subtle hover:text-heta-text"
-          }`}
+          )}
           onClick={onTogglePin}
           title={
             isPinned ? "Unpin preview from bottom" : "Pin preview to bottom"
@@ -42,9 +47,21 @@ export const UrlPreviewBox = ({
           )}
         </button>
       </div>
-      <div className="max-h-[56px] min-h-[38px] select-all overflow-y-auto break-all rounded-lg border border-heta-border bg-heta-surface-subtle/60 p-2 font-mono text-[11px] leading-relaxed text-heta-text">
-        {previewUrl || (
-          <span className="italic text-heta-muted">No preview available</span>
+      <div
+        className={cn(
+          "max-h-[56px] min-h-[38px] select-all overflow-y-auto break-all rounded-lg border bg-heta-surface-subtle/60 p-2 font-mono text-[11px] leading-relaxed text-heta-text",
+          error && !previewUrl ? "border-rose-500/60" : "border-heta-border"
+        )}>
+        {previewUrl ? (
+          previewUrl
+        ) : (
+          <span
+            className={cn(
+              "italic",
+              error ? "text-rose-600 dark:text-rose-400" : "text-heta-muted"
+            )}>
+            {error || "No preview available"}
+          </span>
         )}
       </div>
     </div>

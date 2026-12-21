@@ -18,7 +18,7 @@ export const UrlEditorInfoDialog = ({
       open={open}>
       <ModalHeader
         closeTitle="Close (`)"
-        description="Decompose, edit components, query parameters, and rebuild URL"
+        description="Decompose, clean tracking parameters, edit components, and rebuild URL"
         icon={<SquarePen className="h-4 w-4" />}
         onClose={onClose}
         title="URL Editor Feature"
@@ -64,15 +64,16 @@ export const UrlEditorInfoDialog = ({
           </div>
           <ol className="list-inside list-decimal space-y-0.5 pl-1">
             <li>
-              Type or modify the <strong>Current URL</strong> or any specific
-              component below
+              Type or paste a full URL into <strong>Current URL</strong> or
+              modify any component below
+            </li>
+            <li>
+              When tracking parameters or redirect wrappers are detected, click{" "}
+              <strong>Clean</strong> in the header to strip them
             </li>
             <li>
               Add/remove/edit individual <strong>Query Parameters</strong> (Key
               & Value)
-            </li>
-            <li>
-              Live <strong>Preview</strong> updates automatically as you type
             </li>
             <li>
               Press <strong>Ctrl + Enter</strong> (or{" "}
@@ -93,10 +94,17 @@ export const UrlEditorInfoDialog = ({
           </div>
           <ul className="list-inside list-disc space-y-0.5 pl-1">
             <li>Auto-detects and loads current active tab URL on open</li>
-            <li>Two-way parsing between full URL and decomposed parts</li>
             <li>
-              Detailed key-value query parameter manager with individual row
-              delete
+              Instant parsing from <strong>Current URL</strong> into editable
+              components with live <strong>Preview</strong>
+            </li>
+            <li>
+              Conditional <strong>Clean URL</strong> button for global tracking
+              params and popular sites (Google, YouTube, Amazon, Shopee,
+              Facebook, X, TikTok, Reddit, and more)
+            </li>
+            <li>
+              Automatic Freeze integration when applying URLs to protected tabs
             </li>
             <li>
               Sticky actions bar with instant clipboard copy and tab navigation

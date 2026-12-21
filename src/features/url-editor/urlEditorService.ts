@@ -9,13 +9,6 @@ import {
 import type { UrlEditorOperationResult } from "./types"
 import { isBlockedScheme, isHttpScheme, parseUrlSafe } from "./urlEditorDomain"
 
-// Temporary re-exports for UrlEditorFeature until Phase 3 UI migration completes.
-export {
-  buildUrlFromParts,
-  parseUrlParts,
-  parseUrlSafe
-} from "./urlEditorDomain"
-
 /**
  * Loads the active tab's current URL.
  */
