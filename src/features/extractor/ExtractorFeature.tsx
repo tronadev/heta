@@ -200,7 +200,7 @@ export const ExtractorFeature = ({
       </div>
 
       {/* Main Expandable Tab Checklist (Takes full available height) */}
-      <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[var(--heta-border)] bg-white/80 p-1.5">
+      <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-heta-border bg-white/80 p-1.5">
         {filteredTabs.map((tab) => (
           <div
             className="flex items-center gap-2.5 rounded-lg px-1 py-0.5 transition hover:bg-slate-50 border border-transparent hover:border-slate-100"

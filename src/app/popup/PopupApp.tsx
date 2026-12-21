@@ -204,7 +204,7 @@ export const PopupApp = () => {
   return (
     <ConfirmProvider>
       <ToastProvider>
-        <main className="flex h-[590px] w-[520px] flex-col overflow-hidden bg-[var(--heta-bg)] text-slate-800">
+        <main className="flex h-[590px] w-[520px] flex-col overflow-hidden bg-heta-bg text-slate-800">
           <div className="flex flex-1 flex-col overflow-hidden">
             {/* Modular Popup Toolbar */}
             <PopupToolbar

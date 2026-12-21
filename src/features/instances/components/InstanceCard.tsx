@@ -218,7 +218,7 @@ export const InstanceCard = ({
 
             {isMenuOpen ? (
               <div
-                className="absolute right-0 top-full mt-1 z-30 w-40 rounded-lg border border-slate-200 bg-white py-1 shadow-lg animate-in fade-in zoom-in-95 duration-100"
+                className="absolute right-0 top-full mt-1 z-30 w-40 rounded-lg border border-slate-200 bg-white py-1 shadow-lg animate-pop-in"
                 onClick={(e) => e.stopPropagation()}>
                 <button
                   className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"

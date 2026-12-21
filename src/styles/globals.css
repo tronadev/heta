@@ -1,6 +1,68 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  /* Semantic colors mapped to CSS variables */
+  --color-heta-text: var(--heta-text);
+  --color-heta-muted: var(--heta-muted);
+  --color-heta-card: var(--heta-card);
+  --color-heta-border: var(--heta-border);
+  --color-heta-primary: var(--heta-primary);
+  --color-heta-primary-strong: var(--heta-primary-strong);
+  --color-heta-secondary: var(--heta-secondary);
+  --color-heta-secondary-strong: var(--heta-secondary-strong);
+  --color-heta-danger: var(--heta-danger);
+  --color-heta-danger-strong: var(--heta-danger-strong);
+
+  /* System font stacks (0 KB bundle overhead) */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+
+  /* Custom elevation shadows */
+  --shadow-panel: 0 12px 40px -20px rgba(13, 64, 61, 0.55);
+  --shadow-soft: 0 8px 28px -18px rgba(32, 56, 74, 0.5);
+
+  /* Native entrance animations */
+  --animate-fade-in: heta-fade-in 150ms ease-out both;
+  --animate-pop-in: heta-pop-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-down: heta-slide-down 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes heta-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes heta-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes heta-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility bg-heta-bg {
+  background: var(--heta-bg);
+}
 
 :root {
   --heta-bg: radial-gradient(circle at 12% 10%, #b6f2e5 0%, #f6f2e8 45%, #fefefe 100%);
@@ -11,20 +73,29 @@
   --heta-primary: #0f766e;
   --heta-primary-strong: #115e59;
   --heta-secondary: #ea580c;
+  --heta-secondary-strong: #c54b10;
   --heta-danger: #c2410c;
+  --heta-danger-strong: #9a3412;
 }
 
-* {
-  box-sizing: border-box;
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  color: var(--heta-text);
-  font-family: "Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif;
-  -webkit-font-smoothing: antialiased;
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--heta-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }
 
 /* Specific dimensions for extension popup */

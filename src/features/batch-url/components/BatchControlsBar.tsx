@@ -177,7 +177,7 @@ export const BatchControlsBar = ({
           </IconButton>
 
           {settingsOpen && (
-            <div className="absolute right-0 bottom-full mb-1.5 z-30 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl animate-in fade-in zoom-in-95 duration-100 space-y-2.5">
+            <div className="absolute right-0 bottom-full mb-1.5 z-30 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl animate-pop-in space-y-2.5">
               <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
                 <div className="flex items-center gap-1.5">
                   <Settings className="h-3.5 w-3.5 text-teal-600" />
@@ -222,7 +222,7 @@ export const BatchControlsBar = ({
           </IconButton>
 
           {moreMenuOpen && (
-            <div className="absolute right-0 bottom-full mb-1.5 z-30 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-xl animate-in fade-in zoom-in-95 duration-100">
+            <div className="absolute right-0 bottom-full mb-1.5 z-30 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-xl animate-pop-in">
               <button
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-teal-50 hover:text-teal-800 cursor-pointer"
                 onClick={() => {

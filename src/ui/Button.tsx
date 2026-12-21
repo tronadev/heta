@@ -12,12 +12,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--heta-primary)] text-white hover:bg-[var(--heta-primary-strong)] shadow-soft",
+    "bg-heta-primary text-white hover:bg-heta-primary-strong shadow-soft",
   secondary:
-    "bg-[var(--heta-secondary)] text-white hover:bg-[#c54b10] shadow-soft",
+    "bg-heta-secondary text-white hover:bg-heta-secondary-strong shadow-soft",
   ghost:
-    "bg-white/80 text-[var(--heta-text)] border border-[var(--heta-border)] hover:bg-white",
-  danger: "bg-[var(--heta-danger)] text-white hover:bg-[#9a3412] shadow-soft"
+    "bg-white/80 text-heta-text border border-heta-border hover:bg-white",
+  danger: "bg-heta-danger text-white hover:bg-heta-danger-strong shadow-soft"
 }
 
 const sizeClasses: Record<ButtonSize, string> = {

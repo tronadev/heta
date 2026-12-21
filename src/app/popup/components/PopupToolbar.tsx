@@ -27,7 +27,7 @@ export const PopupToolbar = ({
   const nextMode: AppMode = mode === "workspace" ? "active-tab" : "workspace"
 
   return (
-    <header className="flex items-center justify-between border-b border-[var(--heta-border)] bg-white/95 px-2.5 py-1.5 backdrop-blur-sm">
+    <header className="flex items-center justify-between border-b border-heta-border bg-white/95 px-2.5 py-1.5 backdrop-blur-sm">
       {/* Brand Logo, Name & Compact Mode Indicator */}
       <div className="flex items-center gap-2">
         <img
@@ -40,7 +40,7 @@ export const PopupToolbar = ({
             {APP_NAME}
           </h1>
           <button
-            className="rounded-md border border-[var(--heta-border)] bg-slate-100/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
+            className="rounded-md border border-heta-border bg-slate-100/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
             onClick={() => onModeChange(nextMode)}
             title={`Switch to ${MODE_LABELS[nextMode]}`}
             type="button">

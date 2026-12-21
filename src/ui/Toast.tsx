@@ -49,7 +49,7 @@ export const Toast = ({ toast, onDismiss }: ToastProps) => {
   return (
     <div
       className={cn(
-        "pointer-events-auto flex items-start gap-2 rounded-xl border p-2.5 text-xs backdrop-blur-xs transition-all duration-200 animate-in fade-in slide-in-from-top-2",
+        "pointer-events-auto flex items-start gap-2 rounded-xl border p-2.5 text-xs backdrop-blur-xs transition-all duration-200 animate-slide-down",
         config.containerClasses
       )}
       role="status">

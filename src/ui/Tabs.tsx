@@ -28,7 +28,7 @@ export const Tabs = <T extends string>({
   prevGroupTitle = "Previous tab group",
   nextGroupTitle = "Next tab group"
 }: TabsProps<T>) => (
-  <div className="flex items-stretch gap-1 border-b border-[var(--heta-border)] bg-slate-50/85 px-1.5 py-1 backdrop-blur-sm">
+  <div className="flex items-stretch gap-1 border-b border-heta-border bg-slate-50/85 px-1.5 py-1 backdrop-blur-sm">
     {onPrevGroup ? (
       <button
         aria-label={prevGroupTitle}
@@ -50,7 +50,7 @@ export const Tabs = <T extends string>({
           className={cn(
             "group flex flex-col items-center justify-center rounded-md px-1 py-1 text-[10px] font-semibold transition-all duration-150 overflow-hidden",
             activeTab === item.id
-              ? "bg-[var(--heta-primary)] text-white shadow-2xs"
+              ? "bg-heta-primary text-white shadow-2xs"
               : "text-slate-600 hover:bg-white hover:text-slate-900"
           )}
           key={item.id}

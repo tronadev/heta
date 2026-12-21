@@ -25,7 +25,7 @@ import {
   type ContextMenuDisplayModeExtended,
   type ContextMenuSettings
 } from "../../../core"
-import { Button, Card, Modal, SegmentedSwitch, SwitchToggle } from "../../../ui"
+import { Button, Card, IconButton, Modal, SegmentedSwitch, SwitchToggle } from "../../../ui"
 
 interface SettingsModalProps {
   open: boolean
@@ -117,13 +117,15 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
       open={open}>
       {/* Header */}
       <div className="relative border-b border-teal-100/80 bg-teal-50/85 px-4 py-3 text-slate-800">
-        <button
-          className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-teal-100 hover:text-slate-700"
+        <IconButton
+          className="absolute right-3 top-3 text-slate-400 hover:bg-teal-100 hover:text-slate-700"
           onClick={onClose}
+          size="xs"
           title="Close (` or Esc)"
-          type="button">
+          tone="neutral"
+          variant="ghost">
           <X className="h-4 w-4" />
-        </button>
+        </IconButton>
 
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-700 shadow-2xs">
@@ -149,7 +151,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
             <span>Context Menu Layout</span>
           </div>
 
-          <Card className="divide-y divide-slate-150 border-slate-200 bg-slate-50/60 p-0 overflow-hidden shadow-2xs">
+          <Card className="divide-y divide-slate-200/70 border-slate-200 bg-slate-50/60 p-0 overflow-hidden shadow-2xs">
             {/* 1. Linked Instance */}
             <div className="flex items-center justify-between gap-3 p-3 transition hover:bg-slate-100/40">
               <div className="flex items-start gap-2.5 min-w-0 flex-1">

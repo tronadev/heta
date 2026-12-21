@@ -42,12 +42,12 @@ export const Modal = ({ open, onClose, children, className }: ModalProps) => {
   return createPortal(
     <div
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-xs animate-fade-in"
       onClick={onClose}
       role="dialog">
       <div
         className={cn(
-          "flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl animate-in zoom-in-95 duration-150",
+          "flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl animate-pop-in",
           className
         )}
         onClick={(event) => event.stopPropagation()}>
