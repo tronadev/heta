@@ -153,7 +153,13 @@ export default defineBackground(() => {
                 state[String(tabId)] = entry
                 await saveFreezeTabState(state)
               }
-              await applyTabFreezeRule(tabId, entry.ruleId, entry.lockedUrl)
+              await applyTabFreezeRule({
+                tabId,
+                ruleId: entry.ruleId,
+                allowRuleId: entry.allowRuleId,
+                lockedUrl: entry.lockedUrl,
+                mode: entry.mode
+              })
             }
           } catch (err) {
             console.error(

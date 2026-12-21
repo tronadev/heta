@@ -8,7 +8,7 @@ import {
   openProtectedTab,
   protectCurrentTab,
   unprotectTab
-} from "../freezeTabDnr"
+} from "../../freeze-tab"
 import { openPopupWithNavigation } from "../navigation"
 import { getActiveTab } from "../tabsApi"
 import {

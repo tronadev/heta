@@ -77,7 +77,11 @@ describe("batchUrlService", () => {
     expect(core.openUrls).toHaveBeenCalledWith(["https://a.com", "https://b.com"])
 
     await openUrlsWithMode(["https://c.com"], "freeze")
-    expect(core.openProtectedTab).toHaveBeenCalledWith("https://c.com", "freeze")
+    expect(core.openProtectedTab).toHaveBeenCalledWith(
+      "https://c.com",
+      "freeze",
+      { active: false }
+    )
   })
 
   it("opens single batch slice with mode", async () => {

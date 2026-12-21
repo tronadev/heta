@@ -114,7 +114,7 @@ export const openUrlsWithMode = async (
 
   if (mode === "freeze" || mode === "anti-redirect") {
     for (const url of urls) {
-      await openProtectedTab(url, mode)
+      await openProtectedTab(url, mode, { active: false })
     }
   } else {
     await openUrls(urls)

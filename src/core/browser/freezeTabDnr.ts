@@ -1,17 +1,21 @@
-import { getFreezeTabState, saveFreezeTabState } from "../storage/stateStore"
-import type { FreezeEntry, FreezeMode } from "../types"
-import { toIsoNow } from "../utils/date"
-import { clearTabFreezeBadge, setTabFreezeBadge } from "./freezeTabBadge"
+import {
+  canUseExactUrlFilter,
+  FREEZE_RULE_ID_LIMIT,
+  FREEZE_RULE_ID_OFFSET,
+  getFreezeRuleId,
+  stripUrlHash
+} from "../freeze-tab/freezeDomain"
+import type { FreezeMode } from "../types"
 
-export const FREEZE_RULE_ID_OFFSET = 30000
-export const FREEZE_RULE_ID_LIMIT = 40000
+export { FREEZE_RULE_ID_LIMIT, FREEZE_RULE_ID_OFFSET, getFreezeRuleId }
 
-/**
- * Allocate a DNR rule ID for a given tab in the freeze partition (30000-39999).
- * Each tab gets exactly one rule slot.
- */
-export const getFreezeRuleId = (tabId: number): number => {
-  return FREEZE_RULE_ID_OFFSET + (Math.abs(tabId) % 10000)
+export interface ApplyTabFreezeRuleOptions {
+  tabId: number
+  ruleId: number
+  allowRuleId?: number
+  lockedUrl: string
+  mode?: FreezeMode
+  allowSameDomain?: boolean
 }
 
 const hasSessionDnrApi = () =>
@@ -19,17 +23,37 @@ const hasSessionDnrApi = () =>
   typeof chrome.declarativeNetRequest !== "undefined" &&
   typeof chrome.declarativeNetRequest.updateSessionRules === "function"
 
+// Firefox MV3 may omit RuleActionType / ResourceType enum objects and expect string literals.
+const getRedirectActionType = (): chrome.declarativeNetRequest.RuleActionType =>
+  (chrome.declarativeNetRequest?.RuleActionType?.REDIRECT ??
+    "redirect") as chrome.declarativeNetRequest.RuleActionType
+
+const getAllowActionType = (): chrome.declarativeNetRequest.RuleActionType =>
+  (chrome.declarativeNetRequest?.RuleActionType?.ALLOW ??
+    "allow") as chrome.declarativeNetRequest.RuleActionType
+
+const getMainFrameResourceType =
+  (): chrome.declarativeNetRequest.ResourceType =>
+    (chrome.declarativeNetRequest?.ResourceType?.MAIN_FRAME ??
+      "main_frame") as chrome.declarativeNetRequest.ResourceType
+
 /**
- * Apply session-scoped DNR rule for a specific tab ID.
- * Instead of hard BLOCKing (which causes ERR_BLOCKED_BY_CLIENT black screens),
- * it allows navigations within the current domain while instantly REDIRECTING
- * any external/cross-domain redirects back to the locked URL.
+ * Apply session-scoped DNR rule(s) for a specific tab ID.
+ * - Uses urlFilter ("|http") instead of regexFilter (".*") to avoid RE2 regex quota usage.
+ * - In strict Freeze Mode (when allowRuleId is supplied and URL is safe for exact urlFilter),
+ *   pairs an exact-URL ALLOW rule (priority 4) with a catch-all REDIRECT rule (priority 3)
+ *   so same-domain redirects are blocked directly at the network layer.
+ * - In Anti-Redirect mode (or initial canonical load), allows same-domain navigations via
+ *   excludedRequestDomains and redirects cross-domain requests back to lockedUrl.
  */
-export const applyTabFreezeRule = async (
-  tabId: number,
-  ruleId: number,
-  lockedUrl: string
-): Promise<boolean> => {
+export const applyTabFreezeRule = async ({
+  tabId,
+  ruleId,
+  allowRuleId,
+  lockedUrl,
+  mode = "freeze",
+  allowSameDomain = false
+}: ApplyTabFreezeRuleOptions): Promise<boolean> => {
   if (!hasSessionDnrApi()) {
     return false
   }
@@ -39,49 +63,99 @@ export const applyTabFreezeRule = async (
     try {
       hostname = new URL(lockedUrl).hostname
     } catch {
-      // ignore
+      return false
     }
 
-    const rule: chrome.declarativeNetRequest.Rule = {
-      id: ruleId,
-      priority: 3,
-      action: {
-        type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
-        redirect: {
-          url: lockedUrl
+    const mainFrame = getMainFrameResourceType()
+    const removeRuleIds =
+      allowRuleId !== undefined ? [ruleId, allowRuleId] : [ruleId]
+    const addRules: chrome.declarativeNetRequest.Rule[] = []
+
+    const useStrictExactMatch =
+      mode === "freeze" &&
+      !allowSameDomain &&
+      allowRuleId !== undefined &&
+      canUseExactUrlFilter(lockedUrl)
+
+    if (useStrictExactMatch) {
+      addRules.push({
+        id: allowRuleId,
+        priority: 4,
+        action: {
+          type: getAllowActionType()
+        },
+        condition: {
+          urlFilter: `|${stripUrlHash(lockedUrl)}|`,
+          resourceTypes: [mainFrame],
+          tabIds: [tabId]
         }
-      },
-      condition: {
-        regexFilter: ".*",
-        resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME],
-        tabIds: [tabId],
-        ...(hostname ? { excludedRequestDomains: [hostname] } : {})
-      }
+      })
+
+      addRules.push({
+        id: ruleId,
+        priority: 3,
+        action: {
+          type: getRedirectActionType(),
+          redirect: {
+            url: lockedUrl
+          }
+        },
+        condition: {
+          urlFilter: "|http",
+          resourceTypes: [mainFrame],
+          tabIds: [tabId]
+        }
+      })
+    } else {
+      addRules.push({
+        id: ruleId,
+        priority: 3,
+        action: {
+          type: getRedirectActionType(),
+          redirect: {
+            url: lockedUrl
+          }
+        },
+        condition: {
+          urlFilter: "|http",
+          resourceTypes: [mainFrame],
+          tabIds: [tabId],
+          ...(hostname ? { excludedRequestDomains: [hostname] } : {})
+        }
+      })
     }
 
     await chrome.declarativeNetRequest.updateSessionRules({
-      removeRuleIds: [ruleId],
-      addRules: [rule]
+      removeRuleIds,
+      addRules
     })
 
     return true
   } catch (error) {
-    console.error(`Failed to apply freeze DNR session rule for tab ${tabId}`, error)
+    console.error(
+      `Failed to apply freeze DNR session rule for tab ${tabId}`,
+      error
+    )
     return false
   }
 }
 
 /**
- * Remove session-scoped DNR freeze rule for a specific rule ID
+ * Remove session-scoped DNR freeze rule(s) for a specific tab slot atomically.
  */
-export const removeTabFreezeRule = async (ruleId: number): Promise<boolean> => {
+export const removeTabFreezeRule = async (
+  ruleId: number,
+  allowRuleId?: number
+): Promise<boolean> => {
   if (!hasSessionDnrApi()) {
     return false
   }
 
   try {
+    const removeRuleIds =
+      allowRuleId !== undefined ? [ruleId, allowRuleId] : [ruleId]
     await chrome.declarativeNetRequest.updateSessionRules({
-      removeRuleIds: [ruleId]
+      removeRuleIds
     })
     return true
   } catch (error) {
@@ -91,7 +165,53 @@ export const removeTabFreezeRule = async (ruleId: number): Promise<boolean> => {
 }
 
 /**
- * Remove all session rules belonging to the freeze-tab partition (30000-39999)
+ * Query all active session DNR rule IDs in the freeze-tab partition (30000-39999).
+ */
+export const getFreezeSessionRuleIds = async (): Promise<number[]> => {
+  if (
+    !hasSessionDnrApi() ||
+    typeof chrome.declarativeNetRequest.getSessionRules !== "function"
+  ) {
+    return []
+  }
+
+  try {
+    const existingRules = await chrome.declarativeNetRequest.getSessionRules()
+    return existingRules
+      .filter(
+        (rule) =>
+          rule.id >= FREEZE_RULE_ID_OFFSET && rule.id < FREEZE_RULE_ID_LIMIT
+      )
+      .map((rule) => rule.id)
+  } catch (error) {
+    console.error("Failed to list freeze DNR session rules", error)
+    return []
+  }
+}
+
+/**
+ * Remove specific session rule IDs belonging to the freeze partition.
+ */
+export const removeFreezeRuleIds = async (
+  ruleIds: number[]
+): Promise<boolean> => {
+  if (!hasSessionDnrApi() || ruleIds.length === 0) {
+    return ruleIds.length === 0
+  }
+
+  try {
+    await chrome.declarativeNetRequest.updateSessionRules({
+      removeRuleIds: ruleIds
+    })
+    return true
+  } catch (error) {
+    console.error("Failed to remove freeze DNR session rule IDs", error)
+    return false
+  }
+}
+
+/**
+ * Remove all session rules belonging to the freeze-tab partition (30000-39999).
  */
 export const removeAllFreezeRules = async (): Promise<boolean> => {
   if (!hasSessionDnrApi()) {
@@ -99,169 +219,15 @@ export const removeAllFreezeRules = async (): Promise<boolean> => {
   }
 
   try {
-    const existingRules =
-      await chrome.declarativeNetRequest.getSessionRules()
-    const freezeIds = existingRules
-      .filter(
-        (rule) =>
-          rule.id >= FREEZE_RULE_ID_OFFSET && rule.id < FREEZE_RULE_ID_LIMIT
-      )
-      .map((rule) => rule.id)
-
+    const freezeIds = await getFreezeSessionRuleIds()
     if (freezeIds.length > 0) {
       await chrome.declarativeNetRequest.updateSessionRules({
         removeRuleIds: freezeIds
       })
     }
-
     return true
   } catch (error) {
     console.error("Failed to clean up freeze DNR session rules", error)
     return false
   }
 }
-
-/**
- * Open a new browser tab with Freeze or Anti-Redirect mode immediately applied
- */
-export const openProtectedTab = async (
-  rawUrl: string,
-  mode: FreezeMode
-): Promise<FreezeEntry | null> => {
-  let targetUrl = rawUrl.trim()
-  if (!targetUrl) {
-    return null
-  }
-
-  if (!/^https?:\/\//i.test(targetUrl)) {
-    targetUrl = `https://${targetUrl}`
-  }
-
-  try {
-    if (typeof chrome !== "undefined" && chrome.tabs?.create) {
-      const tab = await chrome.tabs.create({ url: targetUrl, active: true })
-      if (tab?.id) {
-        const tabId = tab.id
-        const ruleId = getFreezeRuleId(tabId)
-        await applyTabFreezeRule(tabId, ruleId, targetUrl)
-
-        const state = await getFreezeTabState()
-        const entry: FreezeEntry = {
-          tabId,
-          lockedUrl: targetUrl,
-          title: tab.title || targetUrl,
-          mode,
-          ruleId,
-          createdAt: toIsoNow()
-        }
-
-        state[String(tabId)] = entry
-        await saveFreezeTabState(state)
-        await setTabFreezeBadge(tabId, mode)
-
-        return entry
-      }
-    }
-  } catch (error) {
-    console.error("Failed to open protected tab", error)
-  }
-
-  return null
-}
-
-/**
- * Apply Freeze or Anti-Redirect mode directly to an existing active browser tab
- */
-export const protectCurrentTab = async (
-  tabId: number,
-  rawUrl: string,
-  title: string,
-  mode: FreezeMode
-): Promise<FreezeEntry | null> => {
-  let targetUrl = rawUrl.trim()
-  if (!targetUrl) {
-    return null
-  }
-
-  if (!/^https?:\/\//i.test(targetUrl)) {
-    targetUrl = `https://${targetUrl}`
-  }
-
-  try {
-    const ruleId = getFreezeRuleId(tabId)
-    await applyTabFreezeRule(tabId, ruleId, targetUrl)
-
-    const state = await getFreezeTabState()
-    const entry: FreezeEntry = {
-      tabId,
-      lockedUrl: targetUrl,
-      title: title || targetUrl,
-      mode,
-      ruleId,
-      createdAt: toIsoNow()
-    }
-
-    state[String(tabId)] = entry
-    await saveFreezeTabState(state)
-    await setTabFreezeBadge(tabId, mode)
-
-    try {
-      if (typeof chrome !== "undefined" && chrome.tabs?.sendMessage) {
-        chrome.tabs
-          .sendMessage(tabId, {
-            type: "HETA_SET_FREEZE_STATE",
-            mode,
-            lockedUrl: targetUrl
-          })
-          .catch(() => {})
-      }
-    } catch {
-      // ignore
-    }
-
-    return entry
-  } catch (error) {
-    console.error("Failed to protect current tab", error)
-    return null
-  }
-}
-
-/**
- * Remove protection (Freeze or Anti-Redirect) from a specific tab ID
- */
-export const unprotectTab = async (tabId: number): Promise<boolean> => {
-  try {
-    const state = await getFreezeTabState()
-    const key = String(tabId)
-    const entry = state[key]
-
-    if (entry) {
-      await removeTabFreezeRule(entry.ruleId)
-      delete state[key]
-      await saveFreezeTabState(state)
-    }
-
-    await clearTabFreezeBadge(tabId)
-
-    try {
-      if (typeof chrome !== "undefined" && chrome.tabs?.sendMessage) {
-        chrome.tabs
-          .sendMessage(tabId, {
-            type: "HETA_SET_FREEZE_STATE",
-            mode: null,
-            lockedUrl: ""
-          })
-          .catch(() => {})
-      }
-    } catch {
-      // ignore
-    }
-
-    return true
-  } catch (error) {
-    console.error(`Failed to unprotect tab ${tabId}`, error)
-    return false
-  }
-}
-
-

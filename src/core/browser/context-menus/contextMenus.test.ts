@@ -82,7 +82,7 @@ vi.mock("../../storage/stateStore", () => ({
   })
 }))
 
-vi.mock("../freezeTabDnr", () => mockDnr)
+vi.mock("../../freeze-tab", () => mockDnr)
 vi.mock("../navigation", () => mockNav)
 vi.mock("../tabsApi", () => mockTabsApi)
 

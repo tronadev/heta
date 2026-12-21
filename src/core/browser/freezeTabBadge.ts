@@ -1,3 +1,4 @@
+import { FREEZE_MODE_MAP } from "../freeze-tab/freezeModes"
 import { getFreezeTabState } from "../storage/stateStore"
 import type { FreezeMode } from "../types"
 
@@ -5,17 +6,6 @@ const hasActionApi = () =>
   typeof chrome !== "undefined" &&
   typeof chrome.action !== "undefined" &&
   typeof chrome.action.setBadgeText === "function"
-
-const BADGE_CONFIG: Record<FreezeMode, { text: string; color: string }> = {
-  freeze: {
-    text: "F",
-    color: "#f97316" // Orange
-  },
-  "anti-redirect": {
-    text: "A",
-    color: "#8b5cf6" // Violet
-  }
-}
 
 /**
  * Set the extension action badge for a specific tab based on mode
@@ -29,14 +19,14 @@ export const setTabFreezeBadge = async (
   }
 
   try {
-    const config = BADGE_CONFIG[mode]
+    const config = FREEZE_MODE_MAP[mode]
     await chrome.action.setBadgeText({
       tabId,
-      text: config.text
+      text: config.badgeText
     })
     await chrome.action.setBadgeBackgroundColor({
       tabId,
-      color: config.color
+      color: config.badgeColor
     })
   } catch (error) {
     console.error(`Failed to set freeze badge for tab ${tabId}`, error)

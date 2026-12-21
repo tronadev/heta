@@ -48,7 +48,12 @@ export const enableTabFreeze = async (
   const ruleId = getFreezeRuleId(tabId)
 
   // Both modes use a DNR rule on main_frame for this tab to guard against external redirects.
-  await applyTabFreezeRule(tabId, ruleId, url)
+  await applyTabFreezeRule({
+    tabId,
+    ruleId,
+    lockedUrl: url,
+    mode
+  })
 
   const entry: FreezeEntry = {
     tabId,

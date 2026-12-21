@@ -258,10 +258,12 @@ describe("background entrypoint", () => {
     await flushAsync()
 
     expect(mockCore.saveFreezeTabState).toHaveBeenCalled()
-    expect(mockCore.applyTabFreezeRule).toHaveBeenCalledWith(
-      11,
-      30011,
-      "https://allowed.example.com/next"
-    )
+    expect(mockCore.applyTabFreezeRule).toHaveBeenCalledWith({
+      tabId: 11,
+      ruleId: 30011,
+      allowRuleId: undefined,
+      lockedUrl: "https://allowed.example.com/next",
+      mode: "anti-redirect"
+    })
   })
 })

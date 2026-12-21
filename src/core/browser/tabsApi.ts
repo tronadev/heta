@@ -217,6 +217,65 @@ export const getActiveTab = async (): Promise<chrome.tabs.Tab | null> => {
   return null
 }
 
+export const queryAllTabs = async (): Promise<chrome.tabs.Tab[]> => {
+  try {
+    if (typeof chrome !== "undefined" && chrome.tabs?.query) {
+      return await chrome.tabs.query({})
+    }
+  } catch (error) {
+    console.error("Failed to query all tabs", error)
+  }
+
+  return []
+}
+
+export const focusTab = async (tabId: number): Promise<boolean> => {
+  try {
+    if (typeof chrome === "undefined" || !chrome.tabs?.update) {
+      return false
+    }
+
+    let windowId: number | undefined
+    if (typeof chrome.tabs.get === "function") {
+      try {
+        const tab = await chrome.tabs.get(tabId)
+        windowId = tab?.windowId
+      } catch {
+        return false
+      }
+    }
+
+    await chrome.tabs.update(tabId, { active: true })
+
+    if (
+      windowId !== undefined &&
+      typeof chrome.windows?.update === "function"
+    ) {
+      await chrome.windows.update(windowId, { focused: true }).catch(() => {})
+    }
+
+    return true
+  } catch (error) {
+    console.error(`Failed to focus tab ${tabId}`, error)
+    return false
+  }
+}
+
+export const sendTabMessage = async <TResponse = unknown>(
+  tabId: number,
+  message: unknown
+): Promise<TResponse | null> => {
+  try {
+    if (typeof chrome === "undefined" || !chrome.tabs?.sendMessage) {
+      return null
+    }
+    return (await chrome.tabs.sendMessage(tabId, message)) as TResponse
+  } catch {
+    // Content script may not be loaded or tab may be closing
+    return null
+  }
+}
+
 export const updateActiveTabUrl = async (url: string): Promise<boolean> => {
   try {
     const tab = await getActiveTab()
