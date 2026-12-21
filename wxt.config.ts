@@ -17,9 +17,6 @@ export default defineConfig({
     artifactTemplate: "{{name}}-{{version}}-{{browser}}.zip",
     sourcesTemplate: "{{name}}-{{version}}-sources.zip",
     excludeSources: [
-      "build/**",
-      ".plasmo/**",
-      "old-src/**",
       "coverage/**",
       "TODO.md",
       "SPECIFICATION.md",

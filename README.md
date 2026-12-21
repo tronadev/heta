@@ -1,78 +1,74 @@
-# Heta - Tab Helper (Plasmo Migration)
+# Heta - Tab Helper
 
-Heta is a browser extension for tab and URL management with the following feature groups:
+Heta is a Manifest V3 browser extension for tab/URL manipulation and workspace organization, targeting Chrome, Edge, and Firefox.
 
-- Batch URL Generator
-- URL Extractor
-- Domain Blocker
-- URL Redirect Rules
-- Instance Manager
-- Profile Manager
-- URL Editor
+## Features
 
-## Migration Summary
+**Workspace**
+- **Batch URL** — Generate URL lists from patterns, open all or in batches (Normal, Anti-Redirect, or Freeze mode), and send URLs to instances or block rules.
+- **URL Extractor** — Filter and select open tabs, format output with custom templates, preview, copy, or download.
+- **Block Site** — Block domains and URL paths using dynamic `declarativeNetRequest` rules with a theme-aware `/blocked.html` page.
+- **Redirect** — Redirect matching URL patterns to target URLs via dynamic `declarativeNetRequest` rules.
+- **Instances** — Save, restore, append, push, and pop browser tab snapshots with optional context menu linking.
+- **Profiles** — Save, switch, import, and export selective extension configurations as JSON.
 
-The legacy source in `old-src` (Vite + JavaScript + MUI) has been migrated to Plasmo with the following goals:
+**Active Tab**
+- **Freeze Tab** — Protect tabs in **Freeze** mode (strict navigation lock) or **Anti-Redirect** mode (blocks automatic redirects while allowing user clicks).
+- **URL Editor** — Decompose, edit scheme/host/port/path/query/fragment, preview, copy, and apply URLs to the active tab.
 
-- Convert JavaScript to strict TypeScript.
-- Migrate MUI to Tailwind CSS.
-- Reorganize around a feature-first architecture.
-- Create a centralized unified UI component layer in `src/ui` to reduce Tailwind class boilerplate in feature views.
-- Successfully build for Chrome, Edge, and Firefox (Manifest V3).
+**Appearance**
+- Flat design system with **System / Light / Dark** theme options synced across the popup and blocked page.
 
-## New Architecture (Feature-First)
+## Architecture (Feature-First)
 
 ```text
 src/
-   app/
-      popup/
-         PopupApp.tsx
-
-   core/
-      browser/      # chrome tabs + declarativeNetRequest adapters
-      constants/    # tab ids, app constants, instance constants
-      storage/      # typed storage layer
-      types/        # shared TS types
-      utils/        # id/date helpers
-
-   features/
-      batch-url/
-      extractor/
-      block-site/
-      redirect/
-      instances/
-      profiles/
-      url-editor/
-
-   ui/             # reusable unified UI primitives
-   styles/         # Tailwind global styles
-
-   popup.tsx       # Plasmo popup entry
+├── app/
+│   ├── blocked/        # Theme-aware /blocked.html page
+│   └── popup/          # PopupApp shell, toolbar, and modals
+├── core/
+│   ├── assets/         # Shared asset exports
+│   ├── browser/        # Cross-browser API adapters (tabs, DNR, context menus, freeze badge)
+│   ├── constants/      # App constants, tabs, shortcuts, links, attributions
+│   ├── storage/        # Typed chrome.storage.local wrapper & hooks
+│   ├── theme/          # System/Light/Dark resolver, zero-FOUC cache & useTheme hook
+│   ├── types/          # Shared TypeScript interfaces
+│   └── utils/          # Pure URL, ID, and date helpers
+├── entrypoints/
+│   ├── background.ts
+│   ├── freeze-guard.content.ts
+│   ├── blocked/
+│   └── popup/
+├── features/
+│   ├── batch-url/
+│   ├── block-site/
+│   ├── extractor/
+│   ├── freeze-tab/
+│   ├── instances/
+│   ├── profiles/
+│   ├── redirect/
+│   └── url-editor/
+├── styles/
+│   └── globals.css     # Tailwind CSS v4 @theme tokens & dark variant
+└── ui/                 # Flat UI primitives (Button, IconButton, Modal, Tabs, etc.)
 ```
-
-## Mapping Old Source -> New Source
-
-- Old `old-src/src/utils/*` -> New `src/core/*` + `src/features/*/*Service.ts`
-- Old `old-src/src/tabs/*` -> New `src/features/*/*Feature.tsx`
-- Old `old-src/src/components/*` -> New unified primitives in `src/ui/*`
-- Old app shell `old-src/src/App.jsx` -> New `src/app/popup/PopupApp.tsx`
 
 ## Tech Stack
 
-- Plasmo
-- React 18
-- TypeScript 5
-- Tailwind CSS 3
-- clsx + tailwind-merge
+- **Framework:** [WXT](https://wxt.dev/) (Vite 8)
+- **UI:** React 18, TypeScript 5, Tailwind CSS 4 (`@tailwindcss/vite`), `lucide-react`, `clsx`, `tailwind-merge`
+- **Testing:** Vitest, Testing Library, `happy-dom`, Playwright (E2E)
 
 ## Development
 
 ```bash
 pnpm install
-pnpm dev:chrome
+pnpm dev:chrome   # Chrome
+pnpm dev:edge     # Edge
+pnpm dev:firefox  # Firefox (MV3)
 ```
 
-## Build Targets
+## Build & Package
 
 ```bash
 pnpm build:chrome
@@ -80,13 +76,13 @@ pnpm build:edge
 pnpm build:firefox
 ```
 
-Artifacts are generated at:
+Build outputs are generated at:
 
-- `build/chrome-mv3-prod`
-- `build/edge-mv3-prod`
-- `build/firefox-mv3-prod`
+- `.output/chrome-mv3`
+- `.output/edge-mv3`
+- `.output/firefox-mv3`
 
-## Packaging Targets
+Create distributable zip archives:
 
 ```bash
 pnpm package:chrome
@@ -94,8 +90,18 @@ pnpm package:edge
 pnpm package:firefox
 ```
 
+## Verification
+
+```bash
+pnpm check        # wxt prepare, typecheck, lint, unit/integration tests
+pnpm verify       # check + all 3 target builds + scripts/verify-build.mjs
+pnpm test:e2e     # Playwright E2E smoke suite against .output/chrome-mv3
+```
+
 ## Notes
 
-- The legacy source is kept in `old-src` for behavioral reference.
-- Dynamic rules (block + redirect) use separate ID ranges to prevent collisions.
-- If VS Code warns about `Unknown at rule @tailwind`, it is only an editor CSS lint warning and does not affect the Plasmo build.
+- Dynamic `declarativeNetRequest` rule IDs are strictly partitioned by feature:
+  - Block Site: `10000–19999`
+  - Redirect: `20000–29999`
+  - Freeze Tab (session rules): `30000–39999`
+- `src/core/storage/extensionStorage.ts` preserves backward compatibility when reading legacy JSON-stringified values from earlier versions.
