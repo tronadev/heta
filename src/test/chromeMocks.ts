@@ -105,8 +105,11 @@ export function createMockActionApi() {
   }
 }
 
+type BeforeNavigateDetails = Parameters<
+  Parameters<typeof chrome.webNavigation.onBeforeNavigate.addListener>[0]
+>[0]
 type BeforeNavigateListener = (
-  details: chrome.webNavigation.WebNavigationParentedCallbackDetails
+  details: BeforeNavigateDetails
 ) => void | Promise<void>
 
 export function createMockWebNavigationApi() {
@@ -124,7 +127,7 @@ export function createMockWebNavigationApi() {
       }
     },
     async triggerBeforeNavigate(
-      details: Partial<chrome.webNavigation.WebNavigationParentedCallbackDetails> & {
+      details: Partial<BeforeNavigateDetails> & {
         tabId: number
         url: string
       }

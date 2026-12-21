@@ -38,7 +38,11 @@ export const MENU_SEPARATOR_DEBUG = "heta_sep_debug"
 export const MENU_DEBUG_URL = "heta_debug_url"
 export const MENU_DEBUG_SELECTED = "heta_debug_selected"
 
-export const ALL_CONTEXTS: chrome.contextMenus.ContextType[] = [
+export type MenuContexts = NonNullable<
+  chrome.contextMenus.CreateProperties["contexts"]
+>
+
+export const ALL_CONTEXTS: MenuContexts = [
   "page",
   "link",
   "selection",
@@ -48,14 +52,14 @@ export const ALL_CONTEXTS: chrome.contextMenus.ContextType[] = [
   "frame"
 ]
 
-export const URL_CONTEXTS: chrome.contextMenus.ContextType[] = [
+export const URL_CONTEXTS: MenuContexts = [
   "link",
   "image",
   "video",
   "audio"
 ]
 
-export const SELECTION_OR_LINK_CONTEXTS: chrome.contextMenus.ContextType[] = [
+export const SELECTION_OR_LINK_CONTEXTS: MenuContexts = [
   "selection",
   "link"
 ]

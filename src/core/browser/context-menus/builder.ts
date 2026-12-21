@@ -32,7 +32,8 @@ import {
   MENU_SEPARATOR_DEBUG,
   PARENT_MENU_ID,
   SELECTION_OR_LINK_CONTEXTS,
-  URL_CONTEXTS
+  URL_CONTEXTS,
+  type MenuContexts
 } from "./constants"
 import { getLastClickedAnchorInfo } from "./debugState"
 
@@ -45,7 +46,7 @@ interface MenuItemSpec {
 interface MenuGroupOptions {
   rootId: string
   title: string
-  contexts: chrome.contextMenus.ContextType[]
+  contexts: MenuContexts
   mode: "cascading" | "flat" | "hidden"
   items: MenuItemSpec[]
   trailingSeparatorId?: string
@@ -53,7 +54,7 @@ interface MenuGroupOptions {
 
 const createSeparator = (
   id: string,
-  contexts: chrome.contextMenus.ContextType[] = ALL_CONTEXTS
+  contexts: MenuContexts = ALL_CONTEXTS
 ): void => {
   chrome.contextMenus.create({
     id,

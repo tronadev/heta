@@ -1,3 +1,4 @@
+import tailwindcss from "@tailwindcss/vite"
 import { defineConfig } from "wxt"
 
 import pkg from "./package.json"
@@ -5,6 +6,9 @@ import pkg from "./package.json"
 export default defineConfig({
   srcDir: "src",
   modules: ["@wxt-dev/module-react", "@wxt-dev/auto-icons"],
+  vite: () => ({
+    plugins: [tailwindcss()]
+  }),
   autoIcons: {
     baseIconPath: "assets/icon.png",
     sizes: [16, 32, 48, 64, 128]

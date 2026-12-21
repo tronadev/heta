@@ -51,9 +51,11 @@ describe("background entrypoint", () => {
       [unknown, chrome.runtime.MessageSender, (response?: unknown) => void]
     >()
     const onRemoved = createMockEvent<[number]>()
-    const onActivated = createMockEvent<[chrome.tabs.TabActiveInfo]>()
+    const onActivated = createMockEvent<
+      [Parameters<Parameters<typeof chrome.tabs.onActivated.addListener>[0]>[0]]
+    >()
     const onUpdated = createMockEvent<
-      [number, chrome.tabs.TabChangeInfo, chrome.tabs.Tab]
+      Parameters<Parameters<typeof chrome.tabs.onUpdated.addListener>[0]>
     >()
     const contextMenus = createMockContextMenusApi()
     const webNavigation = createMockWebNavigationApi()
@@ -109,7 +111,7 @@ describe("background entrypoint", () => {
     })
     const { onInstalled } = setupBackground()
 
-    onInstalled.emit({ reason: "update" as chrome.runtime.OnInstalledReason })
+    onInstalled.emit({ reason: "update", previousVersion: "1.9.0" })
     await flushAsync()
 
     expect(mockCore.updateContextMenus).toHaveBeenCalledTimes(1)
