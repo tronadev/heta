@@ -30,10 +30,8 @@ export const BlockSiteItem = ({
 
   return (
     <div
-      className={`rounded-lg border px-2.5 py-1.5 transition ${
-        isEnabled
-          ? "border-slate-200/80 bg-white hover:border-teal-200 hover:shadow-2xs"
-          : "border-slate-200/60 bg-slate-50/75 opacity-70"
+      className={`px-1 py-2 transition ${
+        isEnabled ? "hover:bg-heta-surface-subtle/60" : "opacity-60"
       }`}>
       {isEditing ? (
         <div className="flex items-center gap-1.5">
@@ -74,11 +72,11 @@ export const BlockSiteItem = ({
           <div className="min-w-0 flex-1">
             <p
               className={`truncate text-xs font-semibold leading-tight ${
-                isEnabled ? "text-slate-800" : "text-slate-500 line-through"
+                isEnabled ? "text-heta-text" : "text-heta-muted line-through"
               }`}>
               {item.domain}
             </p>
-            <p className="truncate text-[10px] leading-tight text-slate-400">
+            <p className="truncate text-[10px] leading-tight text-heta-muted">
               Modified: {formatDateTime(item.modifiedAt)}
             </p>
           </div>
@@ -99,7 +97,7 @@ export const BlockSiteItem = ({
             </IconButton>
 
             <IconButton
-              className="h-6 w-6 text-slate-400 hover:text-slate-700"
+              className="h-6 w-6"
               onClick={() => onStartEdit(item)}
               size="xs"
               title="Edit domain"
@@ -109,7 +107,7 @@ export const BlockSiteItem = ({
             </IconButton>
 
             <IconButton
-              className="h-6 w-6 text-rose-400 hover:text-rose-600"
+              className="h-6 w-6"
               onClick={() => onDelete(item.id)}
               size="xs"
               title="Remove domain"

@@ -11,8 +11,7 @@ import {
   Music,
   PlusCircle,
   ShoppingBag,
-  Star,
-  X
+  Star
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
@@ -27,6 +26,8 @@ import {
   Checkbox,
   Input,
   Modal,
+  ModalFooter,
+  ModalHeader,
   useKeyboardShortcuts
 } from "../../../ui"
 import { validateInstanceName } from "../instanceService"
@@ -161,42 +162,28 @@ export const InstanceFormDialog = ({
 
   return (
     <Modal className="max-w-[420px]" onClose={onClose} open={open}>
-      {/* Soft Pastel Header */}
-      <div className="relative border-b border-teal-100/80 bg-teal-50/85 px-4 py-3 text-slate-800">
-        <button
-          className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-teal-100 hover:text-slate-700"
-          onClick={onClose}
-          title="Close (`)"
-          type="button">
-          <X className="h-4 w-4" />
-        </button>
-
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
-            {isEdit ? (
-              <Edit2 className="h-4 w-4" />
-            ) : (
-              <PlusCircle className="h-4 w-4" />
-            )}
-          </div>
-          <div>
-            <h2 className="text-sm font-bold tracking-tight text-slate-800">
-              {isEdit ? "Edit Instance" : "Create New Instance"}
-            </h2>
-            <p className="text-[11px] text-slate-500">
-              {isEdit
-                ? "Update instance name, color theme and icon"
-                : "Save workspace tabs as a reusable snapshot"}
-            </p>
-          </div>
-        </div>
-      </div>
+      <ModalHeader
+        closeTitle="Close (`)"
+        description={
+          isEdit
+            ? "Update instance name, color theme and icon"
+            : "Save workspace tabs as a reusable snapshot"
+        }
+        icon={
+          isEdit ? (
+            <Edit2 className="h-4 w-4" />
+          ) : (
+            <PlusCircle className="h-4 w-4" />
+          )
+        }
+        onClose={onClose}
+        title={isEdit ? "Edit Instance" : "Create New Instance"}
+      />
 
       {/* Modal Body */}
       <div className="space-y-3.5 p-4 text-xs">
-        {/* Instance Name */}
         <div className="space-y-1">
-          <label className="block text-[11px] font-semibold text-slate-700">
+          <label className="block text-[11px] font-semibold text-heta-text-secondary">
             Instance Name
           </label>
           <Input
@@ -210,9 +197,8 @@ export const InstanceFormDialog = ({
           />
         </div>
 
-        {/* Color Palette Picker */}
         <div className="space-y-1.5">
-          <label className="block text-[11px] font-semibold text-slate-700">
+          <label className="block text-[11px] font-semibold text-heta-text-secondary">
             Color Tag
           </label>
           <div className="flex flex-wrap gap-2">
@@ -221,7 +207,9 @@ export const InstanceFormDialog = ({
               return (
                 <button
                   className={`relative flex h-6 w-6 items-center justify-center rounded-full transition-transform hover:scale-110 ${
-                    isSelected ? "ring-2 ring-slate-800 ring-offset-1" : ""
+                    isSelected
+                      ? "ring-2 ring-heta-text ring-offset-1 ring-offset-heta-surface"
+                      : ""
                   }`}
                   key={c}
                   onClick={() => setColor(c)}
@@ -234,9 +222,8 @@ export const InstanceFormDialog = ({
           </div>
         </div>
 
-        {/* Icon Picker */}
         <div className="space-y-1.5">
-          <label className="block text-[11px] font-semibold text-slate-700">
+          <label className="block text-[11px] font-semibold text-heta-text-secondary">
             Icon
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -245,10 +232,10 @@ export const InstanceFormDialog = ({
               const isSelected = ic === icon
               return (
                 <button
-                  className={`flex h-7 w-7 items-center justify-center rounded-lg border text-slate-600 transition ${
+                  className={`flex h-7 w-7 items-center justify-center rounded-lg border transition ${
                     isSelected
-                      ? "border-teal-500 bg-teal-50 text-teal-700 ring-1 ring-teal-500 shadow-xs"
-                      : "border-slate-200 bg-slate-50 hover:bg-slate-100 hover:text-slate-900"
+                      ? "border-teal-500 bg-heta-primary-soft text-heta-accent"
+                      : "border-heta-border bg-heta-surface-subtle text-heta-muted hover:text-heta-text"
                   }`}
                   key={ic}
                   onClick={() => setIcon(ic)}
@@ -261,7 +248,6 @@ export const InstanceFormDialog = ({
           </div>
         </div>
 
-        {/* Checkbox: Create with current tabs (only in Create mode) */}
         {!isEdit && !disableWithCurrentTabs ? (
           <div className="pt-1">
             <Checkbox
@@ -275,8 +261,7 @@ export const InstanceFormDialog = ({
         {error ? <Alert tone="error">{error}</Alert> : null}
       </div>
 
-      {/* Footer */}
-      <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/75 p-3">
+      <ModalFooter>
         <Button disabled={busy} onClick={onClose} size="sm" variant="ghost">
           Cancel
         </Button>
@@ -294,7 +279,7 @@ export const InstanceFormDialog = ({
               ? "Save Changes"
               : "Create Instance"}
         </Button>
-      </div>
+      </ModalFooter>
     </Modal>
   )
 }

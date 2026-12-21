@@ -1,8 +1,15 @@
-import { Check, Layers, X } from "lucide-react"
+import { Check, Layers } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import type { InstanceRecord } from "../../../core"
-import { Alert, Badge, Button, Modal } from "../../../ui"
+import {
+  Alert,
+  Badge,
+  Button,
+  Modal,
+  ModalFooter,
+  ModalHeader
+} from "../../../ui"
 import { INSTANCE_ICON_MAP } from "./InstanceFormDialog"
 
 interface SelectInstanceDialogProps {
@@ -46,33 +53,14 @@ export const SelectInstanceDialog = ({
       className="max-h-[460px] max-w-[420px]"
       onClose={onClose}
       open={open}>
-      {/* Header */}
-      <div className="relative border-b border-teal-100/80 bg-teal-50/85 px-4 py-3 text-slate-800">
-        <button
-          className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-teal-100 hover:text-slate-700"
-          onClick={onClose}
-          title="Close (` or Esc)"
-          type="button">
-          <X className="h-4 w-4" />
-        </button>
+      <ModalHeader
+        description={`Select an instance to append ${urlCount} URL(s)`}
+        icon={<Layers className="h-4 w-4" />}
+        onClose={onClose}
+        title="Add to Existing Instance"
+      />
 
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-700 shadow-2xs">
-            <Layers className="h-5 w-5" />
-          </div>
-          <div>
-            <h2 className="text-sm font-bold tracking-tight text-slate-800">
-              Add to Existing Instance
-            </h2>
-            <p className="text-[11px] text-slate-500">
-              Select an instance to append {urlCount} URL(s)
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Body */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs text-slate-600">
+      <div className="flex-1 overflow-y-auto p-4 text-xs text-heta-text-secondary">
         {instances.length === 0 ? (
           <Alert tone="info">
             No instances found. Please create a new instance first.
@@ -85,39 +73,37 @@ export const SelectInstanceDialog = ({
 
               return (
                 <button
-                  className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition-all ${
+                  className={`flex w-full items-center justify-between rounded-lg border p-2.5 text-left transition ${
                     isSelected
-                      ? "border-teal-500 bg-teal-50/60 shadow-xs ring-1 ring-teal-500"
-                      : "border-slate-200/80 bg-white hover:border-teal-200 hover:bg-slate-50/70"
+                      ? "border-teal-500 bg-heta-primary-soft"
+                      : "border-heta-border bg-heta-surface hover:bg-heta-surface-subtle/60"
                   }`}
                   key={inst.id}
                   onClick={() => setSelectedId(inst.id)}
                   type="button">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <div
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white shadow-2xs"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white"
                       style={{ backgroundColor: inst.color || "#0f766e" }}>
                       <IconComp className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-xs text-slate-800 truncate">
-                          {inst.name}
-                        </span>
-                      </div>
-                      <span className="text-[10.5px] text-slate-400">
+                      <span className="block truncate text-xs font-semibold text-heta-text">
+                        {inst.name}
+                      </span>
+                      <span className="text-[10.5px] text-heta-muted">
                         {inst.tabs.length} tab(s)
                       </span>
                     </div>
                   </div>
 
-                  <div className="shrink-0 flex items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-1">
                     {isSelected ? (
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-teal-600 text-white">
+                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-heta-primary text-white">
                         <Check className="h-3 w-3" />
                       </div>
                     ) : (
-                      <Badge className="bg-slate-100 text-[10px] text-slate-500 font-mono">
+                      <Badge className="font-mono text-[10px]">
                         {inst.tabs.length}
                       </Badge>
                     )}
@@ -129,8 +115,7 @@ export const SelectInstanceDialog = ({
         )}
       </div>
 
-      {/* Footer */}
-      <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/75 p-3">
+      <ModalFooter>
         <Button disabled={busy} onClick={onClose} size="sm" variant="ghost">
           Cancel
         </Button>
@@ -142,7 +127,7 @@ export const SelectInstanceDialog = ({
           size="sm">
           {busy ? "Adding..." : "Confirm"}
         </Button>
-      </div>
+      </ModalFooter>
     </Modal>
   )
 }

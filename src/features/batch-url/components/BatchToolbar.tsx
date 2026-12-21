@@ -19,11 +19,9 @@ export const BatchToolbar = ({
 }: BatchToolbarProps) => {
   return (
     <div className="flex items-center justify-between">
-      <h2 className="text-sm font-bold text-slate-800">
+      <h2 className="text-sm font-bold text-heta-text">
         Batch Links{" "}
-        <span className="font-normal text-slate-500">
-          ({urlCount} links)
-        </span>
+        <span className="font-normal text-heta-muted">({urlCount} links)</span>
       </h2>
 
       <div className="flex items-center gap-1.5">
@@ -37,7 +35,7 @@ export const BatchToolbar = ({
           }
           tone="teal"
           variant="tinted">
-          <Plus className="h-4 w-4 text-teal-600" />
+          <Plus className="h-4 w-4" />
         </IconButton>
 
         <IconButton
@@ -45,7 +43,7 @@ export const BatchToolbar = ({
           title="Import from Pattern"
           tone="teal"
           variant="tinted">
-          <Wand2 className="h-4 w-4 text-teal-600" />
+          <Wand2 className="h-4 w-4" />
         </IconButton>
 
         <IconButton

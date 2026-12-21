@@ -16,18 +16,18 @@ export const InstancesHeader = ({
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-2">
-        <h2 className="text-sm font-bold text-slate-800 shrink-0">
+        <h2 className="shrink-0 text-sm font-bold text-heta-text">
           Instance Manager
         </h2>
 
-        <div className="inline-flex items-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 text-[11px] font-mono shadow-2xs">
-          <span className="bg-teal-100/90 px-2 py-0.5 font-bold text-teal-800">
+        <div className="inline-flex items-center overflow-hidden rounded-full border border-heta-border bg-heta-surface-subtle font-mono text-[11px]">
+          <span className="bg-teal-100 px-2 py-0.5 font-bold text-teal-800 dark:bg-teal-500/20 dark:text-teal-300">
             {instanceCount} {instanceCount === 1 ? "instance" : "instances"}
           </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 ml-auto">
+      <div className="ml-auto flex items-center gap-1.5">
         <IconButton
           onClick={onOpenInfo}
           title="About Instance feature"
@@ -37,7 +37,7 @@ export const InstancesHeader = ({
         </IconButton>
 
         <Button
-          className="h-8 px-2.5 gap-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold shadow-xs"
+          className="h-8 gap-1 px-2.5 font-semibold"
           onClick={onOpenCreate}
           size="sm"
           type="button">

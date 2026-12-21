@@ -238,7 +238,7 @@ export const ProfilesFeature = ({
         profileCount={profiles.length}
       />
 
-      <div className="flex-1 min-h-0 space-y-1.5 overflow-y-auto rounded-xl border border-heta-border bg-white/80 p-1.5">
+      <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pt-0.5">
         {sortedProfiles.map((profile) => (
           <ProfileCard
             busy={busy}

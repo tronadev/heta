@@ -43,63 +43,59 @@ export const RedirectItem = ({
 
   return (
     <div
-      className={`rounded-lg border px-2.5 py-1.5 transition ${
-        isEnabled
-          ? "border-slate-200/80 bg-white hover:border-teal-200 hover:shadow-2xs"
-          : "border-slate-200/60 bg-slate-50/75 opacity-70"
+      className={`px-1 py-2 transition ${
+        isEnabled ? "hover:bg-heta-surface-subtle/60" : "opacity-60"
       }`}>
       {isEditing ? (
-        <div className="space-y-1.5 py-1">
-          <div className="flex items-center gap-1.5">
-            <Input
-              autoFocus
-              className="h-7 flex-1 px-2 py-0.5 font-mono text-xs"
-              onChange={(e) => onEditingFromUrlChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault()
-                  onSaveEdit(rule.id)
-                } else if (e.key === "Escape" || e.key === "`") {
-                  e.preventDefault()
-                  onCancelEdit()
-                }
-              }}
-              placeholder="From pattern"
-              value={editingFromUrl}
-            />
-            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-            <Input
-              className="h-7 flex-1 px-2 py-0.5 font-mono text-xs"
-              onChange={(e) => onEditingToUrlChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault()
-                  onSaveEdit(rule.id)
-                } else if (e.key === "Escape" || e.key === "`") {
-                  e.preventDefault()
-                  onCancelEdit()
-                }
-              }}
-              placeholder="To URL"
-              value={editingToUrl}
-            />
-            <IconButton
-              onClick={() => onSaveEdit(rule.id)}
-              size="xs"
-              title="Save edit"
-              tone="emerald"
-              variant="tinted">
-              <Check className="h-3.5 w-3.5" />
-            </IconButton>
-            <IconButton
-              onClick={onCancelEdit}
-              size="xs"
-              title="Cancel edit"
-              tone="neutral"
-              variant="ghost">
-              <X className="h-3.5 w-3.5" />
-            </IconButton>
-          </div>
+        <div className="flex items-center gap-1.5 py-0.5">
+          <Input
+            autoFocus
+            className="h-7 flex-1 px-2 py-0.5 font-mono text-xs"
+            onChange={(e) => onEditingFromUrlChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault()
+                onSaveEdit(rule.id)
+              } else if (e.key === "Escape" || e.key === "`") {
+                e.preventDefault()
+                onCancelEdit()
+              }
+            }}
+            placeholder="From pattern"
+            value={editingFromUrl}
+          />
+          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-heta-muted" />
+          <Input
+            className="h-7 flex-1 px-2 py-0.5 font-mono text-xs"
+            onChange={(e) => onEditingToUrlChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault()
+                onSaveEdit(rule.id)
+              } else if (e.key === "Escape" || e.key === "`") {
+                e.preventDefault()
+                onCancelEdit()
+              }
+            }}
+            placeholder="To URL"
+            value={editingToUrl}
+          />
+          <IconButton
+            onClick={() => onSaveEdit(rule.id)}
+            size="xs"
+            title="Save edit"
+            tone="emerald"
+            variant="tinted">
+            <Check className="h-3.5 w-3.5" />
+          </IconButton>
+          <IconButton
+            onClick={onCancelEdit}
+            size="xs"
+            title="Cancel edit"
+            tone="neutral"
+            variant="ghost">
+            <X className="h-3.5 w-3.5" />
+          </IconButton>
         </div>
       ) : (
         <div className="flex items-center justify-between gap-2">
@@ -107,7 +103,7 @@ export const RedirectItem = ({
             <div className="flex items-center gap-1.5 truncate">
               <a
                 className={`truncate text-xs font-semibold leading-tight hover:underline ${
-                  isEnabled ? "text-slate-800" : "text-slate-500 line-through"
+                  isEnabled ? "text-heta-text" : "text-heta-muted line-through"
                 }`}
                 href={toHref(rule.fromUrl)}
                 rel="noopener noreferrer"
@@ -115,10 +111,12 @@ export const RedirectItem = ({
                 title={rule.fromUrl}>
                 {rule.fromUrl}
               </a>
-              <ArrowRight className="h-3 w-3 shrink-0 text-slate-400" />
+              <ArrowRight className="h-3 w-3 shrink-0 text-heta-muted" />
               <a
                 className={`truncate text-xs font-medium leading-tight hover:underline ${
-                  isEnabled ? "text-teal-700" : "text-slate-500 line-through"
+                  isEnabled
+                    ? "text-heta-accent"
+                    : "text-heta-muted line-through"
                 }`}
                 href={toHref(rule.toUrl)}
                 rel="noopener noreferrer"
@@ -127,7 +125,7 @@ export const RedirectItem = ({
                 {rule.toUrl}
               </a>
             </div>
-            <p className="mt-0.5 truncate text-[10px] leading-tight text-slate-400">
+            <p className="mt-0.5 truncate text-[10px] leading-tight text-heta-muted">
               Modified: {formatDateTime(rule.modifiedAt)}
             </p>
           </div>
@@ -148,7 +146,7 @@ export const RedirectItem = ({
             </IconButton>
 
             <IconButton
-              className="h-6 w-6 text-slate-400 hover:text-slate-700"
+              className="h-6 w-6"
               onClick={() => onStartEdit(rule)}
               size="xs"
               title="Edit rule"
@@ -158,7 +156,7 @@ export const RedirectItem = ({
             </IconButton>
 
             <IconButton
-              className="h-6 w-6 text-rose-400 hover:text-rose-600"
+              className="h-6 w-6"
               onClick={() => onDelete(rule.id)}
               size="xs"
               title="Remove rule"

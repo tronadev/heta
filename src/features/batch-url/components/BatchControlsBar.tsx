@@ -110,11 +110,11 @@ export const BatchControlsBar = ({
   const rangeEnd = Math.min(currentOpenIndex, urlCount)
 
   return (
-    <div className="space-y-2 pt-1 border-t border-slate-100/80">
+    <div className="space-y-2 border-t border-heta-border pt-2">
       <div className="flex items-center gap-2">
         {/* Batch Size Input */}
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-medium text-slate-500 shrink-0">
+          <span className="shrink-0 text-[11px] font-medium text-heta-muted">
             Size:
           </span>
           <Input
@@ -133,7 +133,7 @@ export const BatchControlsBar = ({
 
         {/* Open All Button */}
         <Button
-          className="flex-1 gap-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs font-semibold"
+          className="flex-1 gap-1 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
           disabled={urlCount === 0}
           onClick={onOpenAll}
           size="sm">
@@ -143,7 +143,7 @@ export const BatchControlsBar = ({
 
         {/* Open Each Batch Button */}
         <Button
-          className="flex-1 gap-1 bg-teal-600 hover:bg-teal-700 text-white shadow-xs font-semibold"
+          className="flex-1 gap-1 font-semibold"
           disabled={urlCount === 0}
           onClick={onOpenNextBatch}
           size="sm">
@@ -166,7 +166,7 @@ export const BatchControlsBar = ({
           <IconButton
             className={
               settingsOpen || openMode !== "normal"
-                ? "text-teal-700 bg-teal-50 hover:bg-teal-100"
+                ? "bg-heta-primary-soft text-heta-accent hover:bg-heta-primary-soft"
                 : undefined
             }
             onClick={() => setSettingsOpen((prev) => !prev)}
@@ -177,18 +177,18 @@ export const BatchControlsBar = ({
           </IconButton>
 
           {settingsOpen && (
-            <div className="absolute right-0 bottom-full mb-1.5 z-30 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl animate-pop-in space-y-2.5">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
+            <div className="absolute right-0 bottom-full z-30 mb-1.5 w-72 space-y-2.5 rounded-xl border border-heta-border bg-heta-surface p-3 shadow-lg animate-pop-in dark:shadow-black/50">
+              <div className="flex items-center justify-between border-b border-heta-border-subtle pb-1.5">
                 <div className="flex items-center gap-1.5">
-                  <Settings className="h-3.5 w-3.5 text-teal-600" />
-                  <span className="text-xs font-bold text-slate-800">
+                  <Settings className="h-3.5 w-3.5 text-heta-accent" />
+                  <span className="text-xs font-bold text-heta-text">
                     Batch Settings
                   </span>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-semibold text-slate-700">
+                <label className="block text-[11px] font-semibold text-heta-text-secondary">
                   Open Mode:
                 </label>
                 <SegmentedSwitch
@@ -197,7 +197,7 @@ export const BatchControlsBar = ({
                   options={BATCH_MODE_OPTIONS}
                   value={openMode}
                 />
-                <p className="text-[10px] text-slate-400 leading-tight pt-0.5">
+                <p className="pt-0.5 text-[10px] leading-tight text-heta-muted">
                   {openMode === "normal" &&
                     "Standard tab opening without protection."}
                   {openMode === "anti-redirect" &&
@@ -222,50 +222,50 @@ export const BatchControlsBar = ({
           </IconButton>
 
           {moreMenuOpen && (
-            <div className="absolute right-0 bottom-full mb-1.5 z-30 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-xl animate-pop-in">
+            <div className="absolute right-0 bottom-full z-30 mb-1.5 w-56 rounded-xl border border-heta-border bg-heta-surface p-1 shadow-lg animate-pop-in dark:shadow-black/50">
               <button
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-teal-50 hover:text-teal-800 cursor-pointer"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-heta-text-secondary transition hover:bg-heta-primary-soft hover:text-heta-accent"
                 onClick={() => {
                   setMoreMenuOpen(false)
                   onAddToInstance()
                 }}
                 type="button">
-                <Layers className="h-4 w-4 text-teal-600 shrink-0" />
+                <Layers className="h-4 w-4 shrink-0 text-heta-accent" />
                 <span>Add to instance</span>
               </button>
 
               <button
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-teal-50 hover:text-teal-800 cursor-pointer"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-heta-text-secondary transition hover:bg-heta-primary-soft hover:text-heta-accent"
                 onClick={() => {
                   setMoreMenuOpen(false)
                   onCreateInstance()
                 }}
                 type="button">
-                <PlusCircle className="h-4 w-4 text-teal-600 shrink-0" />
+                <PlusCircle className="h-4 w-4 shrink-0 text-heta-accent" />
                 <span>Create new instance</span>
               </button>
 
-              <div className="my-1 border-t border-slate-100" />
+              <div className="my-1 border-t border-heta-border-subtle" />
 
               <button
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-rose-600 transition hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-rose-600 transition hover:bg-rose-50 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                 onClick={() => {
                   setMoreMenuOpen(false)
                   onBlockDomains()
                 }}
                 type="button">
-                <Ban className="h-4 w-4 text-rose-500 shrink-0" />
+                <Ban className="h-4 w-4 shrink-0 text-rose-500 dark:text-rose-400" />
                 <span>Block domains</span>
               </button>
 
               <button
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-rose-600 transition hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-rose-600 transition hover:bg-rose-50 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                 onClick={() => {
                   setMoreMenuOpen(false)
                   onBlockUrlPaths()
                 }}
                 type="button">
-                <Link className="h-4 w-4 text-rose-500 shrink-0" />
+                <Link className="h-4 w-4 shrink-0 text-rose-500 dark:text-rose-400" />
                 <span>Block URL paths</span>
               </button>
             </div>
@@ -276,12 +276,12 @@ export const BatchControlsBar = ({
       {/* Visual Progress Bar and Stats */}
       {urlCount > 0 && (
         <div className="space-y-1 pt-0.5">
-          <div className="flex items-center justify-between text-[11px] text-slate-500">
+          <div className="flex items-center justify-between text-[11px] text-heta-muted">
             <span>
               {currentOpenIndex > 0 ? (
                 <>
                   Opened{" "}
-                  <strong className="text-slate-700">
+                  <strong className="text-heta-text-secondary">
                     batch {Math.min(currentBatch - 1, totalBatches)}
                   </strong>{" "}
                   of {totalBatches} ({rangeEnd}/{urlCount})
@@ -290,14 +290,14 @@ export const BatchControlsBar = ({
                 <>Ready ({urlCount} total URLs)</>
               )}
             </span>
-            <span className="font-mono font-medium text-slate-600">
+            <span className="font-mono font-medium text-heta-text-secondary">
               {Math.round(progress)}%
             </span>
           </div>
 
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-heta-surface-subtle">
             <div
-              className="h-full rounded-full bg-teal-500 transition-all duration-300 ease-out"
+              className="h-full rounded-full bg-heta-primary transition-all duration-300 ease-out"
               style={{
                 width: `${Math.min(100, Math.max(0, progress))}%`
               }}

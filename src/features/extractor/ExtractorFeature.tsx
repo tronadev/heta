@@ -19,6 +19,7 @@ import {
   Button,
   Checkbox,
   EmptyState,
+  IconButton,
   Input,
   OutputPreviewModal,
   useDialog,
@@ -138,60 +139,51 @@ export const ExtractorFeature = ({
       {/* Header Toolbar */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-bold text-slate-800 shrink-0">Export</h2>
-          {/* Dual Capsule Badge for Total & Selected */}
-          <div className="inline-flex items-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 text-[11px] font-mono shadow-2xs">
-            <span className="bg-teal-100/90 px-2 py-0.5 font-bold text-teal-800">
+          <h2 className="shrink-0 text-sm font-bold text-heta-text">Export</h2>
+          <div className="inline-flex items-center overflow-hidden rounded-full border border-heta-border bg-heta-surface-subtle font-mono text-[11px]">
+            <span className="bg-teal-100 px-2 py-0.5 font-bold text-teal-800 dark:bg-teal-500/20 dark:text-teal-300">
               {selectedTabs.length}
             </span>
-            <span className="px-2 py-0.5 text-slate-500 font-medium">
+            <span className="px-2 py-0.5 font-medium text-heta-muted">
               {filteredTabs.length} tabs
             </span>
           </div>
         </div>
 
         {/* Action icons & filter search */}
-        <div className="flex items-center gap-1.5 ml-auto">
-          {/* Select all visible button */}
-          <Button
-            className="h-8 w-8 p-0 text-teal-700 bg-teal-50 hover:bg-teal-100 hover:text-teal-800 disabled:opacity-40"
+        <div className="ml-auto flex items-center gap-1">
+          <IconButton
             disabled={allVisibleSelected || filteredTabs.length === 0}
             onClick={handleSelectAllVisible}
-            size="sm"
+            size="md"
             title="Select all visible"
-            type="button"
-            variant="secondary">
-            <CheckCheck className="h-4 w-4 text-teal-600" />
-          </Button>
+            tone="teal"
+            variant="tinted">
+            <CheckCheck className="h-4 w-4" />
+          </IconButton>
 
-          {/* Clear visible selection button */}
-          <Button
-            className="h-8 w-8 p-0 text-rose-600 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-40"
+          <IconButton
             disabled={!anyVisibleSelected}
             onClick={handleClearVisible}
-            size="sm"
+            size="md"
             title="Clear selection"
-            type="button"
-            variant="ghost">
+            variant="danger">
             <X className="h-4 w-4" />
-          </Button>
+          </IconButton>
 
-          {/* Refresh tab list */}
-          <Button
-            className="h-8 w-8 p-0 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          <IconButton
             onClick={() => {
               void loadTabs()
             }}
-            size="sm"
+            size="md"
             title="Refresh tabs"
-            type="button"
+            tone="neutral"
             variant="ghost">
             <RefreshCw className="h-3.5 w-3.5" />
-          </Button>
+          </IconButton>
 
-          {/* Filter Input */}
           <Input
-            className="w-36 h-8 text-xs px-2 py-1"
+            className="h-8 w-36 px-2 py-1 text-xs"
             onChange={(event) => setFilterText(event.target.value)}
             placeholder="Filter URLs..."
             value={filterText}
@@ -199,11 +191,11 @@ export const ExtractorFeature = ({
         </div>
       </div>
 
-      {/* Main Expandable Tab Checklist (Takes full available height) */}
-      <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-heta-border bg-white/80 p-1.5">
+      {/* Flat Tab Checklist */}
+      <div className="min-h-0 flex-1 divide-y divide-heta-border-subtle overflow-y-auto border-t border-heta-border">
         {filteredTabs.map((tab) => (
           <div
-            className="flex items-center gap-2.5 rounded-lg px-1 py-0.5 transition hover:bg-slate-50 border border-transparent hover:border-slate-100"
+            className="flex items-center gap-2.5 px-1 py-1.5 transition hover:bg-heta-surface-subtle/60"
             key={tab.id}>
             <div className="flex shrink-0 items-center justify-center">
               <Checkbox
@@ -213,10 +205,10 @@ export const ExtractorFeature = ({
               />
             </div>
             <div className="min-w-0 flex-1 text-xs">
-              <p className="truncate font-semibold text-slate-700 leading-tight">
+              <p className="truncate font-semibold leading-tight text-heta-text">
                 {tab.title || "Untitled"}
               </p>
-              <p className="truncate font-mono text-[11px] text-slate-400 leading-tight">
+              <p className="truncate font-mono text-[11px] leading-tight text-heta-muted">
                 {tab.url}
               </p>
             </div>
@@ -237,41 +229,41 @@ export const ExtractorFeature = ({
       </div>
 
       {/* Bottom Controls */}
-      <div className="space-y-2 pt-1 border-t border-slate-100/80">
-        {/* Template Bar */}
-        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs">
+      <div className="space-y-2 border-t border-heta-border pt-2">
+        {/* Flat Template Bar */}
+        <div className="flex items-center justify-between gap-2 text-xs">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="shrink-0 text-[11px] text-slate-500 font-medium">
+            <span className="shrink-0 text-[11px] font-medium text-heta-muted">
               Format:
             </span>
-            <code className="truncate rounded bg-white px-2 py-0.5 border border-slate-200 font-mono text-[11px] font-medium text-slate-800">
+            <code className="truncate rounded border border-heta-border bg-heta-surface-subtle px-2 py-0.5 font-mono text-[11px] font-medium text-heta-text">
               {exportFormat}
             </code>
           </div>
           <Button
-            className="gap-1 shrink-0 bg-white text-teal-700 border border-teal-200 hover:bg-teal-50 shadow-2xs text-[11px] h-7 px-2.5"
+            className="h-7 shrink-0 gap-1 px-2.5 text-[11px]"
             onClick={formatDialog.onOpen}
             size="sm"
-            variant="secondary">
-            <FileCode2 className="h-3.5 w-3.5 text-teal-600" />
+            variant="ghost">
+            <FileCode2 className="h-3.5 w-3.5 text-heta-accent" />
             <span>Edit Format</span>
           </Button>
         </div>
 
-        {/* Action buttons: Edit, Show, Copy, Download */}
+        {/* Action buttons: Show, Copy, Download */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 flex-1">
+          <div className="flex flex-1 items-center gap-1.5">
             <Button
-              className="gap-1 bg-teal-50 text-teal-700 hover:bg-teal-100 hover:text-teal-800"
+              className="gap-1"
               disabled={formattedOutput.length === 0}
               onClick={previewDialog.onOpen}
               size="sm"
-              variant="secondary">
-              <Eye className="h-3.5 w-3.5 text-teal-600" />
+              variant="ghost">
+              <Eye className="h-3.5 w-3.5 text-heta-accent" />
               <span>Show</span>
             </Button>
             <Button
-              className="gap-1 bg-teal-600 hover:bg-teal-700 text-white shadow-xs font-semibold"
+              className="gap-1 font-semibold"
               disabled={formattedOutput.length === 0}
               onClick={() => {
                 void handleCopy()
@@ -281,7 +273,7 @@ export const ExtractorFeature = ({
               <span>Copy</span>
             </Button>
             <Button
-              className="gap-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs font-semibold"
+              className="gap-1 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
               disabled={formattedOutput.length === 0}
               onClick={handleDownload}
               size="sm">
@@ -290,7 +282,7 @@ export const ExtractorFeature = ({
             </Button>
           </div>
 
-          <span className="text-[11px] text-slate-400 shrink-0 font-mono">
+          <span className="shrink-0 font-mono text-[11px] text-heta-muted">
             {formattedOutput.length} row(s)
           </span>
         </div>

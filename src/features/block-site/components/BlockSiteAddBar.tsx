@@ -54,7 +54,7 @@ export const BlockSiteAddBar = ({
         value={value}
       />
       <Button
-        className="h-8 gap-1 bg-teal-600 px-2.5 font-semibold text-white shadow-xs hover:bg-teal-700"
+        className="h-8 gap-1 px-2.5 font-semibold"
         onClick={onAdd}
         size="sm"
         type="button">
@@ -68,40 +68,40 @@ export const BlockSiteAddBar = ({
           title="Block current active site / URL"
           tone="teal"
           variant="outline">
-          <Globe className="h-4 w-4 text-teal-600" />
+          <Globe className="h-4 w-4" />
         </IconButton>
 
         {activeMenuOpen && (
-          <div className="absolute right-0 top-full z-30 mt-1 w-52 rounded-xl border border-slate-200 bg-white p-1 shadow-xl animate-pop-in">
+          <div className="absolute right-0 top-full z-30 mt-1 w-52 rounded-xl border border-heta-border bg-heta-surface p-1 shadow-lg animate-pop-in dark:shadow-black/50">
             <button
-              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-teal-50 hover:text-teal-800"
+              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-heta-text-secondary transition hover:bg-heta-primary-soft hover:text-heta-accent"
               onClick={() => {
                 setActiveMenuOpen(false)
                 onBlockActiveDomain()
               }}
               type="button">
-              <Globe className="h-4 w-4 shrink-0 text-teal-600" />
+              <Globe className="h-4 w-4 shrink-0 text-heta-accent" />
               <div className="min-w-0">
-                <div className="font-semibold text-slate-800">Block Domain</div>
-                <div className="truncate text-[10px] text-slate-400">
+                <div className="font-semibold text-heta-text">Block Domain</div>
+                <div className="truncate text-[10px] text-heta-muted">
                   Block entire domain (*.site.com)
                 </div>
               </div>
             </button>
 
             <button
-              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-teal-50 hover:text-teal-800"
+              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-heta-text-secondary transition hover:bg-heta-primary-soft hover:text-heta-accent"
               onClick={() => {
                 setActiveMenuOpen(false)
                 onBlockActiveUrlPath()
               }}
               type="button">
-              <Link className="h-4 w-4 shrink-0 text-teal-600" />
+              <Link className="h-4 w-4 shrink-0 text-heta-accent" />
               <div className="min-w-0">
-                <div className="font-semibold text-slate-800">
+                <div className="font-semibold text-heta-text">
                   Block URL Path
                 </div>
-                <div className="truncate text-[10px] text-slate-400">
+                <div className="truncate text-[10px] text-heta-muted">
                   Block path only (strip queries)
                 </div>
               </div>
@@ -115,7 +115,7 @@ export const BlockSiteAddBar = ({
         title="Add multiple domains / URLs (Bulk Add)"
         tone="teal"
         variant="outline">
-        <ListPlus className="h-4 w-4 text-teal-600" />
+        <ListPlus className="h-4 w-4" />
       </IconButton>
     </div>
   )

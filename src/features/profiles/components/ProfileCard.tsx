@@ -64,32 +64,32 @@ export const ProfileCard = ({
 
   return (
     <div
-      className={`relative rounded-lg border px-2.5 py-2 shadow-2xs transition ${
+      className={`relative rounded-lg border px-2.5 py-2 transition ${
         isActive
-          ? "border-teal-500 bg-teal-50/80 shadow-xs ring-1 ring-teal-500/20"
-          : "border-slate-200/80 bg-white hover:border-teal-200 hover:shadow-xs"
+          ? "border-teal-500 bg-heta-primary-soft"
+          : "border-heta-border bg-heta-surface hover:border-teal-500/40"
       }`}>
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <span className="truncate text-xs font-bold leading-tight text-slate-800">
+            <span className="truncate text-xs font-bold leading-tight text-heta-text">
               {profile.name}
             </span>
 
             <Badge
-              className="h-4 cursor-help bg-slate-100/90 px-1.5 py-0 font-mono text-[9.5px] text-slate-600 transition hover:bg-teal-100 hover:text-teal-800"
+              className="h-4 cursor-help px-1.5 py-0 font-mono text-[9.5px] transition hover:bg-teal-100 hover:text-teal-800 dark:hover:bg-teal-500/20 dark:hover:text-teal-300"
               title={`Included Scopes:\n• ${scopes.join("\n• ")}`}>
               {scopes.length} {scopes.length === 1 ? "scope" : "scopes"}
             </Badge>
           </div>
 
           {profile.description ? (
-            <p className="mt-0.5 truncate text-[11px] leading-tight text-slate-600">
+            <p className="mt-0.5 truncate text-[11px] leading-tight text-heta-text-secondary">
               {profile.description}
             </p>
           ) : null}
 
-          <p className="mt-0.5 truncate text-[10px] leading-tight text-slate-400">
+          <p className="mt-0.5 truncate text-[10px] leading-tight text-heta-muted">
             Modified: {formatDateTime(profile.modifiedAt)}
           </p>
         </div>
@@ -115,7 +115,6 @@ export const ProfileCard = ({
 
           <div className="relative">
             <IconButton
-              className="border border-transparent text-slate-400 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-700"
               onClick={(e) => {
                 e.stopPropagation()
                 onToggleMenu()
@@ -129,27 +128,27 @@ export const ProfileCard = ({
 
             {isMenuOpen ? (
               <div
-                className="absolute right-0 top-full z-30 mt-1 w-32 rounded-lg border border-slate-200 bg-white py-1 shadow-lg animate-pop-in"
+                className="absolute right-0 top-full z-30 mt-1 w-32 rounded-lg border border-heta-border bg-heta-surface py-1 shadow-lg animate-pop-in dark:shadow-black/50"
                 onClick={(e) => e.stopPropagation()}>
                 <button
-                  className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50"
+                  className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-xs text-heta-text-secondary transition hover:bg-heta-surface-subtle hover:text-heta-text"
                   onClick={() => onEdit(profile)}
                   type="button">
-                  <Edit2 className="h-3 w-3 text-slate-500" />
+                  <Edit2 className="h-3 w-3 text-heta-muted" />
                   <span>Edit</span>
                 </button>
                 <button
-                  className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50"
+                  className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-xs text-heta-text-secondary transition hover:bg-heta-surface-subtle hover:text-heta-text"
                   onClick={() => onExport(profile)}
                   type="button">
-                  <Download className="h-3 w-3 text-slate-500" />
+                  <Download className="h-3 w-3 text-heta-muted" />
                   <span>Export</span>
                 </button>
                 <button
-                  className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-xs text-rose-600 transition hover:bg-rose-50"
+                  className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-xs text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/15"
                   onClick={() => onDelete(profile)}
                   type="button">
-                  <Trash2 className="h-3 w-3 text-rose-500" />
+                  <Trash2 className="h-3 w-3 text-rose-500 dark:text-rose-400" />
                   <span>Delete</span>
                 </button>
               </div>

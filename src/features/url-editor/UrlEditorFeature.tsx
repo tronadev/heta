@@ -181,10 +181,10 @@ export const UrlEditorFeature = () => {
         paramCount={queryParams.length}
       />
 
-      <div className="flex-1 min-h-0 space-y-2.5 overflow-y-auto rounded-xl border border-heta-border bg-white/80 p-2">
+      <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto border-t border-heta-border pt-2.5">
         <div className="space-y-1">
-          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-            <Link className="h-3.5 w-3.5 text-slate-500" />
+          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-heta-text-secondary">
+            <Link className="h-3.5 w-3.5 text-heta-muted" />
             <span>Current URL</span>
           </label>
           <Input
@@ -197,8 +197,8 @@ export const UrlEditorFeature = () => {
 
         <div className="grid grid-cols-12 gap-1.5">
           <div className="col-span-3 space-y-1">
-            <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
-              <Lock className="h-3 w-3 text-slate-500" />
+            <label className="flex items-center gap-1 text-[11px] font-semibold text-heta-text-secondary">
+              <Lock className="h-3 w-3 text-heta-muted" />
               <span>Scheme</span>
             </label>
             <Input
@@ -210,8 +210,8 @@ export const UrlEditorFeature = () => {
           </div>
 
           <div className="col-span-6 space-y-1">
-            <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
-              <Globe className="h-3 w-3 text-slate-500" />
+            <label className="flex items-center gap-1 text-[11px] font-semibold text-heta-text-secondary">
+              <Globe className="h-3 w-3 text-heta-muted" />
               <span>Host</span>
             </label>
             <Input
@@ -223,8 +223,8 @@ export const UrlEditorFeature = () => {
           </div>
 
           <div className="col-span-3 space-y-1">
-            <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
-              <Radio className="h-3 w-3 text-slate-500" />
+            <label className="flex items-center gap-1 text-[11px] font-semibold text-heta-text-secondary">
+              <Radio className="h-3 w-3 text-heta-muted" />
               <span>Port</span>
             </label>
             <Input
@@ -237,8 +237,8 @@ export const UrlEditorFeature = () => {
         </div>
 
         <div className="space-y-1">
-          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-            <FolderTree className="h-3.5 w-3.5 text-slate-500" />
+          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-heta-text-secondary">
+            <FolderTree className="h-3.5 w-3.5 text-heta-muted" />
             <span>Path</span>
           </label>
           <Input
@@ -259,8 +259,8 @@ export const UrlEditorFeature = () => {
         />
 
         <div className="space-y-1">
-          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-            <Hash className="h-3.5 w-3.5 text-slate-500" />
+          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-heta-text-secondary">
+            <Hash className="h-3.5 w-3.5 text-heta-muted" />
             <span>Fragment</span>
           </label>
           <Input
@@ -280,7 +280,7 @@ export const UrlEditorFeature = () => {
         ) : null}
       </div>
 
-      <div className="shrink-0 space-y-2 border-t border-slate-100/90 pt-1">
+      <div className="shrink-0 space-y-2 border-t border-heta-border pt-2">
         {isPinned ? (
           <UrlPreviewBox
             isPinned={true}
@@ -291,20 +291,20 @@ export const UrlEditorFeature = () => {
 
         <div className="flex items-center gap-2">
           <Button
-            className="h-8 flex-1 gap-1.5 border border-slate-200 bg-white font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900"
+            className="h-8 flex-1 gap-1.5 font-semibold"
             disabled={!previewUrl}
             onClick={() => {
               void handleCopy()
             }}
             size="sm"
             type="button"
-            variant="secondary">
-            <Copy className="h-3.5 w-3.5 text-slate-500" />
+            variant="ghost">
+            <Copy className="h-3.5 w-3.5 text-heta-muted" />
             <span>Copy Preview</span>
           </Button>
 
           <Button
-            className="h-8 flex-1 gap-1.5 bg-teal-600 font-semibold text-white shadow-xs hover:bg-teal-700"
+            className="h-8 flex-1 gap-1.5 font-semibold"
             disabled={!previewUrl || !host.trim()}
             onClick={() => {
               void handleApply()

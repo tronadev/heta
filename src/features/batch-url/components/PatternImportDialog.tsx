@@ -4,12 +4,20 @@ import {
   CaseUpper,
   ChevronRight,
   Sparkles,
-  Wand2,
-  X
+  Wand2
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import { Alert, Badge, Button, Input, Modal, useKeyboardShortcuts } from "../../../ui"
+import {
+  Alert,
+  Badge,
+  Button,
+  Input,
+  Modal,
+  ModalFooter,
+  ModalHeader,
+  useKeyboardShortcuts
+} from "../../../ui"
 import { generateBatchUrls } from "../batchUrlService"
 
 interface PatternImportDialogProps {
@@ -113,37 +121,22 @@ export const PatternImportDialog = ({
 
   return (
     <Modal className="max-w-[440px]" onClose={onClose} open={open}>
-      {/* Header */}
-      <div className="relative border-b border-teal-100/80 bg-teal-50/85 px-4 py-3 text-slate-800">
-        <button
-          className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-teal-100 hover:text-slate-700"
-          onClick={onClose}
-          title="Close (`)"
-          type="button">
-          <X className="h-4 w-4" />
-        </button>
-
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
-            <Wand2 className="h-4 w-4" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold tracking-tight text-slate-800">
-                Import from Pattern
-              </h2>
-              <Badge className="bg-teal-100 text-teal-800 font-medium text-[10px]">
-                {step}/2
-              </Badge>
-            </div>
-            <p className="text-[11px] text-slate-500">
-              {step === 1
-                ? "Configure URL pattern and ID range"
-                : "Preview and confirm import"}
-            </p>
-          </div>
-        </div>
-      </div>
+      <ModalHeader
+        badge={
+          <Badge className="bg-teal-50 text-[10px] font-medium text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
+            {step}/2
+          </Badge>
+        }
+        closeTitle="Close (`)"
+        description={
+          step === 1
+            ? "Configure URL pattern and ID range"
+            : "Preview and confirm import"
+        }
+        icon={<Wand2 className="h-4 w-4" />}
+        onClose={onClose}
+        title="Import from Pattern"
+      />
 
       {/* Modal Body */}
       <div className="space-y-3.5 p-4 text-xs">
@@ -151,7 +144,7 @@ export const PatternImportDialog = ({
           <div className="space-y-3">
             {/* Pattern Input with Fast ID Insert Button */}
             <div className="space-y-1">
-              <label className="block text-[11px] font-semibold text-slate-700">
+              <label className="block text-[11px] font-semibold text-heta-text-secondary">
                 URL Pattern
               </label>
               <div className="flex gap-1.5">
@@ -162,7 +155,7 @@ export const PatternImportDialog = ({
                   value={pattern}
                 />
                 <Button
-                  className="shrink-0 font-mono text-[11px] font-semibold text-slate-700 px-2"
+                  className="shrink-0 px-2 font-mono text-[11px] font-semibold"
                   onClick={() => {
                     if (
                       !pattern.startsWith("https://www.") &&
@@ -188,7 +181,7 @@ export const PatternImportDialog = ({
                   <CaseUpper className="h-5 w-5" color="white" />
                 </Button>
                 <Button
-                  className="shrink-0 font-mono font-bold px-2.5"
+                  className="shrink-0 px-2.5 font-mono font-bold"
                   onClick={() => {
                     if (!pattern.includes("{id}")) {
                       setPattern((prev) => `${prev}{id}`)
@@ -205,7 +198,7 @@ export const PatternImportDialog = ({
 
             {/* ID Range Inputs */}
             <div className="space-y-1">
-              <label className="block text-[11px] font-semibold text-slate-700">
+              <label className="block text-[11px] font-semibold text-heta-text-secondary">
                 ID Range
               </label>
               <div className="flex items-center gap-1.5">
@@ -217,7 +210,7 @@ export const PatternImportDialog = ({
                   value={startId}
                 />
                 <Button
-                  className="shrink-0 px-2.5 text-slate-600"
+                  className="shrink-0 px-2.5"
                   onClick={handleShiftRange}
                   size="sm"
                   title="Shift range forward"
@@ -240,16 +233,16 @@ export const PatternImportDialog = ({
         ) : (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 font-semibold text-slate-700">
-                <Sparkles className="h-3.5 w-3.5 text-teal-600" />
+              <div className="flex items-center gap-1.5 font-semibold text-heta-text-secondary">
+                <Sparkles className="h-3.5 w-3.5 text-heta-accent" />
                 <span>Preview Generated URLs</span>
               </div>
-              <Badge className="bg-teal-50 text-teal-700 font-bold">
+              <Badge className="bg-teal-50 font-bold text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
                 {generatedUrls.length} links
               </Badge>
             </div>
 
-            <div className="max-h-[160px] space-y-1 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2.5 font-mono text-[11px] leading-relaxed text-slate-700">
+            <div className="max-h-[160px] space-y-1 overflow-y-auto rounded-lg border border-heta-border bg-heta-surface-subtle/60 p-2.5 font-mono text-[11px] leading-relaxed text-heta-text">
               {previewItems.map((url, idx) => (
                 <div className="truncate" key={idx}>
                   {url}
@@ -260,8 +253,7 @@ export const PatternImportDialog = ({
         )}
       </div>
 
-      {/* Footer */}
-      <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/75 p-3">
+      <ModalFooter className="justify-between">
         {step === 1 ? (
           <>
             <Button onClick={onClose} size="sm" variant="ghost">
@@ -295,7 +287,7 @@ export const PatternImportDialog = ({
             </Button>
           </>
         )}
-      </div>
+      </ModalFooter>
     </Modal>
   )
 }

@@ -233,7 +233,7 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
         toUrl={toUrl}
       />
 
-      <div className="flex-1 min-h-0 space-y-1 overflow-y-auto rounded-xl border border-heta-border bg-white/80 p-1.5">
+      <div className="min-h-0 flex-1 divide-y divide-heta-border-subtle overflow-y-auto border-t border-heta-border">
         {value.map((rule) => (
           <RedirectItem
             editingFromUrl={editingFromUrl}

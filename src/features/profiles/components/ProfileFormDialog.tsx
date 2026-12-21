@@ -5,8 +5,7 @@ import {
   Layers3,
   ListOrdered,
   PlusCircle,
-  ScanSearch,
-  X
+  ScanSearch
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
@@ -15,9 +14,10 @@ import {
   Alert,
   Button,
   Checkbox,
-  IconButton,
   Input,
   Modal,
+  ModalFooter,
+  ModalHeader,
   Textarea,
   useKeyboardShortcuts
 } from "../../../ui"
@@ -178,44 +178,28 @@ export const ProfileFormDialog = ({
 
   return (
     <Modal className="max-w-[440px]" onClose={onClose} open={open}>
-      {/* Header */}
-      <div className="relative border-b border-teal-100/80 bg-teal-50/85 px-4 py-3 text-slate-800">
-        <IconButton
-          className="absolute right-3 top-3 text-slate-400 hover:bg-teal-100 hover:text-slate-700"
-          onClick={onClose}
-          size="xs"
-          title="Close (`)"
-          tone="neutral"
-          variant="ghost">
-          <X className="h-4 w-4" />
-        </IconButton>
-
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
-            {isEdit ? (
-              <Edit2 className="h-4 w-4" />
-            ) : (
-              <PlusCircle className="h-4 w-4" />
-            )}
-          </div>
-          <div>
-            <h2 className="text-sm font-bold tracking-tight text-slate-800">
-              {isEdit ? "Edit Profile" : "Create New Profile"}
-            </h2>
-            <p className="text-[11px] text-slate-500">
-              {isEdit
-                ? "Update profile details and inclusion scopes"
-                : "Save your extension configurations with selective scopes"}
-            </p>
-          </div>
-        </div>
-      </div>
+      <ModalHeader
+        closeTitle="Close (`)"
+        description={
+          isEdit
+            ? "Update profile details and inclusion scopes"
+            : "Save your extension configurations with selective scopes"
+        }
+        icon={
+          isEdit ? (
+            <Edit2 className="h-4 w-4" />
+          ) : (
+            <PlusCircle className="h-4 w-4" />
+          )
+        }
+        onClose={onClose}
+        title={isEdit ? "Edit Profile" : "Create New Profile"}
+      />
 
       {/* Body */}
       <div className="space-y-3 p-4 text-xs">
-        {/* Profile Name */}
         <div className="space-y-1">
-          <label className="block text-[11px] font-semibold text-slate-700">
+          <label className="block text-[11px] font-semibold text-heta-text-secondary">
             Profile Name
           </label>
           <Input
@@ -229,14 +213,13 @@ export const ProfileFormDialog = ({
           />
         </div>
 
-        {/* Profile Description */}
         <div className="space-y-1">
-          <label className="block text-[11px] font-semibold text-slate-700">
+          <label className="block text-[11px] font-semibold text-heta-text-secondary">
             Description{" "}
-            <span className="font-normal text-slate-400">(optional)</span>
+            <span className="font-normal text-heta-muted">(optional)</span>
           </label>
           <Textarea
-            className="h-16 text-xs resize-none"
+            className="h-16 resize-none text-xs"
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Notes or details about this profile..."
             rows={2}
@@ -244,28 +227,27 @@ export const ProfileFormDialog = ({
           />
         </div>
 
-        {/* Scope Selection Box */}
         <div className="space-y-1.5 pt-1">
           <div className="flex items-center justify-between">
-            <label className="block text-[11px] font-semibold text-slate-700">
+            <label className="block text-[11px] font-semibold text-heta-text-secondary">
               Included Scopes
             </label>
             <button
-              className="text-[10.5px] font-medium text-teal-600 hover:text-teal-700 hover:underline cursor-pointer"
+              className="cursor-pointer text-[10.5px] font-medium text-heta-accent hover:underline"
               onClick={selectAllScopes}
               type="button">
               Select All
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200/80 bg-slate-50/75 p-2.5">
+          <div className="grid grid-cols-2 gap-2 border-t border-heta-border pt-2.5">
             <Checkbox
               checked={scopes.batchUrl}
-              className="h-3.5 w-3.5 text-teal-600 focus:ring-teal-500"
-              containerClassName="select-none text-[11.5px] text-slate-700 hover:text-teal-900"
+              className="h-3.5 w-3.5"
+              containerClassName="select-none text-[11.5px] text-heta-text-secondary hover:text-heta-text"
               label={
                 <span className="flex items-center gap-1.5">
-                  <ListOrdered className="h-3.5 w-3.5 text-slate-400" />
+                  <ListOrdered className="h-3.5 w-3.5 text-heta-muted" />
                   <span>Batch Links</span>
                 </span>
               }
@@ -274,11 +256,11 @@ export const ProfileFormDialog = ({
 
             <Checkbox
               checked={scopes.extractor}
-              className="h-3.5 w-3.5 text-teal-600 focus:ring-teal-500"
-              containerClassName="select-none text-[11.5px] text-slate-700 hover:text-teal-900"
+              className="h-3.5 w-3.5"
+              containerClassName="select-none text-[11.5px] text-heta-text-secondary hover:text-heta-text"
               label={
                 <span className="flex items-center gap-1.5">
-                  <ScanSearch className="h-3.5 w-3.5 text-slate-400" />
+                  <ScanSearch className="h-3.5 w-3.5 text-heta-muted" />
                   <span>URL Extractor</span>
                 </span>
               }
@@ -287,11 +269,11 @@ export const ProfileFormDialog = ({
 
             <Checkbox
               checked={scopes.blockSite}
-              className="h-3.5 w-3.5 text-teal-600 focus:ring-teal-500"
-              containerClassName="select-none text-[11.5px] text-slate-700 hover:text-teal-900"
+              className="h-3.5 w-3.5"
+              containerClassName="select-none text-[11.5px] text-heta-text-secondary hover:text-heta-text"
               label={
                 <span className="flex items-center gap-1.5">
-                  <Ban className="h-3.5 w-3.5 text-slate-400" />
+                  <Ban className="h-3.5 w-3.5 text-heta-muted" />
                   <span>Block Site</span>
                 </span>
               }
@@ -300,11 +282,11 @@ export const ProfileFormDialog = ({
 
             <Checkbox
               checked={scopes.redirect}
-              className="h-3.5 w-3.5 text-teal-600 focus:ring-teal-500"
-              containerClassName="select-none text-[11.5px] text-slate-700 hover:text-teal-900"
+              className="h-3.5 w-3.5"
+              containerClassName="select-none text-[11.5px] text-heta-text-secondary hover:text-heta-text"
               label={
                 <span className="flex items-center gap-1.5">
-                  <ArrowRightLeft className="h-3.5 w-3.5 text-slate-400" />
+                  <ArrowRightLeft className="h-3.5 w-3.5 text-heta-muted" />
                   <span>Redirect Rules</span>
                 </span>
               }
@@ -313,11 +295,11 @@ export const ProfileFormDialog = ({
 
             <Checkbox
               checked={scopes.instances}
-              className="h-3.5 w-3.5 text-teal-600 focus:ring-teal-500"
-              containerClassName="col-span-2 mt-0.5 select-none border-t border-slate-200/60 pt-2 text-[11.5px] text-slate-700 hover:text-teal-900"
+              className="h-3.5 w-3.5"
+              containerClassName="col-span-2 mt-0.5 select-none border-t border-heta-border-subtle pt-2 text-[11.5px] text-heta-text-secondary hover:text-heta-text"
               label={
                 <span className="flex items-center gap-1.5">
-                  <Layers3 className="h-3.5 w-3.5 text-slate-400" />
+                  <Layers3 className="h-3.5 w-3.5 text-heta-muted" />
                   <span>Instances (Saved workspaces &amp; tabs)</span>
                 </span>
               }
@@ -329,8 +311,7 @@ export const ProfileFormDialog = ({
         {error ? <Alert tone="error">{error}</Alert> : null}
       </div>
 
-      {/* Footer */}
-      <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/75 p-3">
+      <ModalFooter>
         <Button disabled={busy} onClick={onClose} size="sm" variant="ghost">
           Cancel
         </Button>
@@ -348,7 +329,7 @@ export const ProfileFormDialog = ({
               ? "Save Changes"
               : "Create Profile"}
         </Button>
-      </div>
+      </ModalFooter>
     </Modal>
   )
 }

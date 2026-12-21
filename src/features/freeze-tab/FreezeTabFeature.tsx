@@ -18,7 +18,14 @@ import {
   type FreezeEntry,
   type FreezeMode
 } from "../../core"
-import { Badge, Button, Card, EmptyState, useConfirm, useToast } from "../../ui"
+import {
+  Badge,
+  Button,
+  EmptyState,
+  IconButton,
+  useConfirm,
+  useToast
+} from "../../ui"
 import { FreezeTabInfoDialog } from "./components/FreezeTabInfoDialog"
 import { OpenProtectedTabDialog } from "./components/OpenProtectedTabDialog"
 import {
@@ -62,7 +69,6 @@ export const FreezeTabFeature = () => {
       const entries = await getFreezeEntries()
       setAllEntries(entries)
 
-      // Check if there is a pending URL passed from context menu
       const pendingUrl = await getPendingProtectedUrl()
       if (pendingUrl) {
         setDialogInitialUrl(pendingUrl)
@@ -145,159 +151,170 @@ export const FreezeTabFeature = () => {
   const currentMode = activeTabEntry?.mode
 
   return (
-    <div className="space-y-2">
-      {/* Current Active Tab Control Card */}
-      <Card className="border-heta-border bg-white p-2.5 space-y-1.5 shadow-2xs">
-        <div className="flex items-center justify-between border-b border-slate-100">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <Snowflake className="h-4 w-4 shrink-0 text-cyan-600" />
-            <h2 className="text-sm font-bold text-slate-800">
+    <div className="flex h-full flex-col divide-y divide-heta-border">
+      {/* Active Tab Protection (flat section, no Card) */}
+      <div className="space-y-2 pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Snowflake className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
+            <h2 className="text-sm font-bold text-heta-text">
               Active Tab Protection
             </h2>
           </div>
 
-          {/* Colored action buttons in header */}
           <div className="flex items-center gap-1">
-            {/* 1. Mode Explanation */}
-            <Button
-              className="h-7 w-7 p-0 text-sky-600 hover:bg-sky-50 hover:text-sky-700"
+            <IconButton
               onClick={() => setInfoDialogOpen(true)}
+              size="sm"
               title="Mode Explanation & Help"
-              variant="ghost">
+              tone="sky"
+              variant="tinted">
               <HelpCircle className="h-4 w-4" />
-            </Button>
+            </IconButton>
 
-            {/* 2. Open in Protected Tab */}
-            <Button
-              className="h-7 w-7 p-0 text-teal-600 hover:bg-teal-50 hover:text-teal-700"
+            <IconButton
               onClick={() => setOpenTabDialogOpen(true)}
+              size="sm"
               title="Open in Protected Tab"
-              variant="ghost">
+              tone="teal"
+              variant="tinted">
               <Plus className="h-4 w-4" />
-            </Button>
+            </IconButton>
 
-            {/* 3. Refresh Tab */}
-            <Button
-              className="h-7 w-7 p-0 text-indigo-600 hover:bg-indigo-50 hover:text-indigo-700"
+            <IconButton
               onClick={() => void refreshData()}
+              size="sm"
               title="Refresh Tab State"
+              tone="neutral"
               variant="ghost">
               <RefreshCw className="h-3.5 w-3.5" />
-            </Button>
+            </IconButton>
           </div>
         </div>
 
         {/* Tab URL Preview */}
-        <div>
-          {activeTabInfo ? (
-            <div className="rounded-lg bg-slate-50 px-2.5 py-1 border border-slate-100 space-y-0.5">
-              <div
-                className="text-xs font-semibold text-slate-800 truncate"
-                title={activeTabInfo.title}>
-                {activeTabInfo.title}
-              </div>
-              <div
-                className="text-[11px] font-mono text-slate-500 truncate"
-                title={activeTabInfo.url}>
-                {activeTabInfo.url}
-              </div>
+        {activeTabInfo ? (
+          <div className="space-y-0.5 rounded-lg bg-heta-surface-subtle/70 px-2.5 py-1.5">
+            <div
+              className="truncate text-xs font-semibold text-heta-text"
+              title={activeTabInfo.title}>
+              {activeTabInfo.title}
             </div>
-          ) : (
-            <div className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11.5px] text-amber-700 border border-amber-200/60">
-              Please focus an active web page (http/https) to enable tab freeze
-              protection.
+            <div
+              className="truncate font-mono text-[11px] text-heta-muted"
+              title={activeTabInfo.url}>
+              {activeTabInfo.url}
             </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11.5px] text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+            Please focus an active web page (http/https) to enable tab freeze
+            protection.
+          </div>
+        )}
 
         {/* Mode Selector Buttons */}
         <div className="grid grid-cols-2 gap-2">
-          {/* Freeze Mode Button */}
           <button
-            type="button"
+            className={`flex flex-col items-start gap-0.5 rounded-lg border p-2.5 text-left transition ${
+              currentMode === "freeze"
+                ? "border-amber-400 bg-amber-50 dark:border-amber-500/60 dark:bg-amber-500/15"
+                : "border-heta-border bg-transparent hover:border-amber-300 hover:bg-amber-50/50 dark:hover:border-amber-500/40 dark:hover:bg-amber-500/10"
+            } ${!isHttpTab ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
             disabled={!isHttpTab}
             onClick={() => void handleToggleMode("freeze")}
-            className={`flex flex-col items-start gap-0.5 p-2 rounded-xl border transition-all text-left ${
-              currentMode === "freeze"
-                ? "bg-amber-50 border-amber-300 ring-2 ring-amber-400/30 shadow-xs"
-                : "bg-white border-slate-200 hover:border-amber-300 hover:bg-amber-50/40"
-            } ${!isHttpTab ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}>
-            <div className="flex items-center justify-between w-full">
+            type="button">
+            <div className="flex w-full items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Lock
-                  className={`h-3.5 w-3.5 ${currentMode === "freeze" ? "text-amber-600" : "text-slate-500"}`}
+                  className={`h-3.5 w-3.5 ${
+                    currentMode === "freeze"
+                      ? "text-amber-600 dark:text-amber-400"
+                      : "text-heta-muted"
+                  }`}
                 />
                 <span
-                  className={`text-xs font-bold ${currentMode === "freeze" ? "text-amber-900" : "text-slate-700"}`}>
+                  className={`text-xs font-bold ${
+                    currentMode === "freeze"
+                      ? "text-amber-900 dark:text-amber-200"
+                      : "text-heta-text"
+                  }`}>
                   Freeze Mode
                 </span>
               </div>
               <Badge
                 className={
                   currentMode === "freeze"
-                    ? "bg-amber-500 text-white text-[9px] px-1.5 py-0"
-                    : "bg-slate-100 text-slate-500 text-[9px] px-1.5 py-0"
+                    ? "bg-amber-500 px-1.5 py-0 text-[9px] text-white"
+                    : "px-1.5 py-0 text-[9px]"
                 }>
                 F
               </Badge>
             </div>
-            <p className="text-[10px] text-slate-500 leading-tight">
+            <p className="text-[10px] leading-tight text-heta-muted">
               Strict lock: Blocks all navigations & clicks
             </p>
           </button>
 
-          {/* Anti-Redirect Button */}
           <button
-            type="button"
+            className={`flex flex-col items-start gap-0.5 rounded-lg border p-2.5 text-left transition ${
+              currentMode === "anti-redirect"
+                ? "border-violet-400 bg-violet-50 dark:border-violet-500/60 dark:bg-violet-500/15"
+                : "border-heta-border bg-transparent hover:border-violet-300 hover:bg-violet-50/50 dark:hover:border-violet-500/40 dark:hover:bg-violet-500/10"
+            } ${!isHttpTab ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
             disabled={!isHttpTab}
             onClick={() => void handleToggleMode("anti-redirect")}
-            className={`flex flex-col items-start gap-0.5 p-2 rounded-xl border transition-all text-left ${
-              currentMode === "anti-redirect"
-                ? "bg-violet-50 border-violet-300 ring-2 ring-violet-400/30 shadow-xs"
-                : "bg-white border-slate-200 hover:border-violet-300 hover:bg-violet-50/40"
-            } ${!isHttpTab ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}>
-            <div className="flex items-center justify-between w-full">
+            type="button">
+            <div className="flex w-full items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <ShieldAlert
-                  className={`h-3.5 w-3.5 ${currentMode === "anti-redirect" ? "text-violet-600" : "text-slate-500"}`}
+                  className={`h-3.5 w-3.5 ${
+                    currentMode === "anti-redirect"
+                      ? "text-violet-600 dark:text-violet-400"
+                      : "text-heta-muted"
+                  }`}
                 />
                 <span
-                  className={`text-xs font-bold ${currentMode === "anti-redirect" ? "text-violet-900" : "text-slate-700"}`}>
+                  className={`text-xs font-bold ${
+                    currentMode === "anti-redirect"
+                      ? "text-violet-900 dark:text-violet-200"
+                      : "text-heta-text"
+                  }`}>
                   Anti-Redirect
                 </span>
               </div>
               <Badge
                 className={
                   currentMode === "anti-redirect"
-                    ? "bg-violet-500 text-white text-[9px] px-1.5 py-0"
-                    : "bg-slate-100 text-slate-500 text-[9px] px-1.5 py-0"
+                    ? "bg-violet-500 px-1.5 py-0 text-[9px] text-white"
+                    : "px-1.5 py-0 text-[9px]"
                 }>
                 A
               </Badge>
             </div>
-            <p className="text-[10px] text-slate-500 leading-tight">
+            <p className="text-[10px] leading-tight text-heta-muted">
               Smart lock: Blocks auto-redirects, allows clicks
             </p>
           </button>
         </div>
 
-        {/* Current Active Status Footer */}
+        {/* Active Status Footer */}
         {activeTabEntry ? (
-          <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+          <div className="flex items-center justify-between pt-1">
             <div className="flex items-center gap-1.5">
               <span className="relative flex h-2 w-2">
                 <span
-                  className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                  className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
                     currentMode === "freeze" ? "bg-amber-400" : "bg-violet-400"
                   }`}
                 />
                 <span
-                  className={`relative inline-flex rounded-full h-2 w-2 ${
+                  className={`relative inline-flex h-2 w-2 rounded-full ${
                     currentMode === "freeze" ? "bg-amber-500" : "bg-violet-500"
                   }`}
                 />
               </span>
-              <span className="text-[11px] font-medium text-slate-600">
+              <span className="text-[11px] font-medium text-heta-text-secondary">
                 {currentMode === "freeze"
                   ? "Active: Full Navigation Freeze"
                   : "Active: Anti-Redirect Guard"}
@@ -305,33 +322,29 @@ export const FreezeTabFeature = () => {
             </div>
 
             <Button
-              size="sm"
-              variant="ghost"
-              className="h-6 text-[10.5px] px-2 text-rose-600 hover:bg-rose-50 border-rose-200"
+              className="h-6 border-rose-200 px-2 text-[10.5px] text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400 dark:hover:bg-rose-500/15"
               onClick={() =>
                 activeTabInfo && void handleUnlockTab(activeTabInfo.id)
-              }>
-              <Unlock className="h-3 w-3 mr-1" />
+              }
+              size="sm"
+              variant="ghost">
+              <Unlock className="mr-1 h-3 w-3" />
               Unlock Tab
             </Button>
           </div>
         ) : null}
-      </Card>
+      </div>
 
-      {/* List of All Frozen Tabs (Always Expanded) */}
-      <Card className="border-heta-border bg-white p-2.5 space-y-1.5 shadow-2xs">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <h3 className="text-xs font-bold text-slate-700">Protected Tabs</h3>
-            <Badge className="bg-slate-100 text-slate-600 text-[10px]">
-              {allEntries.length}
-            </Badge>
-          </div>
+      {/* Protected Tabs List (flat section, no Card) */}
+      <div className="flex min-h-0 flex-1 flex-col pt-3">
+        <div className="mb-1.5 flex items-center gap-1.5">
+          <h3 className="text-xs font-bold text-heta-text">Protected Tabs</h3>
+          <Badge className="text-[10px]">{allEntries.length}</Badge>
         </div>
 
-        <div className="pt-1 border-t border-slate-100">
+        <div className="min-h-0 flex-1 overflow-y-auto">
           {loading ? (
-            <div className="py-4 text-center text-xs text-slate-400">
+            <div className="py-6 text-center text-xs text-heta-muted">
               Loading protected tabs...
             </div>
           ) : allEntries.length === 0 ? (
@@ -340,57 +353,58 @@ export const FreezeTabFeature = () => {
               title="No tabs currently locked"
             />
           ) : (
-            <div className="max-h-[160px] overflow-y-auto space-y-1.5 pr-0.5">
+            <div className="divide-y divide-heta-border-subtle">
               {allEntries.map((item) => {
                 const isCurrent = activeTabInfo?.id === item.tabId
 
                 return (
                   <div
-                    key={item.tabId}
-                    className={`flex items-center justify-between gap-2 rounded-lg border p-2 text-xs transition-colors ${
+                    className={`flex items-center justify-between gap-2 px-1 py-2 text-xs transition ${
                       isCurrent
-                        ? "border-teal-300 bg-teal-50/40"
-                        : "border-slate-100 bg-slate-50/60 hover:bg-slate-50"
-                    }`}>
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                        ? "bg-heta-primary-soft/60"
+                        : "hover:bg-heta-surface-subtle/60"
+                    }`}
+                    key={item.tabId}>
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
                       <Badge
                         className={
                           item.mode === "freeze"
-                            ? "bg-amber-500 text-white font-mono text-[9px] px-1 py-0 shrink-0"
-                            : "bg-violet-500 text-white font-mono text-[9px] px-1 py-0 shrink-0"
+                            ? "shrink-0 bg-amber-500 px-1 py-0 font-mono text-[9px] text-white"
+                            : "shrink-0 bg-violet-500 px-1 py-0 font-mono text-[9px] text-white"
                         }>
                         {item.mode === "freeze" ? "F" : "A"}
                       </Badge>
 
                       <div className="min-w-0 flex-1">
                         <div
-                          className="font-medium text-slate-800 truncate text-[11.5px]"
+                          className="truncate text-[11.5px] font-medium text-heta-text"
                           title={item.title}>
                           {item.title}
                         </div>
                         <div
-                          className="font-mono text-slate-400 truncate text-[10px]"
+                          className="truncate font-mono text-[10px] text-heta-muted"
                           title={item.lockedUrl}>
                           {item.lockedUrl}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
-                      <Button
-                        className="h-6 w-6 p-0 text-slate-400 hover:text-teal-600"
+                    <div className="flex shrink-0 items-center gap-1">
+                      <IconButton
                         onClick={() => void handleSwitchToTab(item.tabId)}
+                        size="xs"
                         title="Switch to this tab"
+                        tone="teal"
                         variant="ghost">
-                        <ExternalLink className="h-3 w-3" />
-                      </Button>
-                      <Button
-                        className="h-6 w-6 p-0 text-slate-400 hover:text-rose-600"
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </IconButton>
+                      <IconButton
                         onClick={() => void handleUnlockTab(item.tabId)}
+                        size="xs"
                         title="Unlock tab"
-                        variant="ghost">
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                        variant="danger">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </IconButton>
                     </div>
                   </div>
                 )
@@ -398,7 +412,7 @@ export const FreezeTabFeature = () => {
             </div>
           )}
         </div>
-      </Card>
+      </div>
 
       {/* Dialogs */}
       <FreezeTabInfoDialog

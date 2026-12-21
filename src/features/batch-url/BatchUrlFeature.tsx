@@ -310,7 +310,7 @@ export const BatchUrlFeature = ({
           ? `Found ${extracted.length} unique domain(s) from current URLs. Do you want to add them to your blocked sites list?`
           : `Found ${extracted.length} unique URL path(s) from current URLs. Do you want to add them to your blocked list?`,
       body: (
-        <div className="max-h-32 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/80 p-2 font-mono text-[11px] text-slate-600 space-y-0.5">
+        <div className="max-h-32 space-y-0.5 overflow-y-auto rounded-lg border border-heta-border bg-heta-surface-subtle/60 p-2 font-mono text-[11px] text-heta-text-secondary">
           {extracted.map((item) => (
             <div className="truncate" key={item}>
               • {item}
@@ -355,10 +355,10 @@ export const BatchUrlFeature = ({
       {/* Main Expandable Textarea (Takes full available height, locked when progress > 0%) */}
       <div className="flex-1 min-h-0 flex flex-col relative group">
         <Textarea
-          className={`flex-1 w-full resize-none font-mono text-xs leading-relaxed p-2.5 transition ${
+          className={`w-full flex-1 resize-none p-2.5 font-mono text-xs leading-relaxed transition ${
             value.currentOpenIndex > 0
-              ? "bg-slate-50/90 text-slate-600 border-slate-200 cursor-not-allowed selection:bg-slate-200"
-              : "bg-white/90 focus:bg-white"
+              ? "cursor-not-allowed border-heta-border bg-heta-surface-subtle text-heta-muted selection:bg-slate-200 dark:selection:bg-slate-700"
+              : "bg-heta-surface-subtle/40 focus:bg-heta-surface"
           }`}
           onChange={(event) => handleTextChange(event.target.value)}
           placeholder="Paste URLs here (one per line) or import from pattern..."
@@ -372,7 +372,7 @@ export const BatchUrlFeature = ({
           value={rawText}
         />
         {value.currentOpenIndex > 0 ? (
-          <div className="absolute right-2.5 top-2.5 rounded bg-slate-200/90 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-600 shadow-xs pointer-events-none">
+          <div className="pointer-events-none absolute right-2.5 top-2.5 rounded border border-heta-border bg-heta-surface px-1.5 py-0.5 text-[9.5px] font-medium text-heta-muted">
             Locked (in progress)
           </div>
         ) : null}

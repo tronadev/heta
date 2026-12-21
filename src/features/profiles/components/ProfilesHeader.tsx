@@ -23,12 +23,12 @@ export const ProfilesHeader = ({
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-2">
-        <h2 className="shrink-0 text-sm font-bold text-slate-800">
+        <h2 className="shrink-0 text-sm font-bold text-heta-text">
           Profile Manager
         </h2>
 
-        <div className="inline-flex items-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 font-mono text-[11px] shadow-2xs">
-          <span className="bg-teal-100/90 px-2 py-0.5 font-bold text-teal-800">
+        <div className="inline-flex items-center overflow-hidden rounded-full border border-heta-border bg-heta-surface-subtle font-mono text-[11px]">
+          <span className="bg-teal-100 px-2 py-0.5 font-bold text-teal-800 dark:bg-teal-500/20 dark:text-teal-300">
             {profileCount} {profileCount === 1 ? "profile" : "profiles"}
           </span>
         </div>
@@ -48,7 +48,7 @@ export const ProfilesHeader = ({
           title="Export all profiles to JSON"
           tone="neutral"
           variant="outline">
-          <Download className="h-4 w-4 text-slate-600" />
+          <Download className="h-4 w-4" />
         </IconButton>
 
         <IconButton
@@ -56,7 +56,7 @@ export const ProfilesHeader = ({
           title="Import profiles from JSON"
           tone="neutral"
           variant="outline">
-          <Upload className="h-4 w-4 text-slate-600" />
+          <Upload className="h-4 w-4" />
         </IconButton>
 
         <input
@@ -76,7 +76,7 @@ export const ProfilesHeader = ({
         />
 
         <Button
-          className="h-8 gap-1 bg-teal-600 px-2.5 font-semibold text-white shadow-xs hover:bg-teal-700"
+          className="h-8 gap-1 px-2.5 font-semibold"
           onClick={onOpenCreate}
           size="sm"
           type="button">

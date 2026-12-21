@@ -46,7 +46,7 @@ export const RedirectAddBar = ({
         value={toUrl}
       />
       <Button
-        className="h-8 gap-1 bg-teal-600 px-2.5 font-semibold text-white shadow-xs hover:bg-teal-700"
+        className="h-8 gap-1 px-2.5 font-semibold"
         onClick={onAdd}
         size="sm"
         type="button">
@@ -58,7 +58,7 @@ export const RedirectAddBar = ({
         title="Add multiple redirect rules (Bulk Add)"
         tone="teal"
         variant="outline">
-        <ListPlus className="h-4 w-4 text-teal-600" />
+        <ListPlus className="h-4 w-4" />
       </IconButton>
     </div>
   )
