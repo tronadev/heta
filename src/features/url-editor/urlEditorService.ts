@@ -1,83 +1,20 @@
 import {
   getActiveTab,
+  getFreezeEntryById,
   getUrlEditorPinned,
   saveUrlEditorPinned,
-  updateActiveTabUrl
+  updateProtectedTabUrlWithResult,
+  updateTabUrl
 } from "../../core"
-import type { ParsedUrlParts, QueryParam } from "./types"
+import type { UrlEditorOperationResult } from "./types"
+import { isBlockedScheme, isHttpScheme, parseUrlSafe } from "./urlEditorDomain"
 
-/**
- * Safely parses a URL string using browser native URL object.
- */
-export const parseUrlSafe = (urlString: string): URL | null => {
-  try {
-    return new URL(urlString)
-  } catch {
-    return null
-  }
-}
-
-/**
- * Parses a raw URL string into individual components for editing.
- */
-export const parseUrlParts = (urlString: string): ParsedUrlParts | null => {
-  const u = parseUrlSafe(urlString)
-  if (!u) return null
-
-  const queryParams: QueryParam[] = []
-  u.searchParams.forEach((value, key) => {
-    queryParams.push({ key, value })
-  })
-
-  return {
-    scheme: u.protocol.replace(":", ""),
-    host: u.hostname || "",
-    port: u.port || "",
-    path: u.pathname || "",
-    queryParams,
-    fragment: u.hash ? u.hash.replace(/^#/, "") : ""
-  }
-}
-
-/**
- * Reconstructs a full URL string from decomposed parts.
- */
-export const buildUrlFromParts = ({
-  scheme,
-  host,
-  port,
-  path,
-  queryParams,
-  fragment
-}: ParsedUrlParts): string => {
-  if (!host || host.trim() === "") return ""
-  const normalizedScheme = (scheme || "https").replace(":", "")
-  const base = `${normalizedScheme}://${host.trim()}${
-    port ? `:${String(port).trim()}` : ""
-  }`
-
-  let u: URL
-  try {
-    u = new URL(base)
-  } catch {
-    return ""
-  }
-
-  const normalizedPath = path?.startsWith("/") ? path : `/${path || ""}`
-  u.pathname = normalizedPath
-  u.search = ""
-  ;(queryParams || []).forEach(({ key, value }) => {
-    if (key.trim()) {
-      u.searchParams.append(key.trim(), value ?? "")
-    }
-  })
-
-  if (fragment) {
-    u.hash = fragment.startsWith("#") ? fragment : `#${fragment}`
-  }
-
-  return u.toString()
-}
+// Temporary re-exports for UrlEditorFeature until Phase 3 UI migration completes.
+export {
+  buildUrlFromParts,
+  parseUrlParts,
+  parseUrlSafe
+} from "./urlEditorDomain"
 
 /**
  * Loads the active tab's current URL.
@@ -88,11 +25,99 @@ export const loadActiveTabUrl = async (): Promise<string> => {
 }
 
 /**
- * Updates the active tab navigation with a new URL.
+ * Updates the active tab navigation with a new validated URL.
+ * When the active tab is protected by Freeze, coordinates with the Freeze
+ * controller so DNR rules update cleanly instead of blocking navigation.
  */
-export const applyUrlToActiveTab = async (url: string): Promise<boolean> => {
-  if (!url || !url.trim()) return false
-  return updateActiveTabUrl(url.trim())
+export const applyUrlToActiveTab = async (
+  rawUrl: string
+): Promise<UrlEditorOperationResult> => {
+  const trimmed = rawUrl.trim()
+  const parsed = parseUrlSafe(trimmed)
+  if (!parsed) {
+    return {
+      success: false,
+      message: "Please enter a valid URL."
+    }
+  }
+
+  const scheme = parsed.protocol.replace(":", "")
+  if (isBlockedScheme(scheme)) {
+    return {
+      success: false,
+      message: `Scheme "${scheme}:" is blocked for security reasons.`
+    }
+  }
+
+  const tab = await getActiveTab()
+  if (tab?.id === undefined) {
+    return {
+      success: false,
+      message: "No active tab available."
+    }
+  }
+
+  const freezeEntry = await getFreezeEntryById(tab.id)
+  if (freezeEntry) {
+    if (!isHttpScheme(scheme)) {
+      return {
+        success: false,
+        message:
+          "Unlock Freeze protection on this tab before navigating to a non-HTTP URL."
+      }
+    }
+
+    const freezeResult = await updateProtectedTabUrlWithResult(
+      tab.id,
+      trimmed,
+      { navigate: true }
+    )
+    if (!freezeResult.success) {
+      return {
+        success: false,
+        message:
+          freezeResult.message || "Failed to update Freeze protection URL."
+      }
+    }
+
+    return {
+      success: true,
+      message: "Applied and updated Freeze protection URL.",
+      updatedFreeze: true
+    }
+  }
+
+  const updated = await updateTabUrl(tab.id, trimmed)
+  if (!updated) {
+    return {
+      success: false,
+      message: "Failed to apply URL to active tab."
+    }
+  }
+
+  return {
+    success: true,
+    message: "Applied to active tab."
+  }
+}
+
+/**
+ * Copies a URL string to the clipboard through a safe browser adapter.
+ */
+export const copyUrlToClipboard = async (url: string): Promise<boolean> => {
+  if (!url.trim()) return false
+  try {
+    if (
+      typeof navigator === "undefined" ||
+      typeof navigator.clipboard?.writeText !== "function"
+    ) {
+      return false
+    }
+    await navigator.clipboard.writeText(url)
+    return true
+  } catch {
+    return false
+  }
 }
 
 /**

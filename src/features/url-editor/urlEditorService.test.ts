@@ -2,100 +2,142 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   applyUrlToActiveTab,
-  buildUrlFromParts,
+  copyUrlToClipboard,
   loadActiveTabUrl,
   loadPinnedState,
-  parseUrlParts,
-  parseUrlSafe,
   savePinnedState
 } from "./urlEditorService"
 
-vi.mock("../../core", () => {
-  let pinned = true
-  return {
-    getActiveTab: vi.fn(async () => ({
-      id: 1,
-      url: "https://www.google.com:443/search?q=anime&oq=anime#heading",
-      title: "Google"
-    })),
-    updateActiveTabUrl: vi.fn(async (url: string) => Boolean(url)),
-    getUrlEditorPinned: vi.fn(async () => pinned),
-    saveUrlEditorPinned: vi.fn(async (val: boolean) => {
-      pinned = val
-      return true
-    })
-  }
-})
+const mocks = vi.hoisted(() => ({
+  pinned: true,
+  activeTab: {
+    id: 1,
+    url: "https://www.google.com:443/search?q=anime&oq=anime#heading",
+    title: "Google"
+  } as { id?: number; url?: string; title?: string } | null,
+  freezeEntry: null as { tabId: number; lockedUrl: string; mode: string } | null,
+  updateTabUrl: vi.fn(async (_tabId: number, _url: string) => true),
+  updateProtectedTabUrlWithResult: vi.fn(async () => ({
+    success: true,
+    data: { tabId: 1, lockedUrl: "https://example.com" }
+  }))
+}))
+
+vi.mock("../../core", () => ({
+  getActiveTab: vi.fn(async () => mocks.activeTab),
+  getFreezeEntryById: vi.fn(async () => mocks.freezeEntry),
+  updateTabUrl: mocks.updateTabUrl,
+  updateProtectedTabUrlWithResult: mocks.updateProtectedTabUrlWithResult,
+  getUrlEditorPinned: vi.fn(async () => mocks.pinned),
+  saveUrlEditorPinned: vi.fn(async (val: boolean) => {
+    mocks.pinned = val
+    return true
+  })
+}))
 
 describe("urlEditorService", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-  })
-
-  it("safely parses valid and invalid URLs", () => {
-    expect(parseUrlSafe("https://example.com/test")).not.toBeNull()
-    expect(parseUrlSafe("not-a-valid-url")).toBeNull()
-  })
-
-  it("decomposes a full URL into correct components", () => {
-    const raw = "https://example.com:8080/api/v1/users?role=admin&active=true#section"
-    const parts = parseUrlParts(raw)
-
-    expect(parts).toEqual({
-      scheme: "https",
-      host: "example.com",
-      port: "8080",
-      path: "/api/v1/users",
-      queryParams: [
-        { key: "role", value: "admin" },
-        { key: "active", value: "true" }
-      ],
-      fragment: "section"
+    mocks.pinned = true
+    mocks.activeTab = {
+      id: 1,
+      url: "https://www.google.com:443/search?q=anime&oq=anime#heading",
+      title: "Google"
+    }
+    mocks.freezeEntry = null
+    mocks.updateTabUrl.mockResolvedValue(true)
+    mocks.updateProtectedTabUrlWithResult.mockResolvedValue({
+      success: true,
+      data: { tabId: 1, lockedUrl: "https://example.com" }
     })
   })
 
-  it("returns null when parsing parts of an invalid URL", () => {
-    expect(parseUrlParts("invalid-url")).toBeNull()
-  })
-
-  it("reconstructs URL from parsed parts accurately", () => {
-    const built = buildUrlFromParts({
-      scheme: "http",
-      host: "localhost",
-      port: "3000",
-      path: "dashboard",
-      queryParams: [
-        { key: "tab", value: "overview" },
-        { key: "dark", value: "1" }
-      ],
-      fragment: "stats"
-    })
-
-    expect(built).toBe("http://localhost:3000/dashboard?tab=overview&dark=1#stats")
-  })
-
-  it("handles empty query params and fragments gracefully", () => {
-    const built = buildUrlFromParts({
-      scheme: "https",
-      host: "github.com",
-      port: "",
-      path: "/user/repo",
-      queryParams: [],
-      fragment: ""
-    })
-
-    expect(built).toBe("https://github.com/user/repo")
-  })
-
-  it("interacts with core browser and storage adapters", async () => {
-    const url = await loadActiveTabUrl()
-    expect(url).toContain("google.com")
-
-    const success = await applyUrlToActiveTab("https://bing.com")
-    expect(success).toBe(true)
-
+  it("loads active tab URL and persists pinned state", async () => {
+    expect(await loadActiveTabUrl()).toContain("google.com")
     expect(await loadPinnedState()).toBe(true)
     await savePinnedState(false)
     expect(await loadPinnedState()).toBe(false)
+  })
+
+  it("applies a valid URL to a normal active tab", async () => {
+    const result = await applyUrlToActiveTab("https://bing.com/search?q=test")
+    expect(result).toEqual({
+      success: true,
+      message: "Applied to active tab."
+    })
+    expect(mocks.updateTabUrl).toHaveBeenCalledWith(
+      1,
+      "https://bing.com/search?q=test"
+    )
+    expect(mocks.updateProtectedTabUrlWithResult).not.toHaveBeenCalled()
+  })
+
+  it("blocks dangerous schemes and invalid URLs", async () => {
+    const blocked = await applyUrlToActiveTab("javascript:alert(1)")
+    expect(blocked.success).toBe(false)
+    expect(blocked.message).toContain("blocked")
+
+    const invalid = await applyUrlToActiveTab("not a url")
+    expect(invalid.success).toBe(false)
+    expect(mocks.updateTabUrl).not.toHaveBeenCalled()
+  })
+
+  it("coordinates with Freeze controller when active tab is protected", async () => {
+    mocks.freezeEntry = {
+      tabId: 1,
+      lockedUrl: "https://example.com",
+      mode: "freeze"
+    }
+
+    const result = await applyUrlToActiveTab("https://example.org/next")
+    expect(result).toEqual({
+      success: true,
+      message: "Applied and updated Freeze protection URL.",
+      updatedFreeze: true
+    })
+    expect(mocks.updateProtectedTabUrlWithResult).toHaveBeenCalledWith(
+      1,
+      "https://example.org/next",
+      { navigate: true }
+    )
+    expect(mocks.updateTabUrl).not.toHaveBeenCalled()
+  })
+
+  it("rejects non-HTTP navigation when active tab is protected by Freeze", async () => {
+    mocks.freezeEntry = {
+      tabId: 1,
+      lockedUrl: "https://example.com",
+      mode: "freeze"
+    }
+
+    const result = await applyUrlToActiveTab("file:///tmp/index.html")
+    expect(result.success).toBe(false)
+    expect(result.message).toContain("Unlock Freeze")
+    expect(mocks.updateProtectedTabUrlWithResult).not.toHaveBeenCalled()
+  })
+
+  it("returns false when updating fails or no active tab exists", async () => {
+    mocks.activeTab = null
+    expect((await applyUrlToActiveTab("https://example.com")).success).toBe(
+      false
+    )
+
+    mocks.activeTab = { id: 2, url: "https://example.com" }
+    mocks.updateTabUrl.mockResolvedValue(false)
+    expect((await applyUrlToActiveTab("https://example.com")).success).toBe(
+      false
+    )
+  })
+
+  it("copies preview URL through clipboard adapter", async () => {
+    const writeText = vi.fn(async () => {})
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true
+    })
+
+    expect(await copyUrlToClipboard("https://example.com")).toBe(true)
+    expect(writeText).toHaveBeenCalledWith("https://example.com")
+    expect(await copyUrlToClipboard("   ")).toBe(false)
   })
 })
