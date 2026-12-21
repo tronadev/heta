@@ -98,3 +98,12 @@ export const parseBulkRedirectRules = (
         to: parts.slice(1).join(" ")
       }
     })
+
+export const removeRedirectRulesByIds = (
+  rules: RedirectRule[],
+  ids: Iterable<string>
+): { list: RedirectRule[]; removedCount: number } => {
+  const idSet = new Set(ids)
+  const list = rules.filter((rule) => !idSet.has(rule.id))
+  return { list, removedCount: rules.length - list.length }
+}

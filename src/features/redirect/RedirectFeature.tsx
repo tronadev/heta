@@ -1,8 +1,14 @@
 import { ArrowRightLeft } from "lucide-react"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 import { applyRedirectRules, type RedirectRule } from "../../core"
-import { EmptyState, useConfirm, useDialog, useToast } from "../../ui"
+import {
+  EmptyState,
+  useConfirm,
+  useDialog,
+  useMultiSelect,
+  useToast
+} from "../../ui"
 import { BulkAddRedirectDialog } from "./components/BulkAddRedirectDialog"
 import { RedirectAddBar } from "./components/RedirectAddBar"
 import { RedirectHeader } from "./components/RedirectHeader"
@@ -11,6 +17,7 @@ import { RedirectItem } from "./components/RedirectItem"
 import {
   createRedirectRule,
   parseBulkRedirectRules,
+  removeRedirectRulesByIds,
   validateRedirectRule
 } from "./redirectService"
 
@@ -30,6 +37,9 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
   const confirm = useConfirm()
   const infoDialog = useDialog()
   const bulkAddDialog = useDialog()
+
+  const itemIds = useMemo(() => value.map((rule) => rule.id), [value])
+  const selection = useMultiSelect<string>({ itemIds })
 
   const syncAndApply = (nextRules: RedirectRule[]) => {
     void onChange(nextRules)
@@ -197,20 +207,23 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     toast.info(`Removed "${target.fromUrl}".`)
   }
 
-  const handleClearAll = async () => {
-    if (value.length === 0) return
+  const handleClearSelected = async () => {
+    const count = selection.selectedVisibleCount
+    if (count === 0) return
 
     const ok = await confirm({
-      title: "Clear all redirect rules?",
-      description: `This will remove all ${value.length} redirect rule(s) from your settings.`,
-      confirmLabel: "Clear All",
+      title: `Remove ${count} selected redirect rule(s)?`,
+      description: `This will remove ${count} selected redirect rule(s) from your settings.`,
+      confirmLabel: "Clear Selected",
       variant: "danger",
       defaultFocus: "cancel"
     })
     if (!ok) return
 
-    syncAndApply([])
-    toast.info("Cleared all redirect rules.")
+    const res = removeRedirectRulesByIds(value, selection.selectedVisibleIds)
+    syncAndApply(res.list)
+    selection.clearAll()
+    toast.info(`Removed ${res.removedCount} selected redirect rule(s).`)
   }
 
   const enabledCount = value.filter((r) => r.enabled !== false).length
@@ -219,8 +232,12 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     <div className="flex h-full flex-col space-y-2">
       <RedirectHeader
         enabledCount={enabledCount}
-        onClearAll={() => void handleClearAll()}
+        onClearSelected={() => void handleClearSelected()}
+        onClearSelection={selection.clearVisible}
+        onInvertSelection={selection.invertVisible}
         onOpenInfo={infoDialog.onOpen}
+        onSelectAll={selection.selectAllVisible}
+        selectedCount={selection.selectedVisibleCount}
         totalCount={value.length}
       />
 
@@ -247,7 +264,9 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
             onSaveEdit={handleSaveEdit}
             onStartEdit={handleStartEdit}
             onToggleEnable={handleToggleEnable}
+            onToggleSelect={selection.toggleOne}
             rule={rule}
+            selected={selection.isSelected(rule.id)}
           />
         ))}
 

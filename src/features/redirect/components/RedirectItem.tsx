@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Edit2, Power, Trash2, X } from "lucide-react"
 
 import { formatDateTime, type RedirectRule } from "../../../core"
-import { IconButton, Input } from "../../../ui"
+import { Checkbox, IconButton, Input } from "../../../ui"
 
 const toHref = (value: string): string => {
   if (!value) return "#"
@@ -14,9 +14,11 @@ const toHref = (value: string): string => {
 
 interface RedirectItemProps {
   rule: RedirectRule
+  selected: boolean
   isEditing: boolean
   editingFromUrl: string
   editingToUrl: string
+  onToggleSelect: (id: string, checked: boolean) => void
   onEditingFromUrlChange: (value: string) => void
   onEditingToUrlChange: (value: string) => void
   onStartEdit: (rule: RedirectRule) => void
@@ -28,9 +30,11 @@ interface RedirectItemProps {
 
 export const RedirectItem = ({
   rule,
+  selected,
   isEditing,
   editingFromUrl,
   editingToUrl,
+  onToggleSelect,
   onEditingFromUrlChange,
   onEditingToUrlChange,
   onStartEdit,
@@ -44,7 +48,11 @@ export const RedirectItem = ({
   return (
     <div
       className={`px-1 py-2 transition ${
-        isEnabled ? "hover:bg-heta-surface-subtle/60" : "opacity-60"
+        selected && !isEditing
+          ? "bg-heta-primary-soft/40"
+          : isEnabled
+            ? "hover:bg-heta-surface-subtle/60"
+            : "opacity-60"
       }`}>
       {isEditing ? (
         <div className="flex items-center gap-1.5 py-0.5">
@@ -99,35 +107,44 @@ export const RedirectItem = ({
         </div>
       ) : (
         <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 truncate">
-              <a
-                className={`truncate text-xs font-semibold leading-tight hover:underline ${
-                  isEnabled ? "text-heta-text" : "text-heta-muted line-through"
-                }`}
-                href={toHref(rule.fromUrl)}
-                rel="noopener noreferrer"
-                target="_blank"
-                title={rule.fromUrl}>
-                {rule.fromUrl}
-              </a>
-              <ArrowRight className="h-3 w-3 shrink-0 text-heta-muted" />
-              <a
-                className={`truncate text-xs font-medium leading-tight hover:underline ${
-                  isEnabled
-                    ? "text-heta-accent"
-                    : "text-heta-muted line-through"
-                }`}
-                href={toHref(rule.toUrl)}
-                rel="noopener noreferrer"
-                target="_blank"
-                title={rule.toUrl}>
-                {rule.toUrl}
-              </a>
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <Checkbox
+              aria-label={`Select ${rule.fromUrl}`}
+              checked={selected}
+              containerClassName="shrink-0"
+              label=""
+              onChange={(e) => onToggleSelect(rule.id, e.target.checked)}
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 truncate">
+                <a
+                  className={`truncate text-xs font-semibold leading-tight hover:underline ${
+                    isEnabled ? "text-heta-text" : "text-heta-muted line-through"
+                  }`}
+                  href={toHref(rule.fromUrl)}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  title={rule.fromUrl}>
+                  {rule.fromUrl}
+                </a>
+                <ArrowRight className="h-3 w-3 shrink-0 text-heta-muted" />
+                <a
+                  className={`truncate text-xs font-medium leading-tight hover:underline ${
+                    isEnabled
+                      ? "text-heta-accent"
+                      : "text-heta-muted line-through"
+                  }`}
+                  href={toHref(rule.toUrl)}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  title={rule.toUrl}>
+                  {rule.toUrl}
+                </a>
+              </div>
+              <p className="mt-0.5 truncate text-[10px] leading-tight text-heta-muted">
+                Modified: {formatDateTime(rule.modifiedAt)}
+              </p>
             </div>
-            <p className="mt-0.5 truncate text-[10px] leading-tight text-heta-muted">
-              Modified: {formatDateTime(rule.modifiedAt)}
-            </p>
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
