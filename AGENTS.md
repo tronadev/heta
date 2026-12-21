@@ -1,11 +1,12 @@
 # Heta Project Guidelines & Agent Instructions
 
-This repository is **Heta - Tab Helper**, a browser extension for tab/URL manipulation and workspace organization built with **Plasmo + React 18 + TypeScript + Tailwind CSS** (Manifest V3).
+This repository is **Heta - Tab Helper**, a browser extension for tab/URL manipulation and workspace organization built with **WXT (Vite) + React 18 + TypeScript + Tailwind CSS** (Manifest V3).
 
 ## Key Tech Stack & Architectural Principles
 
-1. **Framework & Runtime**: Plasmo Framework targeting Chrome, Edge, and Firefox (MV3).
+1. **Framework & Runtime**: WXT (Vite) targeting Chrome, Edge, and Firefox (MV3).
 2. **Architecture**: Feature-First architecture with clean separation:
+   - `src/entrypoints/`: WXT entrypoints (`popup`, `blocked`, `background`, `freeze-guard.content`).
    - `src/core/`: Browser API adapters (`tabs`, `declarativeNetRequest`), typed storage, shared types, and utilities.
    - `src/features/`: Independent feature modules (`batch-url`, `block-site`, `extractor`, `instances`, `profiles`, `redirect`, `url-editor`). Each feature encapsulates its own UI, service, and types.
    - `src/ui/`: Unified design primitives (`Button`, `Input`, `Card`, `Tabs`, `Section`, `Alert`, `Badge`, `Checkbox`, `Textarea`, `cn`).

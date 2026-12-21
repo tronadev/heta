@@ -51,10 +51,14 @@ jobs:
       - name: Prepare Release Artifacts & Generate SHA-256 Checksums
         run: |
           TAG_NAME="${GITHUB_REF_NAME}"
+          VERSION="${TAG_NAME#v}"
           echo "Preparing release artifacts for tag: ${TAG_NAME}"
-          cp build/chrome-mv3-prod.zip "heta-${TAG_NAME}-chrome.zip"
-          cp build/edge-mv3-prod.zip "heta-${TAG_NAME}-edge.zip"
-          cp build/firefox-mv3-prod.zip "heta-${TAG_NAME}-firefox.zip"
+          cp ".output/heta-${VERSION}-chrome.zip" "heta-${TAG_NAME}-chrome.zip"
+          cp ".output/heta-${VERSION}-edge.zip" "heta-${TAG_NAME}-edge.zip"
+          cp ".output/heta-${VERSION}-firefox.zip" "heta-${TAG_NAME}-firefox.zip"
+          if [ -f ".output/heta-${VERSION}-sources.zip" ]; then
+            cp ".output/heta-${VERSION}-sources.zip" "heta-${TAG_NAME}-sources.zip"
+          fi
           
           echo "===================================================="
           echo "  OFFICIAL IMMUTABLE SHA-256 CHECKSUMS (LOG RECORD)"

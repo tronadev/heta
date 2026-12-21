@@ -8,11 +8,11 @@ export interface LibraryAttribution {
 
 export const ATTRIBUTIONS: LibraryAttribution[] = [
   {
-    name: "Plasmo",
-    version: "^0.90.5",
-    description: "The Browser Extension Framework targeting Chrome, Firefox, and Edge MV3.",
+    name: "WXT",
+    version: "^0.21.5",
+    description: "Next-gen Web Extension Framework powered by Vite targeting Chrome, Firefox, and Edge MV3.",
     license: "MIT",
-    url: "https://www.plasmo.com"
+    url: "https://wxt.dev"
   },
   {
     name: "React & React DOM",
@@ -41,13 +41,6 @@ export const ATTRIBUTIONS: LibraryAttribution[] = [
     description: "Beautiful and consistent icon library for modern web applications.",
     license: "ISC",
     url: "https://lucide.dev"
-  },
-  {
-    name: "@plasmohq/storage",
-    version: "^1.15.0",
-    description: "Reactive and typed storage abstraction for WebExtension APIs.",
-    license: "MIT",
-    url: "https://github.com/PlasmoHQ/storage"
   },
   {
     name: "clsx & tailwind-merge",
