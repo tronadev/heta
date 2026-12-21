@@ -10,12 +10,13 @@ export default [
       "build/**",
       "dist/**",
       "old-src/**",
-      ".plasmo/**",
+      ".wxt/**",
+      ".output/**",
       "coverage/**"
     ]
   },
   {
-    files: ["src/**/*.{ts,tsx}", "popup.tsx"],
+    files: ["src/**/*.{ts,tsx}", "wxt.config.ts"],
     languageOptions: {
       parser: tsParser,
       parserOptions: {

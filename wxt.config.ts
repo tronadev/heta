@@ -1,0 +1,60 @@
+import { defineConfig } from "wxt"
+
+import pkg from "./package.json"
+
+export default defineConfig({
+  srcDir: "src",
+  modules: ["@wxt-dev/module-react", "@wxt-dev/auto-icons"],
+  autoIcons: {
+    baseIconPath: "assets/icon.png",
+    sizes: [16, 32, 48, 64, 128]
+  },
+  zip: {
+    artifactTemplate: "{{name}}-{{version}}-{{browser}}.zip",
+    sourcesTemplate: "{{name}}-{{version}}-sources.zip",
+    excludeSources: [
+      "build/**",
+      ".plasmo/**",
+      "old-src/**",
+      "coverage/**",
+      "TODO.md",
+      "SPECIFICATION.md",
+      "*.tsbuildinfo"
+    ]
+  },
+  manifest: ({ browser }) => ({
+    name: pkg.displayName,
+    description: pkg.description,
+    version: pkg.version,
+    author: {
+      email: "trong.ajtt.dev@gmail.com"
+    },
+    permissions: [
+      "storage",
+      "tabs",
+      "declarativeNetRequest",
+      "contextMenus",
+      "webNavigation"
+    ],
+    host_permissions: ["http://*/*", "https://*/*"],
+    web_accessible_resources: [
+      {
+        resources: ["blocked.html"],
+        matches: ["<all_urls>"]
+      }
+    ],
+    ...(browser === "firefox"
+      ? {
+          browser_specific_settings: {
+            gecko: {
+              id: "heta@trongajtt.com",
+              strict_min_version: "109.0",
+              data_collection_permissions: {
+                required: ["none"]
+              }
+            }
+          }
+        }
+      : {})
+  })
+})
