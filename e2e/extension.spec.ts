@@ -129,4 +129,32 @@ test.describe("Heta extension E2E smoke suite", () => {
     await frozenPage.close()
     await popupPage.close()
   })
+
+  test("switches to Dark Mode in Settings, persists across reload, and syncs to blocked page", async ({
+    context,
+    extensionId
+  }) => {
+    const popupPage = await context.newPage()
+    await popupPage.goto(`chrome-extension://${extensionId}/popup.html`)
+
+    await popupPage.getByTitle("Extension Settings").click()
+    await expect(
+      popupPage.getByRole("heading", { name: "Appearance" })
+    ).toBeVisible()
+    await popupPage.getByRole("button", { name: "Dark", exact: true }).click()
+
+    await expect(popupPage.locator("html")).toHaveClass(/dark/)
+
+    await popupPage.reload()
+    await expect(popupPage.locator("html")).toHaveClass(/dark/)
+
+    const blockedPage = await context.newPage()
+    await blockedPage.goto(
+      `chrome-extension://${extensionId}/blocked.html?url=https%3A%2F%2Fexample.com`
+    )
+    await expect(blockedPage.locator("html")).toHaveClass(/dark/)
+
+    await blockedPage.close()
+    await popupPage.close()
+  })
 })

@@ -9,7 +9,7 @@ This repository is **Heta - Tab Helper**, a browser extension for tab/URL manipu
    - `src/entrypoints/`: WXT entrypoints (`popup`, `blocked`, `background`, `freeze-guard.content`).
    - `src/core/`: Browser API adapters (`tabs`, `declarativeNetRequest`), typed storage, shared types, and utilities.
    - `src/features/`: Independent feature modules (`batch-url`, `block-site`, `extractor`, `instances`, `profiles`, `redirect`, `url-editor`). Each feature encapsulates its own UI, service, and types.
-   - `src/ui/`: Unified design primitives (`Button`, `Input`, `Card`, `Tabs`, `Section`, `Alert`, `Badge`, `Checkbox`, `Textarea`, `cn`).
+   - `src/ui/`: Unified flat design primitives (`Button`, `IconButton`, `Input`, `Card`, `Modal`, `ModalHeader`, `ModalFooter`, `Tabs`, `Alert`, `Badge`, `Checkbox`, `Textarea`, `SegmentedSwitch`, `SwitchToggle`, `cn`).
    - `src/app/`: Application shell & layout container.
 3. **Styling**: Tailwind CSS 4 (`@tailwindcss/vite`, `@theme` tokens in `src/styles/globals.css`) with `clsx` and `tailwind-merge` (`cn`). Avoid ad-hoc inline styles; always use or extend `src/ui` primitives.
 4. **Browser APIs & Rules**:
