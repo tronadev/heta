@@ -10,8 +10,6 @@ import {
 } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
-import { useStorage } from "@plasmohq/storage/hook"
-
 import {
   ACTIVE_TAB_TABS,
   APP_TABS,
@@ -22,6 +20,7 @@ import {
   navigateTo,
   STORAGE_KEYS,
   TAB_LABELS,
+  useExtensionStorage,
   WORKSPACE_TABS,
   type AppMode,
   type AppTabId,
@@ -77,15 +76,16 @@ const normalizeProfileState = (
 }
 
 export const PopupApp = () => {
-  const [activeTab, setActiveTab] = useStorage<AppTabId>(
+  const [activeTab, setActiveTab] = useExtensionStorage<AppTabId>(
     STORAGE_KEYS.ACTIVE_TAB,
     APP_TABS.BATCH_URL
   )
 
-  const [currentState, setCurrentState] = useStorage<PersistedCurrentState>(
-    STORAGE_KEYS.CURRENT_STATE,
-    createDefaultCurrentState()
-  )
+  const [currentState, setCurrentState] =
+    useExtensionStorage<PersistedCurrentState>(
+      STORAGE_KEYS.CURRENT_STATE,
+      createDefaultCurrentState()
+    )
 
   const [aboutOpen, setAboutOpen] = useState(false)
   const [donateOpen, setDonateOpen] = useState(false)
