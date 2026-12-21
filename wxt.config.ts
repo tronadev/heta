@@ -49,7 +49,7 @@ export default defineConfig({
           browser_specific_settings: {
             gecko: {
               id: "heta@trongajtt.com",
-              strict_min_version: "109.0",
+              strict_min_version: "113.0",
               data_collection_permissions: {
                 required: ["none"]
               }

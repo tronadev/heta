@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest"
 
 import { createMockDnrApi, DNR_RESOURCE_TYPE, DNR_RULE_ACTION_TYPE } from "../../test/chromeMocks"
-import { applyBlockRules, applyRedirectRules } from "./dnr"
+import {
+  applyBlockRules,
+  applyRedirectRules,
+  buildMainFrameRegexFilter
+} from "./dnr"
 
 describe("dnr", () => {
   describe("applyBlockRules", () => {
@@ -86,6 +90,80 @@ describe("dnr", () => {
       )
       expect(subRules.length).toBeGreaterThan(0)
       expect(subRules.every((r) => r.action.type === DNR_RULE_ACTION_TYPE.BLOCK)).toBe(true)
+
+      // Sequential ID packing starts cleanly at 10000 with no gaps
+      const sortedIds = blockRules.map((r) => r.id).sort((a, b) => a - b)
+      expect(sortedIds[0]).toBe(10000)
+      expect(sortedIds[sortedIds.length - 1]).toBe(10000 + blockRules.length - 1)
+    })
+
+    it("uses regexFilter + regexSubstitution to preserve full URLs when runtime.getURL is available", async () => {
+      const mockDnr = createMockDnrApi([])
+      vi.stubGlobal("chrome", {
+        declarativeNetRequest: mockDnr.api,
+        runtime: {
+          getURL: (path: string) => `chrome-extension://test-ext/${path}`
+        }
+      })
+
+      const result = await applyBlockRules([
+        {
+          id: "1",
+          domain: "abc.com",
+          enabled: true,
+          modifiedAt: "2026-01-01T00:00:00.000Z"
+        },
+        {
+          id: "2",
+          domain: "youtube.com/shorts",
+          enabled: true,
+          modifiedAt: "2026-01-01T00:00:00.000Z"
+        },
+        {
+          id: "3",
+          domain: "*://127.0.0.1:*/blocked-target*",
+          enabled: true,
+          modifiedAt: "2026-01-01T00:00:00.000Z"
+        }
+      ])
+
+      expect(result.success).toBe(true)
+      const rules = mockDnr.getDynamicRulesSnapshot()
+      const mainFrameRules = rules.filter((r) =>
+        r.condition.resourceTypes?.includes(
+          DNR_RESOURCE_TYPE.MAIN_FRAME as chrome.declarativeNetRequest.ResourceType
+        )
+      )
+
+      expect(mainFrameRules).toHaveLength(3)
+      expect(mainFrameRules[0]?.action.redirect?.regexSubstitution).toBe(
+        "chrome-extension://test-ext/blocked.html?rule=abc.com&url=\\0"
+      )
+      expect(mainFrameRules[0]?.condition.isUrlFilterCaseSensitive).toBe(false)
+
+      const domainRegex = new RegExp(
+        buildMainFrameRegexFilter("abc.com") as string,
+        "i"
+      )
+      expect(domainRegex.test("https://abc.com/browse?page=10")).toBe(true)
+      expect(domainRegex.test("https://www.abc.com/browse?page=10")).toBe(true)
+      expect(domainRegex.test("https://notabc.com/browse")).toBe(false)
+      expect(domainRegex.test("https://abc.com.evil.com/")).toBe(false)
+
+      const pathRegex = new RegExp(
+        buildMainFrameRegexFilter("youtube.com/shorts") as string,
+        "i"
+      )
+      expect(pathRegex.test("https://www.youtube.com/shorts/xyz?a=1")).toBe(true)
+      expect(pathRegex.test("https://youtube.com/watch?v=1")).toBe(false)
+
+      const wildcardRegex = new RegExp(
+        buildMainFrameRegexFilter("*://127.0.0.1:*/blocked-target*") as string,
+        "i"
+      )
+      expect(wildcardRegex.test("http://127.0.0.1:41234/blocked-target")).toBe(
+        true
+      )
     })
 
     it("clears all block rules when no active domains remain", async () => {

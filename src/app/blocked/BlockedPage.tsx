@@ -17,32 +17,115 @@ import {
 } from "../../core"
 import { Button } from "../../ui"
 
+const hasHttpScheme = (value: string) =>
+  value.startsWith("http://") || value.startsWith("https://")
+
+const resolveRetryUrl = (rawUrl: string): string | null => {
+  const trimmed = rawUrl.trim()
+  if (!trimmed || trimmed.includes("*")) {
+    return null
+  }
+  const candidate = hasHttpScheme(trimmed) ? trimmed : `https://${trimmed}`
+  try {
+    const parsed = new URL(candidate)
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.href
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+interface DisplayTarget {
+  label: string
+  primary: string
+  secondary: string
+  isPattern: boolean
+}
+
+const resolveDisplayTarget = (rawUrl: string): DisplayTarget => {
+  const trimmed = rawUrl.trim()
+  if (!trimmed) {
+    return { label: "Blocked Target", primary: "", secondary: "", isPattern: false }
+  }
+  if (trimmed.includes("*")) {
+    return {
+      label: "Blocked Pattern",
+      primary: trimmed,
+      secondary: "",
+      isPattern: true
+    }
+  }
+  try {
+    const parsed = new URL(
+      hasHttpScheme(trimmed) ? trimmed : `https://${trimmed}`
+    )
+    return {
+      label: "Blocked Target",
+      primary: parsed.hostname,
+      secondary: trimmed !== parsed.hostname ? trimmed : "",
+      isPattern: false
+    }
+  } catch {
+    return {
+      label: "Blocked Target",
+      primary: trimmed,
+      secondary: "",
+      isPattern: false
+    }
+  }
+}
+
+export const parseBlockedPageParams = (
+  search: string,
+  hash = ""
+): { rawUrl: string; rawRule: string } => {
+  const fullTail = `${search}${hash}`
+  const params = new URLSearchParams(search)
+  const rawRule = params.get("rule") || ""
+
+  // Extract trailing `url=` verbatim so unencoded `&` and `#` appended by
+  // DNR regexSubstitution remain intact.
+  const match = fullTail.match(/[?&]url=([\s\S]*)$/)
+  if (match) {
+    const rawValue = match[1]
+    if (/^https?:\/\//i.test(rawValue)) {
+      return { rawUrl: rawValue, rawRule }
+    }
+    try {
+      return { rawUrl: decodeURIComponent(rawValue), rawRule }
+    } catch {
+      return { rawUrl: rawValue, rawRule }
+    }
+  }
+
+  return { rawUrl: params.get("url") || "", rawRule }
+}
+
 export default function BlockedPage() {
   useTheme()
 
   const [blockedUrl, setBlockedUrl] = useState<string>("")
-  const [blockedDomain, setBlockedDomain] = useState<string>("")
+  const [blockedRule, setBlockedRule] = useState<string>("")
 
   useEffect(() => {
     try {
-      const params = new URLSearchParams(window.location.search)
-      const url = params.get("url") || ""
-      setBlockedUrl(url)
-
-      if (url) {
-        try {
-          const parsed = new URL(
-            url.startsWith("http") ? url : `https://${url}`
-          )
-          setBlockedDomain(parsed.hostname)
-        } catch {
-          setBlockedDomain(url)
-        }
-      }
+      const { rawUrl, rawRule } = parseBlockedPageParams(
+        window.location.search,
+        window.location.hash
+      )
+      setBlockedUrl(rawUrl)
+      setBlockedRule(rawRule)
     } catch (e) {
       console.error(e)
     }
   }, [])
+
+  const target = resolveDisplayTarget(blockedUrl)
+  const retryUrl = resolveRetryUrl(blockedUrl)
+  const showRuleHint =
+    blockedRule && blockedRule !== target.primary && blockedRule !== blockedUrl
 
   const handleGoBack = () => {
     if (window.history.length > 1) {
@@ -52,16 +135,9 @@ export default function BlockedPage() {
     }
   }
 
-  const handleReloadOriginal = () => {
-    if (blockedUrl) {
-      const target = blockedUrl.startsWith("http")
-        ? blockedUrl
-        : `https://${blockedUrl}`
-      window.location.replace(target)
-    } else if (blockedDomain) {
-      window.location.replace(`https://${blockedDomain}`)
-    } else {
-      window.location.reload()
+  const handleTryAgain = () => {
+    if (retryUrl) {
+      window.location.replace(retryUrl)
     }
   }
 
@@ -85,24 +161,30 @@ export default function BlockedPage() {
           Website Blocked
         </h1>
         <p className="mb-6 text-xs leading-relaxed text-heta-muted sm:text-sm">
-          Access to this domain has been restricted by your{" "}
+          Access to this {target.isPattern ? "pattern" : "domain"} has been
+          restricted by your{" "}
           <span className="font-semibold text-heta-accent">{APP_NAME}</span>{" "}
           settings.
         </p>
 
         {/* Target Details */}
-        {blockedDomain ? (
+        {target.primary ? (
           <div className="mb-6 rounded-xl border border-heta-border bg-heta-surface-subtle/60 p-3.5 text-left">
             <div className="mb-1 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-heta-muted">
               <Globe className="h-3.5 w-3.5 text-rose-500 dark:text-rose-400" />
-              <span>Blocked Target</span>
+              <span>{target.label}</span>
             </div>
             <p className="truncate font-mono text-sm font-bold text-rose-600 dark:text-rose-400">
-              {blockedDomain}
+              {target.primary}
             </p>
-            {blockedUrl && blockedUrl !== blockedDomain ? (
+            {target.secondary ? (
               <p className="mt-1 truncate font-mono text-[11px] text-heta-muted">
-                {blockedUrl}
+                {target.secondary}
+              </p>
+            ) : null}
+            {showRuleHint ? (
+              <p className="mt-1.5 truncate border-t border-heta-border-subtle pt-1.5 font-mono text-[10.5px] text-heta-muted">
+                Matched rule: {blockedRule}
               </p>
             ) : null}
           </div>
@@ -118,15 +200,20 @@ export default function BlockedPage() {
             <span>Go Back Safely</span>
           </Button>
 
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              className="py-2 text-xs"
-              onClick={handleReloadOriginal}
-              title="Reload the original website URL"
-              variant="ghost">
-              <RefreshCw className="h-3.5 w-3.5 text-heta-accent" />
-              <span>Reload URL</span>
-            </Button>
+          <div
+            className={
+              retryUrl ? "grid grid-cols-2 gap-2" : "grid grid-cols-1 gap-2"
+            }>
+            {retryUrl ? (
+              <Button
+                className="py-2 text-xs"
+                onClick={handleTryAgain}
+                title="Retry opening this target after disabling its block rule"
+                variant="ghost">
+                <RefreshCw className="h-3.5 w-3.5 text-heta-accent" />
+                <span>Try Again</span>
+              </Button>
+            ) : null}
 
             <Button
               className="py-2 text-xs"

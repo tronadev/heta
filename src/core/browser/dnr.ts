@@ -5,6 +5,51 @@ const BLOCK_RULE_ID_LIMIT = 20000
 const REDIRECT_RULE_ID_OFFSET = 20000
 const REDIRECT_RULE_ID_LIMIT = 30000
 const LEGACY_REDIRECT_RULE_ID_OFFSET = 100000
+const MAX_REGEX_BLOCK_RULES = 900
+const MAX_REGEX_FILTER_LENGTH = 1024
+
+const escapeRegex = (value: string): string =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+const wildcardToRegex = (value: string): string =>
+  value.split("*").map(escapeRegex).join(".*")
+
+export const buildMainFrameRegexFilter = (
+  pattern: string
+): string | null => {
+  const trimmed = pattern.trim()
+  if (!trimmed) {
+    return null
+  }
+
+  let expr: string
+  if (trimmed.includes("*")) {
+    if (trimmed.startsWith("*://")) {
+      expr = `^https?://${wildcardToRegex(trimmed.slice(4))}`
+    } else if (/^https?:\/\//i.test(trimmed)) {
+      expr = `^${wildcardToRegex(trimmed)}`
+    } else {
+      expr = `^https?://.*${wildcardToRegex(trimmed)}`
+    }
+  } else if (trimmed.includes("/")) {
+    const cleanPattern = trimmed.replace(/^\*:\/\//, "").replace(/^\*\./, "")
+    expr = `^https?://([^/?#]+\\.)?${escapeRegex(cleanPattern)}.*`
+  } else {
+    expr = `^https?://([^/?#]+\\.)?${escapeRegex(trimmed)}([/:?#].*)?$`
+  }
+
+  return expr.length <= MAX_REGEX_FILTER_LENGTH ? expr : null
+}
+
+const getBlockedPageUrl = (): string | null => {
+  if (
+    typeof chrome !== "undefined" &&
+    typeof chrome.runtime?.getURL === "function"
+  ) {
+    return chrome.runtime.getURL("blocked.html")
+  }
+  return null
+}
 
 const getCommonResourceTypes = (): chrome.declarativeNetRequest.ResourceType[] => {
   const { ResourceType } = chrome.declarativeNetRequest
@@ -71,18 +116,29 @@ export const applyBlockRules = async (
     }
 
     const addRules: chrome.declarativeNetRequest.Rule[] = []
+    // Sub-resources (scripts, images, fetch, sub-frames, etc.) -> Block immediately
+    const subResourceTypes = resourceTypes.filter(
+      (t) => t !== chrome.declarativeNetRequest.ResourceType.MAIN_FRAME
+    )
+    const blockedPageUrl = getBlockedPageUrl()
+    let nextRuleId = BLOCK_RULE_ID_OFFSET
+    let regexRuleCount = 0
 
-    activeDomains.forEach((item, index) => {
+    for (const item of activeDomains) {
+      if (nextRuleId >= BLOCK_RULE_ID_LIMIT) {
+        break
+      }
+
       const pattern = item.domain.trim()
       if (!pattern) {
-        return
+        continue
       }
 
       // Check if item is a URL path pattern (contains a slash after domain) or custom wildcard
       const hasPath = pattern.includes("/")
       const hasWildcard = pattern.includes("*")
 
-      // Generate urlFilters for main frame redirect and sub-resources block
+      // Generate urlFilters for main frame fallback and sub-resources block
       let mainFilters: string[] = []
       let subFilters: string[] = []
 
@@ -112,33 +168,59 @@ export const applyBlockRules = async (
         ]
       }
 
-      // Sub-resources (scripts, images, fetch, sub-frames, etc.) -> Block immediately
-      const subResourceTypes = resourceTypes.filter(
-        (t) => t !== chrome.declarativeNetRequest.ResourceType.MAIN_FRAME
-      )
+      // Main frame navigation -> Redirect to blocked page, preserving the full
+      // requested URL via regexSubstitution when supported and within regex limits.
+      const regexFilter =
+        blockedPageUrl && regexRuleCount < MAX_REGEX_BLOCK_RULES
+          ? buildMainFrameRegexFilter(pattern)
+          : null
 
-      // Main frame navigation -> Redirect to stylish blocked page
-      mainFilters.forEach((filter, fIndex) => {
+      if (blockedPageUrl && regexFilter) {
+        regexRuleCount += 1
         addRules.push({
-          id: BLOCK_RULE_ID_OFFSET + index * 10 + fIndex + 1,
+          id: nextRuleId++,
           priority: 2,
           action: {
             type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
             redirect: {
-              extensionPath: `/blocked.html?url=${encodeURIComponent(pattern)}`
+              regexSubstitution: `${blockedPageUrl}?rule=${encodeURIComponent(pattern)}&url=\\0`
             }
           },
           condition: {
-            urlFilter: filter,
+            regexFilter,
+            isUrlFilterCaseSensitive: false,
             resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME]
           }
         })
-      })
+      } else {
+        for (const filter of mainFilters) {
+          if (nextRuleId >= BLOCK_RULE_ID_LIMIT) {
+            break
+          }
+          addRules.push({
+            id: nextRuleId++,
+            priority: 2,
+            action: {
+              type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
+              redirect: {
+                extensionPath: `/blocked.html?url=${encodeURIComponent(pattern)}`
+              }
+            },
+            condition: {
+              urlFilter: filter,
+              resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME]
+            }
+          })
+        }
+      }
 
       // Sub-resources block
-      subFilters.forEach((filter, fIndex) => {
+      for (const filter of subFilters) {
+        if (nextRuleId >= BLOCK_RULE_ID_LIMIT) {
+          break
+        }
         addRules.push({
-          id: BLOCK_RULE_ID_OFFSET + index * 10 + fIndex + 5,
+          id: nextRuleId++,
           priority: 1,
           action: { type: chrome.declarativeNetRequest.RuleActionType.BLOCK },
           condition: {
@@ -146,8 +228,8 @@ export const applyBlockRules = async (
             resourceTypes: subResourceTypes
           }
         })
-      })
-    })
+      }
+    }
 
     await chrome.declarativeNetRequest.updateDynamicRules({
       removeRuleIds: removableIds,
