@@ -148,16 +148,26 @@ describe("InstancesFeature", () => {
     })
   })
 
-  it("opens dropdown menu upward for the bottom card to avoid overflow clipping", async () => {
+  it("opens dropdown menu upward only when there are enough cards above to avoid clipping", async () => {
     const user = userEvent.setup()
+    await fakeBrowser.storage.local.set({
+      [STORAGE_KEYS.INSTANCES_INITIALIZED]: true,
+      [STORAGE_KEYS.INSTANCES]: [
+        makeInstance({ id: "inst-1", name: "One" }),
+        makeInstance({ id: "inst-2", name: "Two" }),
+        makeInstance({ id: "inst-3", name: "Three" }),
+        makeInstance({ id: "inst-4", name: "Four", tabs: [], groups: undefined })
+      ]
+    })
+
     renderInstances()
 
     await waitFor(() => {
-      expect(screen.getByText("Empty Slot")).toBeInTheDocument()
+      expect(screen.getByText("Four")).toBeInTheDocument()
     })
 
     const menuButtons = screen.getAllByTitle("More options")
-    await user.click(menuButtons[1]!)
+    await user.click(menuButtons[3]!)
 
     const deleteBtn = screen.getByRole("button", { name: "Delete" })
     expect(deleteBtn.parentElement?.className).toContain("bottom-full")

@@ -281,7 +281,7 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
               isMenuOpen: menuOpenId === instance.id,
               isRecentlyOpened: mostRecentOpened?.id === instance.id,
               isRecentlySaved: mostRecentSaved?.id === instance.id,
-              openUpward: instances.length >= 2 && index >= instances.length - 1
+              openUpward: instances.length >= 4 && index >= instances.length - 1
             }}
           />
         ))}
