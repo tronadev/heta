@@ -133,7 +133,7 @@ export const PatternImportDialog = ({
                 Import from Pattern
               </h2>
               <Badge className="bg-teal-100 text-teal-800 font-medium text-[10px]">
-                Step {step} of 2
+                {step}/2
               </Badge>
             </div>
             <p className="text-[11px] text-slate-500">
