@@ -3,6 +3,10 @@ export interface QueryParam {
   value: string
 }
 
+export interface QueryParamRow extends QueryParam {
+  id: string
+}
+
 export interface ParsedUrlParts {
   scheme: string
   host: string
@@ -10,4 +14,31 @@ export interface ParsedUrlParts {
   path: string
   queryParams: QueryParam[]
   fragment: string
+  username?: string
+  password?: string
+}
+
+export type UrlValidationField = "currentUrl" | "scheme" | "host" | "port" | null
+
+export interface UrlBuildResult {
+  url: string
+  error: string | null
+  invalidField: UrlValidationField
+}
+
+export interface UrlEditorOperationResult {
+  success: boolean
+  message: string
+  updatedFreeze?: boolean
+}
+
+export interface CleanUrlResult {
+  canClean: boolean
+  cleanedParts: ParsedUrlParts
+  removedParamCount: number
+  removedParamNames: string[]
+  removedParamIndices: number[]
+  pathCleaned: boolean
+  unwrappedFrom: string | null
+  matchedRuleLabels: string[]
 }
