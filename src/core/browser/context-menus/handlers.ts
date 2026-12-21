@@ -1,11 +1,9 @@
 import { APP_TABS } from "../../constants/tabs"
 import {
-  getInstances,
-  getLinkedContextMenuInstanceId,
-  saveInstances
-} from "../../storage/stateStore"
-import type { InstanceRecord } from "../../types"
-import { toIsoNow } from "../../utils/date"
+  addTabToInstance,
+  popTabFromInstance
+} from "../../instances/instanceOperations"
+import { getLinkedContextMenuInstanceId } from "../../storage/stateStore"
 import {
   openProtectedTab,
   protectCurrentTab,
@@ -13,7 +11,6 @@ import {
 } from "../freezeTabDnr"
 import { openPopupWithNavigation } from "../navigation"
 import { getActiveTab } from "../tabsApi"
-import { updateContextMenus } from "./builder"
 import {
   MENU_ADD_TAB,
   MENU_OPEN_POPUP,
@@ -60,75 +57,9 @@ const resolveTargetUrl = async (
   return rawUrl
 }
 
-const addOrPushToLinkedInstance = async (
-  linkedInstanceId: string,
-  rawUrl: string,
-  tab: chrome.tabs.Tab | undefined,
-  closeAfterAdd: boolean
-): Promise<void> => {
-  const instances = await getInstances()
-  const target = instances.find((i: InstanceRecord) => i.id === linkedInstanceId)
-  if (!target) return
-
-  const active = tab || (await getActiveTab())
-  const urlToSave = rawUrl || active?.url || ""
-  const titleToSave = active?.title || urlToSave
-  if (!urlToSave || !urlToSave.startsWith("http")) return
-
-  target.tabs = [
-    {
-      title: titleToSave,
-      url: urlToSave,
-      groupId:
-        active?.groupId !== undefined && active?.groupId !== -1
-          ? active.groupId
-          : null
-    },
-    ...target.tabs
-  ]
-  const now = toIsoNow()
-  target.modifiedAt = now
-  target.lastSavedAt = now
-  await saveInstances(instances)
-
-  if (closeAfterAdd && active?.id) {
-    try {
-      await chrome.tabs.remove(active.id)
-    } catch {
-      // ignore
-    }
-  }
-
-  await updateContextMenus()
-}
-
-const handlePopFromLinkedInstance = async (
-  linkedInstanceId: string
-): Promise<void> => {
-  const instances = await getInstances()
-  const target = instances.find((i: InstanceRecord) => i.id === linkedInstanceId)
-  if (!target || target.tabs.length === 0) return
-
-  const [poppedTab, ...remaining] = target.tabs
-  target.tabs = remaining
-  target.modifiedAt = toIsoNow()
-  await saveInstances(instances)
-
-  try {
-    if (typeof chrome !== "undefined" && chrome.tabs?.create) {
-      await chrome.tabs.create({ url: poppedTab.url, active: true })
-    }
-  } catch {
-    // ignore
-  }
-
-  await updateContextMenus()
-}
-
 const handleInstanceMenuAction = async (
   menuItemId: string | number,
   linkedInstanceId: string | null,
-  rawUrl: string,
   tab?: chrome.tabs.Tab
 ): Promise<boolean> => {
   if (!linkedInstanceId) {
@@ -140,14 +71,24 @@ const handleInstanceMenuAction = async (
   }
 
   switch (menuItemId) {
-    case MENU_ADD_TAB:
-      await addOrPushToLinkedInstance(linkedInstanceId, rawUrl, tab, false)
+    case MENU_ADD_TAB: {
+      const targetTab = tab ?? (await getActiveTab())
+      await addTabToInstance(linkedInstanceId, {
+        tab: targetTab,
+        closeTabAfter: false
+      })
       return true
-    case MENU_PUSH_TAB:
-      await addOrPushToLinkedInstance(linkedInstanceId, rawUrl, tab, true)
+    }
+    case MENU_PUSH_TAB: {
+      const targetTab = tab ?? (await getActiveTab())
+      await addTabToInstance(linkedInstanceId, {
+        tab: targetTab,
+        closeTabAfter: true
+      })
       return true
+    }
     case MENU_POP_TAB:
-      await handlePopFromLinkedInstance(linkedInstanceId)
+      await popTabFromInstance(linkedInstanceId)
       return true
     default:
       return false
@@ -264,14 +205,7 @@ export const handleContextMenuClick = async (
   const rawUrl = await resolveTargetUrl(info, tab)
   const linkedInstanceId = await getLinkedContextMenuInstanceId()
 
-  if (
-    await handleInstanceMenuAction(
-      info.menuItemId,
-      linkedInstanceId,
-      rawUrl,
-      tab
-    )
-  ) {
+  if (await handleInstanceMenuAction(info.menuItemId, linkedInstanceId, tab)) {
     return
   }
 

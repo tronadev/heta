@@ -10,12 +10,15 @@ import {
   getRedirectBadgeEnabled,
   handleContextMenuClick,
   hasActiveRedirectBadge,
+  OPEN_INSTANCE_TABS_MESSAGE,
+  openInstanceTabs,
   removeTabFreezeRule,
   saveFreezeTabState,
   syncFreezeBadge,
   unprotectTab,
   updateContextMenuDebugInfo,
-  updateContextMenus
+  updateContextMenus,
+  type InstanceOpenMode
 } from "../core"
 
 export default defineBackground(() => {
@@ -84,6 +87,29 @@ export default defineBackground(() => {
           sendResponse({ entry })
         } catch {
           sendResponse({ entry: null })
+        }
+      })()
+      return true
+    }
+
+    if (
+      message?.type === OPEN_INSTANCE_TABS_MESSAGE &&
+      typeof message.instanceId === "string" &&
+      typeof message.mode === "string"
+    ) {
+      void (async () => {
+        try {
+          const result = await openInstanceTabs(
+            message.instanceId,
+            message.mode as InstanceOpenMode,
+            typeof message.windowId === "number" ? message.windowId : undefined
+          )
+          sendResponse({ result })
+        } catch (err) {
+          console.error("Failed to open instance tabs in background", err)
+          sendResponse({
+            result: { success: false, message: "Failed to open tabs." }
+          })
         }
       })()
       return true

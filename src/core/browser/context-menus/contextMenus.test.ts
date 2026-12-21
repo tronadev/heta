@@ -50,7 +50,19 @@ const mockTabsApi = vi.hoisted(() => ({
     url: "https://example.com/page",
     title: "Example",
     groupId: -1
-  }))
+  })),
+  isHttpUrl: (value: string | undefined): value is string =>
+    typeof value === "string" && /^https?:\/\//i.test(value),
+  closeTabs: vi.fn(async () => true),
+  openTab: vi.fn(async () => ({ id: 99 })),
+  captureCurrentWindowSnapshot: vi.fn(async () => ({ tabs: [], groups: [] })),
+  openTabsWithMode: vi.fn(async () => true),
+  resolveOpenableUrl: (raw: string) => {
+    const trimmed = raw.trim()
+    if (!trimmed) return ""
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) return trimmed
+    return `https://${trimmed}`
+  }
 }))
 
 vi.mock("../../storage/stateStore", () => ({
@@ -58,8 +70,14 @@ vi.mock("../../storage/stateStore", () => ({
   getContextMenuUrlInfoEnabled: vi.fn(async () => mockState.showDebugInfo),
   getLinkedContextMenuInstanceId: vi.fn(async () => mockState.linkedInstanceId),
   getInstances: vi.fn(async () => mockState.instances),
+  getInstancesInitialized: vi.fn(async () => true),
   saveInstances: vi.fn(async (next: InstanceRecord[]) => {
     mockState.instances = next
+    return true
+  }),
+  saveInstancesInitialized: vi.fn(async () => true),
+  saveLinkedContextMenuInstanceId: vi.fn(async (id: string | null) => {
+    mockState.linkedInstanceId = id
     return true
   })
 }))
@@ -199,8 +217,8 @@ describe("context-menus", () => {
   })
 
   describe("handleContextMenuClick", () => {
-    it("adds, pushes, and pops tabs on the linked instance", async () => {
-      const { tabsRemove, tabsCreate } = createMockChrome()
+    it("adds, pushes, and pops tabs on the linked instance using current tab (not linkUrl)", async () => {
+      createMockChrome()
       mockState.linkedInstanceId = "inst-1"
       mockState.instances = [
         {
@@ -216,37 +234,42 @@ describe("context-menus", () => {
         }
       ]
 
-      // Add tab (keep open)
+      // Add tab (keep open) while right-clicking a link B on page A -> saves page A
       await handleContextMenuClick(
         {
           menuItemId: MENU_ADD_TAB,
+          linkUrl: "https://link-b.example.com",
           pageUrl: "https://one.example.com"
         } as chrome.contextMenus.OnClickData,
         { id: 10, title: "One", url: "https://one.example.com" } as chrome.tabs.Tab
       )
       expect(mockState.instances[0].tabs).toHaveLength(1)
-      expect(tabsRemove).not.toHaveBeenCalled()
+      expect(mockState.instances[0].tabs[0]?.url).toBe("https://one.example.com")
+      expect(mockState.instances[0].tabs[0]?.title).toBe("One")
+      expect(mockTabsApi.closeTabs).not.toHaveBeenCalled()
 
-      // Push tab (add & close)
+      // Push tab (add & close) while right-clicking a link -> saves page Two & closes tab 11
       await handleContextMenuClick(
         {
           menuItemId: MENU_PUSH_TAB,
+          linkUrl: "https://other-link.example.com",
           pageUrl: "https://two.example.com"
         } as chrome.contextMenus.OnClickData,
         { id: 11, title: "Two", url: "https://two.example.com" } as chrome.tabs.Tab
       )
       expect(mockState.instances[0].tabs).toHaveLength(2)
-      expect(tabsRemove).toHaveBeenCalledWith(11)
+      expect(mockState.instances[0].tabs[0]?.url).toBe("https://two.example.com")
+      expect(mockTabsApi.closeTabs).toHaveBeenCalledWith([11])
 
-      // Pop tab (opens top tab & removes)
+      // Pop tab (opens top tab via openTab adapter & removes)
       await handleContextMenuClick({
         menuItemId: MENU_POP_TAB
       } as chrome.contextMenus.OnClickData)
       expect(mockState.instances[0].tabs).toHaveLength(1)
-      expect(tabsCreate).toHaveBeenCalledWith({
-        url: "https://two.example.com",
-        active: true
-      })
+      expect(mockTabsApi.openTab).toHaveBeenCalledWith(
+        "https://two.example.com",
+        { active: true }
+      )
     })
 
     it("dispatches protection actions and open popup action", async () => {

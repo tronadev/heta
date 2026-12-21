@@ -138,7 +138,10 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     })
     if (!ok) return
 
-    await runTabOperation(() => openInstanceTabs(instance.id, append), false)
+    await runTabOperation(
+      () => openInstanceTabs(instance.id, append ? "append" : "replace"),
+      false
+    )
   }
 
   const handleToggleLinkContextMenu = async (instance: InstanceRecord) => {

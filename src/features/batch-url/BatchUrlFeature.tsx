@@ -234,9 +234,9 @@ export const BatchUrlFeature = ({
 
   const handleConfirmAddToInstance = async (instanceId: string) => {
     const res = await addMultipleUrlsToInstance(instanceId, urls)
-    if (res.success && res.instance) {
+    if (res.success && res.data) {
       toast.success(
-        res.message || `Added URLs to instance "${res.instance.name}".`
+        res.message || `Added URLs to instance "${res.data.name}".`
       )
     } else {
       toast.error(res.message || "Failed to add URLs to instance.")
@@ -252,7 +252,7 @@ export const BatchUrlFeature = ({
   }
 
   const handleSubmitCreateInstance = async (data: InstanceFormData) => {
-    const newInst = await createNewInstance(
+    const res = await createNewInstance(
       {
         name: data.name,
         color: data.color,
@@ -266,9 +266,13 @@ export const BatchUrlFeature = ({
       }))
     )
 
-    toast.success(
-      `Created new instance "${newInst.name}" with ${urls.length} URLs.`
-    )
+    if (res.success && res.data) {
+      toast.success(
+        `Created new instance "${res.data.name}" with ${urls.length} URLs.`
+      )
+    } else {
+      toast.error(res.message || "Failed to create instance.")
+    }
   }
 
   const handleBlockExtracted = async (kind: "domains" | "paths") => {

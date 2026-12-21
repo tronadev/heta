@@ -41,6 +41,12 @@ const mockCore = vi.hoisted(() => ({
   getRedirectBadgeEnabled: vi.fn(async () => false),
   handleContextMenuClick: vi.fn(async () => {}),
   hasActiveRedirectBadge: vi.fn(() => false),
+  OPEN_INSTANCE_TABS_MESSAGE: "HETA_OPEN_INSTANCE_TABS",
+  openInstanceTabs: vi.fn(async () => ({
+    success: true,
+    message: "Opened 2 tab(s) in a new window.",
+    tabCount: 2
+  })),
   removeTabFreezeRule: vi.fn(async () => true),
   saveFreezeTabState: vi.fn(async () => true),
   syncFreezeBadge: vi.fn(async () => {}),
@@ -161,6 +167,37 @@ describe("background entrypoint", () => {
     expect(results).toContain(true)
     await flushAsync()
     expect(sendResponse).toHaveBeenCalledWith({ entry })
+  })
+
+  it("handles HETA_OPEN_INSTANCE_TABS message asynchronously", async () => {
+    const { onMessage } = setupBackground()
+    const sendResponse = vi.fn()
+    const results = onMessage.emit(
+      {
+        type: "HETA_OPEN_INSTANCE_TABS",
+        instanceId: "inst-1",
+        mode: "new-window",
+        windowId: 7
+      },
+      {},
+      sendResponse
+    )
+
+    expect(results).toContain(true)
+    await flushAsync()
+
+    expect(mockCore.openInstanceTabs).toHaveBeenCalledWith(
+      "inst-1",
+      "new-window",
+      7
+    )
+    expect(sendResponse).toHaveBeenCalledWith({
+      result: {
+        success: true,
+        message: "Opened 2 tab(s) in a new window.",
+        tabCount: 2
+      }
+    })
   })
 
   it("reverts unauthorized URL updates in freeze mode", async () => {
