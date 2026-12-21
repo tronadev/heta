@@ -6,7 +6,6 @@ const OUTPUT_DIR = path.resolve(process.cwd(), ".output")
 const REQUIRED_PERMISSIONS = [
   "storage",
   "tabs",
-  "tabGroups",
   "declarativeNetRequest",
   "contextMenus",
   "webNavigation"
@@ -99,6 +98,11 @@ for (const target of targets) {
 
     if (target.browser === "firefox") {
       assert(
+        Array.isArray(manifest.optional_permissions) &&
+          manifest.optional_permissions.includes("tabGroups"),
+        `[${target.name}] Missing optional_permission: tabGroups`
+      )
+      assert(
         manifest.browser_specific_settings?.gecko?.id === "heta@trongajtt.com",
         `[${target.name}] Missing or invalid gecko ID`
       )
@@ -108,6 +112,11 @@ for (const target of targets) {
         `[${target.name}] Expected background.scripts to include background.js`
       )
     } else {
+      assert(
+        Array.isArray(manifest.permissions) &&
+          manifest.permissions.includes("tabGroups"),
+        `[${target.name}] Missing permission: tabGroups`
+      )
       assert(
         manifest.background?.service_worker === "background.js",
         `[${target.name}] Expected background.service_worker === "background.js"`

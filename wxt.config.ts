@@ -33,11 +33,16 @@ export default defineConfig({
     permissions: [
       "storage",
       "tabs",
-      "tabGroups",
+      ...(browser === "firefox" ? [] : ["tabGroups"]),
       "declarativeNetRequest",
       "contextMenus",
       "webNavigation"
     ],
+    ...(browser === "firefox"
+      ? {
+          optional_permissions: ["tabGroups"]
+        }
+      : {}),
     host_permissions: ["http://*/*", "https://*/*"],
     web_accessible_resources: [
       {

@@ -6,9 +6,11 @@ import {
   getLinkedContextMenuInstanceId,
   getMostRecentlyOpened,
   getMostRecentlySaved,
+  hasTabGroupsPermission,
   initializeInstanceSystem,
   loadInstances,
   normalizeInstance,
+  requestTabGroupsPermission,
   saveInstanceOpenMode,
   STORAGE_KEYS,
   subscribeStorageKey,
@@ -23,19 +25,22 @@ export const useInstances = () => {
   const [linkedInstanceId, setLinkedInstanceId] = useState<string | null>(null)
   const [defaultOpenMode, setDefaultOpenModeState] =
     useState<InstanceOpenMode>(DEFAULT_INSTANCE_OPEN_MODE)
+  const [tabGroupsPermitted, setTabGroupsPermitted] = useState(true)
   const [busy, setBusy] = useState(false)
 
   const toast = useToast()
 
   const refresh = useCallback(async () => {
-    const [all, linked, mode] = await Promise.all([
+    const [all, linked, mode, hasGroupsPerm] = await Promise.all([
       loadInstances(),
       getLinkedContextMenuInstanceId(),
-      getInstanceOpenMode()
+      getInstanceOpenMode(),
+      hasTabGroupsPermission()
     ])
     setInstances(all)
     setLinkedInstanceId(linked)
     setDefaultOpenModeState(mode)
+    setTabGroupsPermitted(hasGroupsPerm)
   }, [])
 
   useEffect(() => {
@@ -94,6 +99,12 @@ export const useInstances = () => {
     await saveInstanceOpenMode(mode)
   }, [])
 
+  const requestTabGroupsAccess = useCallback(async (): Promise<boolean> => {
+    const granted = await requestTabGroupsPermission()
+    setTabGroupsPermitted(granted)
+    return granted
+  }, [])
+
   const runOperation = useCallback(
     async <T = undefined>(
       operation: () => Promise<InstanceOperationResult<T>>,
@@ -124,12 +135,14 @@ export const useInstances = () => {
     instances,
     linkedInstanceId,
     defaultOpenMode,
+    tabGroupsPermitted,
     busy,
     mostRecentSaved,
     mostRecentOpened,
     refresh,
     setBusy,
     updateDefaultOpenMode,
+    requestTabGroupsAccess,
     runOperation
   }
 }

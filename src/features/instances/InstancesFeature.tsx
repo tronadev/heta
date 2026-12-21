@@ -6,6 +6,7 @@ import {
   createNewInstance,
   deleteInstance,
   emptyInstanceTabs,
+  getSavedGroupCount,
   popTabFromInstance,
   requestOpenInstanceTabs,
   saveCurrentTabsToInstance,
@@ -42,11 +43,13 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     instances,
     linkedInstanceId,
     defaultOpenMode,
+    tabGroupsPermitted,
     busy,
     mostRecentSaved,
     mostRecentOpened,
     refresh,
     updateDefaultOpenMode,
+    requestTabGroupsAccess,
     runOperation
   } = useInstances()
 
@@ -87,6 +90,11 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
 
   const handleConfirmOpen = async (mode: InstanceOpenMode) => {
     if (!openTarget) return
+    const needsGroupPermission =
+      mode === "group" || getSavedGroupCount(openTarget) > 0
+    if (needsGroupPermission && !tabGroupsPermitted) {
+      await requestTabGroupsAccess()
+    }
     await updateDefaultOpenMode(mode)
     openDialog.onClose()
     const targetId = openTarget.id
@@ -95,6 +103,10 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
   }
 
   const handleSaveCurrentTabs = async (instance: InstanceRecord) => {
+    if (!tabGroupsPermitted) {
+      await requestTabGroupsAccess()
+    }
+
     if (instance.tabs.length > 0) {
       const ok = await confirm({
         title: `Overwrite "${instance.name}"?`,
@@ -149,13 +161,18 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
         toast.error("Failed to update instance.")
       }
     } else {
+      const withCurrentTabs = formData.withCurrentTabs ?? true
+      if (withCurrentTabs && !tabGroupsPermitted) {
+        await requestTabGroupsAccess()
+      }
+
       const res = await createNewInstance(
         {
           name: formData.name,
           color: formData.color,
           icon: formData.icon
         },
-        formData.withCurrentTabs ?? true
+        withCurrentTabs
       )
       if (res.success) {
         toast.success(res.message)
@@ -323,6 +340,7 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
         }}
         onConfirm={handleConfirmOpen}
         open={openDialog.open}
+        tabGroupsPermitted={tabGroupsPermitted}
       />
 
       <OutputPreviewModal

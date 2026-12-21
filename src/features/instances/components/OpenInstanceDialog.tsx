@@ -60,6 +60,7 @@ interface OpenInstanceDialogProps {
   open: boolean
   instance: InstanceRecord | null
   defaultMode: InstanceOpenMode
+  tabGroupsPermitted?: boolean
   busy?: boolean
   onClose: () => void
   onConfirm: (mode: InstanceOpenMode) => Promise<void>
@@ -69,27 +70,28 @@ export const OpenInstanceDialog = ({
   open,
   instance,
   defaultMode,
+  tabGroupsPermitted = true,
   busy = false,
   onClose,
   onConfirm
 }: OpenInstanceDialogProps) => {
-  const tabGroupsSupported = isTabGroupsSupported()
+  const canUseTabGroups = isTabGroupsSupported() || !tabGroupsPermitted
   const [selectedMode, setSelectedMode] =
     useState<InstanceOpenMode>(defaultMode)
 
   useEffect(() => {
     if (open) {
       const safeDefault: InstanceOpenMode =
-        defaultMode === "group" && !tabGroupsSupported ? "append" : defaultMode
+        defaultMode === "group" && !canUseTabGroups ? "append" : defaultMode
       setSelectedMode(safeDefault)
     }
-  }, [open, defaultMode, tabGroupsSupported])
+  }, [open, defaultMode, canUseTabGroups])
 
   const handleConfirm = useCallback(async () => {
     if (busy || !instance) return
-    if (selectedMode === "group" && !tabGroupsSupported) return
+    if (selectedMode === "group" && !canUseTabGroups) return
     await onConfirm(selectedMode)
-  }, [busy, instance, onConfirm, selectedMode, tabGroupsSupported])
+  }, [busy, canUseTabGroups, instance, onConfirm, selectedMode])
 
   useKeyboardShortcuts(
     [
@@ -131,7 +133,7 @@ export const OpenInstanceDialog = ({
       <div className="grid grid-cols-2 gap-2 p-4 text-xs">
         {OPEN_MODE_OPTIONS.map((option) => {
           const Icon = option.icon
-          const disabled = option.id === "group" && !tabGroupsSupported
+          const disabled = option.id === "group" && !canUseTabGroups
           const isSelected = selectedMode === option.id
 
           return (
