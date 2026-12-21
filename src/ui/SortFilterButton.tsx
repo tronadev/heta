@@ -38,6 +38,8 @@ export interface SortFilterButtonProps<
   sortOptions: SortOption<TField>[]
   filterOptions?: FilterOption<TFilter>[]
   defaultValue?: SortFilterValue<TField, TFilter>
+  sortSectionLabel?: string
+  filterSectionLabel?: string
   disabled?: boolean
   size?: IconButtonSize
   align?: "left" | "right"
@@ -58,6 +60,8 @@ export const SortFilterButton = <
   sortOptions,
   filterOptions = [],
   defaultValue,
+  sortSectionLabel = "Sort by",
+  filterSectionLabel = "Status",
   disabled = false,
   size = "md",
   align = "right",
@@ -226,7 +230,7 @@ export const SortFilterButton = <
             )}>
             <div className="mb-1 flex items-center justify-between px-1.5 pt-0.5">
               <span className="text-[10px] font-semibold uppercase tracking-wide text-heta-muted">
-                Sort by
+                {sortSectionLabel}
               </span>
               {defaultValue && isModified ? (
                 <button
@@ -282,7 +286,7 @@ export const SortFilterButton = <
                 <div className="my-1.5 border-t border-heta-border-subtle" />
                 <div className="mb-1 px-1.5">
                   <span className="text-[10px] font-semibold uppercase tracking-wide text-heta-muted">
-                    Status
+                    {filterSectionLabel}
                   </span>
                 </div>
                 <div className="space-y-0.5">
