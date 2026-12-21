@@ -1,10 +1,15 @@
 import {
   applyBlockRules,
   applyTabFreezeRule,
+  clearRedirectBadgeTimer,
+  findMatchingRedirectRule,
+  flashRedirectBadge,
   getCurrentState,
   getFreezeRuleId,
   getFreezeTabState,
+  getRedirectBadgeEnabled,
   handleContextMenuClick,
+  hasActiveRedirectBadge,
   removeTabFreezeRule,
   saveFreezeTabState,
   syncFreezeBadge,
@@ -89,18 +94,23 @@ export default defineBackground(() => {
   chrome.tabs.onRemoved.addListener((tabId) => {
     tabGestures.delete(tabId)
     ruleSuspendedTabs.delete(tabId)
+    clearRedirectBadgeTimer(tabId)
     void unprotectTab(tabId)
   })
 
   // Sync badge when tab focus changes
   chrome.tabs.onActivated.addListener((activeInfo) => {
-    void syncFreezeBadge(activeInfo.tabId)
+    if (!hasActiveRedirectBadge(activeInfo.tabId)) {
+      void syncFreezeBadge(activeInfo.tabId)
+    }
   })
 
   // Check and revert any unauthorized URL changes on tab update
   chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
     if (changeInfo.status === "complete") {
-      void syncFreezeBadge(tabId)
+      if (!hasActiveRedirectBadge(tabId)) {
+        void syncFreezeBadge(tabId)
+      }
 
       // If this tab had the rule suspended for user navigation, restore it now
       if (ruleSuspendedTabs.has(tabId)) {
@@ -178,6 +188,16 @@ export default defineBackground(() => {
       }
 
       try {
+        const badgeEnabled = await getRedirectBadgeEnabled()
+        if (badgeEnabled) {
+          const currentState = await getCurrentState()
+          if (
+            findMatchingRedirectRule(details.url, currentState.redirectRules)
+          ) {
+            void flashRedirectBadge(details.tabId)
+          }
+        }
+
         const state = await getFreezeTabState()
         const entry = state[String(details.tabId)]
 

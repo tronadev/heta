@@ -4,7 +4,9 @@ import { createMockDnrApi, DNR_RESOURCE_TYPE, DNR_RULE_ACTION_TYPE } from "../..
 import {
   applyBlockRules,
   applyRedirectRules,
-  buildMainFrameRegexFilter
+  buildMainFrameRegexFilter,
+  buildRedirectPreservePathConfig,
+  findMatchingRedirectRule
 } from "./dnr"
 
 describe("dnr", () => {
@@ -250,6 +252,72 @@ describe("dnr", () => {
       expect(result.success).toBe(true)
       expect(result.message).toBe("All redirect rules cleared.")
       expect(mockDnr.getDynamicRulesSnapshot()).toEqual([])
+    })
+
+    it("uses regexFilter + regexSubstitution on main_frame when preservePath is enabled", async () => {
+      const mockDnr = createMockDnrApi([])
+      vi.stubGlobal("chrome", { declarativeNetRequest: mockDnr.api })
+
+      const rules = [
+        {
+          id: "p1",
+          fromUrl: "old.reddit.com",
+          toUrl: "https://www.reddit.com/",
+          preservePath: true,
+          enabled: true,
+          modifiedAt: "2026-01-01T00:00:00.000Z"
+        },
+        {
+          id: "p2",
+          fromUrl: "*.legacy.org",
+          toUrl: "https://modern.org/app",
+          preservePath: true,
+          enabled: true,
+          modifiedAt: "2026-01-01T00:00:00.000Z"
+        }
+      ]
+
+      const result = await applyRedirectRules(rules)
+      expect(result.success).toBe(true)
+
+      const applied = mockDnr.getDynamicRulesSnapshot()
+      expect(applied).toHaveLength(2)
+      expect(applied[0]?.action.redirect?.regexSubstitution).toBe(
+        "https://www.reddit.com\\1"
+      )
+      expect(applied[0]?.condition.resourceTypes).toEqual([
+        DNR_RESOURCE_TYPE.MAIN_FRAME
+      ])
+      expect(applied[0]?.condition.isUrlFilterCaseSensitive).toBe(false)
+
+      const config = buildRedirectPreservePathConfig(rules[0])
+      expect(config).not.toBeNull()
+      const regex = new RegExp(config!.regexFilter, "i")
+      expect(
+        "https://old.reddit.com/r/programming?sort=top#comments".replace(
+          regex,
+          config!.regexSubstitution.replace("\\1", "$1")
+        )
+      ).toBe("https://www.reddit.com/r/programming?sort=top#comments")
+      expect(
+        "https://old.reddit.com".replace(
+          regex,
+          config!.regexSubstitution.replace("\\1", "$1")
+        )
+      ).toBe("https://www.reddit.com")
+
+      expect(
+        findMatchingRedirectRule(
+          "https://old.reddit.com/r/programming",
+          rules
+        )?.id
+      ).toBe("p1")
+      expect(
+        findMatchingRedirectRule("https://sub.legacy.org/docs", rules)?.id
+      ).toBe("p2")
+      expect(
+        findMatchingRedirectRule("https://unrelated.example.com", rules)
+      ).toBeNull()
     })
   })
 })

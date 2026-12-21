@@ -9,8 +9,18 @@ import {
 const mockCore = vi.hoisted(() => ({
   applyBlockRules: vi.fn(async () => ({ success: true, message: "ok" })),
   applyTabFreezeRule: vi.fn(async () => true),
+  clearRedirectBadgeTimer: vi.fn(),
+  findMatchingRedirectRule: vi.fn(() => null),
+  flashRedirectBadge: vi.fn(async () => {}),
   getCurrentState: vi.fn(async () => ({
-    blockedDomains: [] as { id: string; domain: string; modifiedAt: string }[]
+    blockedDomains: [] as { id: string; domain: string; modifiedAt: string }[],
+    redirectRules: [] as {
+      id: string
+      fromUrl: string
+      toUrl: string
+      enabled?: boolean
+      modifiedAt: string
+    }[]
   })),
   getFreezeRuleId: vi.fn((tabId: number) => 30000 + tabId),
   getFreezeTabState: vi.fn(
@@ -28,7 +38,9 @@ const mockCore = vi.hoisted(() => ({
       >
     > => ({})
   ),
+  getRedirectBadgeEnabled: vi.fn(async () => false),
   handleContextMenuClick: vi.fn(async () => {}),
+  hasActiveRedirectBadge: vi.fn(() => false),
   removeTabFreezeRule: vi.fn(async () => true),
   saveFreezeTabState: vi.fn(async () => true),
   syncFreezeBadge: vi.fn(async () => {}),
@@ -107,7 +119,8 @@ describe("background entrypoint", () => {
     mockCore.getCurrentState.mockResolvedValueOnce({
       blockedDomains: [
         { id: "1", domain: "example.com", modifiedAt: "2026-01-01T00:00:00.000Z" }
-      ]
+      ],
+      redirectRules: []
     })
     const { onInstalled } = setupBackground()
 

@@ -20,6 +20,7 @@ export interface RedirectRule {
   fromUrl: string
   toUrl: string
   enabled?: boolean
+  preservePath?: boolean
   modifiedAt: string
 }
 

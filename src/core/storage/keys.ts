@@ -13,7 +13,8 @@ export const STORAGE_KEYS = {
   SHOW_CONTEXT_MENU_URL_INFO: "showContextMenuUrlInfo",
   CONTEXT_MENU_SETTINGS: "contextMenuSettings",
   BATCH_OPEN_MODE: "batchOpenMode",
-  THEME_PREFERENCE: "themePreference"
+  THEME_PREFERENCE: "themePreference",
+  REDIRECT_BADGE_ENABLED: "redirectBadgeEnabled"
 } as const
 
 

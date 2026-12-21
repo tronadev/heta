@@ -75,4 +75,28 @@ describe("SettingsModal", () => {
       })
     })
   })
+
+  it("renders Redirect section and toggles temporary redirect badge preference", async () => {
+    const user = userEvent.setup()
+    render(<SettingsModal onClose={vi.fn()} open={true} />)
+
+    expect(await screen.findByText("Redirect")).toBeInTheDocument()
+    expect(
+      screen.getByText("Show temporary badge on redirect")
+    ).toBeInTheDocument()
+
+    const switches = screen.getAllByRole("switch")
+    // First switch is Redirect badge (off by default)
+    const redirectBadgeSwitch = switches[0]
+    expect(redirectBadgeSwitch).toHaveAttribute("aria-checked", "false")
+
+    await user.click(redirectBadgeSwitch)
+
+    await waitFor(async () => {
+      const saved = await fakeBrowser.storage.local.get(
+        STORAGE_KEYS.REDIRECT_BADGE_ENABLED
+      )
+      expect(saved[STORAGE_KEYS.REDIRECT_BADGE_ENABLED]).toBe(true)
+    })
+  })
 })

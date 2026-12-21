@@ -6,8 +6,10 @@ import {
   DEFAULT_CONTEXT_MENU_SETTINGS,
   getContextMenuSettings,
   getContextMenuUrlInfoEnabled,
+  getRedirectBadgeEnabled,
   saveContextMenuSettings,
   saveContextMenuUrlInfoEnabled,
+  saveRedirectBadgeEnabled,
   updateContextMenus,
   useTheme,
   type ContextMenuDisplayMode,
@@ -63,6 +65,7 @@ const THREE_MODE_OPTIONS: SegmentedSwitchOption<ContextMenuDisplayModeExtended>[
 export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
   const { theme, setTheme } = useTheme()
   const [showUrlInfo, setShowUrlInfo] = useState(false)
+  const [redirectBadgeEnabled, setRedirectBadgeEnabled] = useState(false)
   const [menuSettings, setMenuSettings] = useState<ContextMenuSettings>(
     DEFAULT_CONTEXT_MENU_SETTINGS
   )
@@ -72,12 +75,14 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
     if (!open) return
     const loadSettings = async () => {
       setLoading(true)
-      const [urlInfo, cmSettings] = await Promise.all([
+      const [urlInfo, cmSettings, badgeEnabled] = await Promise.all([
         getContextMenuUrlInfoEnabled(),
-        getContextMenuSettings()
+        getContextMenuSettings(),
+        getRedirectBadgeEnabled()
       ])
       setShowUrlInfo(urlInfo)
       setMenuSettings(cmSettings)
+      setRedirectBadgeEnabled(badgeEnabled)
       setLoading(false)
     }
     void loadSettings()
@@ -87,6 +92,11 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
     setShowUrlInfo(checked)
     await saveContextMenuUrlInfoEnabled(checked)
     await updateContextMenus()
+  }
+
+  const handleToggleRedirectBadge = async (checked: boolean) => {
+    setRedirectBadgeEnabled(checked)
+    await saveRedirectBadgeEnabled(checked)
   }
 
   const handleUpdateMenuSetting = async <K extends keyof ContextMenuSettings>(
@@ -227,6 +237,30 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
                 value={menuSettings.openSelection}
               />
             </div>
+          </div>
+        </section>
+
+        {/* Redirect Section */}
+        <section className="py-3.5">
+          <h3 className="mb-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-heta-muted">
+            Redirect
+          </h3>
+
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-medium text-heta-text">
+                Show temporary badge on redirect
+              </div>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-heta-muted">
+                Briefly flashes a badge on the extension icon when a redirect
+                rule triggers.
+              </p>
+            </div>
+            <SwitchToggle
+              checked={redirectBadgeEnabled}
+              disabled={loading}
+              onChange={(checked) => void handleToggleRedirectBadge(checked)}
+            />
           </div>
         </section>
 

@@ -41,6 +41,68 @@ export const buildMainFrameRegexFilter = (
   return expr.length <= MAX_REGEX_FILTER_LENGTH ? expr : null
 }
 
+const normalizeRedirectTargetBase = (targetUrl: string): string => {
+  const trimmed = targetUrl.trim()
+  if (trimmed.includes("?") || trimmed.includes("#")) {
+    return trimmed
+  }
+  return trimmed.replace(/\/+$/, "")
+}
+
+export const buildRedirectPreservePathConfig = (
+  rule: RedirectRule
+): { regexFilter: string; regexSubstitution: string } | null => {
+  const source = rule.fromUrl.trim()
+  const target = rule.toUrl.trim()
+  if (!source || !target) {
+    return null
+  }
+
+  const hostExpr = source.includes("*")
+    ? wildcardToRegex(source)
+    : `(?:[^/?#]+\\.)?${escapeRegex(source)}`
+  const regexFilter = `^https?://${hostExpr}((?:[/?#].*)?)$`
+  if (regexFilter.length > MAX_REGEX_FILTER_LENGTH) {
+    return null
+  }
+
+  const targetBase = normalizeRedirectTargetBase(target)
+  return {
+    regexFilter,
+    regexSubstitution: `${targetBase}\\1`
+  }
+}
+
+export const findMatchingRedirectRule = (
+  url: string,
+  redirectRules: RedirectRule[]
+): RedirectRule | null => {
+  if (!url || (!url.startsWith("http://") && !url.startsWith("https://"))) {
+    return null
+  }
+
+  const lowerUrl = url.toLowerCase()
+  for (const rule of redirectRules) {
+    if (rule.enabled === false) continue
+    const pattern = rule.fromUrl.trim().toLowerCase()
+    if (!pattern) continue
+
+    const hostExpr = pattern.includes("*")
+      ? wildcardToRegex(pattern)
+      : `(?:[^/?#]+\\.)?${escapeRegex(pattern)}`
+    try {
+      const regex = new RegExp(`^https?://${hostExpr}(?:[/?#]|$)`, "i")
+      if (regex.test(lowerUrl)) {
+        return rule
+      }
+    } catch {
+      continue
+    }
+  }
+
+  return null
+}
+
 const getBlockedPageUrl = (): string | null => {
   if (
     typeof chrome !== "undefined" &&
@@ -280,23 +342,52 @@ export const applyRedirectRules = async (
       return { success: true, message: "All redirect rules cleared." }
     }
 
+    let regexRuleCount = 0
     const addRules: chrome.declarativeNetRequest.Rule[] = activeRules.map(
-      (rule, index) => ({
-        id: REDIRECT_RULE_ID_OFFSET + index + 1,
-        priority: 1,
-        action: {
-          type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
-          redirect: {
-            url: rule.toUrl
+      (rule, index) => {
+        const preserveConfig =
+          rule.preservePath && regexRuleCount < MAX_REGEX_BLOCK_RULES
+            ? buildRedirectPreservePathConfig(rule)
+            : null
+
+        if (preserveConfig) {
+          regexRuleCount += 1
+          return {
+            id: REDIRECT_RULE_ID_OFFSET + index + 1,
+            priority: 1,
+            action: {
+              type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
+              redirect: {
+                regexSubstitution: preserveConfig.regexSubstitution
+              }
+            },
+            condition: {
+              regexFilter: preserveConfig.regexFilter,
+              isUrlFilterCaseSensitive: false,
+              resourceTypes: [
+                chrome.declarativeNetRequest.ResourceType.MAIN_FRAME
+              ]
+            }
           }
-        },
-        condition: {
-          urlFilter: rule.fromUrl.includes("*")
-            ? rule.fromUrl
-            : `*${rule.fromUrl}*`,
-          resourceTypes
         }
-      })
+
+        return {
+          id: REDIRECT_RULE_ID_OFFSET + index + 1,
+          priority: 1,
+          action: {
+            type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
+            redirect: {
+              url: rule.toUrl
+            }
+          },
+          condition: {
+            urlFilter: rule.fromUrl.includes("*")
+              ? rule.fromUrl
+              : `*${rule.fromUrl}*`,
+            resourceTypes
+          }
+        }
+      }
     )
 
     await chrome.declarativeNetRequest.updateDynamicRules({

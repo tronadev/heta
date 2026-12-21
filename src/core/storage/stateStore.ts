@@ -173,3 +173,15 @@ export const saveThemePreference = async (
   theme: ThemePreference
 ): Promise<boolean> => saveToStorage(STORAGE_KEYS.THEME_PREFERENCE, theme)
 
+export const getRedirectBadgeEnabled = async (): Promise<boolean> => {
+  const stored = await getFromStorage<boolean>(
+    STORAGE_KEYS.REDIRECT_BADGE_ENABLED
+  )
+  return stored === true
+}
+
+export const saveRedirectBadgeEnabled = async (
+  enabled: boolean
+): Promise<boolean> =>
+  saveToStorage(STORAGE_KEYS.REDIRECT_BADGE_ENABLED, enabled)
+
