@@ -6,6 +6,7 @@ const OUTPUT_DIR = path.resolve(process.cwd(), ".output")
 const REQUIRED_PERMISSIONS = [
   "storage",
   "tabs",
+  "tabGroups",
   "declarativeNetRequest",
   "contextMenus",
   "webNavigation"

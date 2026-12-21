@@ -8,9 +8,13 @@ import {
   getContextMenuSettings,
   getCurrentState,
   getFreezeTabState,
+  getInstanceOpenMode,
   getInstances,
+  getInstancesInitialized,
   getProfiles,
   getUrlEditorPinned,
+  saveInstanceOpenMode,
+  saveInstancesInitialized,
   saveUrlEditorPinned
 } from "./stateStore"
 
@@ -59,5 +63,23 @@ describe("stateStore", () => {
       ...DEFAULT_CONTEXT_MENU_SETTINGS,
       instanceSection: "flat"
     })
+  })
+
+  it("migrates legacy INSTANCE_APPEND_MODE to INSTANCE_OPEN_MODE and tracks initialized flag", async () => {
+    expect(await getInstanceOpenMode()).toBe("append")
+
+    await saveToStorage(STORAGE_KEYS.INSTANCE_APPEND_MODE, false)
+    expect(await getInstanceOpenMode()).toBe("replace")
+
+    await saveInstanceOpenMode("new-window")
+    expect(await getInstanceOpenMode()).toBe("new-window")
+
+    await saveToStorage(STORAGE_KEYS.INSTANCE_OPEN_MODE, "invalid-mode")
+    await saveToStorage(STORAGE_KEYS.INSTANCE_APPEND_MODE, true)
+    expect(await getInstanceOpenMode()).toBe("append")
+
+    expect(await getInstancesInitialized()).toBe(false)
+    await saveInstancesInitialized(true)
+    expect(await getInstancesInitialized()).toBe(true)
   })
 })

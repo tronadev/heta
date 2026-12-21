@@ -33,6 +33,7 @@ export default defineConfig({
     permissions: [
       "storage",
       "tabs",
+      "tabGroups",
       "declarativeNetRequest",
       "contextMenus",
       "webNavigation"

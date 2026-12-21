@@ -24,11 +24,33 @@ export interface RedirectRule {
   modifiedAt: string
 }
 
+export type InstanceOpenMode = "append" | "replace" | "group" | "new-window"
+
+export type TabGroupColor =
+  | "grey"
+  | "blue"
+  | "red"
+  | "yellow"
+  | "green"
+  | "pink"
+  | "purple"
+  | "cyan"
+  | "orange"
+
+export interface InstanceTabGroup {
+  id: string
+  title: string
+  color: TabGroupColor
+  collapsed?: boolean
+}
+
 export interface InstanceTab {
   id?: number
   title: string
   url: string
   groupId: number | null
+  groupKey?: string | null
+  pinned?: boolean
 }
 
 export interface InstanceRecord {
@@ -37,10 +59,18 @@ export interface InstanceRecord {
   color: string
   icon: string
   tabs: InstanceTab[]
+  groups?: InstanceTabGroup[]
   createdAt: string
   modifiedAt: string
   lastSavedAt: string | null
   lastOpenedAt: string | null
+}
+
+export interface InstanceOperationResult<T = undefined> {
+  success: boolean
+  message: string
+  tabCount?: number
+  data?: T
 }
 
 export interface PersistedCurrentState {
@@ -52,6 +82,7 @@ export interface PersistedCurrentState {
 
 export interface ProfileData extends PersistedCurrentState {
   instances?: InstanceRecord[]
+  instanceOpenMode?: InstanceOpenMode
   instanceAppendMode?: boolean
 }
 
@@ -69,6 +100,7 @@ export interface TabSummary {
   url: string
   index?: number
   groupId?: number | null
+  pinned?: boolean
 }
 
 export interface CopyDownloadResult {

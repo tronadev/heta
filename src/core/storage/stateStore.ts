@@ -3,11 +3,15 @@ import type {
   AppTabId,
   ContextMenuSettings,
   FreezeTabState,
+  InstanceOpenMode,
   InstanceRecord,
   PersistedCurrentState,
   ProfileRecord,
   ThemePreference
 } from "../types"
+import {
+  DEFAULT_INSTANCE_OPEN_MODE
+} from "../constants/instance"
 import {
   createDefaultCurrentState,
   DEFAULT_CONTEXT_MENU_SETTINGS,
@@ -73,6 +77,46 @@ export const getInstances = async (): Promise<InstanceRecord[]> => {
 export const saveInstances = async (
   instances: InstanceRecord[]
 ): Promise<boolean> => saveToStorage(STORAGE_KEYS.INSTANCES, instances)
+
+const isValidInstanceOpenMode = (value: unknown): value is InstanceOpenMode =>
+  value === "append" ||
+  value === "replace" ||
+  value === "group" ||
+  value === "new-window"
+
+export const getInstanceOpenMode = async (): Promise<InstanceOpenMode> => {
+  const stored = await getFromStorage<unknown>(STORAGE_KEYS.INSTANCE_OPEN_MODE)
+  if (isValidInstanceOpenMode(stored)) {
+    return stored
+  }
+
+  // Migrate legacy boolean INSTANCE_APPEND_MODE if present
+  const legacyAppend = await getFromStorage<boolean>(
+    STORAGE_KEYS.INSTANCE_APPEND_MODE
+  )
+  if (legacyAppend !== null) {
+    const migrated: InstanceOpenMode = legacyAppend ? "append" : "replace"
+    await saveToStorage(STORAGE_KEYS.INSTANCE_OPEN_MODE, migrated)
+    return migrated
+  }
+
+  return DEFAULT_INSTANCE_OPEN_MODE
+}
+
+export const saveInstanceOpenMode = async (
+  mode: InstanceOpenMode
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.INSTANCE_OPEN_MODE, mode)
+
+export const getInstancesInitialized = async (): Promise<boolean> => {
+  const value = await getFromStorage<boolean>(
+    STORAGE_KEYS.INSTANCES_INITIALIZED
+  )
+  return value === true
+}
+
+export const saveInstancesInitialized = async (
+  value: boolean
+): Promise<boolean> => saveToStorage(STORAGE_KEYS.INSTANCES_INITIALIZED, value)
 
 export const getInstanceAppendMode = async (): Promise<boolean> => {
   const value = await getFromStorage<boolean>(STORAGE_KEYS.INSTANCE_APPEND_MODE)
