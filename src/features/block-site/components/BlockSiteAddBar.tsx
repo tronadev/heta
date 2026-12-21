@@ -1,7 +1,22 @@
 import { Globe, Link, ListPlus, Plus } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
-import { Button, IconButton, Input } from "../../../ui"
+import {
+  Button,
+  IconButton,
+  Input,
+  SortFilterButton,
+  type FilterOption,
+  type SortFilterValue,
+  type SortOption
+} from "../../../ui"
+
+export type BlockSiteSortField = "name" | "date" | "status"
+export type BlockSiteStatusFilter = "all" | "enabled" | "disabled"
+export type BlockSiteSortFilter = SortFilterValue<
+  BlockSiteSortField,
+  BlockSiteStatusFilter
+>
 
 interface BlockSiteAddBarProps {
   value: string
@@ -10,7 +25,39 @@ interface BlockSiteAddBarProps {
   onBlockActiveDomain: () => void
   onBlockActiveUrlPath: () => void
   onOpenBulkAdd: () => void
+  sortFilter: BlockSiteSortFilter
+  defaultSortFilter: BlockSiteSortFilter
+  onSortFilterChange: (next: BlockSiteSortFilter) => void
+  statusCounts: {
+    all: number
+    enabled: number
+    disabled: number
+  }
 }
+
+const SORT_OPTIONS: SortOption<BlockSiteSortField>[] = [
+  {
+    id: "name",
+    label: "Name",
+    defaultDir: "asc",
+    ascLabel: "A–Z",
+    descLabel: "Z–A"
+  },
+  {
+    id: "date",
+    label: "Modified date",
+    defaultDir: "desc",
+    ascLabel: "Oldest",
+    descLabel: "Newest"
+  },
+  {
+    id: "status",
+    label: "Status",
+    defaultDir: "asc",
+    ascLabel: "Active",
+    descLabel: "Paused"
+  }
+]
 
 export const BlockSiteAddBar = ({
   value,
@@ -18,10 +65,20 @@ export const BlockSiteAddBar = ({
   onAdd,
   onBlockActiveDomain,
   onBlockActiveUrlPath,
-  onOpenBulkAdd
+  onOpenBulkAdd,
+  sortFilter,
+  defaultSortFilter,
+  onSortFilterChange,
+  statusCounts
 }: BlockSiteAddBarProps) => {
   const [activeMenuOpen, setActiveMenuOpen] = useState(false)
   const activeMenuRef = useRef<HTMLDivElement>(null)
+
+  const filterOptions: FilterOption<BlockSiteStatusFilter>[] = [
+    { id: "all", label: "All", count: statusCounts.all },
+    { id: "enabled", label: "Active", count: statusCounts.enabled },
+    { id: "disabled", label: "Disabled", count: statusCounts.disabled }
+  ]
 
   useEffect(() => {
     if (!activeMenuOpen) return
@@ -53,6 +110,15 @@ export const BlockSiteAddBar = ({
         placeholder="Domain or URL to block (e.g. example.com or site.com/path)"
         value={value}
       />
+
+      <SortFilterButton
+        defaultValue={defaultSortFilter}
+        filterOptions={filterOptions}
+        onChange={onSortFilterChange}
+        sortOptions={SORT_OPTIONS}
+        value={sortFilter}
+      />
+
       <Button
         className="h-8 gap-1 px-2.5 font-semibold"
         onClick={onAdd}

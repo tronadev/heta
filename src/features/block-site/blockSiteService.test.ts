@@ -13,6 +13,7 @@ import { applyBlockRules } from "../../core/browser/dnr"
 import {
   deleteMultipleBlockedDomains,
   normalizeDomainOrUrl,
+  setMultipleBlockedDomainsEnabled,
   validateDomain
 } from "./blockSiteService"
 
@@ -96,6 +97,54 @@ describe("blockSiteService", () => {
       expect(res.list.map((item) => item.id)).toEqual(["2"])
       expect(applyBlockRules).toHaveBeenCalledTimes(1)
       expect(applyBlockRules).toHaveBeenCalledWith(res.list)
+    })
+  })
+
+  describe("setMultipleBlockedDomainsEnabled", () => {
+    it("toggles only matching items whose state changes in a single DNR apply call", async () => {
+      vi.mocked(applyBlockRules).mockClear()
+      const current = [
+        { id: "1", domain: "a.com", modifiedAt: "2026-01-01", enabled: true },
+        { id: "2", domain: "b.com", modifiedAt: "2026-01-01", enabled: false },
+        { id: "3", domain: "c.com", modifiedAt: "2026-01-01" }
+      ]
+
+      const disableRes = await setMultipleBlockedDomainsEnabled(
+        ["1", "2"],
+        false,
+        current
+      )
+      expect(disableRes.updatedCount).toBe(1)
+      expect(disableRes.list.map((item) => item.enabled)).toEqual([
+        false,
+        false,
+        undefined
+      ])
+      expect(applyBlockRules).toHaveBeenCalledTimes(1)
+
+      // Calling again with same state skips DNR apply
+      vi.mocked(applyBlockRules).mockClear()
+      const noopRes = await setMultipleBlockedDomainsEnabled(
+        ["1", "2"],
+        false,
+        disableRes.list
+      )
+      expect(noopRes.updatedCount).toBe(0)
+      expect(applyBlockRules).not.toHaveBeenCalled()
+
+      // Re-enable selected
+      const enableRes = await setMultipleBlockedDomainsEnabled(
+        ["1", "2"],
+        true,
+        disableRes.list
+      )
+      expect(enableRes.updatedCount).toBe(2)
+      expect(enableRes.list.map((item) => item.enabled)).toEqual([
+        true,
+        true,
+        undefined
+      ])
+      expect(applyBlockRules).toHaveBeenCalledTimes(1)
     })
   })
 })

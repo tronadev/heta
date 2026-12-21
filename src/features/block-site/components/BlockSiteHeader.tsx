@@ -1,28 +1,70 @@
-import { HelpCircle, Trash2 } from "lucide-react"
+import { HelpCircle, Power, PowerOff, Trash2 } from "lucide-react"
 
-import { BulkSelectButton, IconButton } from "../../../ui"
+import {
+  BulkActionsButton,
+  BulkSelectButton,
+  IconButton,
+  type BulkActionItem
+} from "../../../ui"
 
 interface BlockSiteHeaderProps {
   enabledCount: number
   totalCount: number
+  visibleCount?: number
   selectedCount: number
+  enabledSelectedCount: number
+  disabledSelectedCount: number
   onOpenInfo: () => void
   onSelectAll: () => void
   onClearSelection: () => void
   onInvertSelection: () => void
+  onDisableSelected: () => void
+  onEnableSelected: () => void
   onClearSelected: () => void
 }
 
 export const BlockSiteHeader = ({
   enabledCount,
   totalCount,
+  visibleCount,
   selectedCount,
+  enabledSelectedCount,
+  disabledSelectedCount,
   onOpenInfo,
   onSelectAll,
   onClearSelection,
   onInvertSelection,
+  onDisableSelected,
+  onEnableSelected,
   onClearSelected
 }: BlockSiteHeaderProps) => {
+  const effectiveVisibleCount = visibleCount ?? totalCount
+  const bulkActions: BulkActionItem[] = [
+    {
+      id: "disable",
+      label: "Disable selected",
+      icon: <PowerOff className="h-3.5 w-3.5" />,
+      tone: "amber",
+      disabled: enabledSelectedCount === 0,
+      onClick: onDisableSelected
+    },
+    {
+      id: "enable",
+      label: "Enable selected",
+      icon: <Power className="h-3.5 w-3.5" />,
+      tone: "teal",
+      disabled: disabledSelectedCount === 0,
+      onClick: onEnableSelected
+    },
+    {
+      id: "delete",
+      label: "Delete selected",
+      icon: <Trash2 className="h-3.5 w-3.5" />,
+      tone: "rose",
+      onClick: onClearSelected
+    }
+  ]
+
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-2">
@@ -51,25 +93,21 @@ export const BlockSiteHeader = ({
           <HelpCircle className="h-4 w-4" />
         </IconButton>
 
-        {totalCount > 0 ? (
+        {selectedCount > 0 ? (
+          <BulkActionsButton
+            actions={bulkActions}
+            label={`Bulk actions (${selectedCount})`}
+          />
+        ) : null}
+
+        {effectiveVisibleCount > 0 ? (
           <BulkSelectButton
             onClearSelection={onClearSelection}
             onInvertSelection={onInvertSelection}
             onSelectAll={onSelectAll}
             selectedCount={selectedCount}
-            totalCount={totalCount}
+            totalCount={effectiveVisibleCount}
           />
-        ) : null}
-
-        {selectedCount > 0 ? (
-          <IconButton
-            aria-label="Clear selected"
-            onClick={onClearSelected}
-            title={`Clear selected (${selectedCount})`}
-            tone="rose"
-            variant="outline">
-            <Trash2 className="h-4 w-4" />
-          </IconButton>
         ) : null}
       </div>
     </div>

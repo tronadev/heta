@@ -244,6 +244,35 @@ export const toggleBlockedDomainEnable = async (
   return { list: updated, target }
 }
 
+export const setMultipleBlockedDomainsEnabled = async (
+  ids: Iterable<string>,
+  enabled: boolean,
+  currentList?: BlockedDomain[]
+): Promise<{ list: BlockedDomain[]; updatedCount: number }> => {
+  const idSet = new Set(ids)
+  const list = currentList ? [...currentList] : await loadBlockedDomains()
+  const now = toIsoNow()
+  let updatedCount = 0
+
+  const updated = list.map((item) => {
+    if (!idSet.has(item.id)) return item
+    const isCurrentlyEnabled = item.enabled !== false
+    if (isCurrentlyEnabled === enabled) return item
+    updatedCount += 1
+    return {
+      ...item,
+      enabled,
+      modifiedAt: now
+    }
+  })
+
+  if (updatedCount > 0) {
+    await saveAndApplyBlockedDomains(updated)
+  }
+
+  return { list: updated, updatedCount }
+}
+
 export const deleteBlockedDomain = async (
   id: string,
   currentList?: BlockedDomain[]
