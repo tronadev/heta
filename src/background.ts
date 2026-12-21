@@ -6,10 +6,10 @@ import {
   removeTabFreezeRule,
   saveFreezeTabState,
   syncFreezeBadge,
+  unprotectTab,
   updateContextMenuDebugInfo,
   updateContextMenus
 } from "./core"
-import { cleanupTabFreeze } from "./features/freeze-tab"
 
 // Map to track user interactions per tab for Anti-Redirect mode
 // Value: timestamp of last trusted user gesture
@@ -73,7 +73,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 chrome.tabs.onRemoved.addListener((tabId) => {
   tabGestures.delete(tabId)
   ruleSuspendedTabs.delete(tabId)
-  void cleanupTabFreeze(tabId)
+  void unprotectTab(tabId)
 })
 
 // Sync badge when tab focus changes

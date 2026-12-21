@@ -1,10 +1,22 @@
 import { Check, Copy, Download, Eye, X } from "lucide-react"
 import { useState } from "react"
 
-import { downloadTextFile } from "../core"
 import { Badge } from "./Badge"
 import { Button } from "./Button"
+import { IconButton } from "./IconButton"
 import { Modal } from "./Modal"
+
+const triggerTextDownload = (content: string, filename: string): void => {
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement("a")
+  anchor.href = url
+  anchor.download = filename
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+}
 
 export interface OutputPreviewModalProps {
   open: boolean
@@ -15,6 +27,7 @@ export interface OutputPreviewModalProps {
   countLabel?: string
   exportPrefix?: string
   defaultFilename?: string
+  onDownload?: (content: string, filename: string) => void
   icon?: React.ComponentType<{ className?: string }>
 }
 
@@ -27,6 +40,7 @@ export const OutputPreviewModal = ({
   countLabel = "rows",
   exportPrefix = "extract",
   defaultFilename,
+  onDownload,
   icon: Icon = Eye
 }: OutputPreviewModalProps) => {
   const [copied, setCopied] = useState(false)
@@ -49,7 +63,12 @@ export const OutputPreviewModal = ({
       .replace("T", "-")
       .slice(0, 15)
     const filename = defaultFilename || `heta-${exportPrefix}-${timestamp}.txt`
-    downloadTextFile(rows.join("\n"), filename)
+    const content = rows.join("\n")
+    if (onDownload) {
+      onDownload(content, filename)
+    } else {
+      triggerTextDownload(content, filename)
+    }
   }
 
   return (
@@ -59,13 +78,14 @@ export const OutputPreviewModal = ({
       open={open}>
       {/* Header */}
       <div className="relative border-b border-teal-100/80 bg-teal-50/85 px-4 py-3 text-slate-800">
-        <button
-          className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-teal-100 hover:text-slate-700"
+        <IconButton
+          className="absolute right-3 top-3 text-slate-400 hover:bg-teal-100 hover:text-slate-700"
           onClick={onClose}
+          size="sm"
           title="Close (` or Esc)"
-          type="button">
+          variant="ghost">
           <X className="h-4 w-4" />
-        </button>
+        </IconButton>
 
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
