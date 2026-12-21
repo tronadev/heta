@@ -93,7 +93,13 @@ describe("InstancesFeature", () => {
       await waitFor(() => {
         expect(screen.getByText("Work")).toBeInTheDocument()
       })
-      expect(screen.getByText("2 tabs · 1g")).toBeInTheDocument()
+      const capsule = screen.getByRole("button", { name: "2 tabs, 1 group" })
+      expect(capsule).toBeInTheDocument()
+
+      await user.hover(capsule)
+      await waitFor(() => {
+        expect(screen.getByRole("tooltip")).toHaveTextContent("Docs")
+      })
 
       const openButtons = screen.getAllByTitle("Open tabs from this instance")
       await user.click(openButtons[0]!)
@@ -155,6 +161,43 @@ describe("InstancesFeature", () => {
 
     const deleteBtn = screen.getByRole("button", { name: "Delete" })
     expect(deleteBtn.parentElement?.className).toContain("bottom-full")
+  })
+
+  it("preserves exact tab order in the capsule popover instead of hoisting groups", async () => {
+    const user = userEvent.setup()
+    await fakeBrowser.storage.local.set({
+      [STORAGE_KEYS.INSTANCES_INITIALIZED]: true,
+      [STORAGE_KEYS.INSTANCES]: [
+        makeInstance({
+          id: "inst-order",
+          name: "Ordered",
+          tabs: [
+            { title: "First Ungrouped", url: "https://first.example.com", groupId: null },
+            { title: "Grouped A", url: "https://a.example.com", groupId: 1, groupKey: "g1" },
+            { title: "Last Ungrouped", url: "https://last.example.com", groupId: null }
+          ],
+          groups: [{ id: "g1", title: "Mid Group", color: "orange" }]
+        })
+      ]
+    })
+
+    renderInstances()
+    await waitFor(() => {
+      expect(screen.getByText("Ordered")).toBeInTheDocument()
+    })
+
+    await user.hover(screen.getByRole("button", { name: "3 tabs, 1 group" }))
+    await waitFor(() => {
+      expect(screen.getByRole("tooltip")).toBeInTheDocument()
+    })
+
+    const tooltipText = screen.getByRole("tooltip").textContent ?? ""
+    expect(tooltipText.indexOf("First Ungrouped")).toBeLessThan(
+      tooltipText.indexOf("Mid Group")
+    )
+    expect(tooltipText.indexOf("Mid Group")).toBeLessThan(
+      tooltipText.indexOf("Last Ungrouped")
+    )
   })
 
   it("stays synchronized when storage changes externally", async () => {

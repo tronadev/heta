@@ -16,13 +16,10 @@ import {
   Trash2
 } from "lucide-react"
 
-import {
-  formatDateTime,
-  getSavedGroupCount,
-  type InstanceRecord
-} from "../../../core"
-import { Badge, cn, IconButton } from "../../../ui"
+import { formatDateTime, type InstanceRecord } from "../../../core"
+import { cn, IconButton } from "../../../ui"
 import { getInstanceIcon } from "../instanceIcons"
+import { InstanceTabsCapsule } from "./InstanceTabsCapsule"
 
 export interface InstanceCardStatus {
   busy: boolean
@@ -148,20 +145,7 @@ export const InstanceCard = ({
   actions
 }: InstanceCardProps) => {
   const IconComponent = getInstanceIcon(instance.icon)
-  const groupCount = getSavedGroupCount(instance)
   const accentColor = instance.color || "#0f766e"
-
-  const tabsTooltip =
-    instance.tabs.length > 0
-      ? `Tabs (${instance.tabs.length}${groupCount > 0 ? `, ${groupCount} group${groupCount === 1 ? "" : "s"}` : ""}):\n` +
-        instance.tabs
-          .slice(0, 15)
-          .map((t, idx) => `${idx + 1}. ${t.title || t.url}`)
-          .join("\n") +
-        (instance.tabs.length > 15
-          ? `\n... and ${instance.tabs.length - 15} more`
-          : "")
-      : "No tabs saved in this instance"
 
   return (
     <div
@@ -184,16 +168,11 @@ export const InstanceCard = ({
                 {instance.name}
               </span>
 
-              <Badge
-                className="h-4 cursor-pointer px-1.5 py-0 font-mono text-[9.5px] transition hover:bg-heta-primary-soft hover:text-heta-accent"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  actions.onShowUrls()
-                }}
-                title={`Click to view URLs\n\n${tabsTooltip}`}>
-                {instance.tabs.length} tabs
-                {groupCount > 0 ? ` · ${groupCount}g` : ""}
-              </Badge>
+              <InstanceTabsCapsule
+                instance={instance}
+                onClick={actions.onShowUrls}
+                openUpward={Boolean(status.openUpward)}
+              />
 
               {status.isLinked && (
                 <span
