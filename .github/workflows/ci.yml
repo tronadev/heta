@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+
+jobs:
+  quality-and-build:
+    name: Typecheck, Lint, Tests & Multi-Target Build
+    if: github.event_name == 'pull_request' || contains(github.event.head_commit.message, '#ci')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prepare WXT Types
+        run: pnpm exec wxt prepare
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit & Integration Tests
+        run: pnpm test
+
+      - name: Build All Targets (Chrome, Edge, Firefox MV3)
+        run: |
+          pnpm build:chrome
+          pnpm build:edge
+          pnpm build:firefox
+
+      - name: Verify Manifests & Bundles
+        run: pnpm verify:build
+
+  e2e-chromium:
+    name: E2E Smoke Suite (Chromium MV3)
+    needs: quality-and-build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Chrome MV3
+        run: pnpm build:chrome
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install chromium --with-deps
+
+      - name: Run E2E Smoke Tests
+        run: pnpm test:e2e
+
+      - name: Upload Playwright Report on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

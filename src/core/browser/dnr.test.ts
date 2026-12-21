@@ -1,0 +1,177 @@
+import { describe, expect, it, vi } from "vitest"
+
+import { createMockDnrApi, DNR_RESOURCE_TYPE, DNR_RULE_ACTION_TYPE } from "../../test/chromeMocks"
+import { applyBlockRules, applyRedirectRules } from "./dnr"
+
+describe("dnr", () => {
+  describe("applyBlockRules", () => {
+    it("returns failure when declarativeNetRequest API is unavailable", async () => {
+      vi.stubGlobal("chrome", {})
+      const result = await applyBlockRules([
+        { id: "1", domain: "example.com", modifiedAt: "2026-01-01T00:00:00.000Z" }
+      ])
+      expect(result.success).toBe(false)
+    })
+
+    it("creates main_frame redirect and sub-resource block rules in 10000-19999 and clears legacy IDs", async () => {
+      const mockDnr = createMockDnrApi([
+        {
+          id: 42,
+          action: { type: DNR_RULE_ACTION_TYPE.BLOCK as chrome.declarativeNetRequest.RuleActionType },
+          condition: { urlFilter: "legacy.com" }
+        },
+        {
+          id: 10001,
+          action: { type: DNR_RULE_ACTION_TYPE.BLOCK as chrome.declarativeNetRequest.RuleActionType },
+          condition: { urlFilter: "old.com" }
+        },
+        {
+          id: 20001,
+          action: { type: DNR_RULE_ACTION_TYPE.BLOCK as chrome.declarativeNetRequest.RuleActionType },
+          condition: { urlFilter: "redirect-keep.com" }
+        }
+      ])
+      vi.stubGlobal("chrome", { declarativeNetRequest: mockDnr.api })
+
+      const result = await applyBlockRules([
+        {
+          id: "1",
+          domain: "example.com",
+          enabled: true,
+          modifiedAt: "2026-01-01T00:00:00.000Z"
+        },
+        {
+          id: "2",
+          domain: "disabled.com",
+          enabled: false,
+          modifiedAt: "2026-01-01T00:00:00.000Z"
+        },
+        {
+          id: "3",
+          domain: "youtube.com/shorts",
+          enabled: true,
+          modifiedAt: "2026-01-01T00:00:00.000Z"
+        },
+        {
+          id: "4",
+          domain: "*://ads.test/*",
+          enabled: true,
+          modifiedAt: "2026-01-01T00:00:00.000Z"
+        }
+      ])
+
+      expect(result.success).toBe(true)
+      expect(result.message).toContain("3 active block rule(s)")
+
+      const rules = mockDnr.getDynamicRulesSnapshot()
+      // Redirect rule 20001 must remain untouched
+      expect(rules.some((r) => r.id === 20001)).toBe(true)
+      // Legacy rule 42 and old block rule 10001 must be removed
+      expect(rules.some((r) => r.id === 42)).toBe(false)
+      expect(rules.some((r) => r.id === 10001 && r.condition.urlFilter === "old.com")).toBe(false)
+
+      const blockRules = rules.filter((r) => r.id >= 10000 && r.id < 20000)
+      const mainFrameRules = blockRules.filter(
+        (r) => r.condition.resourceTypes?.includes(DNR_RESOURCE_TYPE.MAIN_FRAME as chrome.declarativeNetRequest.ResourceType)
+      )
+      expect(mainFrameRules.every((r) => r.action.type === DNR_RULE_ACTION_TYPE.REDIRECT)).toBe(true)
+      expect(
+        mainFrameRules.every((r) =>
+          r.action.redirect?.extensionPath?.startsWith("/blocked.html?url=")
+        )
+      ).toBe(true)
+
+      const subRules = blockRules.filter(
+        (r) => !r.condition.resourceTypes?.includes(DNR_RESOURCE_TYPE.MAIN_FRAME as chrome.declarativeNetRequest.ResourceType)
+      )
+      expect(subRules.length).toBeGreaterThan(0)
+      expect(subRules.every((r) => r.action.type === DNR_RULE_ACTION_TYPE.BLOCK)).toBe(true)
+    })
+
+    it("clears all block rules when no active domains remain", async () => {
+      const mockDnr = createMockDnrApi([
+        {
+          id: 10005,
+          action: { type: DNR_RULE_ACTION_TYPE.BLOCK as chrome.declarativeNetRequest.RuleActionType },
+          condition: { urlFilter: "example.com" }
+        }
+      ])
+      vi.stubGlobal("chrome", { declarativeNetRequest: mockDnr.api })
+
+      const result = await applyBlockRules([
+        { id: "1", domain: "example.com", enabled: false, modifiedAt: "2026-01-01T00:00:00.000Z" }
+      ])
+      expect(result.success).toBe(true)
+      expect(result.message).toBe("All block rules cleared.")
+      expect(mockDnr.getDynamicRulesSnapshot()).toEqual([])
+    })
+  })
+
+  describe("applyRedirectRules", () => {
+    it("creates redirect rules in 20000-29999, removes legacy >= 100000, and preserves block rules", async () => {
+      const mockDnr = createMockDnrApi([
+        {
+          id: 10001,
+          action: { type: DNR_RULE_ACTION_TYPE.BLOCK as chrome.declarativeNetRequest.RuleActionType },
+          condition: { urlFilter: "keep-block.com" }
+        },
+        {
+          id: 100001,
+          action: { type: DNR_RULE_ACTION_TYPE.BLOCK as chrome.declarativeNetRequest.RuleActionType },
+          condition: { urlFilter: "legacy-redirect.com" }
+        }
+      ])
+      vi.stubGlobal("chrome", { declarativeNetRequest: mockDnr.api })
+
+      const result = await applyRedirectRules([
+        {
+          id: "r1",
+          fromUrl: "old.example.com",
+          toUrl: "https://new.example.com",
+          enabled: true,
+          modifiedAt: "2026-01-01T00:00:00.000Z"
+        },
+        {
+          id: "r2",
+          fromUrl: "*://wildcard.test/*",
+          toUrl: "https://target.test",
+          enabled: true,
+          modifiedAt: "2026-01-01T00:00:00.000Z"
+        },
+        {
+          id: "r3",
+          fromUrl: "disabled.test",
+          toUrl: "https://ignored.test",
+          enabled: false,
+          modifiedAt: "2026-01-01T00:00:00.000Z"
+        }
+      ])
+
+      expect(result.success).toBe(true)
+      const rules = mockDnr.getDynamicRulesSnapshot()
+      expect(rules.some((r) => r.id === 10001)).toBe(true)
+      expect(rules.some((r) => r.id === 100001)).toBe(false)
+
+      const redirects = rules.filter((r) => r.id >= 20000 && r.id < 30000)
+      expect(redirects).toHaveLength(2)
+      expect(redirects[0]?.condition.urlFilter).toBe("*old.example.com*")
+      expect(redirects[1]?.condition.urlFilter).toBe("*://wildcard.test/*")
+    })
+
+    it("clears redirect rules when list is empty", async () => {
+      const mockDnr = createMockDnrApi([
+        {
+          id: 20001,
+          action: { type: DNR_RULE_ACTION_TYPE.BLOCK as chrome.declarativeNetRequest.RuleActionType },
+          condition: { urlFilter: "*a.com*" }
+        }
+      ])
+      vi.stubGlobal("chrome", { declarativeNetRequest: mockDnr.api })
+
+      const result = await applyRedirectRules([])
+      expect(result.success).toBe(true)
+      expect(result.message).toBe("All redirect rules cleared.")
+      expect(mockDnr.getDynamicRulesSnapshot()).toEqual([])
+    })
+  })
+})

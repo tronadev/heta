@@ -12,11 +12,19 @@ export default [
       "old-src/**",
       ".wxt/**",
       ".output/**",
-      "coverage/**"
+      "coverage/**",
+      "playwright-report/**",
+      "test-results/**"
     ]
   },
   {
-    files: ["src/**/*.{ts,tsx}", "wxt.config.ts"],
+    files: [
+      "src/**/*.{ts,tsx}",
+      "e2e/**/*.ts",
+      "wxt.config.ts",
+      "vitest.config.ts",
+      "playwright.config.ts"
+    ],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
