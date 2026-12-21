@@ -3,6 +3,24 @@ import type { TabSummary } from "../types"
 const isHttpUrl = (value: string | undefined): value is string =>
   typeof value === "string" && /^https?:\/\//i.test(value)
 
+export const resolveOpenableUrl = (rawUrl: string): string => {
+  const trimmed = rawUrl.trim()
+  if (!trimmed) return ""
+
+  if (trimmed.startsWith("//")) {
+    return `https:${trimmed}`
+  }
+
+  if (
+    /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ||
+    /^(?:about|view-source|data):/i.test(trimmed)
+  ) {
+    return trimmed
+  }
+
+  return `https://${trimmed}`
+}
+
 export const queryCurrentWindowHttpTabs = async (): Promise<TabSummary[]> => {
   try {
     if (
@@ -32,7 +50,10 @@ export const queryCurrentWindowHttpTabs = async (): Promise<TabSummary[]> => {
 }
 
 export const openUrls = async (urls: string[]): Promise<void> => {
-  for (const url of urls) {
+  for (const rawUrl of urls) {
+    const url = resolveOpenableUrl(rawUrl)
+    if (!url) continue
+
     try {
       if (typeof chrome !== "undefined" && chrome.tabs?.create) {
         await chrome.tabs.create({ url, active: false })
@@ -128,10 +149,11 @@ export const replaceTabs = async (tabs: TabSummary[], append: boolean): Promise<
     }
 
     for (const tab of tabs) {
-      if (!tab.url) {
+      const url = resolveOpenableUrl(tab.url || "")
+      if (!url) {
         continue
       }
-      await chrome.tabs.create({ url: tab.url, active: false })
+      await chrome.tabs.create({ url, active: false })
     }
 
     return true
