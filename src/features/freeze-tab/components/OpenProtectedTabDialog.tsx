@@ -1,9 +1,42 @@
-import { Globe, Lock, Plus, ShieldAlert } from "lucide-react"
+import { Globe, Lock, Plus, ShieldAlert, type LucideIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import type { FreezeMode } from "../../../core"
-import { Button, Input, Modal, ModalFooter, ModalHeader, useToast } from "../../../ui"
+import {
+  FREEZE_MODE_DEFINITIONS,
+  normalizeFreezeTargetUrl,
+  type FreezeMode
+} from "../../../core"
+import {
+  Button,
+  Input,
+  Modal,
+  ModalFooter,
+  ModalHeader,
+  useToast
+} from "../../../ui"
 import { openNewProtectedTab } from "../freezeTabService"
+
+const MODE_ICON_MAP: Record<FreezeMode, LucideIcon> = {
+  freeze: Lock,
+  "anti-redirect": ShieldAlert
+}
+
+const BUTTON_STYLES = {
+  amber: {
+    button:
+      "border-amber-200 bg-amber-50/70 hover:border-amber-300 hover:bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:hover:border-amber-500/50 dark:hover:bg-amber-500/15",
+    title: "text-amber-900 dark:text-amber-200",
+    icon: "text-amber-600 dark:text-amber-400",
+    desc: "text-amber-800/80 dark:text-amber-300/80"
+  },
+  violet: {
+    button:
+      "border-violet-200 bg-violet-50/70 hover:border-violet-300 hover:bg-violet-50 dark:border-violet-500/30 dark:bg-violet-500/10 dark:hover:border-violet-500/50 dark:hover:bg-violet-500/15",
+    title: "text-violet-900 dark:text-violet-200",
+    icon: "text-violet-600 dark:text-violet-400",
+    desc: "text-violet-800/80 dark:text-violet-300/80"
+  }
+} as const
 
 interface OpenProtectedTabDialogProps {
   open: boolean
@@ -29,16 +62,16 @@ export const OpenProtectedTabDialog = ({
   }, [open, initialUrl])
 
   const handleOpen = async (mode: FreezeMode) => {
-    const trimmed = url.trim()
-    if (!trimmed) {
-      toast.error("Please enter a valid web URL")
+    const normalizedUrl = normalizeFreezeTargetUrl(url)
+    if (!normalizedUrl) {
+      toast.error("Please enter a valid http/https URL.")
       return
     }
 
     setLoading(true)
     try {
-      const entry = await openNewProtectedTab(trimmed, mode)
-      if (entry) {
+      const result = await openNewProtectedTab(normalizedUrl, mode)
+      if (result.success && result.data) {
         toast.success(
           mode === "freeze"
             ? "New tab opened with Freeze Mode applied!"
@@ -48,10 +81,10 @@ export const OpenProtectedTabDialog = ({
         onSuccess()
         onClose()
       } else {
-        toast.error("Could not open protected tab")
+        toast.error(result.message || "Could not open protected tab.")
       }
     } catch {
-      toast.error("Failed to launch protected tab")
+      toast.error("Failed to launch protected tab.")
     } finally {
       setLoading(false)
     }
@@ -72,13 +105,16 @@ export const OpenProtectedTabDialog = ({
 
       <div className="space-y-4 p-4 text-xs text-heta-text-secondary">
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-heta-text">
+          <label
+            className="block text-xs font-semibold text-heta-text"
+            htmlFor="heta-protected-url-input">
             Target URL:
           </label>
           <div className="relative">
             <Input
               autoFocus
               className="h-9 pr-8 font-mono text-xs"
+              id="heta-protected-url-input"
               onChange={(e) => setUrl(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && url.trim() && !loading) {
@@ -102,33 +138,28 @@ export const OpenProtectedTabDialog = ({
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <button
-              className="flex cursor-pointer flex-col items-start gap-1 rounded-lg border border-amber-200 bg-amber-50/70 p-2.5 text-left transition hover:border-amber-300 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:hover:border-amber-500/50 dark:hover:bg-amber-500/15"
-              disabled={loading || !url.trim()}
-              onClick={() => void handleOpen("freeze")}
-              type="button">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-200">
-                <Lock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-                <span>Open with Freeze</span>
-              </div>
-              <p className="text-[10px] leading-tight text-amber-800/80 dark:text-amber-300/80">
-                Locks tab immediately. Blocks all navigations & clicks.
-              </p>
-            </button>
+            {FREEZE_MODE_DEFINITIONS.map((def) => {
+              const Icon = MODE_ICON_MAP[def.id]
+              const style = BUTTON_STYLES[def.tone]
 
-            <button
-              className="flex cursor-pointer flex-col items-start gap-1 rounded-lg border border-violet-200 bg-violet-50/70 p-2.5 text-left transition hover:border-violet-300 hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-violet-500/30 dark:bg-violet-500/10 dark:hover:border-violet-500/50 dark:hover:bg-violet-500/15"
-              disabled={loading || !url.trim()}
-              onClick={() => void handleOpen("anti-redirect")}
-              type="button">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-violet-900 dark:text-violet-200">
-                <ShieldAlert className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
-                <span>Open with Anti-Redirect</span>
-              </div>
-              <p className="text-[10px] leading-tight text-violet-800/80 dark:text-violet-300/80">
-                Blocks auto-redirects, allows interactive link clicks.
-              </p>
-            </button>
+              return (
+                <button
+                  className={`flex cursor-pointer flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${style.button}`}
+                  disabled={loading || !url.trim()}
+                  key={def.id}
+                  onClick={() => void handleOpen(def.id)}
+                  type="button">
+                  <div
+                    className={`flex items-center gap-1.5 text-xs font-bold ${style.title}`}>
+                    <Icon className={`h-3.5 w-3.5 ${style.icon}`} />
+                    <span>{def.openButtonLabel}</span>
+                  </div>
+                  <p className={`text-[10px] leading-tight ${style.desc}`}>
+                    {def.openDescription}
+                  </p>
+                </button>
+              )
+            })}
           </div>
         </div>
       </div>

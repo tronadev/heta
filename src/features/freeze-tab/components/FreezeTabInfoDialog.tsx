@@ -31,20 +31,21 @@ export const FreezeTabInfoDialog = ({
             <span>Freeze Mode [Badge: F]</span>
           </div>
           <p className="text-[11.5px] leading-relaxed">
-            Completely freezes the tab at the current URL via browser
-            Declarative Net Request rules.
+            Strictly locks the tab at the current URL using browser Declarative
+            Net Request rules.
           </p>
           <ul className="list-inside list-disc space-y-0.5 pl-1 text-[11px] text-heta-muted">
             <li>
-              Blocks <strong>ALL</strong> top-level navigations & page exits.
-            </li>
-            <li>
-              Blocks link clicks, timer redirects, JavaScript navigations, and
+              Blocks top-level navigations, including same-domain redirects and
               HTTP 302s.
             </li>
             <li>
-              Ideal for preventing unwanted ads or popunders from navigating
-              your tab away.
+              Blocks navigation links (<code>a[href]</code>,{" "}
+              <code>area[href]</code>), form submissions, and meta refresh tags.
+            </li>
+            <li>
+              In-page controls like video play buttons, dropdowns, and
+              checkboxes remain usable.
             </li>
           </ul>
         </div>
@@ -55,16 +56,17 @@ export const FreezeTabInfoDialog = ({
             <span>Anti-Redirect Mode [Badge: A]</span>
           </div>
           <p className="text-[11.5px] leading-relaxed">
-            Smart protection mode that distinguishes user clicks from automatic
-            redirects.
+            Smart protection mode that distinguishes user navigation from
+            automatic redirects.
           </p>
           <ul className="list-inside list-disc space-y-0.5 pl-1 text-[11px] text-heta-muted">
             <li>
-              Blocks automatic redirects (JS location assignments, meta refresh,
-              background timer scripts).
+              Blocks automatic redirects (JS location assignments, synthetic
+              clicks, meta refresh, background timer scripts).
             </li>
             <li>
-              Allows you to interactively click links and submit forms normally.
+              Allows trusted link clicks, form submissions, address bar input,
+              bookmarks, and back/forward navigation.
             </li>
             <li>
               Automatically updates the locked destination URL when you actively

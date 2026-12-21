@@ -1,106 +1,122 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import type { FreezeMode, FreezeTabState } from "../../core/types/freezeTab"
 import {
+  createMockActionApi,
+  createMockDnrApi
+} from "../../test/chromeMocks"
+import {
+  disableAllTabFreezes,
   disableTabFreeze,
-  enableTabFreeze,
   getFreezeEntries,
   getTabFreezeEntry,
   openNewProtectedTab,
   toggleTabFreeze
 } from "./freezeTabService"
 
-vi.mock("../../core", () => {
-  let mockState: FreezeTabState = {}
-
-  return {
-    getFreezeRuleId: vi.fn((tabId: number) => 30000 + tabId),
-    applyTabFreezeRule: vi.fn(async () => true),
-    removeTabFreezeRule: vi.fn(async () => true),
-    setTabFreezeBadge: vi.fn(async () => {}),
-    clearTabFreezeBadge: vi.fn(async () => {}),
-    toIsoNow: vi.fn(() => "2026-08-31T12:00:00.000Z"),
-    getFreezeTabState: vi.fn(async () => ({ ...mockState })),
-    saveFreezeTabState: vi.fn(async (newState: FreezeTabState) => {
-      mockState = { ...newState }
-      return true
-    }),
-    openProtectedTab: vi.fn(async (url: string, mode: FreezeMode) => ({
-      tabId: 999,
-      lockedUrl: url,
-      title: url,
-      mode,
-      ruleId: 30999,
-      createdAt: "2026-08-31T12:00:00.000Z"
-    }))
-  }
-})
-
 describe("freezeTabService", () => {
+  const setupChrome = () => {
+    const mockDnr = createMockDnrApi()
+    const mockAction = createMockActionApi()
+    const create = vi.fn(async ({ url }: { url: string }) => ({
+      id: 999,
+      title: "Opened Tab",
+      url
+    }))
+    const sendMessage = vi.fn(async () => ({ success: true }))
+
+    vi.stubGlobal("chrome", {
+      storage: globalThis.chrome.storage,
+      declarativeNetRequest: mockDnr.api,
+      action: mockAction.api,
+      tabs: { create, sendMessage }
+    })
+
+    return { mockDnr, mockAction, create, sendMessage }
+  }
+
   beforeEach(async () => {
-    vi.clearAllMocks()
-    await disableTabFreeze(101)
-    await disableTabFreeze(102)
+    setupChrome()
+    await disableAllTabFreezes()
   })
 
-  it("enables freeze mode and records state correctly", async () => {
-    const entry = await enableTabFreeze(
+  it("toggles freeze mode on and off and persists entry via real freezeOperations", async () => {
+    const { mockDnr, mockAction } = setupChrome()
+
+    const enableRes = await toggleTabFreeze(
       101,
       "https://example.com/page",
       "Example Page",
       "freeze"
     )
-
-    expect(entry).toEqual({
+    expect(enableRes.success).toBe(true)
+    expect(enableRes.data?.active).toBe(true)
+    expect(enableRes.data?.entry).toMatchObject({
       tabId: 101,
       lockedUrl: "https://example.com/page",
       title: "Example Page",
-      mode: "freeze",
-      ruleId: 30101,
-      createdAt: "2026-08-31T12:00:00.000Z"
+      mode: "freeze"
     })
+    expect(mockDnr.getSessionRulesSnapshot()).toHaveLength(2)
+    expect(mockAction.badges.get(101)).toEqual({ text: "F", color: "#f97316" })
 
     const fetched = await getTabFreezeEntry(101)
-    expect(fetched).toEqual(entry)
-  })
-
-  it("enables anti-redirect mode and switches mode properly", async () => {
-    await enableTabFreeze(
-      102,
-      "https://test.org",
-      "Test Org",
-      "anti-redirect"
-    )
-
-    let entry = await getTabFreezeEntry(102)
-    expect(entry?.mode).toBe("anti-redirect")
+    expect(fetched?.mode).toBe("freeze")
 
     // Toggle same mode -> disables
-    const toggleRes = await toggleTabFreeze(
+    const disableRes = await toggleTabFreeze(
+      101,
+      "https://example.com/page",
+      "Example Page",
+      "freeze"
+    )
+    expect(disableRes.success).toBe(true)
+    expect(disableRes.data).toEqual({ active: false, entry: null })
+    expect(await getTabFreezeEntry(101)).toBeNull()
+    expect(mockDnr.getSessionRulesSnapshot()).toHaveLength(0)
+  })
+
+  it("switches between freeze and anti-redirect modes cleanly", async () => {
+    setupChrome()
+
+    await toggleTabFreeze(102, "https://test.org", "Test Org", "freeze")
+    const switchRes = await toggleTabFreeze(
       102,
       "https://test.org",
       "Test Org",
       "anti-redirect"
     )
-    expect(toggleRes.active).toBe(false)
-    expect(toggleRes.entry).toBeNull()
 
-    entry = await getTabFreezeEntry(102)
-    expect(entry).toBeNull()
+    expect(switchRes.success).toBe(true)
+    expect(switchRes.data?.entry?.mode).toBe("anti-redirect")
+    expect((await getTabFreezeEntry(102))?.mode).toBe("anti-redirect")
   })
 
-  it("lists all freeze entries sorted by creation time", async () => {
-    await enableTabFreeze(101, "https://a.com", "A", "freeze")
-    await enableTabFreeze(102, "https://b.com", "B", "anti-redirect")
+  it("lists all entries and clears all via disableAllTabFreezes", async () => {
+    setupChrome()
 
-    const all = await getFreezeEntries()
-    expect(all.length).toBe(2)
+    await toggleTabFreeze(101, "https://a.com", "A", "freeze")
+    await toggleTabFreeze(102, "https://b.com", "B", "anti-redirect")
+    expect((await getFreezeEntries()).length).toBe(2)
+
+    const clearRes = await disableAllTabFreezes()
+    expect(clearRes.success).toBe(true)
+    expect(clearRes.data?.count).toBe(2)
+    expect(await getFreezeEntries()).toHaveLength(0)
   })
 
-  it("opens a new protected tab via openNewProtectedTab", async () => {
-    const entry = await openNewProtectedTab("https://site.com", "freeze")
-    expect(entry).toBeDefined()
-    expect(entry?.mode).toBe("freeze")
-    expect(entry?.lockedUrl).toBe("https://site.com")
+  it("opens a new protected tab via openNewProtectedTab and validates invalid URLs", async () => {
+    setupChrome()
+
+    const invalid = await openNewProtectedTab("javascript:alert(1)", "freeze")
+    expect(invalid.success).toBe(false)
+
+    const valid = await openNewProtectedTab("site.com", "freeze", {
+      active: false
+    })
+    expect(valid.success).toBe(true)
+    expect(valid.data?.lockedUrl).toBe("https://site.com/")
+
+    await disableTabFreeze(999)
+    expect(await getTabFreezeEntry(999)).toBeNull()
   })
 })
