@@ -1,6 +1,6 @@
 # Heta - Tab Helper (Plasmo Migration)
 
-Heta là tiện ích trình duyệt hỗ trợ quản lý tab/URL với các nhóm tính năng:
+Heta is a browser extension for tab and URL management with the following feature groups:
 
 - Batch URL Generator
 - URL Extractor
@@ -12,13 +12,13 @@ Heta là tiện ích trình duyệt hỗ trợ quản lý tab/URL với các nh�
 
 ## Migration Summary
 
-Source cũ ở `old-src` (Vite + JavaScript + MUI) đã được dời sang source mới Plasmo theo các mục tiêu:
+The legacy source in `old-src` (Vite + JavaScript + MUI) has been migrated to Plasmo with the following goals:
 
-- Chuyển JavaScript sang TypeScript strict.
-- Chuyển MUI sang Tailwind CSS.
-- Tổ chức lại theo kiến trúc feature-first.
-- Tạo unified UI component layer tập trung trong `src/ui` để giảm boilerplate class Tailwind tại các màn hình tính năng.
-- Build thành công cho Chrome, Edge, Firefox (Manifest V3).
+- Convert JavaScript to strict TypeScript.
+- Migrate MUI to Tailwind CSS.
+- Reorganize around a feature-first architecture.
+- Create a centralized unified UI component layer in `src/ui` to reduce Tailwind class boilerplate in feature views.
+- Successfully build for Chrome, Edge, and Firefox (Manifest V3).
 
 ## New Architecture (Feature-First)
 
@@ -54,7 +54,7 @@ src/
 
 - Old `old-src/src/utils/*` -> New `src/core/*` + `src/features/*/*Service.ts`
 - Old `old-src/src/tabs/*` -> New `src/features/*/*Feature.tsx`
-- Old `old-src/src/components/*` -> New unified primitives trong `src/ui/*`
+- Old `old-src/src/components/*` -> New unified primitives in `src/ui/*`
 - Old app shell `old-src/src/App.jsx` -> New `src/app/popup/PopupApp.tsx`
 
 ## Tech Stack
@@ -80,7 +80,7 @@ pnpm build:edge
 pnpm build:firefox
 ```
 
-Artifacts được tạo tại:
+Artifacts are generated at:
 
 - `build/chrome-mv3-prod`
 - `build/edge-mv3-prod`
@@ -96,6 +96,6 @@ pnpm package:firefox
 
 ## Notes
 
-- Source cũ được giữ nguyên trong `old-src` để đối chiếu hành vi.
-- Dynamic rules (block + redirect) đã tách dải ID để tránh ghi đè nhau.
-- Nếu VS Code báo cảnh báo `Unknown at rule @tailwind`, đây là cảnh báo CSS lint của editor, không ảnh hưởng build Plasmo.
+- The legacy source is kept in `old-src` for behavioral reference.
+- Dynamic rules (block + redirect) use separate ID ranges to prevent collisions.
+- If VS Code warns about `Unknown at rule @tailwind`, it is only an editor CSS lint warning and does not affect the Plasmo build.
