@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react"
 
 import {
   Button,
+  Checkbox,
   Modal,
   ModalFooter,
   ModalHeader,
@@ -13,7 +14,7 @@ import {
 interface BulkAddRedirectDialogProps {
   open: boolean
   onClose: () => void
-  onAdd: (text: string) => void
+  onAdd: (text: string, preservePath: boolean) => void
 }
 
 export const BulkAddRedirectDialog = ({
@@ -22,18 +23,20 @@ export const BulkAddRedirectDialog = ({
   onAdd
 }: BulkAddRedirectDialogProps) => {
   const [inputText, setInputText] = useState("")
+  const [preservePath, setPreservePath] = useState(false)
 
   useEffect(() => {
     if (open) {
       setInputText("")
+      setPreservePath(false)
     }
   }, [open])
 
   const handleConfirm = useCallback(() => {
     if (!inputText.trim()) return
-    onAdd(inputText)
+    onAdd(inputText, preservePath)
     onClose()
-  }, [inputText, onAdd, onClose])
+  }, [inputText, onAdd, onClose, preservePath])
 
   useKeyboardShortcuts(
     [
@@ -76,17 +79,24 @@ export const BulkAddRedirectDialog = ({
         </p>
       </div>
 
-      <ModalFooter>
-        <Button onClick={onClose} size="sm" variant="ghost">
-          Cancel
-        </Button>
-        <Button
-          disabled={!inputText.trim()}
-          onClick={handleConfirm}
-          size="sm"
-          title="Add Rules (Ctrl+Enter)">
-          Add Rules
-        </Button>
+      <ModalFooter className="justify-between">
+        <Checkbox
+          checked={preservePath}
+          label="Keep path & query"
+          onChange={(event) => setPreservePath(event.target.checked)}
+        />
+        <div className="flex items-center gap-2">
+          <Button onClick={onClose} size="sm" variant="ghost">
+            Cancel
+          </Button>
+          <Button
+            disabled={!inputText.trim()}
+            onClick={handleConfirm}
+            size="sm"
+            title="Add Rules (Ctrl+Enter)">
+            Add Rules
+          </Button>
+        </div>
       </ModalFooter>
     </Modal>
   )

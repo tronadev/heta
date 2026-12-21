@@ -76,11 +76,13 @@ export const validateRedirectRule = (
 
 export const createRedirectRule = (
   fromUrl: string,
-  toUrl: string
+  toUrl: string,
+  preservePath = false
 ): RedirectRule => ({
   id: createId(),
   fromUrl: fromUrl.trim(),
   toUrl: toUrl.trim(),
+  ...(preservePath ? { preservePath: true } : {}),
   modifiedAt: toIsoNow()
 })
 
@@ -106,4 +108,28 @@ export const removeRedirectRulesByIds = (
   const idSet = new Set(ids)
   const list = rules.filter((rule) => !idSet.has(rule.id))
   return { list, removedCount: rules.length - list.length }
+}
+
+export const setRedirectRulesEnabledByIds = (
+  rules: RedirectRule[],
+  ids: Iterable<string>,
+  enabled: boolean
+): { list: RedirectRule[]; updatedCount: number } => {
+  const idSet = new Set(ids)
+  const now = toIsoNow()
+  let updatedCount = 0
+
+  const list = rules.map((rule) => {
+    if (!idSet.has(rule.id)) return rule
+    const isCurrentlyEnabled = rule.enabled !== false
+    if (isCurrentlyEnabled === enabled) return rule
+    updatedCount += 1
+    return {
+      ...rule,
+      enabled,
+      modifiedAt: now
+    }
+  })
+
+  return { list, updatedCount }
 }

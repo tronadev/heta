@@ -4,6 +4,7 @@ import {
   createRedirectRule,
   parseBulkRedirectRules,
   removeRedirectRulesByIds,
+  setRedirectRulesEnabledByIds,
   validateRedirectRule
 } from "./redirectService"
 
@@ -78,6 +79,48 @@ describe("redirectService", () => {
       expect(res.removedCount).toBe(2)
       expect(res.list.map((r) => r.fromUrl)).toEqual(["b.com"])
       expect(rules).toHaveLength(3)
+    })
+  })
+
+  describe("setRedirectRulesEnabledByIds", () => {
+    it("updates only matching rules whose enabled state changes without mutating source", () => {
+      const rules = [
+        { ...createRedirectRule("a.com", "https://a.org"), enabled: true },
+        { ...createRedirectRule("b.com", "https://b.org"), enabled: false },
+        createRedirectRule("c.com", "https://c.org")
+      ]
+
+      const disableRes = setRedirectRulesEnabledByIds(
+        rules,
+        [rules[0].id, rules[1].id],
+        false
+      )
+      expect(disableRes.updatedCount).toBe(1)
+      expect(disableRes.list.map((r) => r.enabled)).toEqual([
+        false,
+        false,
+        undefined
+      ])
+      expect(rules[0].enabled).toBe(true)
+
+      const noopRes = setRedirectRulesEnabledByIds(
+        disableRes.list,
+        [rules[0].id, rules[1].id],
+        false
+      )
+      expect(noopRes.updatedCount).toBe(0)
+
+      const enableRes = setRedirectRulesEnabledByIds(
+        disableRes.list,
+        [rules[0].id, rules[1].id],
+        true
+      )
+      expect(enableRes.updatedCount).toBe(2)
+      expect(enableRes.list.map((r) => r.enabled)).toEqual([
+        true,
+        true,
+        undefined
+      ])
     })
   })
 })

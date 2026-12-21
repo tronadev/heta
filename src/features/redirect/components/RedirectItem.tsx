@@ -1,7 +1,15 @@
-import { ArrowRight, Check, Edit2, Power, Trash2, X } from "lucide-react"
+import {
+  ArrowRight,
+  Check,
+  CornerDownRight,
+  Edit2,
+  Power,
+  Trash2,
+  X
+} from "lucide-react"
 
 import { formatDateTime, type RedirectRule } from "../../../core"
-import { Checkbox, IconButton, Input } from "../../../ui"
+import { Badge, Checkbox, IconButton, Input } from "../../../ui"
 
 const toHref = (value: string): string => {
   if (!value) return "#"
@@ -18,13 +26,16 @@ interface RedirectItemProps {
   isEditing: boolean
   editingFromUrl: string
   editingToUrl: string
+  editingPreservePath: boolean
   onToggleSelect: (id: string, checked: boolean) => void
   onEditingFromUrlChange: (value: string) => void
   onEditingToUrlChange: (value: string) => void
+  onEditingPreservePathChange: (next: boolean) => void
   onStartEdit: (rule: RedirectRule) => void
   onCancelEdit: () => void
   onSaveEdit: (id: string) => void
   onToggleEnable: (id: string) => void
+  onTogglePreservePath: (id: string) => void
   onDelete: (id: string) => void
 }
 
@@ -34,20 +45,24 @@ export const RedirectItem = ({
   isEditing,
   editingFromUrl,
   editingToUrl,
+  editingPreservePath,
   onToggleSelect,
   onEditingFromUrlChange,
   onEditingToUrlChange,
+  onEditingPreservePathChange,
   onStartEdit,
   onCancelEdit,
   onSaveEdit,
   onToggleEnable,
+  onTogglePreservePath,
   onDelete
 }: RedirectItemProps) => {
   const isEnabled = rule.enabled !== false
+  const isPreservePath = rule.preservePath === true
 
   return (
     <div
-      className={`px-1 py-2 transition ${
+      className={`group px-1 py-2 transition ${
         selected && !isEditing
           ? "bg-heta-primary-soft/40"
           : isEnabled
@@ -88,6 +103,20 @@ export const RedirectItem = ({
             placeholder="To URL"
             value={editingToUrl}
           />
+          <IconButton
+            aria-label="Preserve path and query"
+            aria-pressed={editingPreservePath}
+            onClick={() => onEditingPreservePathChange(!editingPreservePath)}
+            size="xs"
+            title={
+              editingPreservePath
+                ? "Preserve path, query & hash: ON"
+                : "Preserve path, query & hash: OFF"
+            }
+            tone={editingPreservePath ? "teal" : "neutral"}
+            variant="outline">
+            <CornerDownRight className="h-3.5 w-3.5" />
+          </IconButton>
           <IconButton
             onClick={() => onSaveEdit(rule.id)}
             size="xs"
@@ -141,13 +170,44 @@ export const RedirectItem = ({
                   {rule.toUrl}
                 </a>
               </div>
-              <p className="mt-0.5 truncate text-[10px] leading-tight text-heta-muted">
-                Modified: {formatDateTime(rule.modifiedAt)}
-              </p>
+              <div className="mt-0.5 flex items-center gap-1.5">
+                <p className="truncate text-[10px] leading-tight text-heta-muted">
+                  Modified: {formatDateTime(rule.modifiedAt)}
+                </p>
+                {rule.preservePath ? (
+                  <Badge className="bg-heta-primary-soft px-1.5 py-0 text-[9px] text-heta-accent">
+                    keep path
+                  </Badge>
+                ) : null}
+              </div>
             </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
+            <IconButton
+              aria-label={
+                isPreservePath
+                  ? `Disable preserve path for ${rule.fromUrl}`
+                  : `Enable preserve path for ${rule.fromUrl}`
+              }
+              aria-pressed={isPreservePath}
+              className={`h-6 w-6 transition-opacity ${
+                isPreservePath
+                  ? "opacity-100"
+                  : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+              }`}
+              onClick={() => onTogglePreservePath(rule.id)}
+              size="xs"
+              title={
+                isPreservePath
+                  ? "Preserve path, query & hash: ON (click to turn off)"
+                  : "Preserve path, query & hash: OFF (click to turn on)"
+              }
+              tone={isPreservePath ? "teal" : "neutral"}
+              variant={isPreservePath ? "tinted" : "ghost"}>
+              <CornerDownRight className="h-3 w-3" />
+            </IconButton>
+
             <IconButton
               className="h-6 w-6"
               onClick={() => onToggleEnable(rule.id)}
