@@ -1,5 +1,5 @@
 import { Ban } from "lucide-react"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 import {
   extractDomain,
@@ -7,12 +7,18 @@ import {
   getActiveTab,
   type BlockedDomain
 } from "../../core"
-import { EmptyState, useConfirm, useDialog, useToast } from "../../ui"
+import {
+  EmptyState,
+  useConfirm,
+  useDialog,
+  useMultiSelect,
+  useToast
+} from "../../ui"
 import {
   addMultipleBlockedDomains,
   addSingleBlockedDomain,
-  clearAllBlockedDomains,
   deleteBlockedDomain,
+  deleteMultipleBlockedDomains,
   parseBulkDomains,
   toggleBlockedDomainEnable,
   updateBlockedDomain
@@ -40,6 +46,9 @@ export const BlockSiteFeature = ({
   const confirm = useConfirm()
   const infoDialog = useDialog()
   const bulkAddDialog = useDialog()
+
+  const itemIds = useMemo(() => value.map((item) => item.id), [value])
+  const selection = useMultiSelect<string>({ itemIds })
 
   const handleAdd = async () => {
     const res = await addSingleBlockedDomain(domainInput, value)
@@ -188,21 +197,26 @@ export const BlockSiteFeature = ({
     toast.info(`Removed "${target.domain}".`)
   }
 
-  const handleClearAll = async () => {
-    if (value.length === 0) return
+  const handleClearSelected = async () => {
+    const count = selection.selectedVisibleCount
+    if (count === 0) return
 
     const ok = await confirm({
-      title: "Clear all blocked domains?",
-      description: `This will remove all ${value.length} domain(s) from the block list and restore normal access.`,
-      confirmLabel: "Clear All",
+      title: `Remove ${count} selected domain(s)?`,
+      description: `This will remove ${count} selected domain(s) from the block list and restore normal access.`,
+      confirmLabel: "Clear Selected",
       variant: "danger",
       defaultFocus: "cancel"
     })
     if (!ok) return
 
-    const res = await clearAllBlockedDomains()
-    void onChange(res)
-    toast.info("Cleared all domains from block list.")
+    const res = await deleteMultipleBlockedDomains(
+      selection.selectedVisibleIds,
+      value
+    )
+    void onChange(res.list)
+    selection.clearAll()
+    toast.info(`Removed ${res.removedCount} selected domain(s).`)
   }
 
   const enabledCount = value.filter((i) => i.enabled !== false).length
@@ -211,8 +225,12 @@ export const BlockSiteFeature = ({
     <div className="flex h-full flex-col space-y-2">
       <BlockSiteHeader
         enabledCount={enabledCount}
-        onClearAll={() => void handleClearAll()}
+        onClearSelected={() => void handleClearSelected()}
+        onClearSelection={selection.clearVisible}
+        onInvertSelection={selection.invertVisible}
         onOpenInfo={infoDialog.onOpen}
+        onSelectAll={selection.selectAllVisible}
+        selectedCount={selection.selectedVisibleCount}
         totalCount={value.length}
       />
 
@@ -238,6 +256,8 @@ export const BlockSiteFeature = ({
             onSaveEdit={(id) => void handleSaveEdit(id)}
             onStartEdit={handleStartEdit}
             onToggleEnable={(id) => void handleToggleEnable(id)}
+            onToggleSelect={selection.toggleOne}
+            selected={selection.isSelected(item.id)}
           />
         ))}
 

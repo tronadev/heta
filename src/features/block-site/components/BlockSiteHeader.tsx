@@ -1,19 +1,27 @@
 import { HelpCircle, Trash2 } from "lucide-react"
 
-import { IconButton } from "../../../ui"
+import { BulkSelectButton, IconButton } from "../../../ui"
 
 interface BlockSiteHeaderProps {
   enabledCount: number
   totalCount: number
+  selectedCount: number
   onOpenInfo: () => void
-  onClearAll: () => void
+  onSelectAll: () => void
+  onClearSelection: () => void
+  onInvertSelection: () => void
+  onClearSelected: () => void
 }
 
 export const BlockSiteHeader = ({
   enabledCount,
   totalCount,
+  selectedCount,
   onOpenInfo,
-  onClearAll
+  onSelectAll,
+  onClearSelection,
+  onInvertSelection,
+  onClearSelected
 }: BlockSiteHeaderProps) => {
   return (
     <div className="flex items-center justify-between gap-2">
@@ -24,7 +32,9 @@ export const BlockSiteHeader = ({
 
         <div className="inline-flex items-center overflow-hidden rounded-full border border-heta-border bg-heta-surface-subtle font-mono text-[11px]">
           <span className="bg-teal-100 px-2 py-0.5 font-bold text-teal-800 dark:bg-teal-500/20 dark:text-teal-300">
-            {enabledCount} active
+            {selectedCount > 0
+              ? `${selectedCount} selected`
+              : `${enabledCount} active`}
           </span>
           <span className="px-2 py-0.5 font-medium text-heta-muted">
             {totalCount} total
@@ -42,9 +52,20 @@ export const BlockSiteHeader = ({
         </IconButton>
 
         {totalCount > 0 ? (
+          <BulkSelectButton
+            onClearSelection={onClearSelection}
+            onInvertSelection={onInvertSelection}
+            onSelectAll={onSelectAll}
+            selectedCount={selectedCount}
+            totalCount={totalCount}
+          />
+        ) : null}
+
+        {selectedCount > 0 ? (
           <IconButton
-            onClick={onClearAll}
-            title="Clear all blocked sites"
+            aria-label="Clear selected"
+            onClick={onClearSelected}
+            title={`Clear selected (${selectedCount})`}
             tone="rose"
             variant="outline">
             <Trash2 className="h-4 w-4" />

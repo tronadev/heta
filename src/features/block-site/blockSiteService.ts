@@ -256,6 +256,22 @@ export const deleteBlockedDomain = async (
   return { list: updated, removed }
 }
 
+export const deleteMultipleBlockedDomains = async (
+  ids: Iterable<string>,
+  currentList?: BlockedDomain[]
+): Promise<{ list: BlockedDomain[]; removedCount: number }> => {
+  const idSet = new Set(ids)
+  const list = currentList ? [...currentList] : await loadBlockedDomains()
+  const updated = list.filter((item) => !idSet.has(item.id))
+  const removedCount = list.length - updated.length
+
+  if (removedCount > 0) {
+    await saveAndApplyBlockedDomains(updated)
+  }
+
+  return { list: updated, removedCount }
+}
+
 export const clearAllBlockedDomains = async (): Promise<BlockedDomain[]> => {
   return saveAndApplyBlockedDomains([])
 }

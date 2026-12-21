@@ -1,12 +1,14 @@
 import { Check, Edit2, Power, Trash2, X } from "lucide-react"
 
 import { formatDateTime, type BlockedDomain } from "../../../core"
-import { IconButton, Input } from "../../../ui"
+import { Checkbox, IconButton, Input } from "../../../ui"
 
 interface BlockSiteItemProps {
   item: BlockedDomain
+  selected: boolean
   isEditing: boolean
   editingValue: string
+  onToggleSelect: (id: string, checked: boolean) => void
   onEditingValueChange: (value: string) => void
   onStartEdit: (item: BlockedDomain) => void
   onCancelEdit: () => void
@@ -17,8 +19,10 @@ interface BlockSiteItemProps {
 
 export const BlockSiteItem = ({
   item,
+  selected,
   isEditing,
   editingValue,
+  onToggleSelect,
   onEditingValueChange,
   onStartEdit,
   onCancelEdit,
@@ -31,7 +35,11 @@ export const BlockSiteItem = ({
   return (
     <div
       className={`px-1 py-2 transition ${
-        isEnabled ? "hover:bg-heta-surface-subtle/60" : "opacity-60"
+        selected && !isEditing
+          ? "bg-heta-primary-soft/40"
+          : isEnabled
+            ? "hover:bg-heta-surface-subtle/60"
+            : "opacity-60"
       }`}>
       {isEditing ? (
         <div className="flex items-center gap-1.5">
@@ -69,16 +77,25 @@ export const BlockSiteItem = ({
         </div>
       ) : (
         <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <p
-              className={`truncate text-xs font-semibold leading-tight ${
-                isEnabled ? "text-heta-text" : "text-heta-muted line-through"
-              }`}>
-              {item.domain}
-            </p>
-            <p className="truncate text-[10px] leading-tight text-heta-muted">
-              Modified: {formatDateTime(item.modifiedAt)}
-            </p>
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <Checkbox
+              aria-label={`Select ${item.domain}`}
+              checked={selected}
+              containerClassName="shrink-0"
+              label=""
+              onChange={(e) => onToggleSelect(item.id, e.target.checked)}
+            />
+            <div className="min-w-0 flex-1">
+              <p
+                className={`truncate text-xs font-semibold leading-tight ${
+                  isEnabled ? "text-heta-text" : "text-heta-muted line-through"
+                }`}>
+                {item.domain}
+              </p>
+              <p className="truncate text-[10px] leading-tight text-heta-muted">
+                Modified: {formatDateTime(item.modifiedAt)}
+              </p>
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
