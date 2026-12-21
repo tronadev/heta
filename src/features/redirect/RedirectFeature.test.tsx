@@ -132,23 +132,26 @@ describe("RedirectFeature multi-select and sort/filter", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("supports separate Source URL and Target URL sorting plus status filtering", async () => {
+  it("places Add before Sort & Filter and supports separate Source URL and Target URL sorting plus status filtering", async () => {
     const user = userEvent.setup()
     render(<TestHarness />)
 
     const toInput = screen.getByPlaceholderText(/To URL/i)
-    const sortFilterBtn = screen.getByRole("button", { name: "Sort & Filter" })
     const addBtn = screen.getByRole("button", { name: "Add" })
+    const sortFilterBtn = screen.getByRole("button", { name: "Sort & Filter" })
 
     expect(
+      screen.queryByTitle("Add multiple redirect rules (Bulk Add)")
+    ).not.toBeInTheDocument()
+    expect(
       Boolean(
-        toInput.compareDocumentPosition(sortFilterBtn) &
+        toInput.compareDocumentPosition(addBtn) &
           Node.DOCUMENT_POSITION_FOLLOWING
       )
     ).toBe(true)
     expect(
       Boolean(
-        sortFilterBtn.compareDocumentPosition(addBtn) &
+        addBtn.compareDocumentPosition(sortFilterBtn) &
           Node.DOCUMENT_POSITION_FOLLOWING
       )
     ).toBe(true)
@@ -224,8 +227,9 @@ describe("RedirectFeature multi-select and sort/filter", () => {
     const user = userEvent.setup()
     render(<TestHarness />)
 
+    await user.hover(screen.getByRole("button", { name: "Add" }))
     await user.click(
-      screen.getByTitle("Add multiple redirect rules (Bulk Add)")
+      await screen.findByRole("menuitem", { name: "Add Multiple" })
     )
 
     const checkbox = await screen.findByLabelText(/Keep path & query/i)

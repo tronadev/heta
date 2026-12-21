@@ -1,7 +1,7 @@
-import { CornerDownRight, ListPlus, Plus } from "lucide-react"
+import { CornerDownRight } from "lucide-react"
 
 import {
-  Button,
+  AddWithBulkButton,
   IconButton,
   Input,
   SortFilterButton,
@@ -126,6 +126,11 @@ export const RedirectAddBar = ({
         variant="outline">
         <CornerDownRight className="h-4 w-4" />
       </IconButton>
+      <AddWithBulkButton
+        bulkTitle="Add multiple redirect rules (Bulk Add)"
+        onAdd={onAdd}
+        onOpenBulkAdd={onOpenBulkAdd}
+      />
       <SortFilterButton
         defaultValue={defaultSortFilter}
         filterOptions={filterOptions}
@@ -133,21 +138,6 @@ export const RedirectAddBar = ({
         sortOptions={SORT_OPTIONS}
         value={sortFilter}
       />
-      <Button
-        className="h-8 gap-1 px-2.5 font-semibold"
-        onClick={onAdd}
-        size="sm"
-        type="button">
-        <Plus className="h-3.5 w-3.5" />
-        <span>Add</span>
-      </Button>
-      <IconButton
-        onClick={onOpenBulkAdd}
-        title="Add multiple redirect rules (Bulk Add)"
-        tone="teal"
-        variant="outline">
-        <ListPlus className="h-4 w-4" />
-      </IconButton>
     </div>
   )
 }

@@ -122,26 +122,46 @@ describe("BlockSiteFeature multi-select", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("places Sort & Filter between input and Add button and supports sorting and status filtering", async () => {
+  it("places Add before Sort & Filter, hides standalone Bulk Add button, and supports hover Add Multiple plus sorting/filtering", async () => {
     const user = userEvent.setup()
     render(<TestHarness />)
 
     const input = screen.getByPlaceholderText(/Domain or URL to block/i)
-    const sortFilterBtn = screen.getByRole("button", { name: "Sort & Filter" })
     const addBtn = screen.getByRole("button", { name: "Add" })
+    const sortFilterBtn = screen.getByRole("button", { name: "Sort & Filter" })
 
     expect(
+      screen.queryByTitle("Add multiple domains / URLs (Bulk Add)")
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByTitle("Block current active site / URL")
+    ).not.toBeInTheDocument()
+    expect(
       Boolean(
-        input.compareDocumentPosition(sortFilterBtn) &
+        input.compareDocumentPosition(addBtn) &
           Node.DOCUMENT_POSITION_FOLLOWING
       )
     ).toBe(true)
     expect(
       Boolean(
-        sortFilterBtn.compareDocumentPosition(addBtn) &
+        addBtn.compareDocumentPosition(sortFilterBtn) &
           Node.DOCUMENT_POSITION_FOLLOWING
       )
     ).toBe(true)
+
+    // Hover Add button -> shows Add Multiple, Block Domain, and Block URL Path
+    await user.hover(addBtn)
+    const addMultipleItem = await screen.findByRole("menuitem", {
+      name: "Add Multiple"
+    })
+    expect(addMultipleItem).toBeInTheDocument()
+    expect(
+      screen.getByRole("menuitem", { name: /Block Domain/i })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("menuitem", { name: /Block URL Path/i })
+    ).toBeInTheDocument()
+    await user.unhover(addBtn)
 
     // Open Sort & Filter, sort by Name descending (Z–A)
     await user.click(sortFilterBtn)
