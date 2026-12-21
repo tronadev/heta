@@ -51,7 +51,10 @@ const notifyTabEntry = async (
   await sendTabMessage(tabId, message)
 }
 
-const restoreSuspendedRule = async (tabId: number): Promise<void> => {
+const restoreSuspendedRule = async (
+  tabId: number,
+  options: { updateLockedUrl: boolean }
+): Promise<void> => {
   clearRestoreTimer(tabId)
   const suspended = await isRuleSuspended(tabId)
   if (!suspended) return
@@ -62,7 +65,11 @@ const restoreSuspendedRule = async (tabId: number): Promise<void> => {
   if (!entry || entry.mode !== "anti-redirect") return
 
   const updatedEntry: FreezeEntry = { ...entry }
-  if (typeof chrome !== "undefined" && typeof chrome.tabs?.get === "function") {
+  if (
+    options.updateLockedUrl &&
+    typeof chrome !== "undefined" &&
+    typeof chrome.tabs?.get === "function"
+  ) {
     const tab = await chrome.tabs.get(tabId).catch(() => null)
     const canonicalUrl = normalizeFreezeTargetUrl(tab?.url)
     if (canonicalUrl) {
@@ -91,7 +98,7 @@ const suspendAntiRedirectRule = async (
 
   clearRestoreTimer(tabId)
   const timer = setTimeout(() => {
-    void restoreSuspendedRule(tabId)
+    void restoreSuspendedRule(tabId, { updateLockedUrl: false })
   }, FREEZE_SUSPEND_AUTO_RESTORE_MS)
   restoreTimers.set(tabId, timer)
 }
@@ -205,7 +212,7 @@ export const handleFreezeTabUpdated = (
 
         const suspended = await isRuleSuspended(tabId)
         if (suspended) {
-          await restoreSuspendedRule(tabId)
+          await restoreSuspendedRule(tabId, { updateLockedUrl: true })
         }
       } catch (err) {
         console.error("Error finalizing freeze state on tab complete", err)

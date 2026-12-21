@@ -33,6 +33,10 @@ const getSessionArea = (): SessionStorageAreaLike | null => {
 // Fallback in-memory maps when storage.session is unavailable
 const fallbackStore = new Map<string, Record<string, unknown>>()
 
+// Serialize read-modify-write mutations per session key so concurrent
+// gestures or tab-close events never overwrite or resurrect sibling keys.
+let sessionMutationQueue: Promise<unknown> = Promise.resolve()
+
 const readSessionMap = async <T>(key: string): Promise<Record<string, T>> => {
   const area = getSessionArea()
   if (area) {
@@ -69,13 +73,32 @@ const writeSessionMap = async <T>(
   fallbackStore.set(key, { ...map })
 }
 
+const mutateSessionMap = <T, R>(
+  key: string,
+  mutator: (map: Record<string, T>) => { save: boolean; result: R }
+): Promise<R> => {
+  const run = async (): Promise<R> => {
+    const map = await readSessionMap<T>(key)
+    const { save, result } = mutator(map)
+    if (save) {
+      await writeSessionMap(key, map)
+    }
+    return result
+  }
+
+  const nextPromise = sessionMutationQueue.then(run, run)
+  sessionMutationQueue = nextPromise.catch(() => {})
+  return nextPromise
+}
+
 export const recordTabGesture = async (
   tabId: number,
   timestamp = Date.now()
 ): Promise<void> => {
-  const map = await readSessionMap<number>(SESSION_KEY_GESTURES)
-  map[String(tabId)] = timestamp
-  await writeSessionMap(SESSION_KEY_GESTURES, map)
+  await mutateSessionMap<number, void>(SESSION_KEY_GESTURES, (map) => {
+    map[String(tabId)] = timestamp
+    return { save: true, result: undefined }
+  })
 }
 
 export const getTabGesture = async (tabId: number): Promise<number> => {
@@ -93,21 +116,24 @@ export const hasRecentTabGesture = async (
 }
 
 export const clearTabGesture = async (tabId: number): Promise<void> => {
-  const map = await readSessionMap<number>(SESSION_KEY_GESTURES)
-  const key = String(tabId)
-  if (key in map) {
-    delete map[key]
-    await writeSessionMap(SESSION_KEY_GESTURES, map)
-  }
+  await mutateSessionMap<number, void>(SESSION_KEY_GESTURES, (map) => {
+    const key = String(tabId)
+    if (key in map) {
+      delete map[key]
+      return { save: true, result: undefined }
+    }
+    return { save: false, result: undefined }
+  })
 }
 
 export const markRuleSuspended = async (
   tabId: number,
   timestamp = Date.now()
 ): Promise<void> => {
-  const map = await readSessionMap<number>(SESSION_KEY_SUSPENDED)
-  map[String(tabId)] = timestamp
-  await writeSessionMap(SESSION_KEY_SUSPENDED, map)
+  await mutateSessionMap<number, void>(SESSION_KEY_SUSPENDED, (map) => {
+    map[String(tabId)] = timestamp
+    return { save: true, result: undefined }
+  })
 }
 
 export const isRuleSuspended = async (
@@ -115,24 +141,29 @@ export const isRuleSuspended = async (
   now = Date.now(),
   ttlMs = FREEZE_SUSPEND_AUTO_RESTORE_MS * 4
 ): Promise<boolean> => {
-  const map = await readSessionMap<number>(SESSION_KEY_SUSPENDED)
-  const ts = map[String(tabId)]
-  if (typeof ts !== "number") return false
-  if (now - ts > ttlMs) {
-    delete map[String(tabId)]
-    await writeSessionMap(SESSION_KEY_SUSPENDED, map)
-    return false
-  }
-  return true
+  return mutateSessionMap<number, boolean>(SESSION_KEY_SUSPENDED, (map) => {
+    const key = String(tabId)
+    const ts = map[key]
+    if (typeof ts !== "number") {
+      return { save: false, result: false }
+    }
+    if (now - ts > ttlMs) {
+      delete map[key]
+      return { save: true, result: false }
+    }
+    return { save: false, result: true }
+  })
 }
 
 export const clearRuleSuspended = async (tabId: number): Promise<void> => {
-  const map = await readSessionMap<number>(SESSION_KEY_SUSPENDED)
-  const key = String(tabId)
-  if (key in map) {
-    delete map[key]
-    await writeSessionMap(SESSION_KEY_SUSPENDED, map)
-  }
+  await mutateSessionMap<number, void>(SESSION_KEY_SUSPENDED, (map) => {
+    const key = String(tabId)
+    if (key in map) {
+      delete map[key]
+      return { save: true, result: undefined }
+    }
+    return { save: false, result: undefined }
+  })
 }
 
 export const markTabInitializing = async (
@@ -140,9 +171,13 @@ export const markTabInitializing = async (
   targetUrl: string,
   timestamp = Date.now()
 ): Promise<void> => {
-  const map = await readSessionMap<InitializingRecord>(SESSION_KEY_INITIALIZING)
-  map[String(tabId)] = { targetUrl, timestamp }
-  await writeSessionMap(SESSION_KEY_INITIALIZING, map)
+  await mutateSessionMap<InitializingRecord, void>(
+    SESSION_KEY_INITIALIZING,
+    (map) => {
+      map[String(tabId)] = { targetUrl, timestamp }
+      return { save: true, result: undefined }
+    }
+  )
 }
 
 export const getTabInitializing = async (
@@ -150,24 +185,35 @@ export const getTabInitializing = async (
   now = Date.now(),
   ttlMs = FREEZE_INITIALIZING_TTL_MS
 ): Promise<InitializingRecord | null> => {
-  const map = await readSessionMap<InitializingRecord>(SESSION_KEY_INITIALIZING)
-  const record = map[String(tabId)]
-  if (!record || typeof record.timestamp !== "number") return null
-  if (now - record.timestamp > ttlMs) {
-    delete map[String(tabId)]
-    await writeSessionMap(SESSION_KEY_INITIALIZING, map)
-    return null
-  }
-  return record
+  return mutateSessionMap<InitializingRecord, InitializingRecord | null>(
+    SESSION_KEY_INITIALIZING,
+    (map) => {
+      const key = String(tabId)
+      const record = map[key]
+      if (!record || typeof record.timestamp !== "number") {
+        return { save: false, result: null }
+      }
+      if (now - record.timestamp > ttlMs) {
+        delete map[key]
+        return { save: true, result: null }
+      }
+      return { save: false, result: record }
+    }
+  )
 }
 
 export const clearTabInitializing = async (tabId: number): Promise<void> => {
-  const map = await readSessionMap<InitializingRecord>(SESSION_KEY_INITIALIZING)
-  const key = String(tabId)
-  if (key in map) {
-    delete map[key]
-    await writeSessionMap(SESSION_KEY_INITIALIZING, map)
-  }
+  await mutateSessionMap<InitializingRecord, void>(
+    SESSION_KEY_INITIALIZING,
+    (map) => {
+      const key = String(tabId)
+      if (key in map) {
+        delete map[key]
+        return { save: true, result: undefined }
+      }
+      return { save: false, result: undefined }
+    }
+  )
 }
 
 export const clearTabSessionState = async (tabId: number): Promise<void> => {

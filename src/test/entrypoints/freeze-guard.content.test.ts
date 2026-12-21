@@ -16,7 +16,7 @@ const setupContentScript = async (
   const onStorageChanged = createMockEvent<
     [Record<string, { oldValue?: unknown; newValue?: unknown }>, string]
   >()
-  const sendMessage = vi.fn(async () => ({ entry: null }))
+  const sendMessage = vi.fn(async (_message?: unknown) => ({ entry: null }))
   const storageGet = vi.fn(async () => ({ ...initialStorage }))
 
   vi.stubGlobal("chrome", {
@@ -142,6 +142,51 @@ describe("freeze-guard content script", () => {
     expect(unloadEvent.defaultPrevented).toBe(true)
   })
 
+  it("does not trigger navigation suspend for target=_blank, download, modifier Enter, and throttles passive gestures", async () => {
+    const { setMode, sendMessage } = await setupContentScript()
+    document.body.innerHTML =
+      '<a id="blank" href="https://new.example.com" target="_blank">New Tab</a>' +
+      '<a id="dl" href="https://new.example.com/file.zip" download>Download</a>' +
+      '<input id="input" type="text" />'
+
+    setMode("anti-redirect", "https://locked.example.com")
+    sendMessage.mockClear()
+
+    const blank = document.getElementById("blank") as HTMLAnchorElement
+    const blankEnter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true
+    })
+    Object.defineProperty(blankEnter, "isTrusted", { value: true })
+    blank.dispatchEvent(blankEnter)
+
+    const dl = document.getElementById("dl") as HTMLAnchorElement
+    const dlEnter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true
+    })
+    Object.defineProperty(dlEnter, "isTrusted", { value: true })
+    dl.dispatchEvent(dlEnter)
+
+    // Rapid typing on non-navigation input should be throttled to 1 passive IPC call
+    const input = document.getElementById("input") as HTMLInputElement
+    for (const ch of ["a", "b", "c", "d"]) {
+      const evt = new KeyboardEvent("keydown", { key: ch, bubbles: true })
+      Object.defineProperty(evt, "isTrusted", { value: true })
+      input.dispatchEvent(evt)
+    }
+
+    const gestureCalls = sendMessage.mock.calls.filter(
+      ([msg]) =>
+        (msg as { type?: string } | undefined)?.type === "HETA_USER_GESTURE"
+    )
+    expect(gestureCalls).toHaveLength(1)
+    expect(
+      (gestureCalls[0]?.[0] as { isNavigationTrigger?: boolean })
+        .isNavigationTrigger
+    ).toBe(false)
+  })
+
   it("blocks synthetic navigation clicks in anti-redirect mode", async () => {
     const { setMode } = await setupContentScript()
     document.body.innerHTML =
@@ -156,6 +201,29 @@ describe("freeze-guard content script", () => {
     })
     link.dispatchEvent(syntheticClick)
     expect(syntheticClick.defaultPrevented).toBe(true)
+  })
+
+  it("detaches beforeunload when unprotected so bfcache stays eligible", async () => {
+    const addSpy = vi.spyOn(window, "addEventListener")
+    const removeSpy = vi.spyOn(window, "removeEventListener")
+    const { setMode } = await setupContentScript()
+
+    expect(
+      addSpy.mock.calls.some(([type]) => type === "beforeunload")
+    ).toBe(false)
+
+    setMode("freeze", "https://locked.example.com")
+    expect(
+      addSpy.mock.calls.some(([type]) => type === "beforeunload")
+    ).toBe(true)
+
+    setMode(null, "")
+    expect(
+      removeSpy.mock.calls.some(([type]) => type === "beforeunload")
+    ).toBe(true)
+
+    addSpy.mockRestore()
+    removeSpy.mockRestore()
   })
 
   it("gates contextmenu scraping behind SHOW_CONTEXT_MENU_URL_INFO except for URL-text anchors", async () => {

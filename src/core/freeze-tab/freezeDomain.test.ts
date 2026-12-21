@@ -156,10 +156,9 @@ describe("freezeDomain", () => {
     expect(normalized["10"]?.lockedUrl).toBe("https://example.com/")
   })
 
-  it("recognizes user-initiated browser transitions", () => {
+  it("recognizes user-initiated browser transitions and excludes reload", () => {
     expect(isUserInitiatedBrowserTransition("typed")).toBe(true)
     expect(isUserInitiatedBrowserTransition("auto_bookmark")).toBe(true)
-    expect(isUserInitiatedBrowserTransition("reload")).toBe(true)
     expect(isUserInitiatedBrowserTransition("link", ["from_address_bar"])).toBe(
       true
     )
@@ -167,6 +166,7 @@ describe("freezeDomain", () => {
       true
     )
 
+    expect(isUserInitiatedBrowserTransition("reload")).toBe(false)
     expect(isUserInitiatedBrowserTransition("link")).toBe(false)
     expect(isUserInitiatedBrowserTransition("auto_subframe")).toBe(false)
   })

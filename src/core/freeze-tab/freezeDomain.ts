@@ -235,13 +235,13 @@ const USER_INITIATED_TRANSITION_TYPES = new Set([
   "auto_bookmark",
   "generated",
   "keyword",
-  "keyword_generated",
-  "reload"
+  "keyword_generated"
 ])
 
 /**
  * Determine whether a webNavigation.onCommitted transition was initiated directly
- * through browser chrome (Omnibox, Bookmark, Reload, Back/Forward).
+ * through browser chrome (Omnibox, Bookmark, Back/Forward).
+ * Reload is intentionally excluded so Anti-Redirect stays active during page reload.
  */
 export const isUserInitiatedBrowserTransition = (
   transitionType?: string,

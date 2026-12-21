@@ -8,7 +8,7 @@ import {
   handleFreezeTabUpdated,
   resetFreezeControllerTimersForTests
 } from "./freezeBackgroundController"
-import { FREEZE_MESSAGES } from "./freezeModes"
+import { FREEZE_MESSAGES, FREEZE_SUSPEND_AUTO_RESTORE_MS } from "./freezeModes"
 import { getFreezeEntryById } from "./freezeRepository"
 import {
   isRuleSuspended,
@@ -174,6 +174,60 @@ describe("freezeBackgroundController", () => {
     expect((await getFreezeEntryById(15))?.lockedUrl).toBe(
       "https://typed.example.com/home"
     )
+  })
+
+  it("does not overwrite lockedUrl when anti-redirect auto-restore timer expires", async () => {
+    vi.useFakeTimers()
+    try {
+      const mockDnr = createMockDnrApi()
+      const mockAction = createMockActionApi()
+      const tabsGet = vi.fn(async () => ({
+        id: 16,
+        url: "https://hijacked.example.com/",
+        title: "Hijacked"
+      }))
+
+      vi.stubGlobal("chrome", {
+        storage: globalThis.chrome.storage,
+        declarativeNetRequest: mockDnr.api,
+        action: mockAction.api,
+        tabs: { get: tabsGet, sendMessage: vi.fn(async () => ({})) }
+      })
+
+      await saveFreezeTabState({
+        "16": {
+          tabId: 16,
+          lockedUrl: "https://safe.example.com/",
+          title: "Safe",
+          mode: "anti-redirect",
+          ruleId: 30032,
+          allowRuleId: 30033,
+          createdAt: "2026-01-01T00:00:00.000Z"
+        }
+      })
+
+      handleFreezeMessage(
+        {
+          type: FREEZE_MESSAGES.USER_GESTURE,
+          timestamp: Date.now(),
+          isNavigationTrigger: true
+        },
+        { tab: { id: 16 } as chrome.tabs.Tab },
+        vi.fn()
+      )
+
+      await vi.advanceTimersByTimeAsync(10)
+      expect(await isRuleSuspended(16)).toBe(true)
+
+      await vi.advanceTimersByTimeAsync(FREEZE_SUSPEND_AUTO_RESTORE_MS + 10)
+      expect(await isRuleSuspended(16)).toBe(false)
+      expect((await getFreezeEntryById(16))?.lockedUrl).toBe(
+        "https://safe.example.com/"
+      )
+      expect(tabsGet).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("reverts unauthorized URL updates in freeze mode", async () => {

@@ -18,8 +18,12 @@ export default defineContentScript({
     }
 
     let lastUserInteraction = 0
+    let lastSentPassiveGesture = 0
     let showContextMenuUrlInfo = false
+    let beforeUnloadAttached = false
     let metaRefreshObserver: MutationObserver | null = null
+
+    const PASSIVE_GESTURE_THROTTLE_MS = 500
 
     const hasStorageLocal = () =>
       typeof chrome !== "undefined" &&
@@ -50,10 +54,39 @@ export default defineContentScript({
       return true
     }
 
+    const isSameTabNavigationElement = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Element)) return false
+      const anchor = target.closest("a[href], area[href]")
+      if (!anchor) return false
+
+      if (anchor.hasAttribute("download")) {
+        return false
+      }
+
+      const linkTarget = anchor.getAttribute("target")?.trim().toLowerCase()
+      if (
+        linkTarget &&
+        linkTarget !== "_self" &&
+        linkTarget !== "_top" &&
+        linkTarget !== "_parent"
+      ) {
+        return false
+      }
+
+      return isNavigationElement(anchor)
+    }
+
+    const hasOpenInOtherContextModifier = (
+      event: PointerEvent | MouseEvent | KeyboardEvent
+    ): boolean =>
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+
     const isEnterNavigationTrigger = (event: KeyboardEvent): boolean => {
-      if (event.key !== "Enter") return false
+      if (event.key !== "Enter" || hasOpenInOtherContextModifier(event)) {
+        return false
+      }
       return (
-        isNavigationElement(event.target) ||
+        isSameTabNavigationElement(event.target) ||
         (event.target instanceof Element &&
           Boolean(event.target.closest("form")))
       )
@@ -112,10 +145,44 @@ export default defineContentScript({
       }
     }
 
+    const handleBeforeUnload = (event: BeforeUnloadEvent): string | undefined => {
+      if (!currentFreezeState.mode) return undefined
+
+      if (currentFreezeState.mode === "freeze") {
+        event.preventDefault()
+        event.returnValue = ""
+        return ""
+      }
+
+      if (
+        currentFreezeState.mode === "anti-redirect" &&
+        Date.now() - lastUserInteraction > 2500
+      ) {
+        event.preventDefault()
+        event.returnValue = ""
+        return ""
+      }
+
+      return undefined
+    }
+
+    // Attach beforeunload only while a tab is actively protected so unprotected
+    // pages remain eligible for Back/Forward Cache (bfcache).
+    const syncBeforeUnloadListener = (): void => {
+      if (currentFreezeState.mode && !beforeUnloadAttached) {
+        window.addEventListener("beforeunload", handleBeforeUnload)
+        beforeUnloadAttached = true
+      } else if (!currentFreezeState.mode && beforeUnloadAttached) {
+        window.removeEventListener("beforeunload", handleBeforeUnload)
+        beforeUnloadAttached = false
+      }
+    }
+
     const applyFreezeState = (mode: FreezeMode | null, lockedUrl = ""): void => {
       currentFreezeState = { mode, lockedUrl }
       neutralizeAllMetaRefresh()
       syncMutationObserver()
+      syncBeforeUnloadListener()
     }
 
     const sendUserGesture = (isNavigationTrigger: boolean): void => {
@@ -137,15 +204,32 @@ export default defineContentScript({
     const recordUserGesture = (event: Event): void => {
       if (!event.isTrusted) return
 
-      lastUserInteraction = Date.now()
+      const now = Date.now()
+      lastUserInteraction = now
       if (currentFreezeState.mode !== "anti-redirect") return
+
+      const isPrimaryPointerNav =
+        event.type === "pointerdown" &&
+        event instanceof PointerEvent &&
+        event.button === 0 &&
+        !hasOpenInOtherContextModifier(event) &&
+        isSameTabNavigationElement(event.target)
 
       const isNavTrigger =
         event.type === "submit" ||
-        (event.type === "pointerdown" && isNavigationElement(event.target)) ||
+        isPrimaryPointerNav ||
         (event instanceof KeyboardEvent && isEnterNavigationTrigger(event))
 
-      sendUserGesture(isNavTrigger)
+      if (isNavTrigger) {
+        lastSentPassiveGesture = now
+        sendUserGesture(true)
+        return
+      }
+
+      if (now - lastSentPassiveGesture >= PASSIVE_GESTURE_THROTTLE_MS) {
+        lastSentPassiveGesture = now
+        sendUserGesture(false)
+      }
     }
 
     const handleNavigationClick = (event: MouseEvent): void => {
@@ -166,25 +250,6 @@ export default defineContentScript({
         event.stopPropagation()
       }
     }
-
-    window.addEventListener("beforeunload", (event) => {
-      if (!currentFreezeState.mode) return
-
-      if (currentFreezeState.mode === "freeze") {
-        event.preventDefault()
-        event.returnValue = ""
-        return ""
-      }
-
-      if (
-        currentFreezeState.mode === "anti-redirect" &&
-        Date.now() - lastUserInteraction > 2500
-      ) {
-        event.preventDefault()
-        event.returnValue = ""
-        return ""
-      }
-    })
 
     // Privacy-gated contextmenu listener:
     // - When diagnostic URL info is OFF (default), never read window.getSelection(),

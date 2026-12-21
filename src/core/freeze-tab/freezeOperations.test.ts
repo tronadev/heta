@@ -11,7 +11,12 @@ import {
   unprotectTab
 } from "./freezeOperations"
 import {
+  clearTabGesture,
+  getTabGesture,
   getTabInitializing,
+  markRuleSuspended,
+  markTabInitializing,
+  recordTabGesture,
   resetFallbackFreezeSessionState
 } from "./freezeSessionState"
 
@@ -155,6 +160,80 @@ describe("freezeOperations", () => {
 
     const ruleIds = mockDnr.getSessionRulesSnapshot().map((r) => r.id).sort()
     expect(ruleIds).toEqual([30020, 30021])
+  })
+
+  it("skips re-applying DNR rules for initializing or suspended tabs during reconciliation", async () => {
+    const mockDnr = createMockDnrApi(
+      [],
+      [
+        {
+          id: 30060,
+          action: {
+            type: "redirect" as chrome.declarativeNetRequest.RuleActionType,
+            redirect: { url: "https://google.com/" }
+          },
+          condition: {
+            urlFilter: "|http",
+            excludedRequestDomains: ["google.com"]
+          }
+        }
+      ]
+    )
+    const mockAction = createMockActionApi()
+
+    vi.stubGlobal("chrome", {
+      storage: globalThis.chrome.storage,
+      declarativeNetRequest: mockDnr.api,
+      action: mockAction.api,
+      tabs: {
+        query: vi.fn(async () => [
+          { id: 30, url: "https://www.google.com/", active: true },
+          { id: 31, url: "https://news.example.com/", active: false }
+        ])
+      }
+    })
+
+    await saveFreezeTabState({
+      "30": {
+        tabId: 30,
+        lockedUrl: "https://google.com/",
+        title: "Google",
+        mode: "freeze",
+        ruleId: 30060,
+        allowRuleId: 30061,
+        createdAt: "2026-01-01T00:00:00.000Z"
+      },
+      "31": {
+        tabId: 31,
+        lockedUrl: "https://news.example.com/",
+        title: "News",
+        mode: "anti-redirect",
+        ruleId: 30062,
+        allowRuleId: 30063,
+        createdAt: "2026-01-01T00:00:00.000Z"
+      }
+    })
+
+    await markTabInitializing(30, "https://google.com/")
+    await markRuleSuspended(31)
+
+    const summary = await reconcileFreezeState()
+    expect(summary).toEqual({ prunedCount: 0, restoredCount: 0 })
+    // Initializing tab keeps its single allowSameDomain rule; suspended tab stays suspended
+    expect(mockDnr.getSessionRulesSnapshot().map((r) => r.id)).toEqual([30060])
+  })
+
+  it("serializes concurrent session state updates without losing sibling tab keys", async () => {
+    await Promise.all([
+      recordTabGesture(101, 1000),
+      recordTabGesture(102, 2000),
+      recordTabGesture(103, 3000)
+    ])
+    await Promise.all([clearTabGesture(101), clearTabGesture(103)])
+
+    expect(await getTabGesture(101)).toBe(0)
+    expect(await getTabGesture(102)).toBe(2000)
+    expect(await getTabGesture(103)).toBe(0)
   })
 
   it("unlocks all tabs and clears the freeze DNR partition", async () => {

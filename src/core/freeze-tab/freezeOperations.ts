@@ -29,6 +29,8 @@ import {
 } from "./freezeRepository"
 import {
   clearTabSessionState,
+  getTabInitializing,
+  isRuleSuspended,
   markTabInitializing
 } from "./freezeSessionState"
 
@@ -395,11 +397,22 @@ export const reconcileFreezeState = async (): Promise<{
     let restoredCount = 0
 
     for (const entry of survivingEntries) {
+      const [initializing, suspended] = await Promise.all([
+        getTabInitializing(entry.tabId),
+        isRuleSuspended(entry.tabId)
+      ])
+
       const expectedAllowId =
-        entry.mode === "freeze" ? entry.allowRuleId : undefined
+        entry.mode === "freeze" && !initializing ? entry.allowRuleId : undefined
       validRuleIds.add(entry.ruleId)
       if (expectedAllowId !== undefined) {
         validRuleIds.add(expectedAllowId)
+      }
+
+      // Leave temporarily suspended Anti-Redirect rules and initializing tabs alone
+      // so reconciliation never aborts a legitimate click or causes a canonical load loop.
+      if (initializing || suspended) {
+        continue
       }
 
       const missingPrimary = !activeRuleIds.has(entry.ruleId)
