@@ -200,6 +200,45 @@ describe("FreezeTabFeature", () => {
     })
   })
 
+  it("edits a protected tab locked URL via EditProtectedUrlDialog", async () => {
+    const user = userEvent.setup()
+    const { tabsUpdate } = setupChrome()
+
+    await saveFreezeTabState({
+      "1": {
+        tabId: 1,
+        lockedUrl: "https://example.com/article",
+        title: "Example Article",
+        mode: "freeze",
+        ruleId: 30002,
+        allowRuleId: 30003,
+        createdAt: "2026-01-01T00:00:00.000Z"
+      }
+    })
+
+    renderFreezeFeature()
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Edit URL for Example Article"
+      })
+    )
+    expect(await screen.findByText("Edit Protected URL")).toBeInTheDocument()
+
+    const input = screen.getByLabelText("Locked URL:")
+    await user.clear(input)
+    await user.type(input, "updated.example.com/post")
+    await user.click(screen.getByRole("button", { name: "Save URL" }))
+
+    await waitFor(() => {
+      expect(tabsUpdate).toHaveBeenCalledWith(1, {
+        url: "https://updated.example.com/post"
+      })
+    })
+    expect(
+      await screen.findByText("Locked URL updated.")
+    ).toBeInTheDocument()
+  })
+
   it("opens OpenProtectedTabDialog from pending URL and rejects invalid schemes", async () => {
     const user = userEvent.setup()
     setupChrome()

@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react"
 
-import { FREEZE_MODE_MAP, type FreezeMode } from "../../core"
+import {
+  FREEZE_MODE_MAP,
+  type FreezeEntry,
+  type FreezeMode
+} from "../../core"
 import { useConfirm, useToast } from "../../ui"
 import { ActiveTabProtectionPanel } from "./components/ActiveTabProtectionPanel"
+import { EditProtectedUrlDialog } from "./components/EditProtectedUrlDialog"
 import { FreezeTabInfoDialog } from "./components/FreezeTabInfoDialog"
 import { OpenProtectedTabDialog } from "./components/OpenProtectedTabDialog"
 import { ProtectedTabsList } from "./components/ProtectedTabsList"
@@ -18,6 +23,7 @@ export const FreezeTabFeature = () => {
     pendingUrl,
     refresh,
     toggleMode,
+    editTabUrl,
     unlockTab,
     unlockAllTabs,
     switchToTab,
@@ -27,6 +33,7 @@ export const FreezeTabFeature = () => {
 
   const [infoDialogOpen, setInfoDialogOpen] = useState(false)
   const [openTabDialogOpen, setOpenTabDialogOpen] = useState(false)
+  const [editingEntry, setEditingEntry] = useState<FreezeEntry | null>(null)
   const [dialogInitialUrl, setDialogInitialUrl] = useState("")
   const toast = useToast()
   const confirm = useConfirm()
@@ -124,9 +131,17 @@ export const FreezeTabFeature = () => {
         activeTabId={activeTabInfo?.id ?? null}
         entries={allEntries}
         loading={loading}
+        onEditTab={(entry) => setEditingEntry(entry)}
         onSwitchToTab={(tabId) => void handleSwitchToTab(tabId)}
         onUnlockAll={() => void handleUnlockAll()}
         onUnlockTab={(tabId) => void handleUnlockTab(tabId)}
+      />
+
+      <EditProtectedUrlDialog
+        entry={editingEntry}
+        onClose={() => setEditingEntry(null)}
+        onSave={editTabUrl}
+        open={Boolean(editingEntry)}
       />
 
       <FreezeTabInfoDialog

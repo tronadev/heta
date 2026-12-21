@@ -1,4 +1,4 @@
-import { ExternalLink, Trash2, Unlock } from "lucide-react"
+import { ExternalLink, Pencil, Trash2, Unlock } from "lucide-react"
 
 import { FREEZE_MODE_MAP, type FreezeEntry } from "../../../core"
 import { Badge, Button, EmptyState, IconButton } from "../../../ui"
@@ -9,6 +9,7 @@ interface ProtectedTabsListProps {
   activeTabId: number | null
   loading: boolean
   onSwitchToTab: (tabId: number) => void
+  onEditTab: (entry: FreezeEntry) => void
   onUnlockTab: (tabId: number) => void
   onUnlockAll: () => void
 }
@@ -18,6 +19,7 @@ export const ProtectedTabsList = ({
   activeTabId,
   loading,
   onSwitchToTab,
+  onEditTab,
   onUnlockTab,
   onUnlockAll
 }: ProtectedTabsListProps) => {
@@ -85,6 +87,15 @@ export const ProtectedTabsList = ({
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1">
+                    <IconButton
+                      aria-label={`Edit URL for ${item.title || item.lockedUrl}`}
+                      onClick={() => onEditTab(item)}
+                      size="xs"
+                      title="Edit locked URL"
+                      tone="neutral"
+                      variant="ghost">
+                      <Pencil className="h-3.5 w-3.5" />
+                    </IconButton>
                     <IconButton
                       aria-label={`Switch to ${item.title || item.lockedUrl}`}
                       onClick={() => onSwitchToTab(item.tabId)}

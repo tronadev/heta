@@ -22,7 +22,8 @@ import {
   getFreezeEntries,
   getTabFreezeEntry,
   reconcileFreezeTabs,
-  toggleTabFreeze
+  toggleTabFreeze,
+  updateProtectedTabUrl
 } from "../freezeTabService"
 
 export interface ActiveTabInfo {
@@ -129,6 +130,19 @@ export const useFreezeTabs = () => {
     [activeTabInfo, syncData]
   )
 
+  const editTabUrl = useCallback(
+    async (
+      tabId: number,
+      rawUrl: string,
+      navigate: boolean
+    ): Promise<FreezeOperationResult<FreezeEntry>> => {
+      const result = await updateProtectedTabUrl(tabId, rawUrl, { navigate })
+      await syncData()
+      return result
+    },
+    [syncData]
+  )
+
   const unlockTab = useCallback(
     async (tabId: number): Promise<boolean> => {
       const ok = await disableTabFreeze(tabId)
@@ -167,6 +181,7 @@ export const useFreezeTabs = () => {
     pendingUrl,
     refresh,
     toggleMode,
+    editTabUrl,
     unlockTab,
     unlockAllTabs,
     switchToTab,

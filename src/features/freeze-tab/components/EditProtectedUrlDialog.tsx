@@ -1,0 +1,143 @@
+import { Globe, Pencil } from "lucide-react"
+import { useEffect, useState } from "react"
+
+import {
+  normalizeFreezeTargetUrl,
+  type FreezeEntry,
+  type FreezeOperationResult
+} from "../../../core"
+import {
+  Button,
+  Checkbox,
+  Input,
+  Modal,
+  ModalFooter,
+  ModalHeader,
+  useToast
+} from "../../../ui"
+
+interface EditProtectedUrlDialogProps {
+  open: boolean
+  entry: FreezeEntry | null
+  onClose: () => void
+  onSave: (
+    tabId: number,
+    newUrl: string,
+    navigate: boolean
+  ) => Promise<FreezeOperationResult<FreezeEntry>>
+}
+
+export const EditProtectedUrlDialog = ({
+  open,
+  entry,
+  onClose,
+  onSave
+}: EditProtectedUrlDialogProps) => {
+  const [url, setUrl] = useState("")
+  const [navigate, setNavigate] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const toast = useToast()
+
+  useEffect(() => {
+    if (open && entry) {
+      setUrl(entry.lockedUrl)
+      setNavigate(true)
+    }
+  }, [open, entry])
+
+  const handleSave = async () => {
+    if (!entry || saving) return
+
+    const normalizedUrl = normalizeFreezeTargetUrl(url)
+    if (!normalizedUrl) {
+      toast.error("Please enter a valid http/https URL.")
+      return
+    }
+
+    setSaving(true)
+    try {
+      const result = await onSave(entry.tabId, normalizedUrl, navigate)
+      if (result.success) {
+        toast.success("Locked URL updated.")
+        onClose()
+      } else {
+        toast.error(result.message || "Failed to update locked URL.")
+      }
+    } catch {
+      toast.error("Failed to update locked URL.")
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Modal
+      className="max-h-[420px] max-w-[440px]"
+      onClose={onClose}
+      open={open}>
+      <ModalHeader
+        closeTitle="Close (`)"
+        description={
+          entry?.title
+            ? `Update locked URL for "${entry.title}"`
+            : "Update locked URL for this protected tab"
+        }
+        icon={<Pencil className="h-4 w-4" />}
+        onClose={onClose}
+        title="Edit Protected URL"
+      />
+
+      <div className="space-y-3 p-4 text-xs text-heta-text-secondary">
+        <div className="space-y-1.5">
+          <label
+            className="block text-xs font-semibold text-heta-text"
+            htmlFor="heta-edit-protected-url-input">
+            Locked URL:
+          </label>
+          <div className="relative">
+            <Input
+              autoFocus
+              className="h-9 pr-8 font-mono text-xs"
+              id="heta-edit-protected-url-input"
+              onChange={(e) => setUrl(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && url.trim() && !saving) {
+                  void handleSave()
+                }
+              }}
+              placeholder="e.g. https://example.com"
+              value={url}
+            />
+            <Globe className="pointer-events-none absolute right-2.5 top-2.5 h-4 w-4 text-heta-muted" />
+          </div>
+          <p className="text-[10.5px] text-heta-muted">
+            Protocol (https://) will be added automatically if omitted.
+          </p>
+        </div>
+      </div>
+
+      <ModalFooter className="justify-between">
+        <Checkbox
+          checked={navigate}
+          label="Navigate tab to new URL"
+          onChange={(e) => setNavigate(e.target.checked)}
+        />
+        <div className="flex items-center gap-2">
+          <Button
+            disabled={saving}
+            onClick={onClose}
+            size="sm"
+            variant="ghost">
+            Cancel
+          </Button>
+          <Button
+            disabled={saving || !url.trim()}
+            onClick={() => void handleSave()}
+            size="sm">
+            {saving ? "Saving..." : "Save URL"}
+          </Button>
+        </div>
+      </ModalFooter>
+    </Modal>
+  )
+}
