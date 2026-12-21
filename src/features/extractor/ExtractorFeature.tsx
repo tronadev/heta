@@ -1,12 +1,10 @@
 import {
-  CheckCheck,
   Copy,
   Download,
   Eye,
   FileCode2,
   RefreshCw,
-  ScanSearch,
-  X
+  ScanSearch
 } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
@@ -16,6 +14,7 @@ import {
   type TabSummary
 } from "../../core"
 import {
+  BulkSelectButton,
   Button,
   Checkbox,
   EmptyState,
@@ -23,6 +22,7 @@ import {
   Input,
   OutputPreviewModal,
   useDialog,
+  useMultiSelect,
   useToast
 } from "../../ui"
 import { ExportFormatDialog } from "./components/ExportFormatDialog"
@@ -38,21 +38,10 @@ export const ExtractorFeature = ({
   onExportFormatChange
 }: ExtractorFeatureProps) => {
   const [tabs, setTabs] = useState<TabSummary[]>([])
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const [filterText, setFilterText] = useState("")
   const toast = useToast()
   const formatDialog = useDialog()
   const previewDialog = useDialog()
-
-  const loadTabs = async () => {
-    const foundTabs = await queryCurrentWindowHttpTabs()
-    setTabs(foundTabs)
-    setSelectedIds(new Set(foundTabs.map((tab) => tab.id)))
-  }
-
-  useEffect(() => {
-    void loadTabs()
-  }, [])
 
   const filteredTabs = useMemo(() => {
     const query = filterText.trim().toLowerCase()
@@ -67,9 +56,30 @@ export const ExtractorFeature = ({
     )
   }, [filterText, tabs])
 
+  const tabIds = useMemo(() => tabs.map((tab) => tab.id), [tabs])
+  const filteredTabIds = useMemo(
+    () => filteredTabs.map((tab) => tab.id),
+    [filteredTabs]
+  )
+
+  const selection = useMultiSelect<number>({
+    itemIds: tabIds,
+    visibleIds: filteredTabIds
+  })
+
+  const loadTabs = async () => {
+    const foundTabs = await queryCurrentWindowHttpTabs()
+    setTabs(foundTabs)
+    selection.replaceSelection(foundTabs.map((tab) => tab.id))
+  }
+
+  useEffect(() => {
+    void loadTabs()
+  }, [])
+
   const selectedTabs = useMemo(
-    () => filteredTabs.filter((tab) => selectedIds.has(tab.id)),
-    [filteredTabs, selectedIds]
+    () => filteredTabs.filter((tab) => selection.isSelected(tab.id)),
+    [filteredTabs, selection]
   )
 
   const formattedOutput = useMemo(() => {
@@ -80,34 +90,6 @@ export const ExtractorFeature = ({
 
     return processFormat(exportFormat, selectedTabs)
   }, [exportFormat, selectedTabs])
-
-  const toggleOne = (id: number, checked: boolean) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev)
-      if (checked) {
-        next.add(id)
-      } else {
-        next.delete(id)
-      }
-      return next
-    })
-  }
-
-  const handleSelectAllVisible = () => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev)
-      filteredTabs.forEach((tab) => next.add(tab.id))
-      return next
-    })
-  }
-
-  const handleClearVisible = () => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev)
-      filteredTabs.forEach((tab) => next.delete(tab.id))
-      return next
-    })
-  }
 
   const handleCopy = async () => {
     if (formattedOutput.length === 0) {
@@ -129,10 +111,6 @@ export const ExtractorFeature = ({
     toast.success(`Downloaded ${formattedOutput.length} row(s).`)
   }
 
-  const allVisibleSelected =
-    filteredTabs.length > 0 &&
-    filteredTabs.every((tab) => selectedIds.has(tab.id))
-
   return (
     <div className="flex h-full flex-col space-y-2">
       {/* Header Toolbar */}
@@ -151,26 +129,16 @@ export const ExtractorFeature = ({
 
         {/* Action icons & filter search */}
         <div className="ml-auto flex items-center gap-1">
-          {allVisibleSelected ? (
-            <IconButton
-              onClick={handleClearVisible}
-              size="md"
-              title="Clear selection"
-              tone="rose"
-              variant="outline">
-              <X className="h-4 w-4" />
-            </IconButton>
-          ) : (
-            <IconButton
-              disabled={filteredTabs.length === 0}
-              onClick={handleSelectAllVisible}
-              size="md"
-              title="Select all visible"
-              tone="teal"
-              variant="outline">
-              <CheckCheck className="h-4 w-4" />
-            </IconButton>
-          )}
+          <BulkSelectButton
+            clearSelectionLabel="Clear selection"
+            invertSelectionLabel="Invert selection"
+            onClearSelection={selection.clearVisible}
+            onInvertSelection={selection.invertVisible}
+            onSelectAll={selection.selectAllVisible}
+            selectAllLabel="Select all visible"
+            selectedCount={selection.selectedVisibleCount}
+            totalCount={selection.totalVisibleCount}
+          />
 
           <IconButton
             onClick={() => {
@@ -200,9 +168,11 @@ export const ExtractorFeature = ({
             key={tab.id}>
             <div className="flex shrink-0 items-center justify-center">
               <Checkbox
-                checked={selectedIds.has(tab.id)}
+                checked={selection.isSelected(tab.id)}
                 label=""
-                onChange={(event) => toggleOne(tab.id, event.target.checked)}
+                onChange={(event) =>
+                  selection.toggleOne(tab.id, event.target.checked)
+                }
               />
             </div>
             <div className="min-w-0 flex-1 text-xs">
