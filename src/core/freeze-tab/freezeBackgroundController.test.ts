@@ -171,9 +171,9 @@ describe("freezeBackgroundController", () => {
     })
 
     expect(await isRuleSuspended(15)).toBe(true)
-    expect((await getFreezeEntryById(15))?.lockedUrl).toBe(
-      "https://typed.example.com/home"
-    )
+    const updated = await getFreezeEntryById(15)
+    expect(updated?.lockedUrl).toBe("https://typed.example.com/home")
+    expect(updated?.title).toBe("Old")
   })
 
   it("does not overwrite lockedUrl when anti-redirect auto-restore timer expires", async () => {

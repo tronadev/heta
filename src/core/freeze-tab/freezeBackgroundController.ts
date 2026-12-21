@@ -1,5 +1,5 @@
 import { applyTabFreezeRule, removeTabFreezeRule } from "../browser/freezeTabDnr"
-import { sendTabMessage } from "../browser/tabsApi"
+import { getTabById, sendTabMessage, updateTabUrl } from "../browser/tabsApi"
 import type {
   FreezeEntry,
   SetFreezeStateMessage,
@@ -65,12 +65,8 @@ const restoreSuspendedRule = async (
   if (!entry || entry.mode !== "anti-redirect") return
 
   const updatedEntry: FreezeEntry = { ...entry }
-  if (
-    options.updateLockedUrl &&
-    typeof chrome !== "undefined" &&
-    typeof chrome.tabs?.get === "function"
-  ) {
-    const tab = await chrome.tabs.get(tabId).catch(() => null)
+  if (options.updateLockedUrl) {
+    const tab = await getTabById(tabId)
     const canonicalUrl = normalizeFreezeTargetUrl(tab?.url)
     if (canonicalUrl) {
       updatedEntry.lockedUrl = canonicalUrl
@@ -113,14 +109,12 @@ const finalizeInitializingTab = async (tabId: number): Promise<void> => {
   if (!entry) return
 
   const updatedEntry: FreezeEntry = { ...entry }
-  if (typeof chrome !== "undefined" && typeof chrome.tabs?.get === "function") {
-    const tab = await chrome.tabs.get(tabId).catch(() => null)
-    const canonicalUrl = normalizeFreezeTargetUrl(tab?.url)
-    if (canonicalUrl) {
-      updatedEntry.lockedUrl = canonicalUrl
-      updatedEntry.title = tab?.title?.trim() || canonicalUrl
-      await upsertFreezeEntry(updatedEntry)
-    }
+  const tab = await getTabById(tabId)
+  const canonicalUrl = normalizeFreezeTargetUrl(tab?.url)
+  if (canonicalUrl) {
+    updatedEntry.lockedUrl = canonicalUrl
+    updatedEntry.title = tab?.title?.trim() || canonicalUrl
+    await upsertFreezeEntry(updatedEntry)
   }
 
   await applyTabFreezeRule({
@@ -237,9 +231,7 @@ export const handleFreezeTabUpdated = (
         }
 
         if (entry.mode === "freeze") {
-          await chrome.tabs
-            .update(tabId, { url: entry.lockedUrl })
-            .catch(() => {})
+          await updateTabUrl(tabId, entry.lockedUrl)
           return
         }
 
@@ -249,9 +241,7 @@ export const handleFreezeTabUpdated = (
         ])
 
         if (!recentGesture && !suspended) {
-          await chrome.tabs
-            .update(tabId, { url: entry.lockedUrl })
-            .catch(() => {})
+          await updateTabUrl(tabId, entry.lockedUrl)
         }
       } catch (err) {
         console.error("Error checking tab URL update against freeze guard", err)
@@ -324,7 +314,7 @@ export const handleFreezeCommitted = async (
       const updatedEntry: FreezeEntry = {
         ...entry,
         lockedUrl: canonicalUrl,
-        title: canonicalUrl
+        title: entry.title?.trim() || canonicalUrl
       }
       await upsertFreezeEntry(updatedEntry)
     }

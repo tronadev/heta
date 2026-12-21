@@ -6,7 +6,9 @@ import {
   getActiveTab,
   getPendingProtectedUrl,
   hasAllSitesHostPermission,
+  normalizeFreezeState,
   requestAllSitesHostPermission,
+  sortFreezeEntries,
   STORAGE_KEYS,
   subscribeStorageKey,
   type FreezeEntry,
@@ -88,16 +90,14 @@ export const useFreezeTabs = () => {
   useEffect(() => {
     const unsubscribe = subscribeStorageKey<FreezeTabState>(
       STORAGE_KEYS.FREEZE_TAB_STATE,
-      () => {
-        void (async () => {
-          const entries = await getFreezeEntries()
-          setAllEntries(entries)
-          const currentTabId = activeTabIdRef.current
-          if (currentTabId !== null) {
-            const entry = entries.find((item) => item.tabId === currentTabId) ?? null
-            setActiveTabEntry(entry)
-          }
-        })()
+      (newValue) => {
+        const normalized = normalizeFreezeState(newValue)
+        const entries = sortFreezeEntries(Object.values(normalized))
+        setAllEntries(entries)
+        const currentTabId = activeTabIdRef.current
+        if (currentTabId !== null) {
+          setActiveTabEntry(normalized[String(currentTabId)] ?? null)
+        }
       }
     )
 

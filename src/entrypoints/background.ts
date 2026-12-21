@@ -3,6 +3,7 @@ import {
   clearRedirectBadgeTimer,
   findMatchingRedirectRule,
   flashRedirectBadge,
+  FREEZE_MESSAGES,
   getCurrentState,
   getRedirectBadgeEnabled,
   handleContextMenuClick,
@@ -67,7 +68,7 @@ export default defineBackground(() => {
 
   // Handle messages from content scripts & popup
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message?.type === "HETA_CONTEXT_MENU_TARGET") {
+    if (message?.type === FREEZE_MESSAGES.CONTEXT_MENU_TARGET) {
       void updateContextMenuDebugInfo({
         anchorText: message.anchorText || "",
         linkUrl: message.linkUrl || "",

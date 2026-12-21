@@ -11,6 +11,12 @@ const mockCore = vi.hoisted(() => ({
   clearRedirectBadgeTimer: vi.fn(),
   findMatchingRedirectRule: vi.fn(() => null),
   flashRedirectBadge: vi.fn(async () => {}),
+  FREEZE_MESSAGES: {
+    SET_STATE: "HETA_SET_FREEZE_STATE",
+    GET_TAB_STATE: "HETA_GET_TAB_FREEZE_STATE",
+    USER_GESTURE: "HETA_USER_GESTURE",
+    CONTEXT_MENU_TARGET: "HETA_CONTEXT_MENU_TARGET"
+  },
   getCurrentState: vi.fn(async () => ({
     blockedDomains: [] as { id: string; domain: string; modifiedAt: string }[],
     redirectRules: [] as {

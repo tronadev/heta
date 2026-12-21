@@ -1,12 +1,9 @@
 import {
   HelpCircle,
-  Lock,
   Plus,
   RefreshCw,
-  ShieldAlert,
   Snowflake,
-  Unlock,
-  type LucideIcon
+  Unlock
 } from "lucide-react"
 
 import {
@@ -17,36 +14,10 @@ import {
 } from "../../../core"
 import { Badge, Button, IconButton } from "../../../ui"
 import type { ActiveTabInfo } from "../hooks/useFreezeTabs"
-
-const MODE_ICON_MAP: Record<FreezeMode, LucideIcon> = {
-  freeze: Lock,
-  "anti-redirect": ShieldAlert
-}
-
-const MODE_STYLES = {
-  amber: {
-    activeCard:
-      "border-amber-400 bg-amber-50 dark:border-amber-500/60 dark:bg-amber-500/15",
-    idleCard:
-      "border-heta-border bg-transparent hover:border-amber-300 hover:bg-amber-50/50 dark:hover:border-amber-500/40 dark:hover:bg-amber-500/10",
-    activeIcon: "text-amber-600 dark:text-amber-400",
-    activeLabel: "text-amber-900 dark:text-amber-200",
-    activeBadge: "bg-amber-500 px-1.5 py-0 text-[9px] text-white",
-    ping: "bg-amber-400",
-    dot: "bg-amber-500"
-  },
-  violet: {
-    activeCard:
-      "border-violet-400 bg-violet-50 dark:border-violet-500/60 dark:bg-violet-500/15",
-    idleCard:
-      "border-heta-border bg-transparent hover:border-violet-300 hover:bg-violet-50/50 dark:hover:border-violet-500/40 dark:hover:bg-violet-500/10",
-    activeIcon: "text-violet-600 dark:text-violet-400",
-    activeLabel: "text-violet-900 dark:text-violet-200",
-    activeBadge: "bg-violet-500 px-1.5 py-0 text-[9px] text-white",
-    ping: "bg-violet-400",
-    dot: "bg-violet-500"
-  }
-} as const
+import {
+  FREEZE_MODE_ICON_MAP,
+  FREEZE_MODE_TONE_STYLES
+} from "./freezeModeUi"
 
 interface ActiveTabProtectionPanelProps {
   activeTabInfo: ActiveTabInfo | null
@@ -74,7 +45,9 @@ export const ActiveTabProtectionPanel = ({
   const isHttpTab = Boolean(activeTabInfo)
   const currentMode = activeTabEntry?.mode
   const currentDef = currentMode ? FREEZE_MODE_MAP[currentMode] : null
-  const currentToneStyle = currentDef ? MODE_STYLES[currentDef.tone] : null
+  const currentToneStyle = currentDef
+    ? FREEZE_MODE_TONE_STYLES[currentDef.tone]
+    : null
 
   return (
     <div className="space-y-2 pb-3">
@@ -156,8 +129,8 @@ export const ActiveTabProtectionPanel = ({
 
       <div className="grid grid-cols-2 gap-2">
         {FREEZE_MODE_DEFINITIONS.map((def) => {
-          const Icon = MODE_ICON_MAP[def.id]
-          const style = MODE_STYLES[def.tone]
+          const Icon = FREEZE_MODE_ICON_MAP[def.id]
+          const style = FREEZE_MODE_TONE_STYLES[def.tone]
           const isActive = currentMode === def.id
 
           return (

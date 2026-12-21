@@ -1,3 +1,4 @@
+import { FREEZE_MESSAGES } from "../core/freeze-tab/freezeModes"
 import { STORAGE_KEYS } from "../core/storage/keys"
 import type { FreezeMode } from "../core/types/freezeTab"
 import { isUrlText } from "../core/utils/url"
@@ -190,7 +191,7 @@ export default defineContentScript({
         if (chrome.runtime?.id) {
           chrome.runtime
             .sendMessage({
-              type: "HETA_USER_GESTURE",
+              type: FREEZE_MESSAGES.USER_GESTURE,
               timestamp: lastUserInteraction,
               isNavigationTrigger
             })
@@ -269,7 +270,7 @@ export default defineContentScript({
           if (chrome.runtime?.id) {
             chrome.runtime
               .sendMessage({
-                type: "HETA_CONTEXT_MENU_TARGET",
+                type: FREEZE_MESSAGES.CONTEXT_MENU_TARGET,
                 anchorText,
                 linkUrl: anchor?.href || "",
                 selectedText: "",
@@ -284,7 +285,7 @@ export default defineContentScript({
         if (chrome.runtime?.id) {
           chrome.runtime
             .sendMessage({
-              type: "HETA_CONTEXT_MENU_TARGET",
+              type: FREEZE_MESSAGES.CONTEXT_MENU_TARGET,
               anchorText,
               linkUrl: anchor?.href || "",
               selectedText,
@@ -362,7 +363,7 @@ export default defineContentScript({
         }
 
         const res = await chrome.runtime.sendMessage({
-          type: "HETA_GET_TAB_FREEZE_STATE"
+          type: FREEZE_MESSAGES.GET_TAB_STATE
         })
         if (res?.entry) {
           applyFreezeState(res.entry.mode, res.entry.lockedUrl)
@@ -376,7 +377,7 @@ export default defineContentScript({
 
     // Listen for live updates from background / popup
     chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-      if (message?.type === "HETA_SET_FREEZE_STATE") {
+      if (message?.type === FREEZE_MESSAGES.SET_STATE) {
         applyFreezeState(message.mode ?? null, message.lockedUrl || "")
         sendResponse({ success: true })
         return true

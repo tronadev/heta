@@ -2,11 +2,7 @@ import { ExternalLink, Trash2, Unlock } from "lucide-react"
 
 import { FREEZE_MODE_MAP, type FreezeEntry } from "../../../core"
 import { Badge, Button, EmptyState, IconButton } from "../../../ui"
-
-const BADGE_CLASS_BY_TONE = {
-  amber: "shrink-0 bg-amber-500 px-1 py-0 font-mono text-[9px] text-white",
-  violet: "shrink-0 bg-violet-500 px-1 py-0 font-mono text-[9px] text-white"
-} as const
+import { FREEZE_MODE_TONE_STYLES } from "./freezeModeUi"
 
 interface ProtectedTabsListProps {
   entries: FreezeEntry[]
@@ -70,7 +66,7 @@ export const ProtectedTabsList = ({
                   }`}
                   key={item.tabId}>
                   <div className="flex min-w-0 flex-1 items-center gap-2">
-                    <Badge className={BADGE_CLASS_BY_TONE[modeDef.tone]}>
+                    <Badge className={FREEZE_MODE_TONE_STYLES[modeDef.tone].listBadge}>
                       {modeDef.badgeText}
                     </Badge>
 

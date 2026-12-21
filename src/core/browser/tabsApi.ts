@@ -276,6 +276,37 @@ export const sendTabMessage = async <TResponse = unknown>(
   }
 }
 
+export const getTabById = async (
+  tabId: number
+): Promise<chrome.tabs.Tab | null> => {
+  try {
+    if (typeof chrome === "undefined" || typeof chrome.tabs?.get !== "function") {
+      return null
+    }
+    return await chrome.tabs.get(tabId)
+  } catch {
+    return null
+  }
+}
+
+export const updateTabUrl = async (
+  tabId: number,
+  url: string
+): Promise<boolean> => {
+  try {
+    if (
+      typeof chrome === "undefined" ||
+      typeof chrome.tabs?.update !== "function"
+    ) {
+      return false
+    }
+    await chrome.tabs.update(tabId, { url })
+    return true
+  } catch {
+    return false
+  }
+}
+
 export const updateActiveTabUrl = async (url: string): Promise<boolean> => {
   try {
     const tab = await getActiveTab()

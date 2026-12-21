@@ -1,8 +1,9 @@
-import { Globe, Lock, Plus, ShieldAlert, type LucideIcon } from "lucide-react"
+import { Globe, Plus } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import {
   FREEZE_MODE_DEFINITIONS,
+  FREEZE_MODE_MAP,
   normalizeFreezeTargetUrl,
   type FreezeMode
 } from "../../../core"
@@ -15,28 +16,10 @@ import {
   useToast
 } from "../../../ui"
 import { openNewProtectedTab } from "../freezeTabService"
-
-const MODE_ICON_MAP: Record<FreezeMode, LucideIcon> = {
-  freeze: Lock,
-  "anti-redirect": ShieldAlert
-}
-
-const BUTTON_STYLES = {
-  amber: {
-    button:
-      "border-amber-200 bg-amber-50/70 hover:border-amber-300 hover:bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:hover:border-amber-500/50 dark:hover:bg-amber-500/15",
-    title: "text-amber-900 dark:text-amber-200",
-    icon: "text-amber-600 dark:text-amber-400",
-    desc: "text-amber-800/80 dark:text-amber-300/80"
-  },
-  violet: {
-    button:
-      "border-violet-200 bg-violet-50/70 hover:border-violet-300 hover:bg-violet-50 dark:border-violet-500/30 dark:bg-violet-500/10 dark:hover:border-violet-500/50 dark:hover:bg-violet-500/15",
-    title: "text-violet-900 dark:text-violet-200",
-    icon: "text-violet-600 dark:text-violet-400",
-    desc: "text-violet-800/80 dark:text-violet-300/80"
-  }
-} as const
+import {
+  FREEZE_MODE_ICON_MAP,
+  FREEZE_MODE_TONE_STYLES
+} from "./freezeModeUi"
 
 interface OpenProtectedTabDialogProps {
   open: boolean
@@ -72,11 +55,7 @@ export const OpenProtectedTabDialog = ({
     try {
       const result = await openNewProtectedTab(normalizedUrl, mode)
       if (result.success && result.data) {
-        toast.success(
-          mode === "freeze"
-            ? "New tab opened with Freeze Mode applied!"
-            : "New tab opened with Anti-Redirect Guard applied!"
-        )
+        toast.success(FREEZE_MODE_MAP[mode].openedToast)
         setUrl("")
         onSuccess()
         onClose()
@@ -139,22 +118,22 @@ export const OpenProtectedTabDialog = ({
 
           <div className="grid grid-cols-2 gap-2.5">
             {FREEZE_MODE_DEFINITIONS.map((def) => {
-              const Icon = MODE_ICON_MAP[def.id]
-              const style = BUTTON_STYLES[def.tone]
+              const Icon = FREEZE_MODE_ICON_MAP[def.id]
+              const style = FREEZE_MODE_TONE_STYLES[def.tone]
 
               return (
                 <button
-                  className={`flex cursor-pointer flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${style.button}`}
+                  className={`flex cursor-pointer flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${style.openButton}`}
                   disabled={loading || !url.trim()}
                   key={def.id}
                   onClick={() => void handleOpen(def.id)}
                   type="button">
                   <div
-                    className={`flex items-center gap-1.5 text-xs font-bold ${style.title}`}>
-                    <Icon className={`h-3.5 w-3.5 ${style.icon}`} />
+                    className={`flex items-center gap-1.5 text-xs font-bold ${style.openTitle}`}>
+                    <Icon className={`h-3.5 w-3.5 ${style.openIcon}`} />
                     <span>{def.openButtonLabel}</span>
                   </div>
-                  <p className={`text-[10px] leading-tight ${style.desc}`}>
+                  <p className={`text-[10px] leading-tight ${style.openDesc}`}>
                     {def.openDescription}
                   </p>
                 </button>
