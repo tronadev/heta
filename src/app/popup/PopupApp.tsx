@@ -21,6 +21,7 @@ import {
   STORAGE_KEYS,
   TAB_LABELS,
   useExtensionStorage,
+  useTheme,
   WORKSPACE_TABS,
   type AppMode,
   type AppTabId,
@@ -76,6 +77,8 @@ const normalizeProfileState = (
 }
 
 export const PopupApp = () => {
+  useTheme()
+
   const [activeTab, setActiveTab] = useExtensionStorage<AppTabId>(
     STORAGE_KEYS.ACTIVE_TAB,
     APP_TABS.BATCH_URL
@@ -204,7 +207,7 @@ export const PopupApp = () => {
   return (
     <ConfirmProvider>
       <ToastProvider>
-        <main className="flex h-[590px] w-[520px] flex-col overflow-hidden bg-heta-bg text-slate-800">
+        <main className="flex h-[590px] w-[520px] flex-col overflow-hidden bg-heta-surface text-heta-text">
           <div className="flex flex-1 flex-col overflow-hidden">
             {/* Modular Popup Toolbar */}
             <PopupToolbar
@@ -247,7 +250,7 @@ export const PopupApp = () => {
             />
 
             {/* Feature Views Container */}
-            <section className="flex flex-1 min-h-0 flex-col overflow-y-auto bg-white/85 px-2.5 py-2">
+            <section className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-heta-surface px-2.5 py-2">
               {activeTab === APP_TABS.BATCH_URL ? (
                 <BatchUrlFeature
                   onBlockDomains={async (domains) => {

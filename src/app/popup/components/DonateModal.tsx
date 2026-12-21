@@ -1,7 +1,7 @@
-import { Coffee, ExternalLink, Heart, Sparkles, X } from "lucide-react"
+import { Coffee, ExternalLink, Heart } from "lucide-react"
 
 import { DONATION_LINKS } from "../../../core"
-import { Button, Modal } from "../../../ui"
+import { Button, Modal, ModalFooter, ModalHeader } from "../../../ui"
 
 interface DonateModalProps {
   open: boolean
@@ -10,46 +10,25 @@ interface DonateModalProps {
 
 export const DonateModal = ({ open, onClose }: DonateModalProps) => {
   return (
-    <Modal className="max-w-[390px]" onClose={onClose} open={open}>
-      {/* Soft Pastel Header */}
-      <div className="relative border-b border-rose-100 bg-rose-50/85 px-4 py-3 text-slate-800">
-        <button
-          className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-rose-100 hover:text-slate-700"
-          onClick={onClose}
-          title="Close"
-          type="button">
-          <X className="h-4 w-4" />
-        </button>
+    <Modal className="max-w-[380px]" onClose={onClose} open={open}>
+      <ModalHeader
+        description="Help keep Heta free and actively maintained"
+        icon={
+          <Heart className="h-4 w-4 fill-rose-500 text-rose-500 dark:fill-rose-400 dark:text-rose-400" />
+        }
+        onClose={onClose}
+        title="Support Development"
+      />
 
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
-            <Heart className="h-4 w-4 fill-rose-500 text-rose-500" />
-          </div>
-          <div>
-            <h2 className="text-sm font-bold tracking-tight text-slate-800">
-              Support Development
-            </h2>
-            <p className="text-[11px] text-slate-500">
-              Help keep Heta free and actively maintained
-            </p>
-          </div>
-        </div>
-      </div>
+      <div className="space-y-3 p-4 text-xs">
+        <p className="leading-relaxed text-heta-text-secondary">
+          If you find Heta helpful for your daily workflow, consider supporting
+          the project!
+        </p>
 
-      {/* Modal Body */}
-      <div className="space-y-3 p-4 text-xs text-slate-600">
-        <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-2.5 border border-slate-200/60">
-          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
-          <p className="text-[11px] leading-relaxed text-slate-600">
-            If you find Heta helpful for your daily workflow, consider
-            supporting the project!
-          </p>
-        </div>
-
-        <div className="space-y-2 pt-1">
-          {/* Buy Me A Coffee Button */}
+        <div className="space-y-2">
           <a
-            className="flex items-center justify-center gap-2 rounded-xl bg-[#FFDD00] px-4 py-2.5 font-bold text-slate-900 shadow-xs transition hover:bg-[#ffea4d] hover:shadow-sm"
+            className="flex items-center justify-center gap-2 rounded-lg bg-[#FFDD00] px-4 py-2 font-bold text-slate-900 transition hover:bg-[#f5d200]"
             href={DONATION_LINKS.BUY_ME_A_COFFEE}
             rel="noopener noreferrer"
             target="_blank">
@@ -57,9 +36,8 @@ export const DonateModal = ({ open, onClose }: DonateModalProps) => {
             <span>Buy Me a Coffee</span>
           </a>
 
-          {/* GitHub Sponsors Button */}
           <a
-            className="flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 font-bold text-white shadow-xs transition hover:bg-slate-800 hover:shadow-sm"
+            className="flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2 font-bold text-white transition hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
             href={DONATION_LINKS.GITHUB_SPONSORS}
             rel="noopener noreferrer"
             target="_blank">
@@ -69,25 +47,23 @@ export const DonateModal = ({ open, onClose }: DonateModalProps) => {
             <span>GitHub Sponsors</span>
           </a>
 
-          {/* Official Sponsor Page Button */}
           <a
-            className="flex items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-2 font-semibold text-teal-800 transition hover:bg-teal-100/70"
+            className="flex items-center justify-center gap-2 rounded-lg border border-heta-border bg-transparent px-4 py-2 font-semibold text-heta-accent transition hover:border-teal-500/40 hover:bg-heta-primary-soft"
             href={DONATION_LINKS.AUTHOR_SPONSOR}
             rel="noopener noreferrer"
             target="_blank">
-            <Heart className="h-3.5 w-3.5 text-rose-500" />
+            <Heart className="h-3.5 w-3.5 text-rose-500 dark:text-rose-400" />
             <span>Support Author</span>
             <ExternalLink className="h-3 w-3 opacity-60" />
           </a>
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="flex justify-end border-t border-slate-100 bg-slate-50/75 p-2.5">
+      <ModalFooter>
         <Button onClick={onClose} size="sm" variant="ghost">
           Close
         </Button>
-      </div>
+      </ModalFooter>
     </Modal>
   )
 }

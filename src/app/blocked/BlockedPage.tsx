@@ -12,10 +12,14 @@ import {
   APP_NAME,
   APP_TABS,
   openPopupWithNavigation,
-  PROJECT_LINKS
+  PROJECT_LINKS,
+  useTheme
 } from "../../core"
+import { Button } from "../../ui"
 
 export default function BlockedPage() {
+  useTheme()
+
   const [blockedUrl, setBlockedUrl] = useState<string>("")
   const [blockedDomain, setBlockedDomain] = useState<string>("")
 
@@ -69,88 +73,82 @@ export default function BlockedPage() {
   }
 
   return (
-    <div className="relative min-h-screen w-screen flex flex-col items-center justify-center bg-[#0d151c] text-slate-100 overflow-hidden font-sans selection:bg-teal-500 selection:text-white p-4">
-      {/* Dynamic Ambient Background Glows */}
-      <div className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-teal-500/15 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-rose-500/15 blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[500px] rounded-full bg-emerald-500/5 blur-[100px] pointer-events-none" />
-
-      {/* Main Container Card */}
-      <div className="relative z-10 w-full max-w-md rounded-3xl border border-slate-700/60 bg-slate-900/80 p-6 sm:p-8 shadow-2xl backdrop-blur-xl text-center">
-        {/* Animated Shield Icon */}
-        <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-rose-500/10 border border-rose-500/25 text-rose-400 shadow-[0_0_25px_rgba(244,63,94,0.2)]">
-          <ShieldAlert className="h-10 w-10 animate-pulse" />
+    <div className="flex min-h-screen w-screen flex-col items-center justify-center bg-heta-bg p-4 font-sans text-heta-text selection:bg-heta-primary selection:text-white">
+      <div className="w-full max-w-md rounded-2xl border border-heta-border bg-heta-surface p-6 text-center sm:p-8">
+        {/* Shield Icon */}
+        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400">
+          <ShieldAlert className="h-8 w-8" />
         </div>
 
         {/* Title & Subtitle */}
-        <h1 className="text-2xl font-extrabold tracking-tight text-white mb-2">
+        <h1 className="mb-2 text-2xl font-bold tracking-tight text-heta-text">
           Website Blocked
         </h1>
-        <p className="text-xs sm:text-sm text-slate-400 mb-6 leading-relaxed">
+        <p className="mb-6 text-xs leading-relaxed text-heta-muted sm:text-sm">
           Access to this domain has been restricted by your{" "}
-          <span className="font-semibold text-teal-400">{APP_NAME}</span>{" "}
+          <span className="font-semibold text-heta-accent">{APP_NAME}</span>{" "}
           settings.
         </p>
 
-        {/* Target Details Box */}
+        {/* Target Details */}
         {blockedDomain ? (
-          <div className="mb-6 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 text-left shadow-inner">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
-              <Globe className="h-3.5 w-3.5 text-rose-400" />
+          <div className="mb-6 rounded-xl border border-heta-border bg-heta-surface-subtle/60 p-3.5 text-left">
+            <div className="mb-1 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-heta-muted">
+              <Globe className="h-3.5 w-3.5 text-rose-500 dark:text-rose-400" />
               <span>Blocked Target</span>
             </div>
-            <p className="truncate font-mono text-sm font-bold text-rose-300">
+            <p className="truncate font-mono text-sm font-bold text-rose-600 dark:text-rose-400">
               {blockedDomain}
             </p>
             {blockedUrl && blockedUrl !== blockedDomain ? (
-              <p className="truncate font-mono text-[11px] text-slate-500 mt-1">
+              <p className="mt-1 truncate font-mono text-[11px] text-heta-muted">
                 {blockedUrl}
               </p>
             ) : null}
           </div>
         ) : null}
 
-        {/* Action Buttons */}
-        <div className="flex flex-col gap-2.5">
-          {/* Primary Action: Go Back Safely */}
-          <button
-            className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-bold py-3 px-4 shadow-lg shadow-teal-500/20 transition-all duration-200 cursor-pointer active:scale-[0.98]"
+        {/* Actions */}
+        <div className="flex flex-col gap-2">
+          <Button
+            className="w-full py-2.5"
             onClick={handleGoBack}
-            type="button">
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+            variant="primary">
+            <ArrowLeft className="h-4 w-4" />
             <span>Go Back Safely</span>
-          </button>
+          </Button>
 
-          {/* Secondary Actions: Reload Original URL & Open Dashboard */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              className="group flex items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 hover:border-slate-600 text-slate-200 hover:text-white font-semibold py-2.5 px-3 text-xs shadow-md transition-all duration-200 cursor-pointer active:scale-[0.98]"
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              className="py-2 text-xs"
               onClick={handleReloadOriginal}
               title="Reload the original website URL"
-              type="button">
-              <RefreshCw className="h-3.5 w-3.5 transition-transform group-hover:rotate-45 text-teal-400" />
+              variant="ghost">
+              <RefreshCw className="h-3.5 w-3.5 text-heta-accent" />
               <span>Reload URL</span>
-            </button>
+            </Button>
 
-            <button
-              className="group flex items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 hover:border-slate-600 text-slate-200 hover:text-white font-semibold py-2.5 px-3 text-xs shadow-md transition-all duration-200 cursor-pointer active:scale-[0.98]"
+            <Button
+              className="py-2 text-xs"
               onClick={handleOpenDashboard}
               title="Open Heta dashboard to manage block rules"
-              type="button">
-              <Settings className="h-3.5 w-3.5 transition-transform group-hover:rotate-45 text-teal-400" />
+              variant="ghost">
+              <Settings className="h-3.5 w-3.5 text-heta-accent" />
               <span>Manage Rules</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Footer info */}
-        <div className="mt-8 flex items-center justify-center gap-2 text-[11px] text-slate-500 border-t border-slate-800/80 pt-4">
+        <div className="mt-6 flex items-center justify-center gap-2 border-t border-heta-border pt-4 text-[11px] text-heta-muted">
           <img
             alt="Heta"
-            className="h-4 w-4 rounded shadow-xs"
+            className="h-4 w-4 rounded"
             src={APP_ASSETS.APP_ICON}
           />
-          <span className="font-medium text-slate-400">{APP_NAME}</span>
+          <span className="font-medium text-heta-text-secondary">
+            {APP_NAME}
+          </span>
           <span>•</span>
           <span>v{PROJECT_LINKS.VERSION}</span>
         </div>
