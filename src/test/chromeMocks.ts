@@ -112,17 +112,31 @@ type BeforeNavigateListener = (
   details: BeforeNavigateDetails
 ) => void | Promise<void>
 
+type CommittedDetails = Parameters<
+  Parameters<typeof chrome.webNavigation.onCommitted.addListener>[0]
+>[0]
+type CommittedListener = (details: CommittedDetails) => void | Promise<void>
+
 export function createMockWebNavigationApi() {
-  const listeners = new Set<BeforeNavigateListener>()
+  const beforeNavigateListeners = new Set<BeforeNavigateListener>()
+  const committedListeners = new Set<CommittedListener>()
 
   return {
     api: {
       onBeforeNavigate: {
         addListener: vi.fn((fn: BeforeNavigateListener) => {
-          listeners.add(fn)
+          beforeNavigateListeners.add(fn)
         }),
         removeListener: vi.fn((fn: BeforeNavigateListener) => {
-          listeners.delete(fn)
+          beforeNavigateListeners.delete(fn)
+        })
+      },
+      onCommitted: {
+        addListener: vi.fn((fn: CommittedListener) => {
+          committedListeners.add(fn)
+        }),
+        removeListener: vi.fn((fn: CommittedListener) => {
+          committedListeners.delete(fn)
         })
       }
     },
@@ -141,7 +155,29 @@ export function createMockWebNavigationApi() {
         frameType: "outermost_frame" as const,
         ...details
       }
-      for (const listener of listeners) {
+      for (const listener of beforeNavigateListeners) {
+        await listener(payload)
+      }
+    },
+    async triggerCommitted(
+      details: Partial<CommittedDetails> & {
+        tabId: number
+        url: string
+      }
+    ) {
+      const payload: CommittedDetails = {
+        frameId: 0,
+        parentFrameId: -1,
+        processId: 0,
+        documentId: "doc-1",
+        timeStamp: Date.now(),
+        transitionType: "link",
+        transitionQualifiers: [],
+        documentLifecycle: "active",
+        frameType: "outermost_frame",
+        ...details
+      }
+      for (const listener of committedListeners) {
         await listener(payload)
       }
     }

@@ -3,7 +3,7 @@
   "displayName": "Heta - Tab Helper",
   "version": "2.0.0",
   "versionType": "dev",
-  "description": "Tab helper utilities for browser that may match your needs: batch URL generator, URL extractor, site blocker, URL redirect rules, multi-instance workspace switcher and profile manager.",
+  "description": "Tab helper utilities for browser: batch URL generator, URL extractor, site blocker, URL redirect rules, tab freeze & anti-redirect guard, multi-instance workspace switcher and profile manager.",
   "author": "TrongAJTT <trong.ajtt.dev@gmail.com>",
   "scripts": {
     "dev": "wxt",

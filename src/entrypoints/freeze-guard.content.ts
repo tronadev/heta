@@ -1,10 +1,14 @@
+import { STORAGE_KEYS } from "../core/storage/keys"
+import type { FreezeMode } from "../core/types/freezeTab"
+import { isUrlText } from "../core/utils/url"
+
 export default defineContentScript({
   matches: ["http://*/*", "https://*/*"],
-  allFrames: true,
+  allFrames: false,
   runAt: "document_start",
   main() {
     interface FreezeState {
-      mode: "freeze" | "anti-redirect" | null
+      mode: FreezeMode | null
       lockedUrl: string
     }
 
@@ -14,100 +18,210 @@ export default defineContentScript({
     }
 
     let lastUserInteraction = 0
+    let showContextMenuUrlInfo = false
+    let metaRefreshObserver: MutationObserver | null = null
 
-    // Remove any <meta http-equiv="refresh"> elements without executing inline scripts
-    const neutralizeMetaRefresh = () => {
+    const hasStorageLocal = () =>
+      typeof chrome !== "undefined" &&
+      typeof chrome.storage?.local?.get === "function"
+
+    const hasNonEmptyObject = (value: unknown): boolean =>
+      Boolean(
+        value &&
+          typeof value === "object" &&
+          !Array.isArray(value) &&
+          Object.keys(value as Record<string, unknown>).length > 0
+      )
+
+    const isNavigationElement = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Element)) return false
+      const anchor = target.closest("a[href], area[href]")
+      if (!anchor) return false
+
+      const rawHref = anchor.getAttribute("href")?.trim() || ""
+      if (
+        !rawHref ||
+        rawHref.startsWith("#") ||
+        rawHref.toLowerCase().startsWith("javascript:")
+      ) {
+        return false
+      }
+
+      return true
+    }
+
+    const isEnterNavigationTrigger = (event: KeyboardEvent): boolean => {
+      if (event.key !== "Enter") return false
+      return (
+        isNavigationElement(event.target) ||
+        (event.target instanceof Element &&
+          Boolean(event.target.closest("form")))
+      )
+    }
+
+    const neutralizeMetaRefreshInNode = (node: Node): void => {
+      if (!(node instanceof Element)) return
+
+      if (
+        node.tagName === "META" &&
+        node.getAttribute("http-equiv")?.toLowerCase() === "refresh"
+      ) {
+        node.remove()
+        return
+      }
+
+      const nested = node.querySelectorAll('meta[http-equiv="refresh" i]')
+      nested.forEach((el) => el.remove())
+    }
+
+    const neutralizeAllMetaRefresh = (): void => {
       if (!currentFreezeState.mode) return
 
       try {
-        const metaRefreshList = document.querySelectorAll(
-          'meta[http-equiv="refresh" i]'
-        )
-        metaRefreshList.forEach((el) => {
-          console.warn("[Heta Freeze] Neutralized meta refresh tag")
-          el.remove()
-        })
+        document
+          .querySelectorAll('meta[http-equiv="refresh" i]')
+          .forEach((el) => el.remove())
       } catch {
         // Ignore DOM errors
       }
     }
 
-    // Track trusted user interactions
-    const recordUserGesture = (event: Event) => {
-      if (!event.isTrusted) return
+    const syncMutationObserver = (): void => {
+      if (currentFreezeState.mode) {
+        if (!metaRefreshObserver && document.documentElement) {
+          try {
+            metaRefreshObserver = new MutationObserver((mutations) => {
+              if (!currentFreezeState.mode) return
+              for (const mutation of mutations) {
+                for (const node of mutation.addedNodes) {
+                  neutralizeMetaRefreshInNode(node)
+                }
+              }
+            })
+            metaRefreshObserver.observe(document.documentElement, {
+              childList: true,
+              subtree: true
+            })
+          } catch {
+            // Ignore observer errors
+          }
+        }
+      } else if (metaRefreshObserver) {
+        metaRefreshObserver.disconnect()
+        metaRefreshObserver = null
+      }
+    }
 
-      lastUserInteraction = Date.now()
-      if (currentFreezeState.mode !== "anti-redirect") return
+    const applyFreezeState = (mode: FreezeMode | null, lockedUrl = ""): void => {
+      currentFreezeState = { mode, lockedUrl }
+      neutralizeAllMetaRefresh()
+      syncMutationObserver()
+    }
 
+    const sendUserGesture = (isNavigationTrigger: boolean): void => {
       try {
         if (chrome.runtime?.id) {
           chrome.runtime
             .sendMessage({
               type: "HETA_USER_GESTURE",
-              timestamp: lastUserInteraction
+              timestamp: lastUserInteraction,
+              isNavigationTrigger
             })
             .catch(() => {})
         }
       } catch {
-        // Ignore context invalidated
+        // Ignore invalidated extension context
       }
     }
 
-    // Intercept link clicks in Freeze Mode or synthetic clicks in Anti-Redirect mode
-    const handleLinkClick = (event: MouseEvent) => {
-      if (!currentFreezeState.mode) return
+    const recordUserGesture = (event: Event): void => {
+      if (!event.isTrusted) return
 
-      if (currentFreezeState.mode === "freeze") {
-        console.warn("[Heta Freeze] Blocked link click on frozen tab")
+      lastUserInteraction = Date.now()
+      if (currentFreezeState.mode !== "anti-redirect") return
+
+      const isNavTrigger =
+        event.type === "submit" ||
+        (event.type === "pointerdown" && isNavigationElement(event.target)) ||
+        (event instanceof KeyboardEvent && isEnterNavigationTrigger(event))
+
+      sendUserGesture(isNavTrigger)
+    }
+
+    const handleNavigationClick = (event: MouseEvent): void => {
+      if (!currentFreezeState.mode) return
+      if (!isNavigationElement(event.target)) return
+
+      if (currentFreezeState.mode === "freeze" || !event.isTrusted) {
         event.preventDefault()
         event.stopPropagation()
-        return
-      }
-
-      if (currentFreezeState.mode === "anti-redirect") {
-        if (!event.isTrusted) {
-          console.warn("[Heta Anti-Redirect] Blocked synthetic link click")
-          event.preventDefault()
-          event.stopPropagation()
-          return
-        }
       }
     }
 
-    // Intercept beforeunload when in freeze mode or unprompted anti-redirect
-    window.addEventListener("beforeunload", (e) => {
+    const handleFormSubmit = (event: SubmitEvent): void => {
+      if (!currentFreezeState.mode) return
+
+      if (currentFreezeState.mode === "freeze" || !event.isTrusted) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+    }
+
+    window.addEventListener("beforeunload", (event) => {
       if (!currentFreezeState.mode) return
 
       if (currentFreezeState.mode === "freeze") {
-        e.preventDefault()
-        return (e.returnValue = "")
+        event.preventDefault()
+        event.returnValue = ""
+        return ""
       }
 
       if (
         currentFreezeState.mode === "anti-redirect" &&
         Date.now() - lastUserInteraction > 2500
       ) {
-        e.preventDefault()
-        return (e.returnValue = "")
+        event.preventDefault()
+        event.returnValue = ""
+        return ""
       }
     })
 
-    // Track context menu targets (anchor text, link URL, selected text) for smart context menu actions
-    const handleContextMenu = (event: MouseEvent) => {
+    // Privacy-gated contextmenu listener:
+    // - When diagnostic URL info is OFF (default), never read window.getSelection(),
+    //   and only report anchors whose visible text itself looks like a URL.
+    // - When diagnostic URL info is ON in Settings, send full target details.
+    const handleContextMenu = (event: MouseEvent): void => {
       try {
         const target = event.target as HTMLElement | null
         const anchor = target?.closest("a")
         const anchorText =
           anchor?.innerText?.trim() || anchor?.textContent?.trim() || ""
-        const linkUrl = anchor?.href || ""
-        const selectedText = window.getSelection()?.toString()?.trim() || ""
 
+        if (!showContextMenuUrlInfo) {
+          if (!anchorText || !isUrlText(anchorText)) {
+            return
+          }
+          if (chrome.runtime?.id) {
+            chrome.runtime
+              .sendMessage({
+                type: "HETA_CONTEXT_MENU_TARGET",
+                anchorText,
+                linkUrl: anchor?.href || "",
+                selectedText: "",
+                pageUrl: ""
+              })
+              .catch(() => {})
+          }
+          return
+        }
+
+        const selectedText = window.getSelection()?.toString()?.trim() || ""
         if (chrome.runtime?.id) {
           chrome.runtime
             .sendMessage({
               type: "HETA_CONTEXT_MENU_TARGET",
               anchorText,
-              linkUrl,
+              linkUrl: anchor?.href || "",
               selectedText,
               pageUrl: window.location.href
             })
@@ -118,7 +232,10 @@ export default defineContentScript({
       }
     }
 
-    // Set up event listeners
+    window.addEventListener("pointerdown", recordUserGesture, {
+      capture: true,
+      passive: true
+    })
     window.addEventListener("click", recordUserGesture, {
       capture: true,
       passive: true
@@ -135,80 +252,68 @@ export default defineContentScript({
       capture: true,
       passive: true
     })
-    window.addEventListener("pointerdown", recordUserGesture, {
-      capture: true,
-      passive: true
-    })
     window.addEventListener("contextmenu", handleContextMenu, {
       capture: true,
       passive: true
     })
-    window.addEventListener("click", handleLinkClick, { capture: true })
+    window.addEventListener("click", handleNavigationClick, { capture: true })
+    window.addEventListener("auxclick", handleNavigationClick, {
+      capture: true
+    })
+    window.addEventListener("submit", handleFormSubmit, { capture: true })
 
-    // Observe DOM for newly inserted meta refresh tags only while protection is active
-    let metaRefreshObserver: MutationObserver | null = null
-
-    const syncMutationObserver = () => {
-      if (currentFreezeState.mode) {
-        if (!metaRefreshObserver && document.documentElement) {
-          try {
-            metaRefreshObserver = new MutationObserver(() => {
-              neutralizeMetaRefresh()
-            })
-            metaRefreshObserver.observe(document.documentElement, {
-              childList: true,
-              subtree: true
-            })
-          } catch {
-            // Ignore
-          }
+    // Keep diagnostic URL info flag synced with Settings
+    if (typeof chrome !== "undefined" && chrome.storage?.onChanged) {
+      chrome.storage.onChanged.addListener((changes, areaName) => {
+        if (areaName !== "local") return
+        const flagChange = changes[STORAGE_KEYS.SHOW_CONTEXT_MENU_URL_INFO]
+        if (flagChange) {
+          showContextMenuUrlInfo = flagChange.newValue === true
         }
-      } else if (metaRefreshObserver) {
-        metaRefreshObserver.disconnect()
-        metaRefreshObserver = null
+      })
+    }
+
+    // Idle Service Worker short-circuit:
+    // Read freeze state map locally first so tabs never wake the background worker
+    // when no tabs are currently protected.
+    const initializeFromStorage = async (): Promise<void> => {
+      try {
+        let shouldQueryBackground = true
+
+        if (hasStorageLocal()) {
+          const result = await chrome.storage.local.get([
+            STORAGE_KEYS.FREEZE_TAB_STATE,
+            STORAGE_KEYS.SHOW_CONTEXT_MENU_URL_INFO
+          ])
+          showContextMenuUrlInfo =
+            result?.[STORAGE_KEYS.SHOW_CONTEXT_MENU_URL_INFO] === true
+          shouldQueryBackground = hasNonEmptyObject(
+            result?.[STORAGE_KEYS.FREEZE_TAB_STATE]
+          )
+        }
+
+        if (!shouldQueryBackground || !chrome.runtime?.id) {
+          return
+        }
+
+        const res = await chrome.runtime.sendMessage({
+          type: "HETA_GET_TAB_FREEZE_STATE"
+        })
+        if (res?.entry) {
+          applyFreezeState(res.entry.mode, res.entry.lockedUrl)
+        }
+      } catch {
+        // Ignore storage / messaging errors
       }
     }
 
-    // Fetch initial freeze state from background
-    try {
-      if (chrome.runtime?.id) {
-        chrome.runtime
-          .sendMessage({ type: "HETA_GET_TAB_FREEZE_STATE" })
-          .then((res) => {
-            if (res?.entry) {
-              currentFreezeState = {
-                mode: res.entry.mode,
-                lockedUrl: res.entry.lockedUrl
-              }
-              neutralizeMetaRefresh()
-              syncMutationObserver()
-            }
-          })
-          .catch(() => {})
-      }
-    } catch {
-      // Ignore
-    }
+    void initializeFromStorage()
 
-    // Listen for updates from background/popup
+    // Listen for live updates from background / popup
     chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (message?.type === "HETA_SET_FREEZE_STATE") {
-        currentFreezeState = {
-          mode: message.mode,
-          lockedUrl: message.lockedUrl || ""
-        }
-        neutralizeMetaRefresh()
-        syncMutationObserver()
+        applyFreezeState(message.mode ?? null, message.lockedUrl || "")
         sendResponse({ success: true })
-        return true
-      }
-
-      if (message?.type === "HETA_CHECK_GESTURE") {
-        const isRecent = Date.now() - lastUserInteraction < 2500
-        sendResponse({
-          hasRecentGesture: isRecent,
-          lastInteraction: lastUserInteraction
-        })
         return true
       }
     })

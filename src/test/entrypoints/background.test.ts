@@ -8,7 +8,6 @@ import {
 
 const mockCore = vi.hoisted(() => ({
   applyBlockRules: vi.fn(async () => ({ success: true, message: "ok" })),
-  applyTabFreezeRule: vi.fn(async () => true),
   clearRedirectBadgeTimer: vi.fn(),
   findMatchingRedirectRule: vi.fn(() => null),
   flashRedirectBadge: vi.fn(async () => {}),
@@ -22,24 +21,14 @@ const mockCore = vi.hoisted(() => ({
       modifiedAt: string
     }[]
   })),
-  getFreezeRuleId: vi.fn((tabId: number) => 30000 + tabId),
-  getFreezeTabState: vi.fn(
-    async (): Promise<
-      Record<
-        string,
-        {
-          tabId: number
-          lockedUrl: string
-          title: string
-          mode: "freeze" | "anti-redirect"
-          ruleId: number
-          createdAt: string
-        }
-      >
-    > => ({})
-  ),
   getRedirectBadgeEnabled: vi.fn(async () => false),
   handleContextMenuClick: vi.fn(async () => {}),
+  handleFreezeBeforeNavigate: vi.fn(async () => {}),
+  handleFreezeCommitted: vi.fn(async () => {}),
+  handleFreezeMessage: vi.fn((_msg: unknown, _sender: unknown, _res: unknown) => false),
+  handleFreezeStartup: vi.fn(async () => {}),
+  handleFreezeTabRemoved: vi.fn(),
+  handleFreezeTabUpdated: vi.fn(),
   hasActiveRedirectBadge: vi.fn(() => false),
   OPEN_INSTANCE_TABS_MESSAGE: "HETA_OPEN_INSTANCE_TABS",
   openInstanceTabs: vi.fn(async () => ({
@@ -47,10 +36,7 @@ const mockCore = vi.hoisted(() => ({
     message: "Opened 2 tab(s) in a new window.",
     tabCount: 2
   })),
-  removeTabFreezeRule: vi.fn(async () => true),
-  saveFreezeTabState: vi.fn(async () => true),
   syncFreezeBadge: vi.fn(async () => {}),
-  unprotectTab: vi.fn(async () => true),
   updateContextMenuDebugInfo: vi.fn(async () => {}),
   updateContextMenus: vi.fn(async () => {})
 }))
@@ -77,12 +63,6 @@ describe("background entrypoint", () => {
     >()
     const contextMenus = createMockContextMenusApi()
     const webNavigation = createMockWebNavigationApi()
-    const tabsUpdate = vi.fn(async () => ({}))
-    const tabsGet = vi.fn(async () => ({
-      id: 1,
-      url: "https://allowed.example.com/next",
-      title: "Next"
-    }))
 
     vi.stubGlobal("chrome", {
       runtime: {
@@ -94,9 +74,7 @@ describe("background entrypoint", () => {
       tabs: {
         onRemoved: onRemoved.event,
         onActivated: onActivated.event,
-        onUpdated: onUpdated.event,
-        update: tabsUpdate,
-        get: tabsGet
+        onUpdated: onUpdated.event
       },
       webNavigation: webNavigation.api
     })
@@ -111,9 +89,7 @@ describe("background entrypoint", () => {
       onActivated,
       onUpdated,
       contextMenus,
-      webNavigation,
-      tabsUpdate,
-      tabsGet
+      webNavigation
     }
   }
 
@@ -121,42 +97,48 @@ describe("background entrypoint", () => {
     vi.clearAllMocks()
   })
 
-  it("syncs context menus, freeze badge, and existing block rules on install/update", async () => {
+  it("syncs context menus, reconciles freeze state, and syncs block rules on install/update", async () => {
     mockCore.getCurrentState.mockResolvedValueOnce({
       blockedDomains: [
         { id: "1", domain: "example.com", modifiedAt: "2026-01-01T00:00:00.000Z" }
       ],
       redirectRules: []
     })
-    const { onInstalled } = setupBackground()
+    const { onInstalled, onStartup } = setupBackground()
 
     onInstalled.emit({ reason: "update", previousVersion: "1.9.0" })
     await flushAsync()
 
     expect(mockCore.updateContextMenus).toHaveBeenCalledTimes(1)
-    expect(mockCore.syncFreezeBadge).toHaveBeenCalledTimes(1)
+    expect(mockCore.handleFreezeStartup).toHaveBeenCalledTimes(1)
     expect(mockCore.applyBlockRules).toHaveBeenCalledWith([
       { id: "1", domain: "example.com", modifiedAt: "2026-01-01T00:00:00.000Z" }
     ])
+
+    onStartup.emit()
+    await flushAsync()
+    expect(mockCore.handleFreezeStartup).toHaveBeenCalledTimes(2)
   })
 
-  it("unprotects closed tabs on tabs.onRemoved", () => {
-    const { onRemoved } = setupBackground()
+  it("delegates tab removal and tab updates to freezeBackgroundController", () => {
+    const { onRemoved, onUpdated } = setupBackground()
+
     onRemoved.emit(42)
-    expect(mockCore.unprotectTab).toHaveBeenCalledWith(42)
+    expect(mockCore.clearRedirectBadgeTimer).toHaveBeenCalledWith(42)
+    expect(mockCore.handleFreezeTabRemoved).toHaveBeenCalledWith(42)
+
+    onUpdated.emit(
+      9,
+      { url: "https://evil.example.com" },
+      { id: 9 } as chrome.tabs.Tab
+    )
+    expect(mockCore.handleFreezeTabUpdated).toHaveBeenCalledWith(9, {
+      url: "https://evil.example.com"
+    })
   })
 
-  it("responds to HETA_GET_TAB_FREEZE_STATE message", async () => {
-    const entry = {
-      tabId: 5,
-      lockedUrl: "https://locked.example.com",
-      title: "Locked",
-      mode: "freeze" as const,
-      ruleId: 30005,
-      createdAt: "2026-01-01T00:00:00.000Z"
-    }
-    mockCore.getFreezeTabState.mockResolvedValueOnce({ "5": entry })
-
+  it("delegates freeze runtime messages and returns true when async", () => {
+    mockCore.handleFreezeMessage.mockReturnValueOnce(true)
     const { onMessage } = setupBackground()
     const sendResponse = vi.fn()
     const results = onMessage.emit(
@@ -165,8 +147,7 @@ describe("background entrypoint", () => {
       sendResponse
     )
     expect(results).toContain(true)
-    await flushAsync()
-    expect(sendResponse).toHaveBeenCalledWith({ entry })
+    expect(mockCore.handleFreezeMessage).toHaveBeenCalledTimes(1)
   })
 
   it("handles HETA_OPEN_INSTANCE_TABS message asynchronously", async () => {
@@ -200,70 +181,31 @@ describe("background entrypoint", () => {
     })
   })
 
-  it("reverts unauthorized URL updates in freeze mode", async () => {
-    mockCore.getFreezeTabState.mockResolvedValue({
-      "9": {
-        tabId: 9,
-        lockedUrl: "https://locked.example.com",
-        title: "Locked",
-        mode: "freeze",
-        ruleId: 30009,
-        createdAt: "2026-01-01T00:00:00.000Z"
-      }
-    })
-    const { onUpdated, tabsUpdate } = setupBackground()
-
-    onUpdated.emit(
-      9,
-      { url: "https://evil.example.com" },
-      { id: 9 } as chrome.tabs.Tab
-    )
-    await flushAsync()
-
-    expect(tabsUpdate).toHaveBeenCalledWith(9, {
-      url: "https://locked.example.com"
-    })
-  })
-
-  it("allows user-initiated navigation in anti-redirect mode and restores rule on complete", async () => {
-    mockCore.getFreezeTabState.mockResolvedValue({
-      "11": {
-        tabId: 11,
-        lockedUrl: "https://start.example.com",
-        title: "Start",
-        mode: "anti-redirect",
-        ruleId: 30011,
-        createdAt: "2026-01-01T00:00:00.000Z"
-      }
-    })
-    const { onMessage, webNavigation, onUpdated } = setupBackground()
-
-    onMessage.emit(
-      { type: "HETA_USER_GESTURE", timestamp: Date.now() },
-      { tab: { id: 11 } as chrome.tabs.Tab },
-      vi.fn()
-    )
+  it("dispatches webNavigation onBeforeNavigate and onCommitted to freeze controller", async () => {
+    const { webNavigation } = setupBackground()
 
     await webNavigation.triggerBeforeNavigate({
       tabId: 11,
       url: "https://allowed.example.com/next"
     })
-    expect(mockCore.removeTabFreezeRule).toHaveBeenCalledWith(30011)
-
-    onUpdated.emit(
-      11,
-      { status: "complete" },
-      { id: 11 } as chrome.tabs.Tab
+    expect(mockCore.handleFreezeBeforeNavigate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tabId: 11,
+        url: "https://allowed.example.com/next"
+      })
     )
-    await flushAsync()
 
-    expect(mockCore.saveFreezeTabState).toHaveBeenCalled()
-    expect(mockCore.applyTabFreezeRule).toHaveBeenCalledWith({
+    await webNavigation.triggerCommitted({
       tabId: 11,
-      ruleId: 30011,
-      allowRuleId: undefined,
-      lockedUrl: "https://allowed.example.com/next",
-      mode: "anti-redirect"
+      url: "https://typed.example.com/",
+      transitionType: "typed"
     })
+    expect(mockCore.handleFreezeCommitted).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tabId: 11,
+        url: "https://typed.example.com/",
+        transitionType: "typed"
+      })
+    )
   })
 })
