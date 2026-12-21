@@ -80,10 +80,25 @@ export interface PersistedCurrentState {
   redirectRules: RedirectRule[]
 }
 
-export interface ProfileData extends PersistedCurrentState {
+export type ProfileScopeId =
+  | "batchUrl"
+  | "extractor"
+  | "blockSite"
+  | "redirect"
+  | "instances"
+
+export type ProfileScopeSelection = Record<ProfileScopeId, boolean>
+
+export interface ProfileData extends Partial<PersistedCurrentState> {
   instances?: InstanceRecord[]
   instanceOpenMode?: InstanceOpenMode
   instanceAppendMode?: boolean
+}
+
+export interface ProfileOperationResult<T = undefined> {
+  success: boolean
+  message: string
+  data?: T
 }
 
 export interface ProfileRecord {
