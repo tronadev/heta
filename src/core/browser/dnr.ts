@@ -125,7 +125,7 @@ export const applyBlockRules = async (
           action: {
             type: chrome.declarativeNetRequest.RuleActionType.REDIRECT,
             redirect: {
-              extensionPath: `/tabs/blocked.html?url=${encodeURIComponent(pattern)}`
+              extensionPath: `/blocked.html?url=${encodeURIComponent(pattern)}`
             }
           },
           condition: {

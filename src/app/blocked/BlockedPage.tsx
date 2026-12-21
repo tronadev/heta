@@ -13,8 +13,7 @@ import {
   APP_TABS,
   openPopupWithNavigation,
   PROJECT_LINKS
-} from "./core"
-import "./styles/globals.css"
+} from "../../core"
 
 export default function BlockedPage() {
   const [blockedUrl, setBlockedUrl] = useState<string>("")
