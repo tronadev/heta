@@ -1,23 +1,12 @@
-import {
-  Bookmark,
-  Briefcase,
-  Camera,
-  Check,
-  Code2,
-  Edit2,
-  Gamepad2,
-  Home,
-  LayoutGrid,
-  Music,
-  PlusCircle,
-  ShoppingBag,
-  Star
-} from "lucide-react"
+import { Check, Edit2, PlusCircle } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
 import {
+  DEFAULT_INSTANCE_COLOR,
+  DEFAULT_INSTANCE_ICON,
   INSTANCE_COLORS,
   INSTANCE_ICONS,
+  validateInstanceName,
   type InstanceRecord
 } from "../../../core"
 import {
@@ -30,23 +19,7 @@ import {
   ModalHeader,
   useKeyboardShortcuts
 } from "../../../ui"
-import { validateInstanceName } from "../instanceService"
-
-export const INSTANCE_ICON_MAP: Record<
-  string,
-  React.ComponentType<{ className?: string; style?: React.CSSProperties }>
-> = {
-  grid: LayoutGrid,
-  briefcase: Briefcase,
-  home: Home,
-  code: Code2,
-  bookmark: Bookmark,
-  "shopping-bag": ShoppingBag,
-  "gamepad-2": Gamepad2,
-  "music-2": Music,
-  camera: Camera,
-  star: Star
-}
+import { getInstanceIcon } from "../instanceIcons"
 
 export interface InstanceFormData {
   id?: string
@@ -59,8 +32,7 @@ export interface InstanceFormData {
 interface InstanceFormDialogProps {
   open: boolean
   instance?: InstanceRecord | null
-  initialWithCurrentTabs?: boolean
-  disableWithCurrentTabs?: boolean
+  showCaptureTabsOption?: boolean
   onClose: () => void
   onSubmit: (data: InstanceFormData) => Promise<void>
 }
@@ -68,18 +40,15 @@ interface InstanceFormDialogProps {
 export const InstanceFormDialog = ({
   open,
   instance,
-  initialWithCurrentTabs = true,
-  disableWithCurrentTabs = false,
+  showCaptureTabsOption = true,
   onClose,
   onSubmit
 }: InstanceFormDialogProps) => {
   const isEdit = Boolean(instance)
   const [name, setName] = useState("")
-  const [color, setColor] = useState<string>(INSTANCE_COLORS[0])
-  const [icon, setIcon] = useState<string>(INSTANCE_ICONS[0])
-  const [withCurrentTabs, setWithCurrentTabs] = useState(
-    disableWithCurrentTabs ? false : initialWithCurrentTabs
-  )
+  const [color, setColor] = useState<string>(DEFAULT_INSTANCE_COLOR)
+  const [icon, setIcon] = useState<string>(DEFAULT_INSTANCE_ICON)
+  const [withCurrentTabs, setWithCurrentTabs] = useState(showCaptureTabsOption)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
 
@@ -87,21 +56,19 @@ export const InstanceFormDialog = ({
     if (open) {
       if (instance) {
         setName(instance.name)
-        setColor(instance.color || INSTANCE_COLORS[0])
-        setIcon(instance.icon || INSTANCE_ICONS[0])
+        setColor(instance.color || DEFAULT_INSTANCE_COLOR)
+        setIcon(instance.icon || DEFAULT_INSTANCE_ICON)
         setWithCurrentTabs(false)
       } else {
         setName("")
-        setColor(INSTANCE_COLORS[0])
-        setIcon(INSTANCE_ICONS[0])
-        setWithCurrentTabs(
-          disableWithCurrentTabs ? false : initialWithCurrentTabs
-        )
+        setColor(DEFAULT_INSTANCE_COLOR)
+        setIcon(DEFAULT_INSTANCE_ICON)
+        setWithCurrentTabs(showCaptureTabsOption)
       }
       setError("")
       setBusy(false)
     }
-  }, [open, instance, initialWithCurrentTabs, disableWithCurrentTabs])
+  }, [open, instance, showCaptureTabsOption])
 
   const handleSubmit = useCallback(async () => {
     if (busy || !name.trim()) return
@@ -228,7 +195,7 @@ export const InstanceFormDialog = ({
           </label>
           <div className="flex flex-wrap gap-1.5">
             {INSTANCE_ICONS.map((ic) => {
-              const IconComponent = INSTANCE_ICON_MAP[ic] ?? LayoutGrid
+              const IconComponent = getInstanceIcon(ic)
               const isSelected = ic === icon
               return (
                 <button
@@ -248,11 +215,11 @@ export const InstanceFormDialog = ({
           </div>
         </div>
 
-        {!isEdit && !disableWithCurrentTabs ? (
+        {!isEdit && showCaptureTabsOption ? (
           <div className="pt-1">
             <Checkbox
               checked={withCurrentTabs}
-              label="Create with current open tabs"
+              label="Create with current open tabs & groups"
               onChange={(event) => setWithCurrentTabs(event.target.checked)}
             />
           </div>

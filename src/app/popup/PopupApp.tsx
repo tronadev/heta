@@ -12,11 +12,15 @@ import { useEffect, useMemo, useState } from "react"
 
 import {
   ACTIVE_TAB_TABS,
+  addMultipleUrlsToInstance,
   APP_TABS,
+  buildTabsFromUrls,
   createDefaultCurrentState,
+  createNewInstance,
   getActivePopupTab,
   getModeForTab,
   getPendingProtectedUrl,
+  loadInstances,
   navigateTo,
   STORAGE_KEYS,
   TAB_LABELS,
@@ -25,6 +29,7 @@ import {
   WORKSPACE_TABS,
   type AppMode,
   type AppTabId,
+  type InstanceRecord,
   type PersistedCurrentState,
   type ProfileData
 } from "../../core"
@@ -33,16 +38,21 @@ import {
   BlockSiteFeature,
   ExtractorFeature,
   FreezeTabFeature,
+  InstanceFormDialog,
   InstancesFeature,
   ProfilesFeature,
   RedirectFeature,
-  UrlEditorFeature
+  SelectInstanceDialog,
+  UrlEditorFeature,
+  type InstanceFormData
 } from "../../features"
 import {
   ConfirmProvider,
   Tabs,
   ToastProvider,
+  useDialog,
   useKeyboardShortcuts,
+  useToast,
   type KeyboardShortcut
 } from "../../ui"
 import { AboutModal } from "./components/AboutModal"
@@ -76,8 +86,16 @@ const normalizeProfileState = (
   }
 }
 
-export const PopupApp = () => {
+const PopupShell = () => {
   useTheme()
+  const toast = useToast()
+  const selectInstanceDialog = useDialog()
+  const createInstanceDialog = useDialog()
+
+  const [pendingBatchUrls, setPendingBatchUrls] = useState<string[]>([])
+  const [availableInstances, setAvailableInstances] = useState<
+    InstanceRecord[]
+  >([])
 
   const [activeTab, setActiveTab] = useExtensionStorage<AppTabId>(
     STORAGE_KEYS.ACTIVE_TAB,
@@ -135,7 +153,56 @@ export const PopupApp = () => {
   const visibleTabIds = mode === "workspace" ? WORKSPACE_TABS : ACTIVE_TAB_TABS
 
   const isAnyModalOpen =
-    aboutOpen || donateOpen || settingsOpen || shortcutsOpen
+    aboutOpen ||
+    donateOpen ||
+    settingsOpen ||
+    shortcutsOpen ||
+    selectInstanceDialog.open ||
+    createInstanceDialog.open
+
+  const handleOpenAddUrlsToInstance = async (urls: string[]) => {
+    const instList = await loadInstances()
+    setAvailableInstances(instList)
+    setPendingBatchUrls(urls)
+    selectInstanceDialog.onOpen()
+  }
+
+  const handleConfirmAddUrlsToInstance = async (instanceId: string) => {
+    const res = await addMultipleUrlsToInstance(instanceId, pendingBatchUrls)
+    if (res.success && res.data) {
+      toast.success(
+        res.message || `Added URLs to instance "${res.data.name}".`
+      )
+    } else {
+      toast.error(res.message || "Failed to add URLs to instance.")
+    }
+    setPendingBatchUrls([])
+  }
+
+  const handleOpenCreateInstanceFromUrls = (urls: string[]) => {
+    setPendingBatchUrls(urls)
+    createInstanceDialog.onOpen()
+  }
+
+  const handleSubmitCreateInstanceFromUrls = async (data: InstanceFormData) => {
+    const res = await createNewInstance(
+      {
+        name: data.name,
+        color: data.color,
+        icon: data.icon
+      },
+      false,
+      buildTabsFromUrls(pendingBatchUrls)
+    )
+    if (res.success && res.data) {
+      toast.success(
+        `Created new instance "${res.data.name}" with ${res.data.tabs.length} URL(s).`
+      )
+    } else {
+      toast.error(res.message || "Failed to create instance.")
+    }
+    setPendingBatchUrls([])
+  }
 
   // Register fixed keyboard shortcuts (1, 2, Q, W)
   const shortcutsList: KeyboardShortcut[] = useMemo(() => {
@@ -205,9 +272,7 @@ export const PopupApp = () => {
   )
 
   return (
-    <ConfirmProvider>
-      <ToastProvider>
-        <main className="flex h-[590px] w-[520px] flex-col overflow-hidden bg-heta-surface text-heta-text">
+    <main className="flex h-[590px] w-[520px] flex-col overflow-hidden bg-heta-surface text-heta-text">
           <div className="flex flex-1 flex-col overflow-hidden">
             {/* Modular Popup Toolbar */}
             <PopupToolbar
@@ -253,12 +318,14 @@ export const PopupApp = () => {
             <section className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-heta-surface px-2.5 py-2">
               {activeTab === APP_TABS.BATCH_URL ? (
                 <BatchUrlFeature
+                  onAddUrlsToInstance={handleOpenAddUrlsToInstance}
                   onBlockDomains={async (domains) => {
                     await setCurrentState({ ...state, blockedDomains: domains })
                   }}
                   onChange={(val) =>
                     setCurrentState({ ...state, batchUrl: val })
                   }
+                  onCreateInstanceFromUrls={handleOpenCreateInstanceFromUrls}
                   value={state.batchUrl}
                 />
               ) : null}
@@ -326,6 +393,25 @@ export const PopupApp = () => {
           </div>
 
           {/* Modals */}
+          <SelectInstanceDialog
+            instances={availableInstances}
+            onClose={() => {
+              selectInstanceDialog.onClose()
+              setPendingBatchUrls([])
+            }}
+            onConfirm={handleConfirmAddUrlsToInstance}
+            open={selectInstanceDialog.open}
+            urlCount={pendingBatchUrls.length}
+          />
+          <InstanceFormDialog
+            onClose={() => {
+              createInstanceDialog.onClose()
+              setPendingBatchUrls([])
+            }}
+            onSubmit={handleSubmitCreateInstanceFromUrls}
+            open={createInstanceDialog.open}
+            showCaptureTabsOption={false}
+          />
           <ShortcutsModal
             onClose={() => setShortcutsOpen(false)}
             open={shortcutsOpen}
@@ -337,7 +423,13 @@ export const PopupApp = () => {
           <AboutModal onClose={() => setAboutOpen(false)} open={aboutOpen} />
           <DonateModal onClose={() => setDonateOpen(false)} open={donateOpen} />
         </main>
-      </ToastProvider>
-    </ConfirmProvider>
   )
 }
+
+export const PopupApp = () => (
+  <ConfirmProvider>
+    <ToastProvider>
+      <PopupShell />
+    </ToastProvider>
+  </ConfirmProvider>
+)

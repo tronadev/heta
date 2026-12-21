@@ -1,10 +1,18 @@
 import { Eye, LayoutGrid } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 
 import {
-  getLinkedContextMenuInstanceId,
-  saveLinkedContextMenuInstanceId,
-  updateContextMenus,
+  addActiveTabToInstance,
+  createNewInstance,
+  deleteInstance,
+  emptyInstanceTabs,
+  popTabFromInstance,
+  requestOpenInstanceTabs,
+  saveCurrentTabsToInstance,
+  saveInstanceRecord,
+  syncContextMenuForInstance,
+  toggleLinkedContextMenuInstance,
+  type InstanceOpenMode,
   type InstanceRecord
 } from "../../core"
 import {
@@ -22,32 +30,30 @@ import {
 } from "./components/InstanceFormDialog"
 import { InstanceInfoDialog } from "./components/InstanceInfoDialog"
 import { InstancesHeader } from "./components/InstancesHeader"
-import {
-  addActiveTabToInstance,
-  createNewInstance,
-  emptyInstanceTabs,
-  getMostRecentlyOpened,
-  getMostRecentlySaved,
-  initializeInstanceSystem,
-  loadInstances,
-  openInstanceTabs,
-  popTabFromInstance,
-  removeInstanceRecord,
-  saveCurrentTabsToInstance,
-  saveInstanceRecord
-} from "./instanceService"
+import { OpenInstanceDialog } from "./components/OpenInstanceDialog"
+import { useInstances } from "./hooks/useInstances"
 
 interface InstancesFeatureProps {
   onOpenInBatch?: (urls: string[]) => void | Promise<void>
 }
 
 export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
-  const [instances, setInstances] = useState<InstanceRecord[]>([])
-  const [linkedInstanceId, setLinkedInstanceId] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const {
+    instances,
+    linkedInstanceId,
+    defaultOpenMode,
+    busy,
+    mostRecentSaved,
+    mostRecentOpened,
+    refresh,
+    updateDefaultOpenMode,
+    runOperation
+  } = useInstances()
+
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
   const [selectedInstance, setSelectedInstance] =
     useState<InstanceRecord | null>(null)
+  const [openTarget, setOpenTarget] = useState<InstanceRecord | null>(null)
   const [previewInstance, setPreviewInstance] = useState<InstanceRecord | null>(
     null
   )
@@ -56,23 +62,8 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
   const confirm = useConfirm()
   const infoDialog = useDialog()
   const formDialog = useDialog()
+  const openDialog = useDialog()
   const previewDialog = useDialog()
-
-  const refresh = async () => {
-    const all = await loadInstances()
-    setInstances(all)
-    const linked = await getLinkedContextMenuInstanceId()
-    setLinkedInstanceId(linked)
-  }
-
-  useEffect(() => {
-    const bootstrap = async () => {
-      await initializeInstanceSystem()
-      await refresh()
-    }
-
-    void bootstrap()
-  }, [])
 
   // Close dropdown menu when clicking outside
   useEffect(() => {
@@ -85,79 +76,45 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     }
   }, [menuOpenId])
 
-  const mostRecentSaved = useMemo(
-    () => getMostRecentlySaved(instances),
-    [instances]
-  )
-  const mostRecentOpened = useMemo(
-    () => getMostRecentlyOpened(instances),
-    [instances]
-  )
-
-  const runTabOperation = async (
-    operation: () => Promise<{ success: boolean; message: string }>,
-    syncMenus = true
-  ) => {
-    setBusy(true)
-    try {
-      const result = await operation()
-      if (result.success) {
-        toast.success(result.message)
-        await refresh()
-        if (syncMenus) {
-          await updateContextMenus()
-        }
-      } else {
-        toast.error(result.message)
-      }
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleOpenAllTabs = async (instance: InstanceRecord) => {
+  const handleRequestOpen = (instance: InstanceRecord) => {
     if (instance.tabs.length === 0) {
       toast.info(`Instance "${instance.name}" has no saved tabs.`)
       return
     }
+    setOpenTarget(instance)
+    openDialog.onOpen()
+  }
 
-    let append = true
-    const ok = await confirm({
-      title: `Open tabs from "${instance.name}"?`,
-      description: `This will open ${instance.tabs.length} saved tab(s) in your browser window.`,
-      checkbox: {
-        label: "Append tabs instead of replacing current tabs",
-        defaultChecked: true,
-        onChange: (checked) => {
-          append = checked
-        }
-      },
-      confirmLabel: "Open Tabs",
-      variant: "primary",
-      defaultFocus: "confirm"
-    })
-    if (!ok) return
+  const handleConfirmOpen = async (mode: InstanceOpenMode) => {
+    if (!openTarget) return
+    await updateDefaultOpenMode(mode)
+    openDialog.onClose()
+    const targetId = openTarget.id
+    setOpenTarget(null)
+    await runOperation(() => requestOpenInstanceTabs(targetId, mode))
+  }
 
-    await runTabOperation(
-      () => openInstanceTabs(instance.id, append ? "append" : "replace"),
-      false
-    )
+  const handleSaveCurrentTabs = async (instance: InstanceRecord) => {
+    if (instance.tabs.length > 0) {
+      const ok = await confirm({
+        title: `Overwrite "${instance.name}"?`,
+        description: `This will replace all ${instance.tabs.length} saved tab(s) in "${instance.name}" with the current window's tabs and Tab Groups.`,
+        confirmLabel: "Save & Overwrite",
+        variant: "primary",
+        defaultFocus: "confirm"
+      })
+      if (!ok) return
+    }
+
+    await runOperation(() => saveCurrentTabsToInstance(instance.id))
   }
 
   const handleToggleLinkContextMenu = async (instance: InstanceRecord) => {
     setMenuOpenId(null)
-    const isCurrentlyLinked = linkedInstanceId === instance.id
-    const newLinkedId = isCurrentlyLinked ? null : instance.id
-
-    await saveLinkedContextMenuInstanceId(newLinkedId)
-    setLinkedInstanceId(newLinkedId)
-    await updateContextMenus()
-
-    if (isCurrentlyLinked) {
-      toast.info(`Unlinked "${instance.name}" from context menu.`)
-    } else {
-      toast.success(`Linked "${instance.name}" to browser context menu!`)
-    }
+    await runOperation(
+      () => toggleLinkedContextMenuInstance(instance.id, instance.name),
+      { toastVariant: linkedInstanceId === instance.id ? "info" : "success" }
+    )
   }
 
   const handleOpenCreate = () => {
@@ -187,12 +144,12 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
       const saved = await saveInstanceRecord(updated)
       if (saved) {
         toast.success(`Updated instance "${formData.name}".`)
-        await updateContextMenus()
+        await syncContextMenuForInstance(formData.id)
       } else {
         toast.error("Failed to update instance.")
       }
     } else {
-      await createNewInstance(
+      const res = await createNewInstance(
         {
           name: formData.name,
           color: formData.color,
@@ -200,7 +157,11 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
         },
         formData.withCurrentTabs ?? true
       )
-      toast.success(`Created instance "${formData.name}".`)
+      if (res.success) {
+        toast.success(res.message)
+      } else {
+        toast.error(res.message)
+      }
     }
     await refresh()
   }
@@ -224,23 +185,9 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     })
     if (!ok) return
 
-    setBusy(true)
-    try {
-      const deleted = await removeInstanceRecord(instance.id)
-      if (deleted) {
-        if (linkedInstanceId === instance.id) {
-          await saveLinkedContextMenuInstanceId(null)
-          setLinkedInstanceId(null)
-          await updateContextMenus()
-        }
-        toast.info(`Deleted instance "${instance.name}".`)
-        await refresh()
-      } else {
-        toast.error("Failed to delete instance.")
-      }
-    } finally {
-      setBusy(false)
-    }
+    await runOperation(() => deleteInstance(instance.id), {
+      toastVariant: "info"
+    })
   }
 
   const handleShowUrls = (instance: InstanceRecord) => {
@@ -257,7 +204,7 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     }
 
     const ok = await confirm({
-      title: `Open in Batch Links?`,
+      title: "Open in Batch Links?",
       description: `Load all ${instance.tabs.length} URL(s) from "${instance.name}" into Batch Links and switch to the Batch tab?`,
       confirmLabel: "Open in Batch",
       defaultFocus: "confirm"
@@ -287,18 +234,9 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     })
     if (!ok) return
 
-    setBusy(true)
-    try {
-      const res = await emptyInstanceTabs(instance.id)
-      if (res.success) {
-        toast.info(res.message)
-        await refresh()
-      } else {
-        toast.error(res.message)
-      }
-    } finally {
-      setBusy(false)
-    }
+    await runOperation(() => emptyInstanceTabs(instance.id), {
+      toastVariant: "info"
+    })
   }
 
   return (
@@ -310,46 +248,41 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
       />
 
       <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pt-0.5">
-        {instances.map((instance) => (
+        {instances.map((instance, index) => (
           <InstanceCard
-            busy={busy}
+            actions={{
+              onToggleMenu: () =>
+                setMenuOpenId(menuOpenId === instance.id ? null : instance.id),
+              onShowUrls: () => handleShowUrls(instance),
+              onAddTab: () =>
+                void runOperation(() =>
+                  addActiveTabToInstance(instance.id, false)
+                ),
+              onPushTab: () =>
+                void runOperation(() =>
+                  addActiveTabToInstance(instance.id, true)
+                ),
+              onPopTab: () =>
+                void runOperation(() => popTabFromInstance(instance.id)),
+              onSaveCurrentTabs: () => void handleSaveCurrentTabs(instance),
+              onOpenAllTabs: () => handleRequestOpen(instance),
+              onOpenInBatch: () => void handleOpenInBatch(instance),
+              onToggleLinkContextMenu: () =>
+                void handleToggleLinkContextMenu(instance),
+              onEdit: () => handleOpenEdit(instance),
+              onEmpty: () => void handleEmptyInstance(instance),
+              onDelete: () => void handleDelete(instance)
+            }}
             instance={instance}
-            isLinked={linkedInstanceId === instance.id}
-            isMenuOpen={menuOpenId === instance.id}
-            isRecentlyOpened={mostRecentOpened?.id === instance.id}
-            isRecentlySaved={mostRecentSaved?.id === instance.id}
             key={instance.id}
-            onAddTab={() =>
-              void runTabOperation(() =>
-                addActiveTabToInstance(instance.id, false)
-              )
-            }
-            onDelete={() => void handleDelete(instance)}
-            onEdit={() => handleOpenEdit(instance)}
-            onEmpty={() => void handleEmptyInstance(instance)}
-            onOpenAllTabs={() => void handleOpenAllTabs(instance)}
-            onOpenInBatch={() => void handleOpenInBatch(instance)}
-            onPopTab={() =>
-              void runTabOperation(() => popTabFromInstance(instance.id))
-            }
-            onPushTab={() =>
-              void runTabOperation(() =>
-                addActiveTabToInstance(instance.id, true)
-              )
-            }
-            onSaveCurrentTabs={() =>
-              void runTabOperation(
-                () => saveCurrentTabsToInstance(instance.id),
-                false
-              )
-            }
-            onShowUrls={() => handleShowUrls(instance)}
-            onToggleLinkContextMenu={() =>
-              void handleToggleLinkContextMenu(instance)
-            }
-            onToggleMenu={() =>
-              setMenuOpenId(menuOpenId === instance.id ? null : instance.id)
-            }
+            status={{
+              busy,
+              isLinked: linkedInstanceId === instance.id,
+              isMenuOpen: menuOpenId === instance.id,
+              isRecentlyOpened: mostRecentOpened?.id === instance.id,
+              isRecentlySaved: mostRecentSaved?.id === instance.id,
+              openUpward: instances.length >= 2 && index >= instances.length - 1
+            }}
           />
         ))}
 
@@ -378,6 +311,18 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
         }}
         onSubmit={handleFormSubmit}
         open={formDialog.open}
+      />
+
+      <OpenInstanceDialog
+        busy={busy}
+        defaultMode={defaultOpenMode}
+        instance={openTarget}
+        onClose={() => {
+          openDialog.onClose()
+          setOpenTarget(null)
+        }}
+        onConfirm={handleConfirmOpen}
+        open={openDialog.open}
       />
 
       <OutputPreviewModal

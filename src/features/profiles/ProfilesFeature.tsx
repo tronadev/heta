@@ -3,11 +3,12 @@ import { useEffect, useMemo, useState } from "react"
 
 import {
   getActiveProfileId,
-  getInstanceAppendMode,
-  getInstances,
+  getInstanceOpenMode,
+  loadInstances,
+  reconcileLinkedInstanceAfterBulkReplace,
+  replaceAllInstances,
   saveActiveProfileId,
-  saveInstanceAppendMode,
-  saveInstances,
+  saveInstanceOpenMode,
   type PersistedCurrentState,
   type ProfileData,
   type ProfileRecord
@@ -95,8 +96,8 @@ export const ProfilesFeature = ({
   }
 
   const handleFormSubmit = async (formData: ProfileFormData) => {
-    const instances = await getInstances()
-    const appendMode = await getInstanceAppendMode()
+    const instances = await loadInstances()
+    const openMode = await getInstanceOpenMode()
 
     if (formData.id) {
       const target = profiles.find((p) => p.id === formData.id)
@@ -132,7 +133,7 @@ export const ProfilesFeature = ({
       }
       if (formData.scopes.instances) {
         dataToSave.instances = instances
-        dataToSave.instanceAppendMode = appendMode
+        dataToSave.instanceOpenMode = openMode
       }
 
       const newProfile = createProfile(
@@ -174,11 +175,16 @@ export const ProfilesFeature = ({
       setActiveProfileIdState(profile.id)
 
       if (profile.data.instances) {
-        await saveInstances(profile.data.instances)
+        await replaceAllInstances(profile.data.instances)
+        await reconcileLinkedInstanceAfterBulkReplace()
       }
 
-      if (typeof profile.data.instanceAppendMode === "boolean") {
-        await saveInstanceAppendMode(profile.data.instanceAppendMode)
+      if (profile.data.instanceOpenMode) {
+        await saveInstanceOpenMode(profile.data.instanceOpenMode)
+      } else if (typeof profile.data.instanceAppendMode === "boolean") {
+        await saveInstanceOpenMode(
+          profile.data.instanceAppendMode ? "append" : "replace"
+        )
       }
 
       await onLoadProfile(profile.data)

@@ -5,24 +5,13 @@ import {
   extractUrlPath,
   getActiveTab,
   type BatchUrlState,
-  type BlockedDomain,
-  type InstanceRecord
+  type BlockedDomain
 } from "../../core"
 import { Textarea, useConfirm, useDialog, useToast } from "../../ui"
 import {
   addMultipleBlockedDomains,
   loadBlockedDomains
 } from "../block-site/blockSiteService"
-import {
-  InstanceFormDialog,
-  type InstanceFormData
-} from "../instances/components/InstanceFormDialog"
-import { SelectInstanceDialog } from "../instances/components/SelectInstanceDialog"
-import {
-  addMultipleUrlsToInstance,
-  createNewInstance,
-  loadInstances
-} from "../instances/instanceService"
 import {
   calculateBatchInfo,
   loadBatchOpenMode,
@@ -39,6 +28,8 @@ interface BatchUrlFeatureProps {
   value: BatchUrlState
   onChange: (next: BatchUrlState) => void | Promise<void>
   onBlockDomains?: (domains: BlockedDomain[]) => void | Promise<void>
+  onAddUrlsToInstance?: (urls: string[]) => void | Promise<void>
+  onCreateInstanceFromUrls?: (urls: string[]) => void | Promise<void>
 }
 
 const toUrls = (text: string): string[] =>
@@ -50,15 +41,14 @@ const toUrls = (text: string): string[] =>
 export const BatchUrlFeature = ({
   value,
   onChange,
-  onBlockDomains
+  onBlockDomains,
+  onAddUrlsToInstance,
+  onCreateInstanceFromUrls
 }: BatchUrlFeatureProps) => {
   const toast = useToast()
   const confirm = useConfirm()
   const patternDialog = useDialog()
-  const selectInstanceDialog = useDialog()
-  const createInstanceDialog = useDialog()
 
-  const [instances, setInstances] = useState<InstanceRecord[]>([])
   const [openMode, setOpenMode] = useState<BatchOpenMode>("normal")
 
   // Keep local raw text state so user can freely type, press Enter for newlines without getting stripped immediately
@@ -227,20 +217,7 @@ export const BatchUrlFeature = ({
       toast.error("No URLs in the list to add.")
       return
     }
-    const instList = await loadInstances()
-    setInstances(instList)
-    selectInstanceDialog.onOpen()
-  }
-
-  const handleConfirmAddToInstance = async (instanceId: string) => {
-    const res = await addMultipleUrlsToInstance(instanceId, urls)
-    if (res.success && res.data) {
-      toast.success(
-        res.message || `Added URLs to instance "${res.data.name}".`
-      )
-    } else {
-      toast.error(res.message || "Failed to add URLs to instance.")
-    }
+    await onAddUrlsToInstance?.(urls)
   }
 
   const handleOpenCreateInstance = () => {
@@ -248,31 +225,7 @@ export const BatchUrlFeature = ({
       toast.error("No URLs in the list to create instance.")
       return
     }
-    createInstanceDialog.onOpen()
-  }
-
-  const handleSubmitCreateInstance = async (data: InstanceFormData) => {
-    const res = await createNewInstance(
-      {
-        name: data.name,
-        color: data.color,
-        icon: data.icon
-      },
-      false,
-      urls.map((u) => ({
-        url: u,
-        title: u,
-        groupId: null
-      }))
-    )
-
-    if (res.success && res.data) {
-      toast.success(
-        `Created new instance "${res.data.name}" with ${urls.length} URLs.`
-      )
-    } else {
-      toast.error(res.message || "Failed to create instance.")
-    }
+    void onCreateInstanceFromUrls?.(urls)
   }
 
   const handleBlockExtracted = async (kind: "domains" | "paths") => {
@@ -418,22 +371,6 @@ export const BatchUrlFeature = ({
           toast.success(`Imported ${importedUrls.length} URLs from pattern.`)
         }}
         open={patternDialog.open}
-      />
-
-      <SelectInstanceDialog
-        instances={instances}
-        onClose={selectInstanceDialog.onClose}
-        onConfirm={handleConfirmAddToInstance}
-        open={selectInstanceDialog.open}
-        urlCount={urls.length}
-      />
-
-      <InstanceFormDialog
-        disableWithCurrentTabs
-        initialWithCurrentTabs={false}
-        onClose={createInstanceDialog.onClose}
-        onSubmit={handleSubmitCreateInstance}
-        open={createInstanceDialog.open}
       />
     </div>
   )

@@ -48,12 +48,13 @@ export const InstanceInfoDialog = ({
               Click <strong>+ Create</strong> to create a new tab instance
             </li>
             <li>
-              Use <strong>Save</strong> to snapshot current open tabs to an
-              instance
+              Use <strong>Save</strong> to snapshot current open tabs and Tab
+              Groups to an instance
             </li>
             <li>
-              Use <strong>Open</strong> to restore tabs from an instance (append
-              or replace)
+              Use <strong>Open</strong> to restore via <strong>Append In</strong>
+              , <strong>Replace All</strong>, <strong>New Tab Group</strong>{" "}
+              (flattens groups into one), or <strong>New Window</strong>
             </li>
             <li>Delete or manage instances at any time</li>
           </ol>
@@ -65,10 +66,11 @@ export const InstanceInfoDialog = ({
             <span>Features:</span>
           </div>
           <ul className="list-inside list-disc space-y-0.5 pl-1">
+            <li>Preserves Tab Group titles, colors, and collapsed states</li>
             <li>Color-coded tags and custom icons for easy identification</li>
-            <li>Tab count display and preview for each instance</li>
+            <li>Tab and group count preview for each instance</li>
             <li>Badges for most recently saved and opened instances</li>
-            <li>Option to append tabs or replace workspace when opening</li>
+            <li>Remembers your last selected open mode automatically</li>
           </ul>
         </div>
       </div>
