@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { createMockEvent } from "../test/chromeMocks"
-import freezeGuard from "./freeze-guard.content"
+import { createMockEvent } from "../chromeMocks"
+import freezeGuard from "../../entrypoints/freeze-guard.content"
 
 const onMessage = createMockEvent<
   [unknown, chrome.runtime.MessageSender, (response?: unknown) => void]

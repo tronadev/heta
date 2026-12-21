@@ -4,7 +4,7 @@ import {
   createMockContextMenusApi,
   createMockEvent,
   createMockWebNavigationApi
-} from "../test/chromeMocks"
+} from "../chromeMocks"
 
 const mockCore = vi.hoisted(() => ({
   applyBlockRules: vi.fn(async () => ({ success: true, message: "ok" })),
@@ -37,9 +37,9 @@ const mockCore = vi.hoisted(() => ({
   updateContextMenus: vi.fn(async () => {})
 }))
 
-vi.mock("../core", () => mockCore)
+vi.mock("../../core", () => mockCore)
 
-import background from "./background"
+import background from "../../entrypoints/background"
 
 const flushAsync = () => new Promise((resolve) => setTimeout(resolve, 10))
 

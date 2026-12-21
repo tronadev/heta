@@ -11,6 +11,11 @@ export const normalizeDomainOrUrl = (input: string): string => {
   let text = input.trim()
   if (!text) return ""
 
+  // Preserve explicit wildcard scheme patterns (e.g. "*://example.com/*") for DNR urlFilter
+  if (text.startsWith("*://")) {
+    return text.toLowerCase()
+  }
+
   // If text starts with www., strip it
   if (text.toLowerCase().startsWith("www.")) {
     text = text.slice(4)
@@ -60,7 +65,11 @@ export const validateDomain = (
   // Check if it has a path or wildcard pattern
   if (normalized.includes("/") || normalized.includes("*")) {
     // Extract base domain portion to verify it's a valid host
-    const hostPart = normalized.split("/")[0].replace(/^\*\.?/, "").split(":")[0]
+    const withoutScheme = normalized.replace(/^\*:\/\//, "")
+    const hostPart = withoutScheme
+      .split("/")[0]
+      .replace(/^\*\.?/, "")
+      .split(":")[0]
     if (hostPart && !DOMAIN_REGEX.test(hostPart)) {
       return { valid: false, error: "Invalid domain/host in URL pattern." }
     }

@@ -28,6 +28,12 @@ describe("blockSiteService", () => {
         "youtube.com/shorts/abc"
       )
     })
+
+    it("should preserve wildcard scheme patterns for DNR", () => {
+      expect(normalizeDomainOrUrl("*://Example.com:*/ads/*")).toBe(
+        "*://example.com:*/ads/*"
+      )
+    })
   })
 
   describe("validateDomain", () => {
@@ -44,6 +50,12 @@ describe("blockSiteService", () => {
       const result = validateDomain("facebook.com", [])
       expect(result.valid).toBe(true)
       expect(result.domain).toBe("facebook.com")
+    })
+
+    it("should validate wildcard scheme patterns", () => {
+      const result = validateDomain("*://127.0.0.1:*/blocked-target*", [])
+      expect(result.valid).toBe(true)
+      expect(result.domain).toBe("*://127.0.0.1:*/blocked-target*")
     })
 
     it("should reject duplicates", () => {
