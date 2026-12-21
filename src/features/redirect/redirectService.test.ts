@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   createRedirectRule,
   parseBulkRedirectRules,
+  removeRedirectRulesByIds,
   validateRedirectRule
 } from "./redirectService"
 
@@ -62,6 +63,21 @@ describe("redirectService", () => {
         { from: "old.com", to: "https://new.com" },
         { from: "foo.org", to: "bar.org/path" }
       ])
+    })
+  })
+
+  describe("removeRedirectRulesByIds", () => {
+    it("removes matching rule IDs without mutating the source array", () => {
+      const rules = [
+        createRedirectRule("a.com", "https://a.org"),
+        createRedirectRule("b.com", "https://b.org"),
+        createRedirectRule("c.com", "https://c.org")
+      ]
+
+      const res = removeRedirectRulesByIds(rules, [rules[0].id, rules[2].id])
+      expect(res.removedCount).toBe(2)
+      expect(res.list.map((r) => r.fromUrl)).toEqual(["b.com"])
+      expect(rules).toHaveLength(3)
     })
   })
 })

@@ -1,6 +1,17 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
+vi.mock("../../core/browser/dnr", () => ({
+  applyBlockRules: vi.fn().mockResolvedValue(undefined)
+}))
+
+vi.mock("../../core/storage/stateStore", () => ({
+  getCurrentState: vi.fn().mockResolvedValue({ blockedDomains: [] }),
+  saveCurrentState: vi.fn().mockResolvedValue(undefined)
+}))
+
+import { applyBlockRules } from "../../core/browser/dnr"
 import {
+  deleteMultipleBlockedDomains,
   normalizeDomainOrUrl,
   validateDomain
 } from "./blockSiteService"
@@ -68,6 +79,23 @@ describe("blockSiteService", () => {
       ])
       expect(result.valid).toBe(false)
       expect(result.error).toContain("already blocked")
+    })
+  })
+
+  describe("deleteMultipleBlockedDomains", () => {
+    it("removes only selected domains in a single DNR apply call", async () => {
+      vi.mocked(applyBlockRules).mockClear()
+      const current = [
+        { id: "1", domain: "a.com", modifiedAt: "2026-01-01" },
+        { id: "2", domain: "b.com", modifiedAt: "2026-01-01" },
+        { id: "3", domain: "c.com", modifiedAt: "2026-01-01" }
+      ]
+
+      const res = await deleteMultipleBlockedDomains(["1", "3"], current)
+      expect(res.removedCount).toBe(2)
+      expect(res.list.map((item) => item.id)).toEqual(["2"])
+      expect(applyBlockRules).toHaveBeenCalledTimes(1)
+      expect(applyBlockRules).toHaveBeenCalledWith(res.list)
     })
   })
 })
