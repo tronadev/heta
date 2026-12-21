@@ -1,6 +1,6 @@
 import { ArrowRightLeft, CheckCircle2, HelpCircle, Sparkles, X } from "lucide-react"
 
-import { Button, Modal } from "../../../ui"
+import { Button, IconButton, Modal } from "../../../ui"
 
 interface RedirectInfoDialogProps {
   open: boolean
@@ -12,13 +12,15 @@ export const RedirectInfoDialog = ({ open, onClose }: RedirectInfoDialogProps) =
     <Modal className="max-h-[520px] max-w-[460px]" onClose={onClose} open={open}>
       {/* Header */}
       <div className="relative border-b border-teal-100/80 bg-teal-50/85 px-4 py-3 text-slate-800">
-        <button
-          className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-teal-100 hover:text-slate-700"
+        <IconButton
+          className="absolute right-3 top-3 text-slate-400 hover:bg-teal-100 hover:text-slate-700"
           onClick={onClose}
+          size="xs"
           title="Close (`)"
-          type="button">
+          tone="neutral"
+          variant="ghost">
           <X className="h-4 w-4" />
-        </button>
+        </IconButton>
 
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-100 text-teal-700">

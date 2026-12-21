@@ -14,6 +14,8 @@ import type { ProfileRecord } from "../../../core"
 import {
   Alert,
   Button,
+  Checkbox,
+  IconButton,
   Input,
   Modal,
   Textarea,
@@ -178,13 +180,15 @@ export const ProfileFormDialog = ({
     <Modal className="max-w-[440px]" onClose={onClose} open={open}>
       {/* Header */}
       <div className="relative border-b border-teal-100/80 bg-teal-50/85 px-4 py-3 text-slate-800">
-        <button
-          className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 transition hover:bg-teal-100 hover:text-slate-700"
+        <IconButton
+          className="absolute right-3 top-3 text-slate-400 hover:bg-teal-100 hover:text-slate-700"
           onClick={onClose}
+          size="xs"
           title="Close (`)"
-          type="button">
+          tone="neutral"
+          variant="ghost">
           <X className="h-4 w-4" />
-        </button>
+        </IconButton>
 
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
@@ -255,75 +259,70 @@ export const ProfileFormDialog = ({
           </div>
 
           <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200/80 bg-slate-50/75 p-2.5">
-            {/* Batch URL */}
-            <label className="flex items-center gap-2 text-slate-700 text-[11.5px] cursor-pointer hover:text-teal-900 select-none">
-              <input
-                checked={scopes.batchUrl}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-                onChange={() => toggleScope("batchUrl")}
-                type="checkbox"
-              />
-              <span className="flex items-center gap-1.5">
-                <ListOrdered className="h-3.5 w-3.5 text-slate-400" />
-                <span>Batch Links</span>
-              </span>
-            </label>
+            <Checkbox
+              checked={scopes.batchUrl}
+              className="h-3.5 w-3.5 text-teal-600 focus:ring-teal-500"
+              containerClassName="select-none text-[11.5px] text-slate-700 hover:text-teal-900"
+              label={
+                <span className="flex items-center gap-1.5">
+                  <ListOrdered className="h-3.5 w-3.5 text-slate-400" />
+                  <span>Batch Links</span>
+                </span>
+              }
+              onChange={() => toggleScope("batchUrl")}
+            />
 
-            {/* URL Extractor */}
-            <label className="flex items-center gap-2 text-slate-700 text-[11.5px] cursor-pointer hover:text-teal-900 select-none">
-              <input
-                checked={scopes.extractor}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-                onChange={() => toggleScope("extractor")}
-                type="checkbox"
-              />
-              <span className="flex items-center gap-1.5">
-                <ScanSearch className="h-3.5 w-3.5 text-slate-400" />
-                <span>URL Extractor</span>
-              </span>
-            </label>
+            <Checkbox
+              checked={scopes.extractor}
+              className="h-3.5 w-3.5 text-teal-600 focus:ring-teal-500"
+              containerClassName="select-none text-[11.5px] text-slate-700 hover:text-teal-900"
+              label={
+                <span className="flex items-center gap-1.5">
+                  <ScanSearch className="h-3.5 w-3.5 text-slate-400" />
+                  <span>URL Extractor</span>
+                </span>
+              }
+              onChange={() => toggleScope("extractor")}
+            />
 
-            {/* Block Site */}
-            <label className="flex items-center gap-2 text-slate-700 text-[11.5px] cursor-pointer hover:text-teal-900 select-none">
-              <input
-                checked={scopes.blockSite}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-                onChange={() => toggleScope("blockSite")}
-                type="checkbox"
-              />
-              <span className="flex items-center gap-1.5">
-                <Ban className="h-3.5 w-3.5 text-slate-400" />
-                <span>Block Site</span>
-              </span>
-            </label>
+            <Checkbox
+              checked={scopes.blockSite}
+              className="h-3.5 w-3.5 text-teal-600 focus:ring-teal-500"
+              containerClassName="select-none text-[11.5px] text-slate-700 hover:text-teal-900"
+              label={
+                <span className="flex items-center gap-1.5">
+                  <Ban className="h-3.5 w-3.5 text-slate-400" />
+                  <span>Block Site</span>
+                </span>
+              }
+              onChange={() => toggleScope("blockSite")}
+            />
 
-            {/* Redirect Rules */}
-            <label className="flex items-center gap-2 text-slate-700 text-[11.5px] cursor-pointer hover:text-teal-900 select-none">
-              <input
-                checked={scopes.redirect}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-                onChange={() => toggleScope("redirect")}
-                type="checkbox"
-              />
-              <span className="flex items-center gap-1.5">
-                <ArrowRightLeft className="h-3.5 w-3.5 text-slate-400" />
-                <span>Redirect Rules</span>
-              </span>
-            </label>
+            <Checkbox
+              checked={scopes.redirect}
+              className="h-3.5 w-3.5 text-teal-600 focus:ring-teal-500"
+              containerClassName="select-none text-[11.5px] text-slate-700 hover:text-teal-900"
+              label={
+                <span className="flex items-center gap-1.5">
+                  <ArrowRightLeft className="h-3.5 w-3.5 text-slate-400" />
+                  <span>Redirect Rules</span>
+                </span>
+              }
+              onChange={() => toggleScope("redirect")}
+            />
 
-            {/* Instances Workspace */}
-            <label className="col-span-2 flex items-center gap-2 text-slate-700 text-[11.5px] cursor-pointer hover:text-teal-900 select-none border-t border-slate-200/60 pt-2 mt-0.5">
-              <input
-                checked={scopes.instances}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-                onChange={() => toggleScope("instances")}
-                type="checkbox"
-              />
-              <span className="flex items-center gap-1.5">
-                <Layers3 className="h-3.5 w-3.5 text-slate-400" />
-                <span>Instances (Saved workspaces & tabs)</span>
-              </span>
-            </label>
+            <Checkbox
+              checked={scopes.instances}
+              className="h-3.5 w-3.5 text-teal-600 focus:ring-teal-500"
+              containerClassName="col-span-2 mt-0.5 select-none border-t border-slate-200/60 pt-2 text-[11.5px] text-slate-700 hover:text-teal-900"
+              label={
+                <span className="flex items-center gap-1.5">
+                  <Layers3 className="h-3.5 w-3.5 text-slate-400" />
+                  <span>Instances (Saved workspaces &amp; tabs)</span>
+                </span>
+              }
+              onChange={() => toggleScope("instances")}
+            />
           </div>
         </div>
 

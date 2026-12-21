@@ -1,25 +1,13 @@
-import {
-  ArrowRight,
-  ArrowRightLeft,
-  Check,
-  Edit2,
-  HelpCircle,
-  ListPlus,
-  Plus,
-  Power,
-  Trash2,
-  X
-} from "lucide-react"
+import { ArrowRightLeft } from "lucide-react"
 import { useState } from "react"
 
-import {
-  applyRedirectRules,
-  formatDateTime,
-  type RedirectRule
-} from "../../core"
-import { Button, EmptyState, Input, useConfirm, useDialog, useToast } from "../../ui"
+import { applyRedirectRules, type RedirectRule } from "../../core"
+import { EmptyState, useConfirm, useDialog, useToast } from "../../ui"
 import { BulkAddRedirectDialog } from "./components/BulkAddRedirectDialog"
+import { RedirectAddBar } from "./components/RedirectAddBar"
+import { RedirectHeader } from "./components/RedirectHeader"
 import { RedirectInfoDialog } from "./components/RedirectInfoDialog"
+import { RedirectItem } from "./components/RedirectItem"
 import {
   createRedirectRule,
   parseBulkRedirectRules,
@@ -29,15 +17,6 @@ import {
 interface RedirectFeatureProps {
   value: RedirectRule[]
   onChange: (rules: RedirectRule[]) => void | Promise<void>
-}
-
-const toHref = (value: string): string => {
-  if (!value) return "#"
-  const v = value.trim()
-  if (v.startsWith("http://") || v.startsWith("https://")) return v
-  const cleaned = v.replace(/^\*+/, "").replace(/\*+$/, "")
-  if (!cleaned) return "#"
-  return `https://${cleaned}`
 }
 
 export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
@@ -238,240 +217,39 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
 
   return (
     <div className="flex h-full flex-col space-y-2">
-      {/* Header Toolbar */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h2 className="text-sm font-bold text-slate-800 shrink-0">
-            Redirect Manager
-          </h2>
+      <RedirectHeader
+        enabledCount={enabledCount}
+        onClearAll={() => void handleClearAll()}
+        onOpenInfo={infoDialog.onOpen}
+        totalCount={value.length}
+      />
 
-          {/* Dual Capsule Badge */}
-          <div className="inline-flex items-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 text-[11px] font-mono shadow-2xs">
-            <span className="bg-teal-100/90 px-2 py-0.5 font-bold text-teal-800">
-              {enabledCount} active
-            </span>
-            <span className="px-2 py-0.5 text-slate-500 font-medium">
-              {value.length} total
-            </span>
-          </div>
-        </div>
+      <RedirectAddBar
+        fromUrl={fromUrl}
+        onAdd={handleAdd}
+        onFromUrlChange={setFromUrl}
+        onOpenBulkAdd={bulkAddDialog.onOpen}
+        onToUrlChange={setToUrl}
+        toUrl={toUrl}
+      />
 
-        {/* Top-right action icons */}
-        <div className="flex items-center gap-1.5 ml-auto">
-          {/* Info Dialog Button */}
-          <Button
-            className="h-8 w-8 p-0 text-sky-600 bg-sky-50 hover:bg-sky-100 hover:text-sky-700"
-            onClick={infoDialog.onOpen}
-            size="sm"
-            title="About Redirect feature"
-            type="button"
-            variant="secondary">
-            <HelpCircle className="h-4 w-4" />
-          </Button>
-
-          {/* Clear List Button */}
-          {value.length > 0 ? (
-            <Button
-              className="h-8 w-8 p-0 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
-              onClick={handleClearAll}
-              size="sm"
-              title="Clear all redirect rules"
-              type="button"
-              variant="ghost">
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          ) : null}
-        </div>
-      </div>
-
-      {/* Single-row Add Redirect Rule Inputs (From URL & To URL side-by-side) */}
-      <div className="flex items-center gap-1.5">
-        <Input
-          className="flex-1 h-8 text-xs px-2.5 py-1"
-          onChange={(event) => setFromUrl(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault()
-              handleAdd()
-            }
-          }}
-          placeholder="From pattern (e.g. *.ads.com)"
-          value={fromUrl}
-        />
-        <Input
-          className="flex-1 h-8 text-xs px-2.5 py-1"
-          onChange={(event) => setToUrl(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault()
-              handleAdd()
-            }
-          }}
-          placeholder="To URL (e.g. google.com)"
-          value={toUrl}
-        />
-        <Button
-          className="h-8 px-2.5 gap-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold shadow-xs"
-          onClick={handleAdd}
-          size="sm"
-          type="button">
-          <Plus className="h-3.5 w-3.5" />
-          <span>Add</span>
-        </Button>
-        <Button
-          className="h-8 w-8 p-0 bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 hover:text-teal-800"
-          onClick={bulkAddDialog.onOpen}
-          size="sm"
-          title="Add multiple redirect rules (Bulk Add)"
-          type="button"
-          variant="secondary">
-          <ListPlus className="h-4 w-4 text-teal-600" />
-        </Button>
-      </div>
-
-      {/* Main Expandable Redirect Rules List (Takes full available height) */}
-      <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[var(--heta-border)] bg-white/80 p-1.5 space-y-1">
-        {value.map((rule) => {
-          const isEditing = editingId === rule.id
-          const isEnabled = rule.enabled !== false
-
-          return (
-            <div
-              className={`rounded-lg border px-2.5 py-1.5 transition ${
-                isEnabled
-                  ? "border-slate-200/80 bg-white hover:border-teal-200 hover:shadow-2xs"
-                  : "border-slate-200/60 bg-slate-50/75 opacity-70"
-              }`}
-              key={rule.id}>
-              {isEditing ? (
-                <div className="space-y-1.5 py-1">
-                  <div className="flex items-center gap-1.5">
-                    <Input
-                      autoFocus
-                      className="flex-1 h-7 text-xs px-2 py-0.5 font-mono"
-                      onChange={(e) => setEditingFromUrl(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault()
-                          handleSaveEdit(rule.id)
-                        } else if (e.key === "Escape" || e.key === "`") {
-                          e.preventDefault()
-                          handleCancelEdit()
-                        }
-                      }}
-                      placeholder="From pattern"
-                      value={editingFromUrl}
-                    />
-                    <ArrowRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                    <Input
-                      className="flex-1 h-7 text-xs px-2 py-0.5 font-mono"
-                      onChange={(e) => setEditingToUrl(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault()
-                          handleSaveEdit(rule.id)
-                        } else if (e.key === "Escape" || e.key === "`") {
-                          e.preventDefault()
-                          handleCancelEdit()
-                        }
-                      }}
-                      placeholder="To URL"
-                      value={editingToUrl}
-                    />
-                    <Button
-                      className="h-7 px-2 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
-                      onClick={() => handleSaveEdit(rule.id)}
-                      size="sm"
-                      title="Save edit"
-                      variant="secondary">
-                      <Check className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      className="h-7 px-2 text-slate-500 hover:bg-slate-100"
-                      onClick={handleCancelEdit}
-                      size="sm"
-                      title="Cancel edit"
-                      variant="ghost">
-                      <X className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 truncate">
-                      <a
-                        className={`truncate font-semibold text-xs leading-tight hover:underline ${
-                          isEnabled
-                            ? "text-slate-800"
-                            : "text-slate-500 line-through"
-                        }`}
-                        href={toHref(rule.fromUrl)}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                        title={rule.fromUrl}>
-                        {rule.fromUrl}
-                      </a>
-                      <ArrowRight className="h-3 w-3 text-slate-400 shrink-0" />
-                      <a
-                        className={`truncate text-xs leading-tight font-medium hover:underline ${
-                          isEnabled
-                            ? "text-teal-700"
-                            : "text-slate-500 line-through"
-                        }`}
-                        href={toHref(rule.toUrl)}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                        title={rule.toUrl}>
-                        {rule.toUrl}
-                      </a>
-                    </div>
-                    <p className="truncate text-[10px] text-slate-400 leading-tight mt-0.5">
-                      Modified: {formatDateTime(rule.modifiedAt)}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-1 shrink-0">
-                    {/* Toggle Enabled/Disabled Button */}
-                    <button
-                      className={`flex h-6 w-6 items-center justify-center rounded-md transition ${
-                        isEnabled
-                          ? "bg-teal-50 text-teal-700 hover:bg-teal-100"
-                          : "bg-slate-100 text-slate-400 hover:bg-slate-200"
-                      }`}
-                      onClick={() => handleToggleEnable(rule.id)}
-                      title={
-                        isEnabled
-                          ? "Disable this redirect rule"
-                          : "Enable this redirect rule"
-                      }
-                      type="button">
-                      <Power className="h-3 w-3" />
-                    </button>
-
-                    {/* Edit Button */}
-                    <button
-                      className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                      onClick={() => handleStartEdit(rule)}
-                      title="Edit rule"
-                      type="button">
-                      <Edit2 className="h-3 w-3" />
-                    </button>
-
-                    {/* Delete Button */}
-                    <button
-                      className="flex h-6 w-6 items-center justify-center rounded-md text-rose-400 transition hover:bg-rose-50 hover:text-rose-600"
-                      onClick={() => handleDelete(rule.id)}
-                      title="Remove rule"
-                      type="button">
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )
-        })}
+      <div className="flex-1 min-h-0 space-y-1 overflow-y-auto rounded-xl border border-heta-border bg-white/80 p-1.5">
+        {value.map((rule) => (
+          <RedirectItem
+            editingFromUrl={editingFromUrl}
+            editingToUrl={editingToUrl}
+            isEditing={editingId === rule.id}
+            key={rule.id}
+            onCancelEdit={handleCancelEdit}
+            onDelete={(id) => void handleDelete(id)}
+            onEditingFromUrlChange={setEditingFromUrl}
+            onEditingToUrlChange={setEditingToUrl}
+            onSaveEdit={handleSaveEdit}
+            onStartEdit={handleStartEdit}
+            onToggleEnable={handleToggleEnable}
+            rule={rule}
+          />
+        ))}
 
         {value.length === 0 ? (
           <EmptyState
@@ -483,10 +261,8 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
         ) : null}
       </div>
 
-      {/* Info Dialog */}
       <RedirectInfoDialog onClose={infoDialog.onClose} open={infoDialog.open} />
 
-      {/* Bulk Add Dialog */}
       <BulkAddRedirectDialog
         onAdd={handleBulkAdd}
         onClose={bulkAddDialog.onClose}

@@ -1,0 +1,55 @@
+import { HelpCircle, Trash2 } from "lucide-react"
+
+import { IconButton } from "../../../ui"
+
+interface BlockSiteHeaderProps {
+  enabledCount: number
+  totalCount: number
+  onOpenInfo: () => void
+  onClearAll: () => void
+}
+
+export const BlockSiteHeader = ({
+  enabledCount,
+  totalCount,
+  onOpenInfo,
+  onClearAll
+}: BlockSiteHeaderProps) => {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2">
+        <h2 className="shrink-0 text-sm font-bold text-slate-800">
+          Block Site Manager
+        </h2>
+
+        <div className="inline-flex items-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 font-mono text-[11px] shadow-2xs">
+          <span className="bg-teal-100/90 px-2 py-0.5 font-bold text-teal-800">
+            {enabledCount} active
+          </span>
+          <span className="px-2 py-0.5 font-medium text-slate-500">
+            {totalCount} total
+          </span>
+        </div>
+      </div>
+
+      <div className="ml-auto flex items-center gap-1.5">
+        <IconButton
+          onClick={onOpenInfo}
+          title="About Block Site feature"
+          tone="sky"
+          variant="tinted">
+          <HelpCircle className="h-4 w-4" />
+        </IconButton>
+
+        {totalCount > 0 ? (
+          <IconButton
+            onClick={onClearAll}
+            title="Clear all blocked sites"
+            variant="danger">
+            <Trash2 className="h-4 w-4" />
+          </IconButton>
+        ) : null}
+      </div>
+    </div>
+  )
+}

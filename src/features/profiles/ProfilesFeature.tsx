@@ -1,20 +1,7 @@
-import {
-  Check,
-  Download,
-  Edit2,
-  FolderOpen,
-  HelpCircle,
-  MoreVertical,
-  Plus,
-
-  Trash2,
-  Upload,
-  UserRound
-} from "lucide-react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { UserRound } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
 
 import {
-  formatDateTime,
   getActiveProfileId,
   getInstanceAppendMode,
   getInstances,
@@ -25,12 +12,14 @@ import {
   type ProfileData,
   type ProfileRecord
 } from "../../core"
-import { Badge, Button, EmptyState, useConfirm, useDialog, useToast } from "../../ui"
+import { EmptyState, useConfirm, useDialog, useToast } from "../../ui"
+import { ProfileCard } from "./components/ProfileCard"
 import {
   ProfileFormDialog,
   type ProfileFormData
 } from "./components/ProfileFormDialog"
 import { ProfileInfoDialog } from "./components/ProfileInfoDialog"
+import { ProfilesHeader } from "./components/ProfilesHeader"
 import {
   createProfile,
   deleteProfileRecord,
@@ -46,42 +35,24 @@ interface ProfilesFeatureProps {
   onLoadProfile: (profileData: ProfileData) => void | Promise<void>
 }
 
-// Helper to inspect how many & which scopes are defined in a profile
-const getProfileScopes = (data: ProfileData): string[] => {
-  const list: string[] = []
-  if (data.batchUrl && (data.batchUrl.urlPattern || data.batchUrl.generatedUrls?.length > 0)) {
-    list.push("Batch Links")
-  }
-  if (data.exportFormat) {
-    list.push("URL Extractor")
-  }
-  if (Array.isArray(data.blockedDomains) && data.blockedDomains.length > 0) {
-    list.push(`Block Site (${data.blockedDomains.length})`)
-  }
-  if (Array.isArray(data.redirectRules) && data.redirectRules.length > 0) {
-    list.push(`Redirect Rules (${data.redirectRules.length})`)
-  }
-  if (Array.isArray(data.instances) && data.instances.length > 0) {
-    list.push(`Instances (${data.instances.length})`)
-  }
-  return list.length > 0 ? list : ["Default Settings"]
-}
-
 export const ProfilesFeature = ({
   currentState,
   onLoadProfile
 }: ProfilesFeatureProps) => {
   const [profiles, setProfiles] = useState<ProfileRecord[]>([])
-  const [activeProfileId, setActiveProfileIdState] = useState<string | null>(null)
+  const [activeProfileId, setActiveProfileIdState] = useState<string | null>(
+    null
+  )
   const [busy, setBusy] = useState(false)
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
-  const [selectedProfile, setSelectedProfile] = useState<ProfileRecord | null>(null)
+  const [selectedProfile, setSelectedProfile] = useState<ProfileRecord | null>(
+    null
+  )
 
   const toast = useToast()
   const confirm = useConfirm()
   const infoDialog = useDialog()
   const formDialog = useDialog()
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const refresh = async () => {
     const loadedProfiles = await loadProfiles()
@@ -94,7 +65,6 @@ export const ProfilesFeature = ({
     void refresh()
   }, [])
 
-  // Close dropdown menu when clicking outside
   useEffect(() => {
     const handleDocumentClick = () => {
       if (menuOpenId) setMenuOpenId(null)
@@ -105,9 +75,6 @@ export const ProfilesFeature = ({
     }
   }, [menuOpenId])
 
-
-
-  // Sort profiles so the ACTIVE profile is always pinned to the top
   const sortedProfiles = useMemo(() => {
     return [...profiles].sort((a, b) => {
       if (a.id === activeProfileId) return -1
@@ -132,7 +99,6 @@ export const ProfilesFeature = ({
     const appendMode = await getInstanceAppendMode()
 
     if (formData.id) {
-      // Edit mode
       const target = profiles.find((p) => p.id === formData.id)
       if (!target) return
 
@@ -150,7 +116,6 @@ export const ProfilesFeature = ({
         toast.error("Failed to update profile.")
       }
     } else {
-      // Create mode with selective scopes
       const dataToSave: Partial<ProfileData> = {}
 
       if (formData.scopes.batchUrl) {
@@ -189,6 +154,18 @@ export const ProfilesFeature = ({
     await refresh()
   }
 
+  const handleImportFile = (file: File) => {
+    void file
+      .text()
+      .then((text) => importProfilesFromJson(text))
+      .then((count) => {
+        toast.success(`Imported ${count} profile(s).`)
+        return refresh()
+      })
+      .catch(() => {
+        toast.error("Invalid profile JSON file.")
+      })
+  }
 
   const handleLoadProfile = async (profile: ProfileRecord) => {
     setBusy(true)
@@ -249,214 +226,35 @@ export const ProfilesFeature = ({
 
   return (
     <div className="flex h-full flex-col space-y-2">
-      {/* Header Toolbar */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h2 className="text-sm font-bold text-slate-800 shrink-0">
-            Profile Manager
-          </h2>
+      <ProfilesHeader
+        onExportAll={() => {
+          void exportProfiles().then((count) => {
+            toast.success(`Exported ${count} profile(s).`)
+          })
+        }}
+        onImportFile={handleImportFile}
+        onOpenCreate={handleOpenCreate}
+        onOpenInfo={infoDialog.onOpen}
+        profileCount={profiles.length}
+      />
 
-          {/* Capsule Badge */}
-          <div className="inline-flex items-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 text-[11px] font-mono shadow-2xs">
-            <span className="bg-teal-100/90 px-2 py-0.5 font-bold text-teal-800">
-              {profiles.length} {profiles.length === 1 ? "profile" : "profiles"}
-            </span>
-          </div>
-        </div>
-
-        {/* Top-right action icons toolbar */}
-        <div className="flex items-center gap-1.5 ml-auto">
-          {/* Info Dialog Button */}
-          <Button
-            className="h-8 w-8 p-0 text-sky-600 bg-sky-50 hover:bg-sky-100 hover:text-sky-700"
-            onClick={infoDialog.onOpen}
-            size="sm"
-            title="About Profile Manager feature"
-            type="button"
-            variant="secondary">
-            <HelpCircle className="h-4 w-4" />
-          </Button>
-
-
-          {/* Export All Profiles JSON Button */}
-          <Button
-            className="h-8 w-8 p-0 text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100"
-            onClick={() => {
-              void exportProfiles().then((count) => {
-                toast.success(`Exported ${count} profile(s).`)
-              })
-            }}
-            size="sm"
-            title="Export all profiles to JSON"
-            type="button"
-            variant="secondary">
-            <Download className="h-4 w-4 text-slate-600" />
-          </Button>
-
-          {/* Import JSON Button */}
-          <Button
-            className="h-8 w-8 p-0 text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100"
-            onClick={() => fileInputRef.current?.click()}
-            size="sm"
-            title="Import profiles from JSON"
-            type="button"
-            variant="secondary">
-            <Upload className="h-4 w-4 text-slate-600" />
-          </Button>
-
-          {/* Hidden File Input */}
-          <input
-            accept="application/json"
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              if (!file) return
-
-              void file
-                .text()
-                .then((text) => importProfilesFromJson(text))
-                .then((count) => {
-                  toast.success(`Imported ${count} profile(s).`)
-                  return refresh()
-                })
-                .catch(() => {
-                  toast.error("Invalid profile JSON file.")
-                })
-                .finally(() => {
-                  if (event.target) event.target.value = ""
-                })
-            }}
-            ref={fileInputRef}
-            type="file"
+      <div className="flex-1 min-h-0 space-y-1.5 overflow-y-auto rounded-xl border border-heta-border bg-white/80 p-1.5">
+        {sortedProfiles.map((profile) => (
+          <ProfileCard
+            busy={busy}
+            isActive={activeProfileId === profile.id}
+            isMenuOpen={menuOpenId === profile.id}
+            key={profile.id}
+            onDelete={(target) => void handleDelete(target)}
+            onEdit={handleOpenEdit}
+            onExport={handleExportSingle}
+            onLoad={(target) => void handleLoadProfile(target)}
+            onToggleMenu={() =>
+              setMenuOpenId(menuOpenId === profile.id ? null : profile.id)
+            }
+            profile={profile}
           />
-
-          {/* Create Button */}
-          <Button
-            className="h-8 px-2.5 gap-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold shadow-xs"
-            onClick={handleOpenCreate}
-            size="sm"
-            type="button">
-            <Plus className="h-3.5 w-3.5" />
-            <span>Create</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* Main Expandable Profiles List (Active Profile at TOP) */}
-      <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[var(--heta-border)] bg-white/80 p-1.5 space-y-1.5">
-        {sortedProfiles.map((profile) => {
-          const isActive = activeProfileId === profile.id
-          const isMenuOpen = menuOpenId === profile.id
-          const scopes = getProfileScopes(profile.data)
-
-          return (
-            <div
-              className={`relative rounded-lg border px-2.5 py-2 transition shadow-2xs ${
-                isActive
-                  ? "border-teal-500 bg-teal-50/80 shadow-xs ring-1 ring-teal-500/20"
-                  : "border-slate-200/80 bg-white hover:border-teal-200 hover:shadow-xs"
-              }`}
-              key={profile.id}>
-              <div className="flex items-center justify-between gap-2">
-                {/* Left info: Name + Scopes Badge (with hover tooltip) + Description + Timestamp */}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate font-bold text-slate-800 text-xs leading-tight">
-                      {profile.name}
-                    </span>
-
-                    {/* Scopes Count Badge with native Hover Tooltip listing all included scopes */}
-                    <Badge
-                      className="cursor-help bg-slate-100/90 font-mono text-[9.5px] text-slate-600 hover:bg-teal-100 hover:text-teal-800 transition px-1.5 py-0 h-4"
-                      title={`Included Scopes:\n• ${scopes.join("\n• ")}`}>
-                      {scopes.length} {scopes.length === 1 ? "scope" : "scopes"}
-                    </Badge>
-                  </div>
-
-                  {profile.description ? (
-                    <p className="truncate text-[11px] text-slate-600 leading-tight mt-0.5">
-                      {profile.description}
-                    </p>
-                  ) : null}
-
-                  <p className="truncate text-[10px] text-slate-400 leading-tight mt-0.5">
-                    Modified: {formatDateTime(profile.modifiedAt)}
-                  </p>
-                </div>
-
-                {/* Right Action Toolbar: Load / Active Indicator + More Menu */}
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {/* Load / Activate Button */}
-                  <button
-                    className={`flex h-7.5 w-7.5 items-center justify-center rounded-lg border transition cursor-pointer disabled:opacity-50 ${
-                      isActive
-                        ? "bg-teal-600 text-white border-teal-600 shadow-2xs"
-                        : "bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100 hover:text-teal-800"
-                    }`}
-                    disabled={busy}
-                    onClick={() => {
-                      void handleLoadProfile(profile)
-                    }}
-                    title={
-                      isActive
-                        ? "Active profile (click to re-apply)"
-                        : "Load / Activate this profile"
-                    }
-                    type="button">
-                    {isActive ? (
-                      <Check className="h-4 w-4 stroke-[2.5]" />
-                    ) : (
-                      <FolderOpen className="h-4 w-4" />
-                    )}
-                  </button>
-
-                  {/* More Options Dropdown Trigger */}
-                  <div className="relative">
-                    <button
-                      className="flex h-7.5 w-7.5 items-center justify-center rounded-lg text-slate-400 border border-transparent transition hover:border-slate-200 hover:bg-slate-50 hover:text-slate-700 cursor-pointer"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setMenuOpenId(isMenuOpen ? null : profile.id)
-                      }}
-                      title="More options"
-                      type="button">
-                      <MoreVertical className="h-4 w-4" />
-                    </button>
-
-                    {/* Compact Dropdown Menu */}
-                    {isMenuOpen ? (
-                      <div
-                        className="absolute right-0 top-full mt-1 z-30 w-32 rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
-                        onClick={(e) => e.stopPropagation()}>
-                        <button
-                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"
-                          onClick={() => handleOpenEdit(profile)}
-                          type="button">
-                          <Edit2 className="h-3 w-3 text-slate-500" />
-                          <span>Edit</span>
-                        </button>
-                        <button
-                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-slate-50 cursor-pointer"
-                          onClick={() => handleExportSingle(profile)}
-                          type="button">
-                          <Download className="h-3 w-3 text-slate-500" />
-                          <span>Export</span>
-                        </button>
-                        <button
-                          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-rose-600 transition hover:bg-rose-50 cursor-pointer"
-                          onClick={() => void handleDelete(profile)}
-                          type="button">
-                          <Trash2 className="h-3 w-3 text-rose-500" />
-                          <span>Delete</span>
-                        </button>
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )
-        })}
+        ))}
 
         {sortedProfiles.length === 0 ? (
           <EmptyState
@@ -473,10 +271,8 @@ export const ProfilesFeature = ({
         ) : null}
       </div>
 
-      {/* Info Dialog */}
       <ProfileInfoDialog onClose={infoDialog.onClose} open={infoDialog.open} />
 
-      {/* Unified Profile Form Dialog (Create / Edit with selective scopes) */}
       <ProfileFormDialog
         existingProfiles={profiles}
         onClose={() => {

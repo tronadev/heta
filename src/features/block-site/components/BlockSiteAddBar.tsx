@@ -1,0 +1,122 @@
+import { Globe, Link, ListPlus, Plus } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+
+import { Button, IconButton, Input } from "../../../ui"
+
+interface BlockSiteAddBarProps {
+  value: string
+  onChange: (value: string) => void
+  onAdd: () => void
+  onBlockActiveDomain: () => void
+  onBlockActiveUrlPath: () => void
+  onOpenBulkAdd: () => void
+}
+
+export const BlockSiteAddBar = ({
+  value,
+  onChange,
+  onAdd,
+  onBlockActiveDomain,
+  onBlockActiveUrlPath,
+  onOpenBulkAdd
+}: BlockSiteAddBarProps) => {
+  const [activeMenuOpen, setActiveMenuOpen] = useState(false)
+  const activeMenuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!activeMenuOpen) return
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        activeMenuRef.current &&
+        !activeMenuRef.current.contains(e.target as Node)
+      ) {
+        setActiveMenuOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [activeMenuOpen])
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <Input
+        className="h-8 flex-1 px-2.5 py-1 text-xs"
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault()
+            onAdd()
+          }
+        }}
+        placeholder="Domain or URL to block (e.g. example.com or site.com/path)"
+        value={value}
+      />
+      <Button
+        className="h-8 gap-1 bg-teal-600 px-2.5 font-semibold text-white shadow-xs hover:bg-teal-700"
+        onClick={onAdd}
+        size="sm"
+        type="button">
+        <Plus className="h-3.5 w-3.5" />
+        <span>Add</span>
+      </Button>
+
+      <div className="relative" ref={activeMenuRef}>
+        <IconButton
+          onClick={() => setActiveMenuOpen((prev) => !prev)}
+          title="Block current active site / URL"
+          tone="teal"
+          variant="outline">
+          <Globe className="h-4 w-4 text-teal-600" />
+        </IconButton>
+
+        {activeMenuOpen && (
+          <div className="absolute right-0 top-full z-30 mt-1 w-52 rounded-xl border border-slate-200 bg-white p-1 shadow-xl animate-pop-in">
+            <button
+              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-teal-50 hover:text-teal-800"
+              onClick={() => {
+                setActiveMenuOpen(false)
+                onBlockActiveDomain()
+              }}
+              type="button">
+              <Globe className="h-4 w-4 shrink-0 text-teal-600" />
+              <div className="min-w-0">
+                <div className="font-semibold text-slate-800">Block Domain</div>
+                <div className="truncate text-[10px] text-slate-400">
+                  Block entire domain (*.site.com)
+                </div>
+              </div>
+            </button>
+
+            <button
+              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-teal-50 hover:text-teal-800"
+              onClick={() => {
+                setActiveMenuOpen(false)
+                onBlockActiveUrlPath()
+              }}
+              type="button">
+              <Link className="h-4 w-4 shrink-0 text-teal-600" />
+              <div className="min-w-0">
+                <div className="font-semibold text-slate-800">
+                  Block URL Path
+                </div>
+                <div className="truncate text-[10px] text-slate-400">
+                  Block path only (strip queries)
+                </div>
+              </div>
+            </button>
+          </div>
+        )}
+      </div>
+
+      <IconButton
+        onClick={onOpenBulkAdd}
+        title="Add multiple domains / URLs (Bulk Add)"
+        tone="teal"
+        variant="outline">
+        <ListPlus className="h-4 w-4 text-teal-600" />
+      </IconButton>
+    </div>
+  )
+}
