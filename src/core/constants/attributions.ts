@@ -23,14 +23,14 @@ export const ATTRIBUTIONS: LibraryAttribution[] = [
   },
   {
     name: "TypeScript",
-    version: "^5.3.3",
+    version: "^5.9.3",
     description: "Typed superset of JavaScript providing static compile-time type safety.",
     license: "Apache-2.0",
     url: "https://www.typescriptlang.org"
   },
   {
     name: "Tailwind CSS",
-    version: "^3.4.17",
+    version: "^4.3.5",
     description: "Utility-first CSS framework for rapid, responsive, and compact UI styling.",
     license: "MIT",
     url: "https://tailwindcss.com"

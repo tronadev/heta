@@ -9,7 +9,8 @@ trigger: always_on
 
 1. **Always use UI Primitives from `src/ui/`**:
    - Do NOT write repetitive Tailwind classes for buttons, text inputs, alerts, cards, or checkboxes directly inside feature views.
-   - Use components from `src/ui/`: `Button`, `Input`, `Card`, `Section`, `Tabs`, `Alert`, `Badge`, `Checkbox`, `Textarea`.
+   - Use components from `src/ui/`: `Button`, `IconButton`, `Input`, `Card`, `Section`, `Tabs`, `Alert`, `Badge`, `Checkbox`, `Textarea`.
+   - Use semantic `heta-*` design tokens defined in `src/styles/globals.css` (`@theme` and `@utility bg-heta-bg`) instead of arbitrary `var(--heta-...)` utilities.
    - If a new generic UI pattern is needed, create it inside `src/ui/` and export it in `src/ui/index.ts`.
 
 2. **Class Merging**:

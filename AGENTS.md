@@ -11,7 +11,7 @@ This repository is **Heta - Tab Helper**, a browser extension for tab/URL manipu
    - `src/features/`: Independent feature modules (`batch-url`, `block-site`, `extractor`, `instances`, `profiles`, `redirect`, `url-editor`). Each feature encapsulates its own UI, service, and types.
    - `src/ui/`: Unified design primitives (`Button`, `Input`, `Card`, `Tabs`, `Section`, `Alert`, `Badge`, `Checkbox`, `Textarea`, `cn`).
    - `src/app/`: Application shell & layout container.
-3. **Styling**: Tailwind CSS 3 with `clsx` and `tailwind-merge` (`cn`). Avoid ad-hoc inline styles; always use or extend `src/ui` primitives.
+3. **Styling**: Tailwind CSS 4 (`@tailwindcss/vite`, `@theme` tokens in `src/styles/globals.css`) with `clsx` and `tailwind-merge` (`cn`). Avoid ad-hoc inline styles; always use or extend `src/ui` primitives.
 4. **Browser APIs & Rules**:
    - Dynamic Net Request (DNR) rule IDs are strictly partitioned by feature range (e.g., Block Site: 10,000–19,999, Redirect: 20,000–29,999) to prevent collision.
    - Always wrap Chrome/Browser APIs in `src/core/browser/` adapters for cross-browser safety.
