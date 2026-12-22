@@ -1,7 +1,7 @@
-import { Download, HelpCircle, Plus, Upload } from "lucide-react"
+import { Download, HelpCircle, Plus, Upload, Users } from "lucide-react"
 import { useRef } from "react"
 
-import { Button, IconButton } from "../../../ui"
+import { Button, IconButton, StatCapsule } from "../../../ui"
 
 interface ProfilesHeaderProps {
   profileCount: number
@@ -27,11 +27,17 @@ export const ProfilesHeader = ({
           Profile Manager
         </h2>
 
-        <div className="inline-flex items-center overflow-hidden rounded-full border border-heta-border bg-heta-surface-subtle font-mono text-[11px]">
-          <span className="bg-teal-100 px-2 py-0.5 font-bold text-teal-800 dark:bg-teal-500/20 dark:text-teal-300">
-            {profileCount} {profileCount === 1 ? "profile" : "profiles"}
-          </span>
-        </div>
+        <StatCapsule
+          segments={[
+            {
+              id: "profiles",
+              icon: <Users className="h-3 w-3" />,
+              value: profileCount,
+              label: `${profileCount} ${profileCount === 1 ? "profile" : "profiles"}`,
+              tone: "accent"
+            }
+          ]}
+        />
       </div>
 
       <div className="ml-auto flex items-center gap-1.5">

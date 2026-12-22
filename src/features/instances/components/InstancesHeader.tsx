@@ -1,6 +1,6 @@
-import { HelpCircle, Plus } from "lucide-react"
+import { HelpCircle, Layers, Plus } from "lucide-react"
 
-import { Button, IconButton } from "../../../ui"
+import { Button, IconButton, StatCapsule } from "../../../ui"
 
 interface InstancesHeaderProps {
   instanceCount: number
@@ -20,11 +20,17 @@ export const InstancesHeader = ({
           Instance Manager
         </h2>
 
-        <div className="inline-flex items-center overflow-hidden rounded-full border border-heta-border bg-heta-surface-subtle font-mono text-[11px]">
-          <span className="bg-teal-100 px-2 py-0.5 font-bold text-teal-800 dark:bg-teal-500/20 dark:text-teal-300">
-            {instanceCount} {instanceCount === 1 ? "instance" : "instances"}
-          </span>
-        </div>
+        <StatCapsule
+          segments={[
+            {
+              id: "instances",
+              icon: <Layers className="h-3 w-3" />,
+              value: instanceCount,
+              label: `${instanceCount} ${instanceCount === 1 ? "instance" : "instances"}`,
+              tone: "accent"
+            }
+          ]}
+        />
       </div>
 
       <div className="ml-auto flex items-center gap-1.5">

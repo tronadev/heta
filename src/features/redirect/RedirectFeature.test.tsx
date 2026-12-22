@@ -56,10 +56,14 @@ describe("RedirectFeature multi-select and sort/filter", () => {
     expect(
       screen.queryByRole("button", { name: /Bulk actions/i })
     ).not.toBeInTheDocument()
-    expect(screen.getByText("3 active")).toBeInTheDocument()
+    expect(
+      screen.getByRole("status", { name: "3 active, 3 total" })
+    ).toBeInTheDocument()
 
     await user.click(screen.getByLabelText("Select gamma.com"))
-    expect(screen.getByText("1 selected")).toBeInTheDocument()
+    expect(
+      screen.getByRole("status", { name: "1 selected, 3 total" })
+    ).toBeInTheDocument()
 
     const bulkActionsBtn = screen.getByRole("button", {
       name: "Bulk actions (1)"
@@ -77,7 +81,9 @@ describe("RedirectFeature multi-select and sort/filter", () => {
     await user.click(
       await screen.findByRole("menuitem", { name: "Invert selection" })
     )
-    expect(screen.getByText("2 selected")).toBeInTheDocument()
+    expect(
+      screen.getByRole("status", { name: "2 selected, 3 total" })
+    ).toBeInTheDocument()
 
     // Disable selected
     await user.click(screen.getByRole("button", { name: "Bulk actions (2)" }))
@@ -126,7 +132,9 @@ describe("RedirectFeature multi-select and sort/filter", () => {
       expect(screen.queryByText("beta.com")).not.toBeInTheDocument()
     })
     expect(screen.getByText("gamma.com")).toBeInTheDocument()
-    expect(screen.getByText("1 active")).toBeInTheDocument()
+    expect(
+      screen.getByRole("status", { name: "1 active, 1 total" })
+    ).toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: /Bulk actions/i })
     ).not.toBeInTheDocument()

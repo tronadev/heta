@@ -1,8 +1,10 @@
 import {
+  CheckCheck,
   Copy,
   Download,
   Eye,
   FileCode2,
+  PanelTop,
   RefreshCw,
   ScanSearch
 } from "lucide-react"
@@ -21,6 +23,7 @@ import {
   IconButton,
   Input,
   OutputPreviewModal,
+  StatCapsule,
   useDialog,
   useMultiSelect,
   useToast
@@ -117,14 +120,24 @@ export const ExtractorFeature = ({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h2 className="shrink-0 text-sm font-bold text-heta-text">Export</h2>
-          <div className="inline-flex items-center overflow-hidden rounded-full border border-heta-border bg-heta-surface-subtle font-mono text-[11px]">
-            <span className="bg-teal-100 px-2 py-0.5 font-bold text-teal-800 dark:bg-teal-500/20 dark:text-teal-300">
-              {selectedTabs.length}
-            </span>
-            <span className="px-2 py-0.5 font-medium text-heta-muted">
-              {filteredTabs.length} tabs
-            </span>
-          </div>
+          <StatCapsule
+            segments={[
+              {
+                id: "selected",
+                icon: <CheckCheck className="h-3 w-3" />,
+                value: selectedTabs.length,
+                label: `${selectedTabs.length} selected`,
+                tone: "accent"
+              },
+              {
+                id: "visible",
+                icon: <PanelTop className="h-3 w-3" />,
+                value: filteredTabs.length,
+                label: `${filteredTabs.length} visible ${filteredTabs.length === 1 ? "tab" : "tabs"}`,
+                tone: "muted"
+              }
+            ]}
+          />
         </div>
 
         {/* Action icons & filter search */}

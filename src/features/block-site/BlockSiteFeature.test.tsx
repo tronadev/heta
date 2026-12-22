@@ -46,11 +46,15 @@ describe("BlockSiteFeature multi-select", () => {
     expect(
       screen.queryByRole("button", { name: /Bulk actions/i })
     ).not.toBeInTheDocument()
-    expect(screen.getByText("3 active")).toBeInTheDocument()
+    expect(
+      screen.getByRole("status", { name: "3 active, 3 total" })
+    ).toBeInTheDocument()
 
     // Select alpha.com
     await user.click(screen.getByLabelText("Select alpha.com"))
-    expect(screen.getByText("1 selected")).toBeInTheDocument()
+    expect(
+      screen.getByRole("status", { name: "1 selected, 3 total" })
+    ).toBeInTheDocument()
 
     const bulkActionsBtn = screen.getByRole("button", {
       name: "Bulk actions (1)"
@@ -70,7 +74,9 @@ describe("BlockSiteFeature multi-select", () => {
       name: "Invert selection"
     })
     await user.click(invertItem)
-    expect(screen.getByText("2 selected")).toBeInTheDocument()
+    expect(
+      screen.getByRole("status", { name: "2 selected, 3 total" })
+    ).toBeInTheDocument()
 
     // Click Bulk actions -> Enable selected is disabled when all selected are active
     await user.click(screen.getByRole("button", { name: "Bulk actions (2)" }))
@@ -116,7 +122,9 @@ describe("BlockSiteFeature multi-select", () => {
     })
 
     expect(screen.getByText("alpha.com")).toBeInTheDocument()
-    expect(screen.getByText("1 active")).toBeInTheDocument()
+    expect(
+      screen.getByRole("status", { name: "1 active, 1 total" })
+    ).toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: /Bulk actions/i })
     ).not.toBeInTheDocument()

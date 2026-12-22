@@ -1,9 +1,17 @@
-import { HelpCircle, Power, PowerOff, Trash2 } from "lucide-react"
+import {
+  CheckCheck,
+  HelpCircle,
+  List,
+  Power,
+  PowerOff,
+  Trash2
+} from "lucide-react"
 
 import {
   BulkActionsButton,
   BulkSelectButton,
   IconButton,
+  StatCapsule,
   type BulkActionItem
 } from "../../../ui"
 
@@ -72,16 +80,32 @@ export const RedirectHeader = ({
           Redirect Manager
         </h2>
 
-        <div className="inline-flex items-center overflow-hidden rounded-full border border-heta-border bg-heta-surface-subtle font-mono text-[11px]">
-          <span className="bg-teal-100 px-2 py-0.5 font-bold text-teal-800 dark:bg-teal-500/20 dark:text-teal-300">
-            {selectedCount > 0
-              ? `${selectedCount} selected`
-              : `${enabledCount} active`}
-          </span>
-          <span className="px-2 py-0.5 font-medium text-heta-muted">
-            {totalCount} total
-          </span>
-        </div>
+        <StatCapsule
+          segments={[
+            selectedCount > 0
+              ? {
+                  id: "selected",
+                  icon: <CheckCheck className="h-3 w-3" />,
+                  value: selectedCount,
+                  label: `${selectedCount} selected`,
+                  tone: "accent"
+                }
+              : {
+                  id: "active",
+                  icon: <Power className="h-3 w-3" />,
+                  value: enabledCount,
+                  label: `${enabledCount} active`,
+                  tone: "accent"
+                },
+            {
+              id: "total",
+              icon: <List className="h-3 w-3" />,
+              value: totalCount,
+              label: `${totalCount} total`,
+              tone: "muted"
+            }
+          ]}
+        />
       </div>
 
       <div className="ml-auto flex items-center gap-1.5">
