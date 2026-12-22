@@ -6,6 +6,7 @@ import {
   DEFAULT_INSTANCE_ICON,
   INSTANCE_COLORS,
   INSTANCE_ICONS,
+  resolveLocalizedMessage,
   validateInstanceName,
   type InstanceRecord
 } from "../../../core"
@@ -77,7 +78,13 @@ export const InstanceFormDialog = ({
 
     const validation = validateInstanceName(name)
     if (!validation.valid) {
-      setError(validation.error ?? t("instances.formDialog.invalidName"))
+      setError(
+        resolveLocalizedMessage(
+          validation,
+          t,
+          t("instances.formDialog.invalidName")
+        )
+      )
       return
     }
 

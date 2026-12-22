@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
+import { resolveLocalizedMessage } from "../../core"
 import { useTranslation } from "../../core/i18n/react"
 import {
   Button,
@@ -23,6 +24,7 @@ export const UrlEditorFeature = () => {
   const {
     currentUrl,
     currentUrlError,
+    currentUrlErrorKey,
     scheme,
     host,
     port,
@@ -32,6 +34,7 @@ export const UrlEditorFeature = () => {
     isPinned,
     previewUrl,
     buildError,
+    buildErrorMessage,
     invalidField,
     cleanResult,
     setScheme,
@@ -128,14 +131,29 @@ export const UrlEditorFeature = () => {
     }
   }, [copyPreview, previewUrl, t, toast, triggerCopied])
 
+  const resolvedCurrentUrlError = currentUrlError
+    ? resolveLocalizedMessage(
+        { message: currentUrlError, messageKey: currentUrlErrorKey },
+        t
+      )
+    : null
+
+  const resolvedBuildError = buildError
+    ? resolveLocalizedMessage(
+        { message: buildError, ...buildErrorMessage },
+        t
+      )
+    : null
+
   const handleApply = useCallback(async () => {
     const result = await applyToActiveTab()
+    const message = resolveLocalizedMessage(result, t)
     if (result.success) {
-      toast.success(result.message)
+      toast.success(message)
     } else {
-      toast.error(result.message)
+      toast.error(message)
     }
-  }, [applyToActiveTab, toast])
+  }, [applyToActiveTab, t, toast])
 
   const shortcuts = useMemo(
     () => [
@@ -167,9 +185,9 @@ export const UrlEditorFeature = () => {
 
       <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto border-t border-heta-border pt-2.5">
         <UrlComponentsForm
-          buildError={buildError}
+          buildError={resolvedBuildError}
           currentUrl={currentUrl}
-          currentUrlError={currentUrlError}
+          currentUrlError={resolvedCurrentUrlError}
           fragment={fragment}
           host={host}
           invalidField={invalidField}
@@ -198,7 +216,7 @@ export const UrlEditorFeature = () => {
 
         {!isPinned ? (
           <UrlPreviewBox
-            error={buildError}
+            error={resolvedBuildError}
             isPinned={false}
             onTogglePin={handleTogglePin}
             previewUrl={previewUrl}
@@ -209,7 +227,7 @@ export const UrlEditorFeature = () => {
       <div className="shrink-0 space-y-2 border-t border-heta-border pt-2">
         {isPinned ? (
           <UrlPreviewBox
-            error={buildError}
+            error={resolvedBuildError}
             isPinned={true}
             onTogglePin={handleTogglePin}
             previewUrl={previewUrl}

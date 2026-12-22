@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
+import type { LocalizedMessage } from "../../../core"
 import type {
   CleanUrlResult,
   ParsedUrlParts,
@@ -25,6 +26,9 @@ export const useUrlEditor = () => {
 
   const [currentUrl, setCurrentUrl] = useState("")
   const [currentUrlError, setCurrentUrlError] = useState<string | null>(null)
+  const [currentUrlErrorKey, setCurrentUrlErrorKey] = useState<
+    string | undefined
+  >(undefined)
   const [scheme, setScheme] = useState("https")
   const [host, setHost] = useState("")
   const [port, setPort] = useState("")
@@ -57,6 +61,7 @@ export const useUrlEditor = () => {
       setPassword(parsed.password ?? "")
       setQueryParams(parsed.queryParams.map((p) => createRow(p.key, p.value)))
       setCurrentUrlError(null)
+      setCurrentUrlErrorKey(undefined)
     },
     [createRow]
   )
@@ -67,6 +72,7 @@ export const useUrlEditor = () => {
       if (!value.trim()) {
         resetParts()
         setCurrentUrlError(null)
+        setCurrentUrlErrorKey(undefined)
         return
       }
 
@@ -77,6 +83,7 @@ export const useUrlEditor = () => {
         setCurrentUrlError(
           "Enter a valid full URL including scheme (e.g. https://example.com)."
         )
+        setCurrentUrlErrorKey("urlEditor.validation.invalidCurrentUrl")
       }
     },
     [applyParsedParts, resetParts]
@@ -100,6 +107,7 @@ export const useUrlEditor = () => {
       setCurrentUrlError(
         "Active tab URL could not be decomposed into standard parts."
       )
+      setCurrentUrlErrorKey("urlEditor.validation.decomposeFailed")
     }
     return { loaded: true, url }
   }, [applyParsedParts])
@@ -187,6 +195,7 @@ export const useUrlEditor = () => {
         )
       }
       setCurrentUrlError(null)
+      setCurrentUrlErrorKey(undefined)
     }
 
     return cleanResult
@@ -214,7 +223,12 @@ export const useUrlEditor = () => {
       if (buildResult.error || !buildResult.url) {
         return {
           success: false,
-          message: buildResult.error || "Enter a valid URL to apply."
+          message: buildResult.error || "Enter a valid URL to apply.",
+          messageKey:
+            buildResult.messageKey ?? "urlEditor.validation.enterValidUrl",
+          ...(buildResult.messageParams
+            ? { messageParams: buildResult.messageParams }
+            : {})
         }
       }
 
@@ -223,13 +237,23 @@ export const useUrlEditor = () => {
         // Update currentUrl without re-parsing so blank draft query rows stay intact
         setCurrentUrl(buildResult.url)
         setCurrentUrlError(null)
+        setCurrentUrlErrorKey(undefined)
       }
       return result
     }, [buildResult])
 
+  const buildErrorMessage: LocalizedMessage = useMemo(
+    () => ({
+      messageKey: buildResult.messageKey,
+      messageParams: buildResult.messageParams
+    }),
+    [buildResult.messageKey, buildResult.messageParams]
+  )
+
   return {
     currentUrl,
     currentUrlError,
+    currentUrlErrorKey,
     scheme,
     host,
     port,
@@ -239,6 +263,7 @@ export const useUrlEditor = () => {
     isPinned,
     previewUrl: buildResult.url,
     buildError: buildResult.error,
+    buildErrorMessage,
     invalidField: buildResult.invalidField,
     cleanResult,
     setScheme,

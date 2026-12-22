@@ -9,6 +9,7 @@ import {
   getSavedGroupCount,
   popTabFromInstance,
   requestOpenInstanceTabs,
+  resolveLocalizedMessage,
   saveCurrentTabsToInstance,
   saveInstanceRecord,
   syncContextMenuForInstance,
@@ -89,10 +90,10 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     const result = await runOperation(operation)
     if (result.success) {
       if (!silentSuccess) {
-        toast.success(result.message)
+        toast.success(resolveLocalizedMessage(result, t))
       }
     } else {
-      toast.error(result.message)
+      toast.error(resolveLocalizedMessage(result, t))
     }
     return result
   }
@@ -198,7 +199,7 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
         withCurrentTabs
       )
       if (!res.success) {
-        toast.error(res.message)
+        toast.error(resolveLocalizedMessage(res, t))
       }
     }
     await refresh()

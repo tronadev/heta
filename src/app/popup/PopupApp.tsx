@@ -22,6 +22,7 @@ import {
   getPendingProtectedUrl,
   loadInstances,
   navigateTo,
+  resolveLocalizedMessage,
   STORAGE_KEYS,
   useExtensionStorage,
   useTheme,
@@ -157,7 +158,9 @@ const PopupShell = () => {
         t("batchUrl.toasts.addedToInstance", { name: res.data.name })
       )
     } else {
-      toast.error(res.message || t("batchUrl.toasts.addToInstanceFailed"))
+      toast.error(
+        resolveLocalizedMessage(res, t, t("batchUrl.toasts.addToInstanceFailed"))
+      )
     }
     setPendingBatchUrls([])
   }
@@ -185,7 +188,9 @@ const PopupShell = () => {
         })
       )
     } else {
-      toast.error(res.message || t("batchUrl.toasts.createInstanceFailed"))
+      toast.error(
+        resolveLocalizedMessage(res, t, t("batchUrl.toasts.createInstanceFailed"))
+      )
     }
     setPendingBatchUrls([])
   }

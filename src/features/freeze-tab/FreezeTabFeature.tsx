@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react"
 
-import type { FreezeEntry, FreezeMode } from "../../core"
+import {
+  resolveLocalizedMessage,
+  type FreezeEntry,
+  type FreezeMode
+} from "../../core"
 import { useTranslation } from "../../core/i18n/react"
 import { useConfirm, useToast } from "../../ui"
 import { ActiveTabProtectionPanel } from "./components/ActiveTabProtectionPanel"
@@ -47,7 +51,9 @@ export const FreezeTabFeature = () => {
   const handleToggleMode = async (mode: FreezeMode) => {
     const result = await toggleMode(mode)
     if (!result.success) {
-      toast.error(result.message || t("freezeTab.toasts.updateFailed"))
+      toast.error(
+        resolveLocalizedMessage(result, t, t("freezeTab.toasts.updateFailed"))
+      )
     }
   }
 
@@ -84,7 +90,13 @@ export const FreezeTabFeature = () => {
 
     const result = await unlockAllTabs()
     if (!result.success) {
-      toast.error(result.message || t("freezeTab.toasts.unlockAllFailed"))
+      toast.error(
+        resolveLocalizedMessage(
+          result,
+          t,
+          t("freezeTab.toasts.unlockAllFailed")
+        )
+      )
     }
   }
 

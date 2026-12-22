@@ -114,7 +114,8 @@ export const useFreezeTabs = () => {
       if (!activeTabInfo) {
         return {
           success: false,
-          message: "Cannot freeze non-web pages."
+          message: "Cannot freeze non-web pages.",
+          messageKey: "freezeTab.messages.cannotFreezeNonWeb"
         }
       }
 

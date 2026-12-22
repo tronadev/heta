@@ -1,7 +1,7 @@
 import { FileCode2, Plus, Sparkles } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
-import type { TabSummary } from "../../../core"
+import { resolveLocalizedMessage, type TabSummary } from "../../../core"
 import { useTranslation } from "../../../core/i18n/react"
 import {
   Alert,
@@ -90,7 +90,11 @@ export const ExportFormatDialog = ({
     const validation = validateTemplate(localFormat)
     if (!validation.valid) {
       setError(
-        validation.error ?? t("extractor.formatDialog.invalidTemplate")
+        resolveLocalizedMessage(
+          validation,
+          t,
+          t("extractor.formatDialog.invalidTemplate")
+        )
       )
       return
     }

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import {
   FREEZE_MODE_DEFINITIONS,
   normalizeFreezeTargetUrl,
+  resolveLocalizedMessage,
   type FreezeMode
 } from "../../../core"
 import { useTranslation } from "../../../core/i18n/react"
@@ -60,7 +61,9 @@ export const OpenProtectedTabDialog = ({
         onSuccess()
         onClose()
       } else {
-        toast.error(result.message || t("freezeTab.openDialog.openFailed"))
+        toast.error(
+          resolveLocalizedMessage(result, t, t("freezeTab.openDialog.openFailed"))
+        )
       }
     } catch {
       toast.error(t("freezeTab.openDialog.launchFailed"))

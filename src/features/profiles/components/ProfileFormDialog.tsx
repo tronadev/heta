@@ -10,10 +10,11 @@ import {
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import type {
-  ProfileRecord,
-  ProfileScopeId,
-  ProfileScopeSelection
+import {
+  resolveLocalizedMessage,
+  type ProfileRecord,
+  type ProfileScopeId,
+  type ProfileScopeSelection
 } from "../../../core"
 import { useTranslation } from "../../../core/i18n/react"
 import {
@@ -110,7 +111,13 @@ export const ProfileFormDialog = ({
       profile?.id ?? null
     )
     if (!validation.valid) {
-      setError(validation.error ?? t("profiles.formDialog.invalidName"))
+      setError(
+        resolveLocalizedMessage(
+          validation,
+          t,
+          t("profiles.formDialog.invalidName")
+        )
+      )
       return
     }
 

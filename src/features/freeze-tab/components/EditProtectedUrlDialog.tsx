@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 
 import {
   normalizeFreezeTargetUrl,
+  resolveLocalizedMessage,
   type FreezeEntry,
   type FreezeOperationResult
 } from "../../../core"
@@ -62,7 +63,13 @@ export const EditProtectedUrlDialog = ({
       if (result.success) {
         onClose()
       } else {
-        toast.error(result.message || t("freezeTab.editDialog.updateFailed"))
+        toast.error(
+          resolveLocalizedMessage(
+            result,
+            t,
+            t("freezeTab.editDialog.updateFailed")
+          )
+        )
       }
     } catch {
       toast.error(t("freezeTab.editDialog.updateFailed"))

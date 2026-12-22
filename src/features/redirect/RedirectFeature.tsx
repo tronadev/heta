@@ -1,7 +1,11 @@
 import { ArrowRightLeft } from "lucide-react"
 import { useMemo, useState } from "react"
 
-import { applyRedirectRules, type RedirectRule } from "../../core"
+import {
+  applyRedirectRules,
+  resolveLocalizedMessage,
+  type RedirectRule
+} from "../../core"
 import { useTranslation } from "../../core/i18n/react"
 import {
   Button,
@@ -135,7 +139,13 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
 
     const validation = validateRedirectRule(trimmedFrom, trimmedTo, value)
     if (!validation.valid || !validation.fromUrl || !validation.toUrl) {
-      toast.error(validation.error ?? t("redirect.toasts.invalidRule"))
+      toast.error(
+        resolveLocalizedMessage(
+          validation,
+          t,
+          t("redirect.toasts.invalidRule")
+        )
+      )
       return
     }
 
@@ -226,7 +236,13 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     )
 
     if (!validation.valid || !validation.fromUrl || !validation.toUrl) {
-      toast.error(validation.error ?? t("redirect.toasts.invalidRule"))
+      toast.error(
+        resolveLocalizedMessage(
+          validation,
+          t,
+          t("redirect.toasts.invalidRule")
+        )
+      )
       return
     }
 

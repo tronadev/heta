@@ -8,6 +8,7 @@ import {
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
+import { LocalizedError, resolveLocalizedMessage } from "../../../core"
 import { useTranslation } from "../../../core/i18n/react"
 import {
   Alert,
@@ -71,6 +72,16 @@ export const PatternImportDialog = ({
       setGeneratedUrls(urls)
       setStep(2)
     } catch (err) {
+      if (err instanceof LocalizedError) {
+        setError(
+          resolveLocalizedMessage(
+            err,
+            t,
+            t("batchUrl.patternDialog.generateFailed")
+          )
+        )
+        return
+      }
       setError(
         err instanceof Error
           ? err.message

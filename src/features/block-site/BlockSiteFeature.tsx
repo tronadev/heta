@@ -5,6 +5,7 @@ import {
   extractDomain,
   extractUrlPath,
   getActiveTab,
+  resolveLocalizedMessage,
   type BlockedDomain
 } from "../../core"
 import { useTranslation } from "../../core/i18n/react"
@@ -105,7 +106,9 @@ export const BlockSiteFeature = ({
   const handleAdd = async () => {
     const res = await addSingleBlockedDomain(domainInput, value)
     if (!res.success) {
-      toast.error(res.error ?? t("blockSite.toasts.invalidPattern"))
+      toast.error(
+        resolveLocalizedMessage(res, t, t("blockSite.toasts.invalidPattern"))
+      )
       return
     }
 
@@ -130,7 +133,9 @@ export const BlockSiteFeature = ({
 
       const res = await addSingleBlockedDomain(domain, value)
       if (!res.success) {
-        toast.error(res.error ?? t("blockSite.toasts.invalidDomain"))
+        toast.error(
+          resolveLocalizedMessage(res, t, t("blockSite.toasts.invalidDomain"))
+        )
         return
       }
 
@@ -160,7 +165,9 @@ export const BlockSiteFeature = ({
 
       const res = await addSingleBlockedDomain(urlPath, value)
       if (!res.success) {
-        toast.error(res.error ?? t("blockSite.toasts.invalidPattern"))
+        toast.error(
+          resolveLocalizedMessage(res, t, t("blockSite.toasts.invalidPattern"))
+        )
         return
       }
 
@@ -218,7 +225,9 @@ export const BlockSiteFeature = ({
   const handleSaveEdit = async (id: string) => {
     const res = await updateBlockedDomain(id, editingValue, value)
     if (!res.success) {
-      toast.error(res.error ?? t("blockSite.toasts.invalidDomain"))
+      toast.error(
+        resolveLocalizedMessage(res, t, t("blockSite.toasts.invalidDomain"))
+      )
       return
     }
 

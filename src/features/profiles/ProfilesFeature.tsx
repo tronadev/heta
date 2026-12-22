@@ -1,10 +1,12 @@
 import { UserRound } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import type {
-  PersistedCurrentState,
-  ProfileOperationResult,
-  ProfileRecord
+import {
+  LocalizedError,
+  resolveLocalizedMessage,
+  type PersistedCurrentState,
+  type ProfileOperationResult,
+  type ProfileRecord
 } from "../../core"
 import { useTranslation } from "../../core/i18n/react"
 import { EmptyState, useConfirm, useDialog, useToast } from "../../ui"
@@ -74,10 +76,10 @@ export const ProfilesFeature = ({
     const result = await runOperation(operation)
     if (result.success) {
       if (!silentSuccess) {
-        toast.success(result.message)
+        toast.success(resolveLocalizedMessage(result, t))
       }
     } else {
-      toast.error(result.message)
+      toast.error(resolveLocalizedMessage(result, t))
     }
     return result
   }
@@ -134,6 +136,12 @@ export const ProfilesFeature = ({
         return refresh()
       })
       .catch((err) => {
+        if (err instanceof LocalizedError) {
+          toast.error(
+            resolveLocalizedMessage(err, t, t("profiles.toasts.invalidJson"))
+          )
+          return
+        }
         toast.error(
           err instanceof Error && err.message
             ? err.message
