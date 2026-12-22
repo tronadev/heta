@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
+import { useTranslation } from "../../../core/i18n/react"
 import {
   Button,
   IconButton,
@@ -21,24 +22,6 @@ import {
   type SegmentedSwitchOption
 } from "../../../ui"
 import type { BatchOpenMode } from "../types"
-
-const BATCH_MODE_OPTIONS: SegmentedSwitchOption<BatchOpenMode>[] = [
-  {
-    value: "normal",
-    label: "Normal",
-    icon: <ExternalLink className="h-3 w-3" />
-  },
-  {
-    value: "anti-redirect",
-    label: "Anti-Redirect",
-    icon: <ShieldAlert className="h-3 w-3" />
-  },
-  {
-    value: "freeze",
-    label: "Freeze",
-    icon: <Lock className="h-3 w-3" />
-  }
-]
 
 interface BatchControlsBarProps {
   urlCount: number
@@ -77,10 +60,29 @@ export const BatchControlsBar = ({
   onBlockDomains,
   onBlockUrlPaths
 }: BatchControlsBarProps) => {
+  const { t } = useTranslation()
   const [moreMenuOpen, setMoreMenuOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const moreMenuRef = useRef<HTMLDivElement>(null)
   const settingsRef = useRef<HTMLDivElement>(null)
+
+  const batchModeOptions: SegmentedSwitchOption<BatchOpenMode>[] = [
+    {
+      value: "normal",
+      label: t("batchUrl.controls.modes.normal"),
+      icon: <ExternalLink className="h-3 w-3" />
+    },
+    {
+      value: "anti-redirect",
+      label: t("batchUrl.controls.modes.antiRedirect"),
+      icon: <ShieldAlert className="h-3 w-3" />
+    },
+    {
+      value: "freeze",
+      label: t("batchUrl.controls.modes.freeze"),
+      icon: <Lock className="h-3 w-3" />
+    }
+  ]
 
   // Close popovers when clicking outside
   useEffect(() => {
@@ -115,7 +117,7 @@ export const BatchControlsBar = ({
         {/* Batch Size Input */}
         <div className="flex items-center gap-1.5">
           <span className="shrink-0 text-[11px] font-medium text-heta-muted">
-            Size:
+            {t("batchUrl.controls.sizeLabel")}
           </span>
           <Input
             className="w-16 font-mono text-xs text-center px-1 py-1"
@@ -138,7 +140,7 @@ export const BatchControlsBar = ({
           onClick={onOpenAll}
           size="sm">
           <ExternalLink className="h-3.5 w-3.5" />
-          <span>ALL</span>
+          <span>{t("batchUrl.controls.openAll")}</span>
         </Button>
 
         {/* Open Each Batch Button */}
@@ -148,14 +150,14 @@ export const BatchControlsBar = ({
           onClick={onOpenNextBatch}
           size="sm">
           <Play className="h-3 w-3 fill-current" />
-          <span>EACH</span>
+          <span>{t("batchUrl.controls.openEach")}</span>
         </Button>
 
         {/* Reset Progress Button */}
         <IconButton
           disabled={currentOpenIndex === 0}
           onClick={onResetProgress}
-          title="Reset batch progress"
+          title={t("batchUrl.controls.resetProgress")}
           tone="amber"
           variant="ghost">
           <RotateCcw className="h-4 w-4" />
@@ -170,7 +172,7 @@ export const BatchControlsBar = ({
                 : undefined
             }
             onClick={() => setSettingsOpen((prev) => !prev)}
-            title="Batch opening settings"
+            title={t("batchUrl.controls.settingsButtonTitle")}
             tone="neutral"
             variant="ghost">
             <Settings className="h-4 w-4" />
@@ -182,28 +184,28 @@ export const BatchControlsBar = ({
                 <div className="flex items-center gap-1.5">
                   <Settings className="h-3.5 w-3.5 text-heta-accent" />
                   <span className="text-xs font-bold text-heta-text">
-                    Batch Settings
+                    {t("batchUrl.controls.settingsTitle")}
                   </span>
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <label className="block text-[11px] font-semibold text-heta-text-secondary">
-                  Open Mode:
+                  {t("batchUrl.controls.openModeLabel")}
                 </label>
                 <SegmentedSwitch
                   className="w-full justify-between"
                   onChange={onModeChange}
-                  options={BATCH_MODE_OPTIONS}
+                  options={batchModeOptions}
                   value={openMode}
                 />
                 <p className="pt-0.5 text-[10px] leading-tight text-heta-muted">
                   {openMode === "normal" &&
-                    "Standard tab opening without protection."}
+                    t("batchUrl.controls.modeDescriptions.normal")}
                   {openMode === "anti-redirect" &&
-                    "Blocks background auto-redirects while permitting user clicks."}
+                    t("batchUrl.controls.modeDescriptions.antiRedirect")}
                   {openMode === "freeze" &&
-                    "Strictly freezes each opened tab at its destination URL."}
+                    t("batchUrl.controls.modeDescriptions.freeze")}
                 </p>
               </div>
             </div>
@@ -215,7 +217,7 @@ export const BatchControlsBar = ({
           <IconButton
             disabled={urlCount === 0}
             onClick={() => setMoreMenuOpen((prev) => !prev)}
-            title="More actions for current URLs"
+            title={t("batchUrl.controls.moreActionsTitle")}
             tone="neutral"
             variant="ghost">
             <MoreVertical className="h-4 w-4" />
@@ -231,7 +233,7 @@ export const BatchControlsBar = ({
                 }}
                 type="button">
                 <Layers className="h-4 w-4 shrink-0 text-heta-accent" />
-                <span>Add to instance</span>
+                <span>{t("batchUrl.controls.addToInstance")}</span>
               </button>
 
               <button
@@ -242,7 +244,7 @@ export const BatchControlsBar = ({
                 }}
                 type="button">
                 <PlusCircle className="h-4 w-4 shrink-0 text-heta-accent" />
-                <span>Create new instance</span>
+                <span>{t("batchUrl.controls.createInstance")}</span>
               </button>
 
               <div className="my-1 border-t border-heta-border-subtle" />
@@ -255,7 +257,7 @@ export const BatchControlsBar = ({
                 }}
                 type="button">
                 <Ban className="h-4 w-4 shrink-0 text-rose-500 dark:text-rose-400" />
-                <span>Block domains</span>
+                <span>{t("batchUrl.controls.blockDomains")}</span>
               </button>
 
               <button
@@ -266,7 +268,7 @@ export const BatchControlsBar = ({
                 }}
                 type="button">
                 <Link className="h-4 w-4 shrink-0 text-rose-500 dark:text-rose-400" />
-                <span>Block URL paths</span>
+                <span>{t("batchUrl.controls.blockUrlPaths")}</span>
               </button>
             </div>
           )}
@@ -278,17 +280,14 @@ export const BatchControlsBar = ({
         <div className="space-y-1 pt-0.5">
           <div className="flex items-center justify-between text-[11px] text-heta-muted">
             <span>
-              {currentOpenIndex > 0 ? (
-                <>
-                  Opened{" "}
-                  <strong className="text-heta-text-secondary">
-                    batch {Math.min(currentBatch - 1, totalBatches)}
-                  </strong>{" "}
-                  of {totalBatches} ({rangeEnd}/{urlCount})
-                </>
-              ) : (
-                <>Ready ({urlCount} total URLs)</>
-              )}
+              {currentOpenIndex > 0
+                ? t("batchUrl.controls.openedProgress", {
+                    batch: Math.min(currentBatch - 1, totalBatches),
+                    totalBatches,
+                    opened: rangeEnd,
+                    total: urlCount
+                  })
+                : t("batchUrl.controls.readyProgress", { count: urlCount })}
             </span>
             <span className="font-mono font-medium text-heta-text-secondary">
               {Math.round(progress)}%

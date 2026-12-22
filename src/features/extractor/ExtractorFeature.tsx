@@ -14,6 +14,7 @@ import {
   queryCurrentWindowHttpTabs,
   type TabSummary
 } from "../../core"
+import { useTranslation } from "../../core/i18n/react"
 import {
   BulkSelectButton,
   Button,
@@ -40,6 +41,7 @@ export const ExtractorFeature = ({
   exportFormat,
   onExportFormatChange
 }: ExtractorFeatureProps) => {
+  const { t, tPlural } = useTranslation()
   const [tabs, setTabs] = useState<TabSummary[]>([])
   const [filterText, setFilterText] = useState("")
   const [copied, triggerCopied] = useTransientFlag(1800)
@@ -112,21 +114,25 @@ export const ExtractorFeature = ({
       {/* Header Toolbar */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h2 className="shrink-0 text-sm font-bold text-heta-text">Export</h2>
+          <h2 className="shrink-0 text-sm font-bold text-heta-text">
+            {t("extractor.title")}
+          </h2>
           <StatCapsule
             segments={[
               {
                 id: "selected",
                 icon: <CheckCheck className="h-3 w-3" />,
                 value: selectedTabs.length,
-                label: `${selectedTabs.length} selected`,
+                label: t("extractor.capsule.selected", {
+                  count: selectedTabs.length
+                }),
                 tone: "accent"
               },
               {
                 id: "visible",
                 icon: <PanelTop className="h-3 w-3" />,
                 value: filteredTabs.length,
-                label: `${filteredTabs.length} visible ${filteredTabs.length === 1 ? "tab" : "tabs"}`,
+                label: tPlural("extractor.capsule.visible", filteredTabs.length),
                 tone: "muted"
               }
             ]}
@@ -136,12 +142,12 @@ export const ExtractorFeature = ({
         {/* Action icons & filter search */}
         <div className="ml-auto flex items-center gap-1">
           <BulkSelectButton
-            clearSelectionLabel="Clear selection"
-            invertSelectionLabel="Invert selection"
+            clearSelectionLabel={t("common.bulk.clearSelection")}
+            invertSelectionLabel={t("common.bulk.invertSelection")}
             onClearSelection={selection.clearVisible}
             onInvertSelection={selection.invertVisible}
             onSelectAll={selection.selectAllVisible}
-            selectAllLabel="Select all visible"
+            selectAllLabel={t("extractor.toolbar.selectAllVisible")}
             selectedCount={selection.selectedVisibleCount}
             totalCount={selection.totalVisibleCount}
           />
@@ -151,7 +157,7 @@ export const ExtractorFeature = ({
               void loadTabs()
             }}
             size="md"
-            title="Refresh tabs"
+            title={t("extractor.toolbar.refreshTabs")}
             tone="neutral"
             variant="outline">
             <RefreshCw className="h-3.5 w-3.5" />
@@ -160,7 +166,7 @@ export const ExtractorFeature = ({
           <Input
             className="h-8 w-36 px-2 py-1 text-xs"
             onChange={(event) => setFilterText(event.target.value)}
-            placeholder="Filter URLs..."
+            placeholder={t("extractor.toolbar.filterPlaceholder")}
             value={filterText}
           />
         </div>
@@ -183,7 +189,7 @@ export const ExtractorFeature = ({
             </div>
             <div className="min-w-0 flex-1 text-xs">
               <p className="truncate font-semibold leading-tight text-heta-text">
-                {tab.title || "Untitled"}
+                {tab.title || t("extractor.untitled")}
               </p>
               <p className="truncate font-mono text-[11px] leading-tight text-heta-muted">
                 {tab.url}
@@ -196,11 +202,11 @@ export const ExtractorFeature = ({
             className="py-12"
             description={
               filterText
-                ? `No tabs matching "${filterText}"`
-                : "No tabs found in current window."
+                ? t("extractor.empty.noMatch", { query: filterText })
+                : t("extractor.empty.noTabs")
             }
             icon={<ScanSearch className="h-5 w-5" />}
-            title="No tabs found"
+            title={t("extractor.empty.title")}
           />
         ) : null}
       </div>
@@ -211,7 +217,7 @@ export const ExtractorFeature = ({
         <div className="flex items-center justify-between gap-2 text-xs">
           <div className="flex min-w-0 items-center gap-1.5">
             <span className="shrink-0 text-[11px] font-medium text-heta-muted">
-              Format:
+              {t("extractor.footer.formatLabel")}
             </span>
             <code className="truncate rounded border border-heta-border bg-heta-surface-subtle px-2 py-0.5 font-mono text-[11px] font-medium text-heta-text">
               {exportFormat}
@@ -223,7 +229,7 @@ export const ExtractorFeature = ({
             size="sm"
             variant="ghost">
             <FileCode2 className="h-3.5 w-3.5 text-heta-accent" />
-            <span>Edit Format</span>
+            <span>{t("extractor.footer.editFormat")}</span>
           </Button>
         </div>
 
@@ -237,12 +243,14 @@ export const ExtractorFeature = ({
               size="sm"
               variant="ghost">
               <Eye className="h-3.5 w-3.5 text-heta-accent" />
-              <span>Show</span>
+              <span>{t("common.actions.show")}</span>
             </Button>
             <CopyButton
               className="min-w-[78px] font-semibold"
               copied={copied}
+              copiedLabel={t("common.actions.copied")}
               disabled={formattedOutput.length === 0}
+              label={t("common.actions.copy")}
               onClick={() => {
                 void handleCopy()
               }}
@@ -253,12 +261,12 @@ export const ExtractorFeature = ({
               onClick={handleDownload}
               size="sm">
               <Download className="h-3.5 w-3.5" />
-              <span>Download</span>
+              <span>{t("common.actions.download")}</span>
             </Button>
           </div>
 
           <span className="shrink-0 font-mono text-[11px] text-heta-muted">
-            {formattedOutput.length} row(s)
+            {tPlural("extractor.footer.rowCount", formattedOutput.length)}
           </span>
         </div>
       </div>
@@ -276,12 +284,18 @@ export const ExtractorFeature = ({
 
       {/* Extract Preview Dialog */}
       <OutputPreviewModal
-        description="Formatted tab records based on current template"
+        closeLabel={t("common.actions.close")}
+        copiedLabel={t("common.actions.copied")}
+        copyAllLabel={t("common.actions.copyAll")}
+        countLabel={t("extractor.preview.countLabel")}
+        description={t("extractor.preview.description")}
+        downloadLabel={t("common.actions.download")}
+        emptyMessage={t("common.preview.noItems")}
         exportPrefix="extract"
         onClose={previewDialog.onClose}
         open={previewDialog.open}
         rows={formattedOutput}
-        title="Extracted Output Preview"
+        title={t("extractor.preview.title")}
       />
     </div>
   )

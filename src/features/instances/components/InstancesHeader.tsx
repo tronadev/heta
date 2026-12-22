@@ -1,5 +1,6 @@
 import { HelpCircle, Layers, Plus } from "lucide-react"
 
+import { useTranslation } from "../../../core/i18n/react"
 import { Button, IconButton, StatCapsule } from "../../../ui"
 
 interface InstancesHeaderProps {
@@ -13,11 +14,13 @@ export const InstancesHeader = ({
   onOpenInfo,
   onOpenCreate
 }: InstancesHeaderProps) => {
+  const { t, tPlural } = useTranslation()
+
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-2">
         <h2 className="shrink-0 text-sm font-bold text-heta-text">
-          Instance Manager
+          {t("instances.title")}
         </h2>
 
         <StatCapsule
@@ -26,7 +29,7 @@ export const InstancesHeader = ({
               id: "instances",
               icon: <Layers className="h-3 w-3" />,
               value: instanceCount,
-              label: `${instanceCount} ${instanceCount === 1 ? "instance" : "instances"}`,
+              label: tPlural("instances.capsule.instances", instanceCount),
               tone: "accent"
             }
           ]}
@@ -36,7 +39,7 @@ export const InstancesHeader = ({
       <div className="ml-auto flex items-center gap-1.5">
         <IconButton
           onClick={onOpenInfo}
-          title="About Instance feature"
+          title={t("instances.aboutTitle")}
           tone="sky"
           variant="outline">
           <HelpCircle className="h-4 w-4" />
@@ -48,7 +51,7 @@ export const InstancesHeader = ({
           size="sm"
           type="button">
           <Plus className="h-3.5 w-3.5" />
-          <span>Create</span>
+          <span>{t("common.actions.create")}</span>
         </Button>
       </div>
     </div>

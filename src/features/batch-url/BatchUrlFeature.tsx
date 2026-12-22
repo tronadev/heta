@@ -7,6 +7,7 @@ import {
   type BatchUrlState,
   type BlockedDomain
 } from "../../core"
+import { useTranslation } from "../../core/i18n/react"
 import {
   Textarea,
   useConfirm,
@@ -51,6 +52,7 @@ export const BatchUrlFeature = ({
   onAddUrlsToInstance,
   onCreateInstanceFromUrls
 }: BatchUrlFeatureProps) => {
+  const { t } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
   const patternDialog = useDialog()
@@ -117,7 +119,7 @@ export const BatchUrlFeature = ({
 
     if (value.currentOpenIndex >= urls.length) {
       update({ currentOpenIndex: 0 })
-      toast.info("All URLs already opened. Resetting progress.")
+      toast.info(t("batchUrl.toasts.allOpenedReset"))
       return
     }
 
@@ -138,9 +140,11 @@ export const BatchUrlFeature = ({
     if (urls.length === 0) return
 
     const ok = await confirm({
-      title: "Clear all URLs?",
-      description: `This will remove all ${urls.length} URLs from the batch list.`,
-      confirmLabel: "Clear URLs",
+      title: t("batchUrl.confirm.clearTitle"),
+      description: t("batchUrl.confirm.clearDescription", {
+        count: urls.length
+      }),
+      confirmLabel: t("batchUrl.confirm.clearConfirm"),
       variant: "danger",
       defaultFocus: "cancel"
     })
@@ -162,12 +166,12 @@ export const BatchUrlFeature = ({
       const activeTab = await getActiveTab()
       const currentUrl = activeTab?.url
       if (!currentUrl || !currentUrl.startsWith("http")) {
-        toast.error("Active tab is not a valid HTTP URL.")
+        toast.error(t("batchUrl.toasts.invalidActiveTab"))
         return
       }
 
       if (urls.includes(currentUrl)) {
-        toast.info("This URL is already in the list.")
+        toast.info(t("batchUrl.toasts.urlAlreadyInList"))
         return
       }
 
@@ -176,7 +180,7 @@ export const BatchUrlFeature = ({
       update({ generatedUrls: nextUrls })
       triggerAddedTab()
     } catch {
-      toast.error("Failed to get active tab.")
+      toast.error(t("batchUrl.toasts.getActiveTabFailed"))
     }
   }
 
@@ -206,8 +210,8 @@ export const BatchUrlFeature = ({
     if (extracted.length === 0) {
       toast.error(
         kind === "domains"
-          ? "No valid domains could be extracted from URLs."
-          : "No valid URL paths could be extracted from URLs."
+          ? t("batchUrl.toasts.noValidDomains")
+          : t("batchUrl.toasts.noValidPaths")
       )
       return
     }
@@ -215,12 +219,16 @@ export const BatchUrlFeature = ({
     const ok = await confirm({
       title:
         kind === "domains"
-          ? "Block extracted domains?"
-          : "Block extracted URL paths?",
+          ? t("batchUrl.confirm.blockDomainsTitle")
+          : t("batchUrl.confirm.blockPathsTitle"),
       description:
         kind === "domains"
-          ? `Found ${extracted.length} unique domain(s) from current URLs. Do you want to add them to your blocked sites list?`
-          : `Found ${extracted.length} unique URL path(s) from current URLs. Do you want to add them to your blocked list?`,
+          ? t("batchUrl.confirm.blockDomainsDescription", {
+              count: extracted.length
+            })
+          : t("batchUrl.confirm.blockPathsDescription", {
+              count: extracted.length
+            }),
       body: (
         <div className="max-h-32 space-y-0.5 overflow-y-auto rounded-lg border border-heta-border bg-heta-surface-subtle/60 p-2 font-mono text-[11px] text-heta-text-secondary">
           {extracted.map((item) => (
@@ -230,7 +238,10 @@ export const BatchUrlFeature = ({
           ))}
         </div>
       ),
-      confirmLabel: kind === "domains" ? "Block Domains" : "Block URL Paths",
+      confirmLabel:
+        kind === "domains"
+          ? t("batchUrl.confirm.blockDomainsConfirm")
+          : t("batchUrl.confirm.blockPathsConfirm"),
       variant: "danger",
       defaultFocus: "cancel"
     })
@@ -243,14 +254,21 @@ export const BatchUrlFeature = ({
       await onBlockDomains(res.list)
     }
 
-    const label = kind === "domains" ? "domain(s)" : "URL path(s)"
     if (res.successCount === 0 && res.duplicates.length > 0) {
-      toast.info(`All extracted ${label} are already in the block list.`)
+      toast.info(
+        kind === "domains"
+          ? t("batchUrl.toasts.domainsAlreadyBlocked")
+          : t("batchUrl.toasts.pathsAlreadyBlocked")
+      )
       return
     }
 
     if (res.successCount > 0) {
-      toast.success(`Added ${res.successCount} new ${label} to block list.`)
+      toast.success(
+        kind === "domains"
+          ? t("batchUrl.toasts.addedDomains", { count: res.successCount })
+          : t("batchUrl.toasts.addedPaths", { count: res.successCount })
+      )
     }
   }
 
@@ -274,19 +292,19 @@ export const BatchUrlFeature = ({
               : "bg-heta-surface-subtle/40 focus:bg-heta-surface"
           }`}
           onChange={(event) => handleTextChange(event.target.value)}
-          placeholder="Paste URLs here (one per line) or import from pattern..."
+          placeholder={t("batchUrl.textarea.placeholder")}
           readOnly={value.currentOpenIndex > 0}
           spellCheck={false}
           title={
             value.currentOpenIndex > 0
-              ? "Batch opening in progress. Reset progress to edit URLs."
+              ? t("batchUrl.textarea.lockedTitle")
               : undefined
           }
           value={rawText}
         />
         {value.currentOpenIndex > 0 ? (
           <div className="pointer-events-none absolute right-2.5 top-2.5 rounded border border-heta-border bg-heta-surface px-1.5 py-0.5 text-[9.5px] font-medium text-heta-muted">
-            Locked (in progress)
+            {t("batchUrl.textarea.lockedBadge")}
           </div>
         ) : null}
       </div>

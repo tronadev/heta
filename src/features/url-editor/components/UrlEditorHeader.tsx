@@ -1,5 +1,12 @@
-import { Check, HelpCircle, RotateCcw, SlidersHorizontal, Sparkles } from "lucide-react"
+import {
+  Check,
+  HelpCircle,
+  RotateCcw,
+  SlidersHorizontal,
+  Sparkles
+} from "lucide-react"
 
+import { useTranslation } from "../../../core/i18n/react"
 import { cn, IconButton, StatCapsule } from "../../../ui"
 import type { CleanUrlResult } from "../types"
 
@@ -12,26 +19,6 @@ interface UrlEditorHeaderProps {
   onOpenInfo: () => void
 }
 
-const buildCleanTooltip = (cleanResult: CleanUrlResult): string => {
-  const actions: string[] = []
-  if (cleanResult.unwrappedFrom) {
-    actions.push(`Unwrap ${cleanResult.unwrappedFrom}`)
-  }
-  if (cleanResult.pathCleaned) {
-    actions.push("clean tracking path")
-  }
-  if (cleanResult.removedParamCount > 0) {
-    actions.push(
-      `remove ${cleanResult.removedParamCount} tracking param${cleanResult.removedParamCount === 1 ? "" : "s"}`
-    )
-  }
-  const rulesText =
-    cleanResult.matchedRuleLabels.length > 0
-      ? ` (${cleanResult.matchedRuleLabels.join(", ")})`
-      : ""
-  return `Clean URL — ${actions.join(" & ")}${rulesText}`
-}
-
 export const UrlEditorHeader = ({
   paramCount,
   cleanResult,
@@ -40,11 +27,41 @@ export const UrlEditorHeader = ({
   onReload,
   onOpenInfo
 }: UrlEditorHeaderProps) => {
+  const { t, tPlural } = useTranslation()
+
+  const buildCleanTooltip = (): string => {
+    const actions: string[] = []
+    if (cleanResult.unwrappedFrom) {
+      actions.push(
+        t("urlEditor.header.unwrapAction", { rule: cleanResult.unwrappedFrom })
+      )
+    }
+    if (cleanResult.pathCleaned) {
+      actions.push(t("urlEditor.header.cleanPathAction"))
+    }
+    if (cleanResult.removedParamCount > 0) {
+      actions.push(
+        tPlural(
+          "urlEditor.header.removeParamsAction",
+          cleanResult.removedParamCount
+        )
+      )
+    }
+    const rules =
+      cleanResult.matchedRuleLabels.length > 0
+        ? ` (${cleanResult.matchedRuleLabels.join(", ")})`
+        : ""
+    return t("urlEditor.header.cleanTooltip", {
+      actions: actions.join(" & "),
+      rules
+    })
+  }
+
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-2">
         <h2 className="shrink-0 text-sm font-bold text-heta-text">
-          URL Editor
+          {t("urlEditor.title")}
         </h2>
 
         <StatCapsule
@@ -53,7 +70,7 @@ export const UrlEditorHeader = ({
               id: "params",
               icon: <SlidersHorizontal className="h-3 w-3" />,
               value: paramCount,
-              label: `${paramCount} query ${paramCount === 1 ? "param" : "params"}`,
+              label: tPlural("urlEditor.capsule.params", paramCount),
               tone: "accent"
             }
           ]}
@@ -67,20 +84,26 @@ export const UrlEditorHeader = ({
               "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
             )}
             onClick={onClean}
-            title={buildCleanTooltip(cleanResult)}
+            title={buildCleanTooltip()}
             type="button">
             <Sparkles className="h-3.5 w-3.5" />
             <span>
               {cleanResult.removedParamCount > 0
-                ? `Clean (${cleanResult.removedParamCount})`
-                : "Clean"}
+                ? t("urlEditor.header.cleanCount", {
+                    count: cleanResult.removedParamCount
+                  })
+                : t("urlEditor.header.clean")}
             </span>
           </button>
         ) : null}
 
         <IconButton
           onClick={onReload}
-          title={reloaded ? "URL reloaded" : "Reload URL from active tab"}
+          title={
+            reloaded
+              ? t("urlEditor.header.reloadedTitle")
+              : t("urlEditor.header.reloadTitle")
+          }
           tone={reloaded ? "emerald" : "neutral"}
           variant="outline">
           {reloaded ? (
@@ -92,7 +115,7 @@ export const UrlEditorHeader = ({
 
         <IconButton
           onClick={onOpenInfo}
-          title="About URL Editor feature"
+          title={t("urlEditor.aboutTitle")}
           tone="sky"
           variant="outline">
           <HelpCircle className="h-4 w-4" />

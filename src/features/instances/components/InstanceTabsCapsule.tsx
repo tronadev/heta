@@ -8,6 +8,7 @@ import {
   type InstanceTabGroup,
   type TabGroupColor
 } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import { cn } from "../../../ui"
 
 const TAB_GROUP_DOT_CLASS: Record<TabGroupColor, string> = {
@@ -66,6 +67,7 @@ export const InstanceTabsCapsule = ({
   openUpward = false,
   onClick
 }: InstanceTabsCapsuleProps) => {
+  const { t, tPlural } = useTranslation()
   const [open, setOpen] = useState(false)
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -105,10 +107,11 @@ export const InstanceTabsCapsule = ({
     closeTimerRef.current = setTimeout(() => setOpen(false), 150)
   }
 
+  const tabsLabel = tPlural("instances.capsule.tabs", tabCount)
   const ariaLabel =
     groupCount > 0
-      ? `${tabCount} tab${tabCount === 1 ? "" : "s"}, ${groupCount} group${groupCount === 1 ? "" : "s"}`
-      : `${tabCount} tab${tabCount === 1 ? "" : "s"}`
+      ? `${tabsLabel}, ${tPlural("instances.capsule.groups", groupCount)}`
+      : tabsLabel
 
   let renderedTabs = 0
 
@@ -152,12 +155,14 @@ export const InstanceTabsCapsule = ({
           role="tooltip">
           <div className="mb-1.5 flex items-center justify-between gap-2 border-b border-heta-border-subtle pb-1">
             <span className="font-semibold text-heta-text">{ariaLabel}</span>
-            <span className="text-[9.5px] text-heta-muted">Click to view</span>
+            <span className="text-[9.5px] text-heta-muted">
+              {t("instances.capsule.clickToView")}
+            </span>
           </div>
 
           {tabCount === 0 ? (
             <p className="py-1 text-[10.5px] text-heta-muted">
-              No tabs saved in this instance.
+              {t("instances.capsule.empty")}
             </p>
           ) : (
             <div className="max-h-52 space-y-1.5 overflow-y-auto pr-0.5">
@@ -181,7 +186,8 @@ export const InstanceTabsCapsule = ({
                           )}
                         />
                         <span className="truncate">
-                          {section.group.title || "Untitled group"}
+                          {section.group.title ||
+                            t("instances.capsule.untitledGroup")}
                         </span>
                         <span className="ml-auto shrink-0 font-mono text-[9.5px] font-normal text-heta-muted">
                           {section.tabs.length}
@@ -192,7 +198,9 @@ export const InstanceTabsCapsule = ({
                     <ul
                       className={cn(
                         "space-y-0.5",
-                        section.group ? "border-l border-heta-border pl-2 ml-1" : ""
+                        section.group
+                          ? "ml-1 border-l border-heta-border pl-2"
+                          : ""
                       )}>
                       {visibleTabs.map((tab, idx) => (
                         <li
@@ -208,7 +216,9 @@ export const InstanceTabsCapsule = ({
 
               {tabCount > MAX_PREVIEW_TABS ? (
                 <p className="pt-0.5 text-[10px] text-heta-muted">
-                  ... and {tabCount - MAX_PREVIEW_TABS} more
+                  {t("instances.capsule.more", {
+                    count: tabCount - MAX_PREVIEW_TABS
+                  })}
                 </p>
               ) : null}
             </div>

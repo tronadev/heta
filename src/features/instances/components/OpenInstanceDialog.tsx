@@ -13,6 +13,7 @@ import {
   type InstanceOpenMode,
   type InstanceRecord
 } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import {
   Button,
   cn,
@@ -24,34 +25,34 @@ import {
 
 interface OpenModeOption {
   id: InstanceOpenMode
-  label: string
-  description: string
+  labelKey: string
+  descriptionKey: string
   icon: ComponentType<{ className?: string }>
 }
 
 const OPEN_MODE_OPTIONS: OpenModeOption[] = [
   {
     id: "append",
-    label: "Append In",
-    description: "Add saved tabs to current window (keeps groups).",
+    labelKey: "instances.openDialog.modes.append.label",
+    descriptionKey: "instances.openDialog.modes.append.description",
     icon: ListPlus
   },
   {
     id: "replace",
-    label: "Replace All",
-    description: "Replace unpinned tabs in current window (keeps pinned).",
+    labelKey: "instances.openDialog.modes.replace.label",
+    descriptionKey: "instances.openDialog.modes.replace.description",
     icon: Replace
   },
   {
     id: "group",
-    label: "New Tab Group",
-    description: "Open all tabs inside one new group named after instance.",
+    labelKey: "instances.openDialog.modes.group.label",
+    descriptionKey: "instances.openDialog.modes.group.description",
     icon: Layers
   },
   {
     id: "new-window",
-    label: "New Window",
-    description: "Launch tabs in a new window (keeps saved groups).",
+    labelKey: "instances.openDialog.modes.newWindow.label",
+    descriptionKey: "instances.openDialog.modes.newWindow.description",
     icon: AppWindow
   }
 ]
@@ -75,6 +76,7 @@ export const OpenInstanceDialog = ({
   onClose,
   onConfirm
 }: OpenInstanceDialogProps) => {
+  const { t, tPlural } = useTranslation()
   const canUseTabGroups = isTabGroupsSupported() || !tabGroupsPermitted
   const [selectedMode, setSelectedMode] =
     useState<InstanceOpenMode>(defaultMode)
@@ -114,20 +116,29 @@ export const OpenInstanceDialog = ({
 
   const tabCount = instance?.tabs.length ?? 0
   const groupCount = instance ? getSavedGroupCount(instance) : 0
+  const tabsText = tPlural("instances.capsule.tabs", tabCount)
   const summary =
     groupCount > 0
-      ? `${tabCount} tab${tabCount === 1 ? "" : "s"} · ${groupCount} group${groupCount === 1 ? "" : "s"}`
-      : `${tabCount} tab${tabCount === 1 ? "" : "s"}`
+      ? `${tabsText} · ${tPlural("instances.capsule.groups", groupCount)}`
+      : tabsText
 
   return (
     <Modal className="max-w-[430px]" onClose={onClose} open={open}>
       <ModalHeader
+        closeAriaLabel={t("common.modal.close")}
+        closeTitle={t("common.modal.closeWithKeys")}
         description={
-          instance ? `Choose how to restore ${summary}` : "Choose open mode"
+          instance
+            ? t("instances.openDialog.description", { summary })
+            : t("instances.openDialog.descriptionFallback")
         }
         icon={<FolderPlus className="h-4 w-4" />}
         onClose={onClose}
-        title={instance ? `Open "${instance.name}"` : "Open Instance"}
+        title={
+          instance
+            ? t("instances.openDialog.title", { name: instance.name })
+            : t("instances.openDialog.titleFallback")
+        }
       />
 
       <div className="grid grid-cols-2 gap-2 p-4 text-xs">
@@ -156,7 +167,7 @@ export const OpenInstanceDialog = ({
               }}
               title={
                 disabled
-                  ? "Tab Groups API is not supported in this browser version."
+                  ? t("instances.openDialog.tabGroupsUnsupported")
                   : undefined
               }
               type="button">
@@ -168,13 +179,13 @@ export const OpenInstanceDialog = ({
                   )}
                 />
                 <span className="font-semibold text-heta-text">
-                  {option.label}
+                  {t(option.labelKey)}
                 </span>
               </div>
               <p className="text-[10.5px] leading-snug text-heta-muted">
                 {option.id === "group" && groupCount > 0
-                  ? `Flattens ${groupCount} saved group${groupCount === 1 ? "" : "s"} into one.`
-                  : option.description}
+                  ? tPlural("instances.openDialog.flattenGroups", groupCount)
+                  : t(option.descriptionKey)}
               </p>
             </button>
           )
@@ -183,7 +194,7 @@ export const OpenInstanceDialog = ({
 
       <ModalFooter>
         <Button disabled={busy} onClick={onClose} size="sm" variant="ghost">
-          Cancel
+          {t("common.actions.cancel")}
         </Button>
         <Button
           disabled={busy || !instance || tabCount === 0}
@@ -191,7 +202,9 @@ export const OpenInstanceDialog = ({
             void handleConfirm()
           }}
           size="sm">
-          {busy ? "Opening..." : "Open Tabs"}
+          {busy
+            ? t("common.states.opening")
+            : t("instances.openDialog.confirm")}
         </Button>
       </ModalFooter>
     </Modal>

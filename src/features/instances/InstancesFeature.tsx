@@ -17,6 +17,7 @@ import {
   type InstanceOperationResult,
   type InstanceRecord
 } from "../../core"
+import { useTranslation } from "../../core/i18n/react"
 import {
   Alert,
   EmptyState,
@@ -62,6 +63,7 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     null
   )
 
+  const { t } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
   const infoDialog = useDialog()
@@ -97,7 +99,7 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
 
   const handleRequestOpen = (instance: InstanceRecord) => {
     if (instance.tabs.length === 0) {
-      toast.info(`Instance "${instance.name}" has no saved tabs.`)
+      toast.info(t("instances.toasts.noSavedTabs", { name: instance.name }))
       return
     }
     setOpenTarget(instance)
@@ -128,9 +130,12 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
 
     if (instance.tabs.length > 0) {
       const ok = await confirm({
-        title: `Overwrite "${instance.name}"?`,
-        description: `This will replace all ${instance.tabs.length} saved tab(s) in "${instance.name}" with the current window's tabs and Tab Groups.`,
-        confirmLabel: "Save & Overwrite",
+        title: t("instances.confirm.overwriteTitle", { name: instance.name }),
+        description: t("instances.confirm.overwriteDescription", {
+          count: instance.tabs.length,
+          name: instance.name
+        }),
+        confirmLabel: t("instances.confirm.overwriteConfirm"),
         variant: "primary",
         defaultFocus: "confirm"
       })
@@ -176,7 +181,7 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
       if (saved) {
         await syncContextMenuForInstance(formData.id)
       } else {
-        toast.error("Failed to update instance.")
+        toast.error(t("instances.toasts.updateFailed"))
       }
     } else {
       const withCurrentTabs = formData.withCurrentTabs ?? true
@@ -203,16 +208,19 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     setMenuOpenId(null)
 
     const ok = await confirm({
-      title: `Delete instance "${instance.name}"?`,
-      description: `This will permanently delete this instance and all ${instance.tabs.length} saved tab(s) inside it.`,
+      title: t("instances.confirm.deleteTitle", { name: instance.name }),
+      description: t("instances.confirm.deleteDescription", {
+        count: instance.tabs.length
+      }),
       body:
         instance.tabs.length > 0 ? (
           <Alert tone="error">
-            All {instance.tabs.length} saved tabs in this workspace instance
-            will be permanently removed.
+            {t("instances.confirm.deleteWarning", {
+              count: instance.tabs.length
+            })}
           </Alert>
         ) : undefined,
-      confirmLabel: "Delete Instance",
+      confirmLabel: t("instances.confirm.deleteConfirm"),
       variant: "danger",
       defaultFocus: "cancel"
     })
@@ -230,14 +238,17 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
   const handleOpenInBatch = async (instance: InstanceRecord) => {
     setMenuOpenId(null)
     if (instance.tabs.length === 0) {
-      toast.info(`"${instance.name}" has no tabs to open in Batch.`)
+      toast.info(t("instances.toasts.noTabsForBatch", { name: instance.name }))
       return
     }
 
     const ok = await confirm({
-      title: "Open in Batch Links?",
-      description: `Load all ${instance.tabs.length} URL(s) from "${instance.name}" into Batch Links and switch to the Batch tab?`,
-      confirmLabel: "Open in Batch",
+      title: t("instances.confirm.openInBatchTitle"),
+      description: t("instances.confirm.openInBatchDescription", {
+        count: instance.tabs.length,
+        name: instance.name
+      }),
+      confirmLabel: t("instances.confirm.openInBatchConfirm"),
       defaultFocus: "confirm"
     })
     if (!ok) return
@@ -251,14 +262,16 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
   const handleEmptyInstance = async (instance: InstanceRecord) => {
     setMenuOpenId(null)
     if (instance.tabs.length === 0) {
-      toast.info(`"${instance.name}" is already empty.`)
+      toast.info(t("instances.toasts.alreadyEmpty", { name: instance.name }))
       return
     }
 
     const ok = await confirm({
-      title: `Empty tabs in "${instance.name}"?`,
-      description: `This will clear all ${instance.tabs.length} saved tab(s) from this instance. The instance itself will not be deleted.`,
-      confirmLabel: "Empty Instance",
+      title: t("instances.confirm.emptyTitle", { name: instance.name }),
+      description: t("instances.confirm.emptyDescription", {
+        count: instance.tabs.length
+      }),
+      confirmLabel: t("instances.confirm.emptyConfirm"),
       variant: "danger",
       defaultFocus: "cancel"
     })
@@ -319,12 +332,13 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
             className="py-12"
             description={
               <span>
-                Click <strong>+ Create</strong> to snapshot your current
-                workspace.
+                {t("instances.empty.descriptionPrefix")}
+                <strong>{t("instances.empty.descriptionHighlight")}</strong>
+                {t("instances.empty.descriptionSuffix")}
               </span>
             }
             icon={<LayoutGrid className="h-5 w-5" />}
-            title="No saved instances yet"
+            title={t("instances.empty.title")}
           />
         ) : null}
       </div>
@@ -355,8 +369,16 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
       />
 
       <OutputPreviewModal
-        countLabel="tabs"
-        description={`Saved tabs inside "${previewInstance?.name || "Instance"}"`}
+        closeLabel={t("common.actions.close")}
+        copiedLabel={t("common.actions.copied")}
+        copyAllLabel={t("common.actions.copyAll")}
+        countLabel={t("instances.preview.countLabel")}
+        description={t("instances.preview.description", {
+          name:
+            previewInstance?.name || t("instances.preview.instanceFallback")
+        })}
+        downloadLabel={t("common.actions.download")}
+        emptyMessage={t("common.preview.noItems")}
         exportPrefix="instance"
         icon={Eye}
         onClose={() => {
@@ -366,10 +388,12 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
         open={previewDialog.open}
         rows={
           previewInstance
-            ? previewInstance.tabs.map((t) => t.url).filter(Boolean)
+            ? previewInstance.tabs.map((tab) => tab.url).filter(Boolean)
             : []
         }
-        title={`Instance: ${previewInstance?.name || "Tabs"}`}
+        title={t("instances.preview.title", {
+          name: previewInstance?.name || t("instances.preview.titleFallback")
+        })}
       />
     </div>
   )

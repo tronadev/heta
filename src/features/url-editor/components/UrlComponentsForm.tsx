@@ -1,6 +1,7 @@
 import { FolderTree, Globe, Hash, Link, Lock, Radio } from "lucide-react"
 import type { ReactNode } from "react"
 
+import { useTranslation } from "../../../core/i18n/react"
 import { cn, Input } from "../../../ui"
 import type { UrlValidationField } from "../types"
 
@@ -23,7 +24,8 @@ interface UrlComponentsFormProps {
   onFragmentChange: (value: string) => void
 }
 
-const errorBorderClass = "border-rose-500 focus:border-rose-500 focus:ring-rose-500/20"
+const errorBorderClass =
+  "border-rose-500 focus:border-rose-500 focus:ring-rose-500/20"
 
 export const UrlComponentsForm = ({
   currentUrl,
@@ -43,6 +45,7 @@ export const UrlComponentsForm = ({
   onPathChange,
   onFragmentChange
 }: UrlComponentsFormProps) => {
+  const { t } = useTranslation()
   const showFieldError =
     invalidField === "scheme" ||
     invalidField === "host" ||
@@ -55,7 +58,7 @@ export const UrlComponentsForm = ({
           className="flex items-center gap-1.5 text-[11px] font-semibold text-heta-text-secondary"
           htmlFor="url-editor-current-url">
           <Link className="h-3.5 w-3.5 text-heta-muted" />
-          <span>Current URL</span>
+          <span>{t("urlEditor.form.currentUrl")}</span>
         </label>
         <Input
           aria-invalid={Boolean(currentUrlError)}
@@ -65,7 +68,7 @@ export const UrlComponentsForm = ({
           )}
           id="url-editor-current-url"
           onChange={(event) => onCurrentUrlChange(event.target.value)}
-          placeholder="https://example.com/path?query=1#section"
+          placeholder={t("urlEditor.form.currentUrlPlaceholder")}
           value={currentUrl}
         />
         {currentUrlError ? (
@@ -82,7 +85,7 @@ export const UrlComponentsForm = ({
               className="flex items-center gap-1 text-[11px] font-semibold text-heta-text-secondary"
               htmlFor="url-editor-scheme">
               <Lock className="h-3 w-3 text-heta-muted" />
-              <span>Scheme</span>
+              <span>{t("urlEditor.form.scheme")}</span>
             </label>
             <Input
               aria-invalid={invalidField === "scheme"}
@@ -92,7 +95,7 @@ export const UrlComponentsForm = ({
               )}
               id="url-editor-scheme"
               onChange={(event) => onSchemeChange(event.target.value)}
-              placeholder="https"
+              placeholder={t("urlEditor.form.schemePlaceholder")}
               value={scheme}
             />
           </div>
@@ -102,7 +105,7 @@ export const UrlComponentsForm = ({
               className="flex items-center gap-1 text-[11px] font-semibold text-heta-text-secondary"
               htmlFor="url-editor-host">
               <Globe className="h-3 w-3 text-heta-muted" />
-              <span>Host</span>
+              <span>{t("urlEditor.form.host")}</span>
             </label>
             <Input
               aria-invalid={invalidField === "host"}
@@ -112,7 +115,7 @@ export const UrlComponentsForm = ({
               )}
               id="url-editor-host"
               onChange={(event) => onHostChange(event.target.value)}
-              placeholder="example.com"
+              placeholder={t("urlEditor.form.hostPlaceholder")}
               value={host}
             />
           </div>
@@ -122,7 +125,7 @@ export const UrlComponentsForm = ({
               className="flex items-center gap-1 text-[11px] font-semibold text-heta-text-secondary"
               htmlFor="url-editor-port">
               <Radio className="h-3 w-3 text-heta-muted" />
-              <span>Port</span>
+              <span>{t("urlEditor.form.port")}</span>
             </label>
             <Input
               aria-invalid={invalidField === "port"}
@@ -132,7 +135,7 @@ export const UrlComponentsForm = ({
               )}
               id="url-editor-port"
               onChange={(event) => onPortChange(event.target.value)}
-              placeholder="443"
+              placeholder={t("urlEditor.form.portPlaceholder")}
               value={port}
             />
           </div>
@@ -149,13 +152,13 @@ export const UrlComponentsForm = ({
           className="flex items-center gap-1.5 text-[11px] font-semibold text-heta-text-secondary"
           htmlFor="url-editor-path">
           <FolderTree className="h-3.5 w-3.5 text-heta-muted" />
-          <span>Path</span>
+          <span>{t("urlEditor.form.path")}</span>
         </label>
         <Input
           className="h-8 font-mono text-xs"
           id="url-editor-path"
           onChange={(event) => onPathChange(event.target.value)}
-          placeholder="/path/to/resource"
+          placeholder={t("urlEditor.form.pathPlaceholder")}
           value={path}
         />
       </div>
@@ -167,13 +170,13 @@ export const UrlComponentsForm = ({
           className="flex items-center gap-1.5 text-[11px] font-semibold text-heta-text-secondary"
           htmlFor="url-editor-fragment">
           <Hash className="h-3.5 w-3.5 text-heta-muted" />
-          <span>Fragment</span>
+          <span>{t("urlEditor.form.fragment")}</span>
         </label>
         <Input
           className="h-8 font-mono text-xs"
           id="url-editor-fragment"
           onChange={(event) => onFragmentChange(event.target.value)}
-          placeholder="section-name"
+          placeholder={t("urlEditor.form.fragmentPlaceholder")}
           value={fragment}
         />
       </div>

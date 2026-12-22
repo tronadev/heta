@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 
 import type { FreezeEntry, FreezeMode } from "../../core"
+import { useTranslation } from "../../core/i18n/react"
 import { useConfirm, useToast } from "../../ui"
 import { ActiveTabProtectionPanel } from "./components/ActiveTabProtectionPanel"
 import { EditProtectedUrlDialog } from "./components/EditProtectedUrlDialog"
@@ -10,6 +11,7 @@ import { ProtectedTabsList } from "./components/ProtectedTabsList"
 import { useFreezeTabs } from "./hooks/useFreezeTabs"
 
 export const FreezeTabFeature = () => {
+  const { t } = useTranslation()
   const {
     activeTabInfo,
     activeTabEntry,
@@ -45,16 +47,18 @@ export const FreezeTabFeature = () => {
   const handleToggleMode = async (mode: FreezeMode) => {
     const result = await toggleMode(mode)
     if (!result.success) {
-      toast.error(result.message || "Failed to update freeze state.")
+      toast.error(result.message || t("freezeTab.toasts.updateFailed"))
     }
   }
 
   const handleUnlockTab = async (tabId: number) => {
     const target = allEntries.find((e) => e.tabId === tabId)
     const ok = await confirm({
-      title: "Unlock protected tab?",
-      description: `Disable protection for "${target?.title || "this tab"}"?`,
-      confirmLabel: "Unlock Tab",
+      title: t("freezeTab.confirm.unlockTitle"),
+      description: t("freezeTab.confirm.unlockDescription", {
+        title: target?.title || t("freezeTab.confirm.thisTabFallback")
+      }),
+      confirmLabel: t("freezeTab.unlockTab"),
       variant: "warning",
       defaultFocus: "confirm"
     })
@@ -62,15 +66,17 @@ export const FreezeTabFeature = () => {
 
     const unlocked = await unlockTab(tabId)
     if (!unlocked) {
-      toast.error("Failed to unlock tab.")
+      toast.error(t("freezeTab.toasts.unlockFailed"))
     }
   }
 
   const handleUnlockAll = async () => {
     const ok = await confirm({
-      title: "Unlock all protected tabs?",
-      description: `Disable protection for all ${allEntries.length} protected tab(s)?`,
-      confirmLabel: "Unlock All",
+      title: t("freezeTab.confirm.unlockAllTitle"),
+      description: t("freezeTab.confirm.unlockAllDescription", {
+        count: allEntries.length
+      }),
+      confirmLabel: t("freezeTab.unlockAll"),
       variant: "danger",
       defaultFocus: "cancel"
     })
@@ -78,23 +84,23 @@ export const FreezeTabFeature = () => {
 
     const result = await unlockAllTabs()
     if (!result.success) {
-      toast.error(result.message || "Failed to unlock tabs.")
+      toast.error(result.message || t("freezeTab.toasts.unlockAllFailed"))
     }
   }
 
   const handleSwitchToTab = async (tabId: number) => {
     const ok = await switchToTab(tabId)
     if (!ok) {
-      toast.error("Could not switch to tab.")
+      toast.error(t("freezeTab.toasts.switchFailed"))
     }
   }
 
   const handleRequestHostAccess = async () => {
     const granted = await requestHostAccess()
     if (granted) {
-      toast.success("Website access granted.")
+      toast.success(t("freezeTab.hostAccess.granted"))
     } else {
-      toast.error("Website access is required to apply tab protection.")
+      toast.error(t("freezeTab.hostAccess.required"))
     }
   }
 

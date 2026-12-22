@@ -1,10 +1,4 @@
-import {
-  HelpCircle,
-  Plus,
-  RefreshCw,
-  Snowflake,
-  Unlock
-} from "lucide-react"
+import { HelpCircle, Plus, RefreshCw, Snowflake, Unlock } from "lucide-react"
 
 import {
   FREEZE_MODE_DEFINITIONS,
@@ -12,6 +6,7 @@ import {
   type FreezeEntry,
   type FreezeMode
 } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import { Badge, Button, IconButton } from "../../../ui"
 import type { ActiveTabInfo } from "../hooks/useFreezeTabs"
 import {
@@ -42,6 +37,7 @@ export const ActiveTabProtectionPanel = ({
   onUnlockCurrent,
   onRequestHostAccess
 }: ActiveTabProtectionPanelProps) => {
+  const { t } = useTranslation()
   const isHttpTab = Boolean(activeTabInfo)
   const currentMode = activeTabEntry?.mode
   const currentDef = currentMode ? FREEZE_MODE_MAP[currentMode] : null
@@ -54,37 +50,37 @@ export const ActiveTabProtectionPanel = ({
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5">
           <Snowflake className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
-          <h2 className="text-sm font-bold text-heta-text">
-            Active Tab Protection
+          <h2 className="truncate text-sm font-bold text-heta-text">
+            {t("freezeTab.title")}
           </h2>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <IconButton
-            aria-label="Mode explanation and help"
+            aria-label={t("freezeTab.toolbar.infoAria")}
             onClick={onOpenInfo}
             size="sm"
-            title="Mode Explanation & Help"
+            title={t("freezeTab.toolbar.infoTitle")}
             tone="sky"
             variant="outline">
             <HelpCircle className="h-4 w-4" />
           </IconButton>
 
           <IconButton
-            aria-label="Open in protected tab"
+            aria-label={t("freezeTab.toolbar.openAria")}
             onClick={onOpenCreate}
             size="sm"
-            title="Open in Protected Tab"
+            title={t("freezeTab.toolbar.openTitle")}
             tone="teal"
             variant="outline">
             <Plus className="h-4 w-4" />
           </IconButton>
 
           <IconButton
-            aria-label="Refresh tab state"
+            aria-label={t("freezeTab.toolbar.refreshAria")}
             onClick={onRefresh}
             size="sm"
-            title="Refresh Tab State"
+            title={t("freezeTab.toolbar.refreshTitle")}
             tone="neutral"
             variant="outline">
             <RefreshCw className="h-3.5 w-3.5" />
@@ -95,14 +91,14 @@ export const ActiveTabProtectionPanel = ({
       {!hasHostAccess ? (
         <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
           <span className="leading-snug">
-            Website access is required for Freeze &amp; Anti-Redirect rules.
+            {t("freezeTab.hostAccess.warning")}
           </span>
           <Button
             className="shrink-0"
             onClick={onRequestHostAccess}
             size="sm"
             variant="secondary">
-            Grant Access
+            {t("freezeTab.hostAccess.grantButton")}
           </Button>
         </div>
       ) : null}
@@ -122,8 +118,7 @@ export const ActiveTabProtectionPanel = ({
         </div>
       ) : (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11.5px] text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
-          Please focus an active web page (http/https) to enable tab freeze
-          protection.
+          {t("freezeTab.noHttpTab")}
         </div>
       )}
 
@@ -154,7 +149,7 @@ export const ActiveTabProtectionPanel = ({
                     className={`text-xs font-bold ${
                       isActive ? style.activeLabel : "text-heta-text"
                     }`}>
-                    {def.label}
+                    {t(`freezeTab.modes.${def.id}.label`)}
                   </span>
                 </div>
                 <Badge
@@ -165,7 +160,7 @@ export const ActiveTabProtectionPanel = ({
                 </Badge>
               </div>
               <p className="text-[10px] leading-tight text-heta-muted">
-                {def.description}
+                {t(`freezeTab.modes.${def.id}.description`)}
               </p>
             </button>
           )
@@ -184,19 +179,17 @@ export const ActiveTabProtectionPanel = ({
               />
             </span>
             <span className="text-[11px] font-medium text-heta-text-secondary">
-              {currentDef.activeStatusLabel}
+              {t(`freezeTab.modes.${currentDef.id}.activeStatusLabel`)}
             </span>
           </div>
 
           <Button
             className="h-6 border-rose-200 px-2 text-[10.5px] text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400 dark:hover:bg-rose-500/15"
-            onClick={() =>
-              activeTabInfo && onUnlockCurrent(activeTabInfo.id)
-            }
+            onClick={() => activeTabInfo && onUnlockCurrent(activeTabInfo.id)}
             size="sm"
             variant="ghost">
             <Unlock className="mr-1 h-3 w-3" />
-            Unlock Tab
+            {t("freezeTab.unlockTab")}
           </Button>
         </div>
       ) : null}

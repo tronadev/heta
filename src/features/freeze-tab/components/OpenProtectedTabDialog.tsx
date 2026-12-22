@@ -6,6 +6,7 @@ import {
   normalizeFreezeTargetUrl,
   type FreezeMode
 } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import {
   Button,
   Input,
@@ -33,6 +34,7 @@ export const OpenProtectedTabDialog = ({
   onSuccess,
   initialUrl = ""
 }: OpenProtectedTabDialogProps) => {
+  const { t } = useTranslation()
   const [url, setUrl] = useState(initialUrl)
   const [loading, setLoading] = useState(false)
   const toast = useToast()
@@ -46,7 +48,7 @@ export const OpenProtectedTabDialog = ({
   const handleOpen = async (mode: FreezeMode) => {
     const normalizedUrl = normalizeFreezeTargetUrl(url)
     if (!normalizedUrl) {
-      toast.error("Please enter a valid http/https URL.")
+      toast.error(t("freezeTab.openDialog.invalidUrl"))
       return
     }
 
@@ -58,10 +60,10 @@ export const OpenProtectedTabDialog = ({
         onSuccess()
         onClose()
       } else {
-        toast.error(result.message || "Could not open protected tab.")
+        toast.error(result.message || t("freezeTab.openDialog.openFailed"))
       }
     } catch {
-      toast.error("Failed to launch protected tab.")
+      toast.error(t("freezeTab.openDialog.launchFailed"))
     } finally {
       setLoading(false)
     }
@@ -73,11 +75,12 @@ export const OpenProtectedTabDialog = ({
       onClose={onClose}
       open={open}>
       <ModalHeader
-        closeTitle="Close (`)"
-        description="Launch a new URL with instant protection mode"
+        closeAriaLabel={t("common.modal.close")}
+        closeTitle={t("common.modal.closeWithKey")}
+        description={t("freezeTab.openDialog.description")}
         icon={<Plus className="h-4 w-4" />}
         onClose={onClose}
-        title="Open in Protected Tab"
+        title={t("freezeTab.openDialog.title")}
       />
 
       <div className="space-y-4 p-4 text-xs text-heta-text-secondary">
@@ -85,7 +88,7 @@ export const OpenProtectedTabDialog = ({
           <label
             className="block text-xs font-semibold text-heta-text"
             htmlFor="heta-protected-url-input">
-            Target URL:
+            {t("freezeTab.openDialog.targetUrlLabel")}
           </label>
           <div className="relative">
             <Input
@@ -98,20 +101,19 @@ export const OpenProtectedTabDialog = ({
                   void handleOpen("freeze")
                 }
               }}
-              placeholder="e.g. https://example.com"
+              placeholder={t("freezeTab.openDialog.urlPlaceholder")}
               value={url}
             />
             <Globe className="pointer-events-none absolute right-2.5 top-2.5 h-4 w-4 text-heta-muted" />
           </div>
           <p className="text-[10.5px] text-heta-muted">
-            Enter any domain or full URL. Protocol (https://) will be added
-            automatically if omitted.
+            {t("freezeTab.openDialog.urlHint")}
           </p>
         </div>
 
         <div className="space-y-2 pt-1">
           <div className="text-[11.5px] font-semibold text-heta-text">
-            Select Protection Mode to Launch:
+            {t("freezeTab.openDialog.selectModeLabel")}
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
@@ -129,10 +131,12 @@ export const OpenProtectedTabDialog = ({
                   <div
                     className={`flex items-center gap-1.5 text-xs font-bold ${style.openTitle}`}>
                     <Icon className={`h-3.5 w-3.5 ${style.openIcon}`} />
-                    <span>{def.openButtonLabel}</span>
+                    <span>
+                      {t(`freezeTab.modes.${def.id}.openButtonLabel`)}
+                    </span>
                   </div>
                   <p className={`text-[10px] leading-tight ${style.openDesc}`}>
-                    {def.openDescription}
+                    {t(`freezeTab.modes.${def.id}.openDescription`)}
                   </p>
                 </button>
               )
@@ -143,7 +147,7 @@ export const OpenProtectedTabDialog = ({
 
       <ModalFooter>
         <Button onClick={onClose} size="sm" variant="ghost">
-          Cancel
+          {t("common.actions.cancel")}
         </Button>
       </ModalFooter>
     </Modal>

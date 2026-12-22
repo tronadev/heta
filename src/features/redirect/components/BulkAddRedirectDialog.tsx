@@ -1,6 +1,7 @@
 import { FilePlus2 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
+import { useTranslation } from "../../../core/i18n/react"
 import {
   Button,
   Checkbox,
@@ -22,6 +23,7 @@ export const BulkAddRedirectDialog = ({
   onClose,
   onAdd
 }: BulkAddRedirectDialogProps) => {
+  const { t } = useTranslation()
   const [inputText, setInputText] = useState("")
   const [preservePath, setPreservePath] = useState(false)
 
@@ -54,16 +56,17 @@ export const BulkAddRedirectDialog = ({
   return (
     <Modal className="max-w-[460px]" onClose={onClose} open={open}>
       <ModalHeader
-        closeTitle="Close (`)"
-        description="Enter each redirect rule on a new line (fromUrl and toUrl separated by space)"
+        closeAriaLabel={t("common.modal.close")}
+        closeTitle={t("common.modal.closeWithKey")}
+        description={t("redirect.bulkDialog.description")}
         icon={<FilePlus2 className="h-4 w-4" />}
         onClose={onClose}
-        title="Add Multiple Redirect Rules"
+        title={t("redirect.bulkDialog.title")}
       />
 
       <div className="space-y-2.5 p-4 text-xs">
         <label className="block text-[11px] font-semibold text-heta-text-secondary">
-          Rules List (fromUrl toUrl)
+          {t("redirect.bulkDialog.label")}
         </label>
         <Textarea
           autoFocus
@@ -73,28 +76,26 @@ export const BulkAddRedirectDialog = ({
           value={inputText}
         />
         <p className="text-[11px] text-heta-muted">
-          Tip: Target URLs without <code>http://</code> or{" "}
-          <code>https://</code> will automatically be prefixed with{" "}
-          <code>https://</code>.
+          {t("redirect.bulkDialog.hint")}
         </p>
       </div>
 
       <ModalFooter className="justify-between">
         <Checkbox
           checked={preservePath}
-          label="Keep path & query"
+          label={t("redirect.bulkDialog.keepPath")}
           onChange={(event) => setPreservePath(event.target.checked)}
         />
         <div className="flex items-center gap-2">
           <Button onClick={onClose} size="sm" variant="ghost">
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button
             disabled={!inputText.trim()}
             onClick={handleConfirm}
             size="sm"
-            title="Add Rules (Ctrl+Enter)">
-            Add Rules
+            title={t("redirect.bulkDialog.confirmTitle")}>
+            {t("redirect.bulkDialog.confirm")}
           </Button>
         </div>
       </ModalFooter>

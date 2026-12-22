@@ -8,6 +8,7 @@ import {
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
+import { useTranslation } from "../../../core/i18n/react"
 import {
   Alert,
   Badge,
@@ -40,6 +41,7 @@ export const PatternImportDialog = ({
   initialEndId = "",
   onImport
 }: PatternImportDialogProps) => {
+  const { t, tPlural } = useTranslation()
   const [step, setStep] = useState<1 | 2>(1)
   const [pattern, setPattern] = useState("")
   const [startId, setStartId] = useState("")
@@ -63,15 +65,19 @@ export const PatternImportDialog = ({
     try {
       const urls = generateBatchUrls(pattern, startId, endId)
       if (urls.length === 0) {
-        setError("No URLs were generated.")
+        setError(t("batchUrl.patternDialog.noUrlsGenerated"))
         return
       }
       setGeneratedUrls(urls)
       setStep(2)
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to generate URLs.")
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("batchUrl.patternDialog.generateFailed")
+      )
     }
-  }, [pattern, startId, endId])
+  }, [pattern, startId, endId, t])
 
   const handleImportAction = useCallback(() => {
     onImport(generatedUrls, { pattern, startId, endId })
@@ -115,7 +121,9 @@ export const PatternImportDialog = ({
       ? generatedUrls
       : [
           ...generatedUrls.slice(0, 2),
-          `... (+${generatedUrls.length - 4} more URLs) ...`,
+          t("batchUrl.patternDialog.previewMore", {
+            count: generatedUrls.length - 4
+          }),
           ...generatedUrls.slice(-2)
         ]
 
@@ -127,15 +135,16 @@ export const PatternImportDialog = ({
             {step}/2
           </Badge>
         }
-        closeTitle="Close (`)"
+        closeAriaLabel={t("common.modal.close")}
+        closeTitle={t("common.modal.closeWithKey")}
         description={
           step === 1
-            ? "Configure URL pattern and ID range"
-            : "Preview and confirm import"
+            ? t("batchUrl.patternDialog.step1Desc")
+            : t("batchUrl.patternDialog.step2Desc")
         }
         icon={<Wand2 className="h-4 w-4" />}
         onClose={onClose}
-        title="Import from Pattern"
+        title={t("batchUrl.patternDialog.title")}
       />
 
       {/* Modal Body */}
@@ -145,13 +154,13 @@ export const PatternImportDialog = ({
             {/* Pattern Input with Fast ID Insert Button */}
             <div className="space-y-1">
               <label className="block text-[11px] font-semibold text-heta-text-secondary">
-                URL Pattern
+                {t("batchUrl.patternDialog.urlPatternLabel")}
               </label>
               <div className="flex gap-1.5">
                 <Input
                   className="flex-1 font-mono text-xs"
                   onChange={(event) => setPattern(event.target.value)}
-                  placeholder="https://example.com/item/{id}"
+                  placeholder={t("batchUrl.patternDialog.urlPatternPlaceholder")}
                   value={pattern}
                 />
                 <Button
@@ -175,7 +184,7 @@ export const PatternImportDialog = ({
                     }
                   }}
                   size="sm"
-                  title="Prepend https://www."
+                  title={t("batchUrl.patternDialog.prependWwwTitle")}
                   type="button"
                   variant="secondary">
                   <CaseUpper className="h-5 w-5" color="white" />
@@ -188,7 +197,7 @@ export const PatternImportDialog = ({
                     }
                   }}
                   size="sm"
-                  title="Insert {id} placeholder"
+                  title={t("batchUrl.patternDialog.insertIdTitle")}
                   type="button"
                   variant="secondary">
                   {`{id}`}
@@ -199,13 +208,13 @@ export const PatternImportDialog = ({
             {/* ID Range Inputs */}
             <div className="space-y-1">
               <label className="block text-[11px] font-semibold text-heta-text-secondary">
-                ID Range
+                {t("batchUrl.patternDialog.idRangeLabel")}
               </label>
               <div className="flex items-center gap-1.5">
                 <Input
                   className="w-full font-mono text-xs"
                   onChange={(event) => setStartId(event.target.value)}
-                  placeholder="Start ID"
+                  placeholder={t("batchUrl.patternDialog.startIdPlaceholder")}
                   type="number"
                   value={startId}
                 />
@@ -213,7 +222,7 @@ export const PatternImportDialog = ({
                   className="shrink-0 px-2.5"
                   onClick={handleShiftRange}
                   size="sm"
-                  title="Shift range forward"
+                  title={t("batchUrl.patternDialog.shiftRangeTitle")}
                   type="button"
                   variant="ghost">
                   <ArrowRight className="h-4 w-4" />
@@ -221,7 +230,7 @@ export const PatternImportDialog = ({
                 <Input
                   className="w-full font-mono text-xs"
                   onChange={(event) => setEndId(event.target.value)}
-                  placeholder="End ID"
+                  placeholder={t("batchUrl.patternDialog.endIdPlaceholder")}
                   type="number"
                   value={endId}
                 />
@@ -235,10 +244,10 @@ export const PatternImportDialog = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-semibold text-heta-text-secondary">
                 <Sparkles className="h-3.5 w-3.5 text-heta-accent" />
-                <span>Preview Generated URLs</span>
+                <span>{t("batchUrl.patternDialog.previewLabel")}</span>
               </div>
               <Badge className="bg-teal-50 font-bold text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
-                {generatedUrls.length} links
+                {tPlural("batchUrl.linkCountBare", generatedUrls.length)}
               </Badge>
             </div>
 
@@ -257,15 +266,15 @@ export const PatternImportDialog = ({
         {step === 1 ? (
           <>
             <Button onClick={onClose} size="sm" variant="ghost">
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button
               className="gap-1.5"
               disabled={!pattern.trim() || !startId.trim() || !endId.trim()}
               onClick={handleContinue}
               size="sm"
-              title="Continue (Ctrl+Enter)">
-              <span>Continue</span>
+              title={t("batchUrl.patternDialog.continueTitle")}>
+              <span>{t("common.actions.continue")}</span>
               <ChevronRight className="h-4 w-4" />
             </Button>
           </>
@@ -277,13 +286,15 @@ export const PatternImportDialog = ({
               size="sm"
               variant="ghost">
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back</span>
+              <span>{t("common.actions.back")}</span>
             </Button>
             <Button
               onClick={handleImportAction}
               size="sm"
-              title="Import (Ctrl+Enter)">
-              Import {generatedUrls.length} URLs
+              title={t("batchUrl.patternDialog.importTitle")}>
+              {t("batchUrl.patternDialog.importButton", {
+                count: generatedUrls.length
+              })}
             </Button>
           </>
         )}

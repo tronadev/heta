@@ -8,9 +8,45 @@ import {
   Trash2
 } from "lucide-react"
 
-import { formatDateTime, type ProfileRecord } from "../../../core"
+import {
+  formatDateTime,
+  type ProfileData,
+  type ProfileRecord,
+  type ProfileScopeId,
+  type Translator
+} from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import { Badge, cn, IconButton } from "../../../ui"
 import { getIncludedProfileScopes } from "../profileScopes"
+
+const formatLocalizedScopeSummary = (
+  scopeId: ProfileScopeId,
+  data: ProfileData,
+  t: Translator["t"]
+): string => {
+  const label = t(`profiles.scopes.${scopeId}.label`)
+  if (scopeId === "batchUrl") {
+    const count = data.batchUrl?.generatedUrls?.length ?? 0
+    if (count > 0) return t("profiles.scopes.batchUrl.summaryUrls", { count })
+    if (data.batchUrl?.urlPattern) {
+      return t("profiles.scopes.batchUrl.summaryPattern")
+    }
+    return t("profiles.scopes.summaryEmpty", { label })
+  }
+  if (scopeId === "extractor") {
+    return label
+  }
+  const arr =
+    scopeId === "blockSite"
+      ? data.blockedDomains
+      : scopeId === "redirect"
+        ? data.redirectRules
+        : data.instances
+  const count = Array.isArray(arr) ? arr.length : 0
+  return count > 0
+    ? t("profiles.scopes.summaryCount", { label, count })
+    : t("profiles.scopes.summaryEmpty", { label })
+}
 
 export interface ProfileCardStatus {
   isActive: boolean
@@ -35,10 +71,11 @@ interface ProfileCardProps {
 }
 
 export const ProfileCard = ({ profile, status, actions }: ProfileCardProps) => {
+  const { t, tPlural, locale } = useTranslation()
   const { isActive, isMenuOpen, busy, openUpward = false } = status
   const includedScopes = getIncludedProfileScopes(profile.data)
   const scopeSummaries = includedScopes.map((def) =>
-    def.formatSummary(profile.data)
+    formatLocalizedScopeSummary(def.id, profile.data, t)
   )
 
   return (
@@ -60,11 +97,12 @@ export const ProfileCard = ({ profile, status, actions }: ProfileCardProps) => {
               className="h-4 cursor-help whitespace-nowrap px-1.5 py-0 font-mono text-[9.5px] transition hover:bg-teal-100 hover:text-teal-800 dark:hover:bg-teal-500/20 dark:hover:text-teal-300"
               title={
                 scopeSummaries.length > 0
-                  ? `Included Scopes:\n• ${scopeSummaries.join("\n• ")}`
-                  : "No scopes included"
+                  ? t("profiles.card.includedScopesTitle", {
+                      items: `• ${scopeSummaries.join("\n• ")}`
+                    })
+                  : t("profiles.card.noScopesTitle")
               }>
-              {includedScopes.length}{" "}
-              {includedScopes.length === 1 ? "scope" : "scopes"}
+              {tPlural("profiles.card.scopeCount", includedScopes.length)}
             </Badge>
           </div>
 
@@ -75,17 +113,19 @@ export const ProfileCard = ({ profile, status, actions }: ProfileCardProps) => {
           ) : null}
 
           <p className="mt-0.5 truncate text-[10px] leading-tight text-heta-muted">
-            Modified: {formatDateTime(profile.modifiedAt)}
+            {t("common.states.modifiedAt", {
+              date: formatDateTime(profile.modifiedAt, locale)
+            })}
           </p>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
           <IconButton
-            aria-label={`Save current state to ${profile.name}`}
+            aria-label={t("profiles.card.saveAria", { name: profile.name })}
             disabled={busy}
             onClick={() => actions.onSaveSnapshot(profile)}
             size="sm"
-            title="Save current workspace to this profile"
+            title={t("profiles.card.saveTitle")}
             tone="neutral"
             variant="outline">
             <Save className="h-4 w-4" />
@@ -94,16 +134,16 @@ export const ProfileCard = ({ profile, status, actions }: ProfileCardProps) => {
           <IconButton
             aria-label={
               isActive
-                ? `Re-apply active profile ${profile.name}`
-                : `Load profile ${profile.name}`
+                ? t("profiles.card.reapplyAria", { name: profile.name })
+                : t("profiles.card.loadAria", { name: profile.name })
             }
             disabled={busy}
             onClick={() => actions.onLoad(profile)}
             size="sm"
             title={
               isActive
-                ? "Active profile (click to re-apply)"
-                : "Load / Activate this profile"
+                ? t("profiles.card.reapplyTitle")
+                : t("profiles.card.loadTitle")
             }
             tone="teal"
             variant={isActive ? "solid" : "outline"}>
@@ -116,13 +156,15 @@ export const ProfileCard = ({ profile, status, actions }: ProfileCardProps) => {
 
           <div className="relative">
             <IconButton
-              aria-label={`More options for ${profile.name}`}
+              aria-label={t("profiles.card.moreOptionsAria", {
+                name: profile.name
+              })}
               onClick={(e) => {
                 e.stopPropagation()
                 actions.onToggleMenu()
               }}
               size="sm"
-              title="More options"
+              title={t("common.actions.moreOptions")}
               tone="neutral"
               variant="ghost">
               <MoreVertical className="h-4 w-4" />
@@ -140,21 +182,21 @@ export const ProfileCard = ({ profile, status, actions }: ProfileCardProps) => {
                   onClick={() => actions.onEdit(profile)}
                   type="button">
                   <Edit2 className="h-3 w-3 text-heta-muted" />
-                  <span>Edit</span>
+                  <span>{t("common.actions.edit")}</span>
                 </button>
                 <button
                   className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-xs text-heta-text-secondary transition hover:bg-heta-surface-subtle hover:text-heta-text"
                   onClick={() => actions.onExport(profile)}
                   type="button">
                   <Download className="h-3 w-3 text-heta-muted" />
-                  <span>Export</span>
+                  <span>{t("common.actions.export")}</span>
                 </button>
                 <button
                   className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-xs text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/15"
                   onClick={() => actions.onDelete(profile)}
                   type="button">
                   <Trash2 className="h-3 w-3 text-rose-500 dark:text-rose-400" />
-                  <span>Delete</span>
+                  <span>{t("common.actions.delete")}</span>
                 </button>
               </div>
             ) : null}

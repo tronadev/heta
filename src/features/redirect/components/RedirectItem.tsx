@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 
 import { formatDateTime, type RedirectRule } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import { Badge, Checkbox, IconButton, Input } from "../../../ui"
 
 const toHref = (value: string): string => {
@@ -57,6 +58,7 @@ export const RedirectItem = ({
   onTogglePreservePath,
   onDelete
 }: RedirectItemProps) => {
+  const { t, locale } = useTranslation()
   const isEnabled = rule.enabled !== false
   const isPreservePath = rule.preservePath === true
 
@@ -84,7 +86,7 @@ export const RedirectItem = ({
                 onCancelEdit()
               }
             }}
-            placeholder="From pattern"
+            placeholder={t("redirect.item.fromPlaceholder")}
             value={editingFromUrl}
           />
           <ArrowRight className="h-3.5 w-3.5 shrink-0 text-heta-muted" />
@@ -100,18 +102,18 @@ export const RedirectItem = ({
                 onCancelEdit()
               }
             }}
-            placeholder="To URL"
+            placeholder={t("redirect.item.toPlaceholder")}
             value={editingToUrl}
           />
           <IconButton
-            aria-label="Preserve path and query"
+            aria-label={t("redirect.addBar.preservePathAria")}
             aria-pressed={editingPreservePath}
             onClick={() => onEditingPreservePathChange(!editingPreservePath)}
             size="xs"
             title={
               editingPreservePath
-                ? "Preserve path, query & hash: ON"
-                : "Preserve path, query & hash: OFF"
+                ? t("redirect.addBar.preservePathOn")
+                : t("redirect.addBar.preservePathOff")
             }
             tone={editingPreservePath ? "teal" : "neutral"}
             variant="outline">
@@ -120,7 +122,7 @@ export const RedirectItem = ({
           <IconButton
             onClick={() => onSaveEdit(rule.id)}
             size="xs"
-            title="Save edit"
+            title={t("redirect.item.saveEdit")}
             tone="emerald"
             variant="tinted">
             <Check className="h-3.5 w-3.5" />
@@ -128,7 +130,7 @@ export const RedirectItem = ({
           <IconButton
             onClick={onCancelEdit}
             size="xs"
-            title="Cancel edit"
+            title={t("redirect.item.cancelEdit")}
             tone="neutral"
             variant="ghost">
             <X className="h-3.5 w-3.5" />
@@ -138,7 +140,7 @@ export const RedirectItem = ({
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <Checkbox
-              aria-label={`Select ${rule.fromUrl}`}
+              aria-label={t("redirect.item.selectAria", { url: rule.fromUrl })}
               checked={selected}
               containerClassName="shrink-0"
               label=""
@@ -172,11 +174,13 @@ export const RedirectItem = ({
               </div>
               <div className="mt-0.5 flex items-center gap-1.5">
                 <p className="truncate text-[10px] leading-tight text-heta-muted">
-                  Modified: {formatDateTime(rule.modifiedAt)}
+                  {t("common.states.modifiedAt", {
+                    date: formatDateTime(rule.modifiedAt, locale)
+                  })}
                 </p>
                 {rule.preservePath ? (
                   <Badge className="bg-heta-primary-soft px-1.5 py-0 text-[9px] text-heta-accent">
-                    keep path
+                    {t("redirect.item.keepPathBadge")}
                   </Badge>
                 ) : null}
               </div>
@@ -187,8 +191,10 @@ export const RedirectItem = ({
             <IconButton
               aria-label={
                 isPreservePath
-                  ? `Disable preserve path for ${rule.fromUrl}`
-                  : `Enable preserve path for ${rule.fromUrl}`
+                  ? t("redirect.item.preservePathOnAria", { url: rule.fromUrl })
+                  : t("redirect.item.preservePathOffAria", {
+                      url: rule.fromUrl
+                    })
               }
               aria-pressed={isPreservePath}
               className={`h-6 w-6 transition-opacity ${
@@ -200,8 +206,8 @@ export const RedirectItem = ({
               size="xs"
               title={
                 isPreservePath
-                  ? "Preserve path, query & hash: ON (click to turn off)"
-                  : "Preserve path, query & hash: OFF (click to turn on)"
+                  ? t("redirect.item.preservePathOnTitle")
+                  : t("redirect.item.preservePathOffTitle")
               }
               tone={isPreservePath ? "teal" : "neutral"}
               variant={isPreservePath ? "tinted" : "ghost"}>
@@ -214,8 +220,8 @@ export const RedirectItem = ({
               size="xs"
               title={
                 isEnabled
-                  ? "Disable this redirect rule"
-                  : "Enable this redirect rule"
+                  ? t("redirect.item.disableTitle")
+                  : t("redirect.item.enableTitle")
               }
               tone={isEnabled ? "teal" : "neutral"}
               variant="tinted">
@@ -226,7 +232,7 @@ export const RedirectItem = ({
               className="h-6 w-6"
               onClick={() => onStartEdit(rule)}
               size="xs"
-              title="Edit rule"
+              title={t("redirect.item.editTitle")}
               tone="neutral"
               variant="ghost">
               <Edit2 className="h-3 w-3" />
@@ -236,7 +242,7 @@ export const RedirectItem = ({
               className="h-6 w-6"
               onClick={() => onDelete(rule.id)}
               size="xs"
-              title="Remove rule"
+              title={t("redirect.item.removeTitle")}
               variant="danger">
               <Trash2 className="h-3 w-3" />
             </IconButton>

@@ -1,5 +1,6 @@
 import { Check, Plus, Trash2, Wand2 } from "lucide-react"
 
+import { useTranslation } from "../../../core/i18n/react"
 import { IconButton } from "../../../ui"
 
 interface BatchToolbarProps {
@@ -19,11 +20,15 @@ export const BatchToolbar = ({
   onOpenPatternImport,
   onClearUrls
 }: BatchToolbarProps) => {
+  const { t, tPlural } = useTranslation()
+
   return (
     <div className="flex items-center justify-between">
       <h2 className="text-sm font-bold text-heta-text">
-        Batch Links{" "}
-        <span className="font-normal text-heta-muted">({urlCount} links)</span>
+        {t("batchUrl.title")}{" "}
+        <span className="font-normal text-heta-muted">
+          {tPlural("batchUrl.linkCount", urlCount)}
+        </span>
       </h2>
 
       <div className="flex items-center gap-1.5">
@@ -32,10 +37,10 @@ export const BatchToolbar = ({
           onClick={onAddActiveTab}
           title={
             !isBatchIdle
-              ? "Cannot add URLs while batch opening is in progress"
+              ? t("batchUrl.toolbar.addActiveTabLocked")
               : addedTab
-                ? "Added active tab URL"
-                : "Add active tab URL to list"
+                ? t("batchUrl.toolbar.addedActiveTab")
+                : t("batchUrl.toolbar.addActiveTab")
           }
           tone={addedTab ? "emerald" : "teal"}
           variant="outline">
@@ -48,7 +53,7 @@ export const BatchToolbar = ({
 
         <IconButton
           onClick={onOpenPatternImport}
-          title="Import from Pattern"
+          title={t("batchUrl.toolbar.importPattern")}
           tone="teal"
           variant="outline">
           <Wand2 className="h-4 w-4" />
@@ -57,7 +62,7 @@ export const BatchToolbar = ({
         <IconButton
           disabled={urlCount === 0}
           onClick={onClearUrls}
-          title="Clear links"
+          title={t("batchUrl.toolbar.clearLinks")}
           tone="rose"
           variant="outline">
           <Trash2 className="h-4 w-4" />

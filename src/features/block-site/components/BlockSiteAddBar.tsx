@@ -1,5 +1,6 @@
 import { Globe, Link } from "lucide-react"
 
+import { useTranslation } from "../../../core/i18n/react"
 import {
   AddWithBulkButton,
   Input,
@@ -34,30 +35,6 @@ interface BlockSiteAddBarProps {
   }
 }
 
-const SORT_OPTIONS: SortOption<BlockSiteSortField>[] = [
-  {
-    id: "name",
-    label: "Name",
-    defaultDir: "asc",
-    ascLabel: "A–Z",
-    descLabel: "Z–A"
-  },
-  {
-    id: "date",
-    label: "Modified date",
-    defaultDir: "desc",
-    ascLabel: "Oldest",
-    descLabel: "Newest"
-  },
-  {
-    id: "status",
-    label: "Status",
-    defaultDir: "asc",
-    ascLabel: "Active",
-    descLabel: "Paused"
-  }
-]
-
 export const BlockSiteAddBar = ({
   value,
   onChange,
@@ -70,25 +47,59 @@ export const BlockSiteAddBar = ({
   onSortFilterChange,
   statusCounts
 }: BlockSiteAddBarProps) => {
+  const { t } = useTranslation()
+
+  const sortOptions: SortOption<BlockSiteSortField>[] = [
+    {
+      id: "name",
+      label: t("blockSite.sort.name"),
+      defaultDir: "asc",
+      ascLabel: t("common.sortFilter.aToZ"),
+      descLabel: t("common.sortFilter.zToA")
+    },
+    {
+      id: "date",
+      label: t("blockSite.sort.date"),
+      defaultDir: "desc",
+      ascLabel: t("common.sortFilter.oldest"),
+      descLabel: t("common.sortFilter.newest")
+    },
+    {
+      id: "status",
+      label: t("blockSite.sort.status"),
+      defaultDir: "asc",
+      ascLabel: t("common.sortFilter.active"),
+      descLabel: t("common.sortFilter.paused")
+    }
+  ]
+
   const filterOptions: FilterOption<BlockSiteStatusFilter>[] = [
-    { id: "all", label: "All", count: statusCounts.all },
-    { id: "enabled", label: "Active", count: statusCounts.enabled },
-    { id: "disabled", label: "Disabled", count: statusCounts.disabled }
+    { id: "all", label: t("common.sortFilter.all"), count: statusCounts.all },
+    {
+      id: "enabled",
+      label: t("common.sortFilter.active"),
+      count: statusCounts.enabled
+    },
+    {
+      id: "disabled",
+      label: t("common.sortFilter.disabled"),
+      count: statusCounts.disabled
+    }
   ]
 
   const extraAddItems: AddMenuItem[] = [
     {
       id: "block-active-domain",
-      label: "Block Domain",
-      description: "Block entire domain (*.site.com)",
+      label: t("blockSite.addBar.blockDomain"),
+      description: t("blockSite.addBar.blockDomainDesc"),
       icon: <Globe className="h-3.5 w-3.5" />,
       onClick: onBlockActiveDomain,
       dividerBefore: true
     },
     {
       id: "block-active-url-path",
-      label: "Block URL Path",
-      description: "Block path only (strip queries)",
+      label: t("blockSite.addBar.blockUrlPath"),
+      description: t("blockSite.addBar.blockUrlPathDesc"),
       icon: <Link className="h-3.5 w-3.5" />,
       onClick: onBlockActiveUrlPath
     }
@@ -105,23 +116,31 @@ export const BlockSiteAddBar = ({
             onAdd()
           }
         }}
-        placeholder="Domain or URL to block (e.g. example.com or site.com/path)"
+        placeholder={t("blockSite.addBar.placeholder")}
         value={value}
       />
 
       <AddWithBulkButton
-        bulkTitle="Add multiple domains / URLs (Bulk Add)"
+        bulkLabel={t("common.actions.addMultiple")}
+        bulkTitle={t("blockSite.addBar.bulkTitle")}
         extraItems={extraAddItems}
+        label={t("common.actions.add")}
         menuWidthClassName="w-52"
         onAdd={onAdd}
         onOpenBulkAdd={onOpenBulkAdd}
       />
 
       <SortFilterButton
+        defaultAscLabel={t("common.sortFilter.asc")}
+        defaultDescLabel={t("common.sortFilter.desc")}
         defaultValue={defaultSortFilter}
         filterOptions={filterOptions}
+        filterSectionLabel={t("common.sortFilter.status")}
+        label={t("common.sortFilter.label")}
         onChange={onSortFilterChange}
-        sortOptions={SORT_OPTIONS}
+        resetLabel={t("common.sortFilter.reset")}
+        sortOptions={sortOptions}
+        sortSectionLabel={t("common.sortFilter.sortBy")}
         value={sortFilter}
       />
     </div>

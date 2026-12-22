@@ -1,5 +1,6 @@
 import { Eye, Pin, PinOff } from "lucide-react"
 
+import { useTranslation } from "../../../core/i18n/react"
 import { cn } from "../../../ui"
 
 interface UrlPreviewBoxProps {
@@ -15,12 +16,14 @@ export const UrlPreviewBox = ({
   isPinned,
   onTogglePin
 }: UrlPreviewBoxProps) => {
+  const { t } = useTranslation()
+
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-[11px] font-semibold text-heta-text-secondary">
         <div className="flex items-center gap-1.5">
           <Eye className="h-3.5 w-3.5 text-heta-accent" />
-          <span>Preview</span>
+          <span>{t("urlEditor.preview.title")}</span>
         </div>
         <button
           className={cn(
@@ -31,18 +34,20 @@ export const UrlPreviewBox = ({
           )}
           onClick={onTogglePin}
           title={
-            isPinned ? "Unpin preview from bottom" : "Pin preview to bottom"
+            isPinned
+              ? t("urlEditor.preview.unpinTitle")
+              : t("urlEditor.preview.pinTitle")
           }
           type="button">
           {isPinned ? (
             <>
               <PinOff className="h-3 w-3" />
-              <span>Unpin</span>
+              <span>{t("urlEditor.preview.unpin")}</span>
             </>
           ) : (
             <>
               <Pin className="h-3 w-3" />
-              <span>Pin to bottom</span>
+              <span>{t("urlEditor.preview.pinToBottom")}</span>
             </>
           )}
         </button>
@@ -60,7 +65,7 @@ export const UrlPreviewBox = ({
               "italic",
               error ? "text-rose-600 dark:text-rose-400" : "text-heta-muted"
             )}>
-            {error || "No preview available"}
+            {error || t("urlEditor.preview.empty")}
           </span>
         )}
       </div>

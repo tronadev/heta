@@ -1,5 +1,6 @@
 import { CornerDownRight } from "lucide-react"
 
+import { useTranslation } from "../../../core/i18n/react"
 import {
   AddWithBulkButton,
   IconButton,
@@ -36,37 +37,6 @@ interface RedirectAddBarProps {
   }
 }
 
-const SORT_OPTIONS: SortOption<RedirectSortField>[] = [
-  {
-    id: "source",
-    label: "Source URL",
-    defaultDir: "asc",
-    ascLabel: "A–Z",
-    descLabel: "Z–A"
-  },
-  {
-    id: "target",
-    label: "Target URL",
-    defaultDir: "asc",
-    ascLabel: "A–Z",
-    descLabel: "Z–A"
-  },
-  {
-    id: "date",
-    label: "Modified date",
-    defaultDir: "desc",
-    ascLabel: "Oldest",
-    descLabel: "Newest"
-  },
-  {
-    id: "status",
-    label: "Status",
-    defaultDir: "asc",
-    ascLabel: "Active",
-    descLabel: "Paused"
-  }
-]
-
 export const RedirectAddBar = ({
   fromUrl,
   toUrl,
@@ -81,10 +51,51 @@ export const RedirectAddBar = ({
   onSortFilterChange,
   statusCounts
 }: RedirectAddBarProps) => {
+  const { t } = useTranslation()
+
+  const sortOptions: SortOption<RedirectSortField>[] = [
+    {
+      id: "source",
+      label: t("redirect.sort.source"),
+      defaultDir: "asc",
+      ascLabel: t("common.sortFilter.aToZ"),
+      descLabel: t("common.sortFilter.zToA")
+    },
+    {
+      id: "target",
+      label: t("redirect.sort.target"),
+      defaultDir: "asc",
+      ascLabel: t("common.sortFilter.aToZ"),
+      descLabel: t("common.sortFilter.zToA")
+    },
+    {
+      id: "date",
+      label: t("redirect.sort.date"),
+      defaultDir: "desc",
+      ascLabel: t("common.sortFilter.oldest"),
+      descLabel: t("common.sortFilter.newest")
+    },
+    {
+      id: "status",
+      label: t("redirect.sort.status"),
+      defaultDir: "asc",
+      ascLabel: t("common.sortFilter.active"),
+      descLabel: t("common.sortFilter.paused")
+    }
+  ]
+
   const filterOptions: FilterOption<RedirectStatusFilter>[] = [
-    { id: "all", label: "All", count: statusCounts.all },
-    { id: "enabled", label: "Active", count: statusCounts.enabled },
-    { id: "disabled", label: "Disabled", count: statusCounts.disabled }
+    { id: "all", label: t("common.sortFilter.all"), count: statusCounts.all },
+    {
+      id: "enabled",
+      label: t("common.sortFilter.active"),
+      count: statusCounts.enabled
+    },
+    {
+      id: "disabled",
+      label: t("common.sortFilter.disabled"),
+      count: statusCounts.disabled
+    }
   ]
 
   return (
@@ -98,7 +109,7 @@ export const RedirectAddBar = ({
             onAdd()
           }
         }}
-        placeholder="From pattern (e.g. *.ads.com)"
+        placeholder={t("redirect.addBar.fromPlaceholder")}
         value={fromUrl}
       />
       <Input
@@ -110,32 +121,40 @@ export const RedirectAddBar = ({
             onAdd()
           }
         }}
-        placeholder="To URL (e.g. google.com)"
+        placeholder={t("redirect.addBar.toPlaceholder")}
         value={toUrl}
       />
       <IconButton
-        aria-label="Preserve path and query"
+        aria-label={t("redirect.addBar.preservePathAria")}
         aria-pressed={preservePath}
         onClick={() => onPreservePathChange(!preservePath)}
         title={
           preservePath
-            ? "Preserve path, query & hash: ON"
-            : "Preserve path, query & hash: OFF"
+            ? t("redirect.addBar.preservePathOn")
+            : t("redirect.addBar.preservePathOff")
         }
         tone={preservePath ? "teal" : "neutral"}
         variant="outline">
         <CornerDownRight className="h-4 w-4" />
       </IconButton>
       <AddWithBulkButton
-        bulkTitle="Add multiple redirect rules (Bulk Add)"
+        bulkLabel={t("common.actions.addMultiple")}
+        bulkTitle={t("redirect.addBar.bulkTitle")}
+        label={t("common.actions.add")}
         onAdd={onAdd}
         onOpenBulkAdd={onOpenBulkAdd}
       />
       <SortFilterButton
+        defaultAscLabel={t("common.sortFilter.asc")}
+        defaultDescLabel={t("common.sortFilter.desc")}
         defaultValue={defaultSortFilter}
         filterOptions={filterOptions}
+        filterSectionLabel={t("common.sortFilter.status")}
+        label={t("common.sortFilter.label")}
         onChange={onSortFilterChange}
-        sortOptions={SORT_OPTIONS}
+        resetLabel={t("common.sortFilter.reset")}
+        sortOptions={sortOptions}
+        sortSectionLabel={t("common.sortFilter.sortBy")}
         value={sortFilter}
       />
     </div>

@@ -6,6 +6,7 @@ import {
   type FreezeEntry,
   type FreezeOperationResult
 } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import {
   Button,
   Checkbox,
@@ -33,6 +34,7 @@ export const EditProtectedUrlDialog = ({
   onClose,
   onSave
 }: EditProtectedUrlDialogProps) => {
+  const { t } = useTranslation()
   const [url, setUrl] = useState("")
   const [navigate, setNavigate] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -50,7 +52,7 @@ export const EditProtectedUrlDialog = ({
 
     const normalizedUrl = normalizeFreezeTargetUrl(url)
     if (!normalizedUrl) {
-      toast.error("Please enter a valid http/https URL.")
+      toast.error(t("freezeTab.editDialog.invalidUrl"))
       return
     }
 
@@ -60,10 +62,10 @@ export const EditProtectedUrlDialog = ({
       if (result.success) {
         onClose()
       } else {
-        toast.error(result.message || "Failed to update locked URL.")
+        toast.error(result.message || t("freezeTab.editDialog.updateFailed"))
       }
     } catch {
-      toast.error("Failed to update locked URL.")
+      toast.error(t("freezeTab.editDialog.updateFailed"))
     } finally {
       setSaving(false)
     }
@@ -75,15 +77,18 @@ export const EditProtectedUrlDialog = ({
       onClose={onClose}
       open={open}>
       <ModalHeader
-        closeTitle="Close (`)"
+        closeAriaLabel={t("common.modal.close")}
+        closeTitle={t("common.modal.closeWithKey")}
         description={
           entry?.title
-            ? `Update locked URL for "${entry.title}"`
-            : "Update locked URL for this protected tab"
+            ? t("freezeTab.editDialog.descriptionWithTitle", {
+                title: entry.title
+              })
+            : t("freezeTab.editDialog.descriptionFallback")
         }
         icon={<Pencil className="h-4 w-4" />}
         onClose={onClose}
-        title="Edit Protected URL"
+        title={t("freezeTab.editDialog.title")}
       />
 
       <div className="space-y-3 p-4 text-xs text-heta-text-secondary">
@@ -91,7 +96,7 @@ export const EditProtectedUrlDialog = ({
           <label
             className="block text-xs font-semibold text-heta-text"
             htmlFor="heta-edit-protected-url-input">
-            Locked URL:
+            {t("freezeTab.editDialog.lockedUrlLabel")}
           </label>
           <div className="relative">
             <Input
@@ -104,13 +109,13 @@ export const EditProtectedUrlDialog = ({
                   void handleSave()
                 }
               }}
-              placeholder="e.g. https://example.com"
+              placeholder={t("freezeTab.editDialog.urlPlaceholder")}
               value={url}
             />
             <Globe className="pointer-events-none absolute right-2.5 top-2.5 h-4 w-4 text-heta-muted" />
           </div>
           <p className="text-[10.5px] text-heta-muted">
-            Protocol (https://) will be added automatically if omitted.
+            {t("freezeTab.editDialog.urlHint")}
           </p>
         </div>
       </div>
@@ -118,7 +123,7 @@ export const EditProtectedUrlDialog = ({
       <ModalFooter className="justify-between">
         <Checkbox
           checked={navigate}
-          label="Navigate tab to new URL"
+          label={t("freezeTab.editDialog.navigateCheckbox")}
           onChange={(e) => setNavigate(e.target.checked)}
         />
         <div className="flex items-center gap-2">
@@ -127,13 +132,15 @@ export const EditProtectedUrlDialog = ({
             onClick={onClose}
             size="sm"
             variant="ghost">
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button
             disabled={saving || !url.trim()}
             onClick={() => void handleSave()}
             size="sm">
-            {saving ? "Saving..." : "Save URL"}
+            {saving
+              ? t("common.states.saving")
+              : t("freezeTab.editDialog.saveUrl")}
           </Button>
         </div>
       </ModalFooter>

@@ -1,6 +1,7 @@
 import { ExternalLink, Pencil, Trash2, Unlock } from "lucide-react"
 
 import { FREEZE_MODE_MAP, type FreezeEntry } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import { Badge, Button, EmptyState, IconButton } from "../../../ui"
 import { FREEZE_MODE_TONE_STYLES } from "./freezeModeUi"
 
@@ -23,11 +24,15 @@ export const ProtectedTabsList = ({
   onUnlockTab,
   onUnlockAll
 }: ProtectedTabsListProps) => {
+  const { t } = useTranslation()
+
   return (
     <div className="flex min-h-0 flex-1 flex-col pt-3">
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <h3 className="text-xs font-bold text-heta-text">Protected Tabs</h3>
+          <h3 className="text-xs font-bold text-heta-text">
+            {t("freezeTab.list.title")}
+          </h3>
           <Badge className="text-[10px]">{entries.length}</Badge>
         </div>
 
@@ -38,7 +43,7 @@ export const ProtectedTabsList = ({
             size="sm"
             variant="ghost">
             <Unlock className="mr-1 h-3 w-3" />
-            Unlock All
+            {t("freezeTab.unlockAll")}
           </Button>
         ) : null}
       </div>
@@ -46,18 +51,19 @@ export const ProtectedTabsList = ({
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading ? (
           <div className="py-6 text-center text-xs text-heta-muted">
-            Loading protected tabs...
+            {t("freezeTab.list.loading")}
           </div>
         ) : entries.length === 0 ? (
           <EmptyState
-            description="Focus any browser tab and select Freeze or Anti-Redirect to protect it from unwanted navigation."
-            title="No tabs currently locked"
+            description={t("freezeTab.list.emptyDescription")}
+            title={t("freezeTab.list.emptyTitle")}
           />
         ) : (
           <div className="divide-y divide-heta-border-subtle">
             {entries.map((item) => {
               const isCurrent = activeTabId === item.tabId
               const modeDef = FREEZE_MODE_MAP[item.mode]
+              const target = item.title || item.lockedUrl
 
               return (
                 <div
@@ -68,7 +74,8 @@ export const ProtectedTabsList = ({
                   }`}
                   key={item.tabId}>
                   <div className="flex min-w-0 flex-1 items-center gap-2">
-                    <Badge className={FREEZE_MODE_TONE_STYLES[modeDef.tone].listBadge}>
+                    <Badge
+                      className={FREEZE_MODE_TONE_STYLES[modeDef.tone].listBadge}>
                       {modeDef.badgeText}
                     </Badge>
 
@@ -88,28 +95,28 @@ export const ProtectedTabsList = ({
 
                   <div className="flex shrink-0 items-center gap-1">
                     <IconButton
-                      aria-label={`Edit URL for ${item.title || item.lockedUrl}`}
+                      aria-label={t("freezeTab.list.editAria", { target })}
                       onClick={() => onEditTab(item)}
                       size="xs"
-                      title="Edit locked URL"
+                      title={t("freezeTab.list.editTitle")}
                       tone="neutral"
                       variant="ghost">
                       <Pencil className="h-3.5 w-3.5" />
                     </IconButton>
                     <IconButton
-                      aria-label={`Switch to ${item.title || item.lockedUrl}`}
+                      aria-label={t("freezeTab.list.switchAria", { target })}
                       onClick={() => onSwitchToTab(item.tabId)}
                       size="xs"
-                      title="Switch to this tab"
+                      title={t("freezeTab.list.switchTitle")}
                       tone="teal"
                       variant="ghost">
                       <ExternalLink className="h-3.5 w-3.5" />
                     </IconButton>
                     <IconButton
-                      aria-label={`Unlock ${item.title || item.lockedUrl}`}
+                      aria-label={t("freezeTab.list.unlockAria", { target })}
                       onClick={() => onUnlockTab(item.tabId)}
                       size="xs"
-                      title="Unlock tab"
+                      title={t("freezeTab.list.unlockTitle")}
                       variant="danger">
                       <Trash2 className="h-3.5 w-3.5" />
                     </IconButton>

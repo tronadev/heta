@@ -2,6 +2,7 @@ import { FileCode2, Plus, Sparkles } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import type { TabSummary } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import {
   Alert,
   Button,
@@ -25,14 +26,23 @@ interface ExportFormatDialogProps {
   sampleTabs?: TabSummary[]
 }
 
-const PARAM_DESCRIPTIONS: Record<string, string> = {
-  [FORMAT_PARAMETERS.ID]: "Index number (1, 2, 3...)",
-  [FORMAT_PARAMETERS.ID_PADDED]: "Zero-padded index (01, 02, 03...)",
-  [FORMAT_PARAMETERS.URL]: "Full URL of the tab",
-  [FORMAT_PARAMETERS.URL_ORIGIN]: "Origin (scheme://host:port)",
-  [FORMAT_PARAMETERS.URL_PATH]: "URL Path (origin + pathname)",
-  [FORMAT_PARAMETERS.NAME]: "Page title"
-}
+const PARAM_KEYS: Array<{ param: string; key: string }> = [
+  { param: FORMAT_PARAMETERS.ID, key: "extractor.formatDialog.params.id" },
+  {
+    param: FORMAT_PARAMETERS.ID_PADDED,
+    key: "extractor.formatDialog.params.idp"
+  },
+  { param: FORMAT_PARAMETERS.URL, key: "extractor.formatDialog.params.url" },
+  {
+    param: FORMAT_PARAMETERS.URL_ORIGIN,
+    key: "extractor.formatDialog.params.urlo"
+  },
+  {
+    param: FORMAT_PARAMETERS.URL_PATH,
+    key: "extractor.formatDialog.params.urlp"
+  },
+  { param: FORMAT_PARAMETERS.NAME, key: "extractor.formatDialog.params.name" }
+]
 
 const DEFAULT_SAMPLE_TABS: TabSummary[] = [
   {
@@ -54,6 +64,7 @@ export const ExportFormatDialog = ({
   onSave,
   sampleTabs = []
 }: ExportFormatDialogProps) => {
+  const { t } = useTranslation()
   const [localFormat, setLocalFormat] = useState(exportFormat)
   const [error, setError] = useState("")
 
@@ -78,12 +89,14 @@ export const ExportFormatDialog = ({
   const handleSave = useCallback(() => {
     const validation = validateTemplate(localFormat)
     if (!validation.valid) {
-      setError(validation.error ?? "Invalid template.")
+      setError(
+        validation.error ?? t("extractor.formatDialog.invalidTemplate")
+      )
       return
     }
     onSave(localFormat)
     onClose()
-  }, [localFormat, onSave, onClose])
+  }, [localFormat, onSave, onClose, t])
 
   // Support Ctrl+Enter (or Cmd+Enter) to Save Template
   useKeyboardShortcuts(
@@ -108,45 +121,46 @@ export const ExportFormatDialog = ({
   return (
     <Modal className="max-w-[460px]" onClose={onClose} open={open}>
       <ModalHeader
-        closeTitle="Close (`)"
-        description="Customize format pattern for extracted tab rows"
+        closeAriaLabel={t("common.modal.close")}
+        closeTitle={t("common.modal.closeWithKey")}
+        description={t("extractor.formatDialog.description")}
         icon={<FileCode2 className="h-4 w-4" />}
         onClose={onClose}
-        title="Export Format Template"
+        title={t("extractor.formatDialog.title")}
       />
 
       {/* Modal Body */}
       <div className="flex-1 space-y-3.5 overflow-y-auto p-4 text-xs">
         <div className="space-y-1">
           <label className="block text-[11px] font-semibold text-heta-text-secondary">
-            Format Template
+            {t("extractor.formatDialog.templateLabel")}
           </label>
           <Input
             className="font-mono text-xs"
             onChange={(event) => setLocalFormat(event.target.value)}
-            placeholder="<id>. <name> - <url>"
+            placeholder={t("extractor.formatDialog.templatePlaceholder")}
             value={localFormat}
           />
         </div>
 
         <div className="space-y-1.5">
           <label className="block text-[11px] font-semibold text-heta-text-secondary">
-            Insert Parameters
+            {t("extractor.formatDialog.insertParamsLabel")}
           </label>
           <div className="divide-y divide-heta-border-subtle">
-            {Object.entries(PARAM_DESCRIPTIONS).map(([param, desc]) => (
+            {PARAM_KEYS.map(({ param, key }) => (
               <button
                 className="group flex w-full items-center justify-between gap-2 px-1 py-1.5 text-left transition hover:bg-heta-surface-subtle/60"
                 key={param}
                 onClick={() => handleInsertParam(param)}
-                title={`Click to insert ${param}`}
+                title={t("extractor.formatDialog.insertParamTitle", { param })}
                 type="button">
                 <div className="flex items-center gap-2">
                   <code className="rounded border border-teal-200/80 bg-teal-50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300">
                     {param}
                   </code>
                   <span className="text-[11px] text-heta-muted group-hover:text-heta-text">
-                    {desc}
+                    {t(key)}
                   </span>
                 </div>
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-heta-muted transition group-hover:bg-teal-100 group-hover:text-teal-700 dark:group-hover:bg-teal-500/20 dark:group-hover:text-teal-300">
@@ -160,7 +174,7 @@ export const ExportFormatDialog = ({
         <div className="space-y-1.5">
           <div className="flex items-center gap-1 text-[11px] font-semibold text-heta-text-secondary">
             <Sparkles className="h-3.5 w-3.5 text-heta-accent" />
-            <span>Live Preview (first 2 items)</span>
+            <span>{t("extractor.formatDialog.livePreviewLabel")}</span>
           </div>
 
           <div className="max-h-[85px] space-y-1 overflow-y-auto rounded-lg border border-heta-border bg-heta-surface-subtle/60 p-2 font-mono text-[11px] leading-relaxed text-heta-text">
@@ -171,7 +185,7 @@ export const ExportFormatDialog = ({
             ))}
             {previewOutput.length === 0 ? (
               <p className="font-sans text-[11px] text-heta-muted">
-                Enter a valid format template to see preview
+                {t("extractor.formatDialog.previewPlaceholder")}
               </p>
             ) : null}
           </div>
@@ -182,13 +196,13 @@ export const ExportFormatDialog = ({
 
       <ModalFooter>
         <Button onClick={onClose} size="sm" variant="ghost">
-          Cancel
+          {t("common.actions.cancel")}
         </Button>
         <Button
           onClick={handleSave}
           size="sm"
-          title="Save Template (Ctrl+Enter)">
-          Save Template
+          title={t("extractor.formatDialog.saveTemplateTitle")}>
+          {t("extractor.formatDialog.saveTemplate")}
         </Button>
       </ModalFooter>
     </Modal>

@@ -9,6 +9,7 @@ import {
   validateInstanceName,
   type InstanceRecord
 } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import {
   Alert,
   Button,
@@ -44,6 +45,7 @@ export const InstanceFormDialog = ({
   onClose,
   onSubmit
 }: InstanceFormDialogProps) => {
+  const { t } = useTranslation()
   const isEdit = Boolean(instance)
   const [name, setName] = useState("")
   const [color, setColor] = useState<string>(DEFAULT_INSTANCE_COLOR)
@@ -75,7 +77,7 @@ export const InstanceFormDialog = ({
 
     const validation = validateInstanceName(name)
     if (!validation.valid) {
-      setError(validation.error ?? "Invalid instance name.")
+      setError(validation.error ?? t("instances.formDialog.invalidName"))
       return
     }
 
@@ -95,8 +97,8 @@ export const InstanceFormDialog = ({
         err instanceof Error
           ? err.message
           : isEdit
-            ? "Failed to update instance."
-            : "Failed to create instance."
+            ? t("instances.formDialog.updateFailed")
+            : t("instances.formDialog.createFailed")
       )
     } finally {
       setBusy(false)
@@ -110,6 +112,7 @@ export const InstanceFormDialog = ({
     name,
     onClose,
     onSubmit,
+    t,
     withCurrentTabs
   ])
 
@@ -130,11 +133,12 @@ export const InstanceFormDialog = ({
   return (
     <Modal className="max-w-[420px]" onClose={onClose} open={open}>
       <ModalHeader
-        closeTitle="Close (`)"
+        closeAriaLabel={t("common.modal.close")}
+        closeTitle={t("common.modal.closeWithKey")}
         description={
           isEdit
-            ? "Update instance name, color theme and icon"
-            : "Save workspace tabs as a reusable snapshot"
+            ? t("instances.formDialog.editDescription")
+            : t("instances.formDialog.createDescription")
         }
         icon={
           isEdit ? (
@@ -144,14 +148,18 @@ export const InstanceFormDialog = ({
           )
         }
         onClose={onClose}
-        title={isEdit ? "Edit Instance" : "Create New Instance"}
+        title={
+          isEdit
+            ? t("instances.formDialog.editTitle")
+            : t("instances.formDialog.createTitle")
+        }
       />
 
       {/* Modal Body */}
       <div className="space-y-3.5 p-4 text-xs">
         <div className="space-y-1">
           <label className="block text-[11px] font-semibold text-heta-text-secondary">
-            Instance Name
+            {t("instances.formDialog.nameLabel")}
           </label>
           <Input
             autoFocus
@@ -159,14 +167,14 @@ export const InstanceFormDialog = ({
               setName(event.target.value)
               if (error) setError("")
             }}
-            placeholder="e.g. Research, Work Project, Daily Reading"
+            placeholder={t("instances.formDialog.namePlaceholder")}
             value={name}
           />
         </div>
 
         <div className="space-y-1.5">
           <label className="block text-[11px] font-semibold text-heta-text-secondary">
-            Color Tag
+            {t("instances.formDialog.colorLabel")}
           </label>
           <div className="flex flex-wrap gap-2">
             {INSTANCE_COLORS.map((c) => {
@@ -191,7 +199,7 @@ export const InstanceFormDialog = ({
 
         <div className="space-y-1.5">
           <label className="block text-[11px] font-semibold text-heta-text-secondary">
-            Icon
+            {t("instances.formDialog.iconLabel")}
           </label>
           <div className="flex flex-wrap gap-1.5">
             {INSTANCE_ICONS.map((ic) => {
@@ -219,7 +227,7 @@ export const InstanceFormDialog = ({
           <div className="pt-1">
             <Checkbox
               checked={withCurrentTabs}
-              label="Create with current open tabs & groups"
+              label={t("instances.formDialog.withCurrentTabs")}
               onChange={(event) => setWithCurrentTabs(event.target.checked)}
             />
           </div>
@@ -230,7 +238,7 @@ export const InstanceFormDialog = ({
 
       <ModalFooter>
         <Button disabled={busy} onClick={onClose} size="sm" variant="ghost">
-          Cancel
+          {t("common.actions.cancel")}
         </Button>
         <Button
           disabled={busy || !name.trim()}
@@ -240,11 +248,11 @@ export const InstanceFormDialog = ({
           size="sm">
           {busy
             ? isEdit
-              ? "Saving..."
-              : "Creating..."
+              ? t("common.states.saving")
+              : t("common.states.creating")
             : isEdit
-              ? "Save Changes"
-              : "Create Instance"}
+              ? t("common.actions.saveChanges")
+              : t("instances.formDialog.createButton")}
         </Button>
       </ModalFooter>
     </Modal>

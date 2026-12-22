@@ -2,6 +2,7 @@ import { Check, Layers } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import type { InstanceRecord } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import {
   Alert,
   Badge,
@@ -27,6 +28,7 @@ export const SelectInstanceDialog = ({
   onClose,
   onConfirm
 }: SelectInstanceDialogProps) => {
+  const { t } = useTranslation()
   const [selectedId, setSelectedId] = useState<string>("")
   const [busy, setBusy] = useState(false)
 
@@ -54,17 +56,19 @@ export const SelectInstanceDialog = ({
       onClose={onClose}
       open={open}>
       <ModalHeader
-        description={`Select an instance to append ${urlCount} URL(s)`}
+        closeAriaLabel={t("common.modal.close")}
+        closeTitle={t("common.modal.closeWithKeys")}
+        description={t("instances.selectDialog.description", {
+          count: urlCount
+        })}
         icon={<Layers className="h-4 w-4" />}
         onClose={onClose}
-        title="Add to Existing Instance"
+        title={t("instances.selectDialog.title")}
       />
 
       <div className="flex-1 overflow-y-auto p-4 text-xs text-heta-text-secondary">
         {instances.length === 0 ? (
-          <Alert tone="info">
-            No instances found. Please create a new instance first.
-          </Alert>
+          <Alert tone="info">{t("instances.selectDialog.noInstances")}</Alert>
         ) : (
           <div className="space-y-1.5">
             {instances.map((inst) => {
@@ -96,7 +100,9 @@ export const SelectInstanceDialog = ({
                         {inst.name}
                       </span>
                       <span className="text-[10.5px] text-heta-muted">
-                        {inst.tabs.length} tab(s)
+                        {t("instances.selectDialog.tabCount", {
+                          count: inst.tabs.length
+                        })}
                       </span>
                     </div>
                   </div>
@@ -121,7 +127,7 @@ export const SelectInstanceDialog = ({
 
       <ModalFooter>
         <Button disabled={busy} onClick={onClose} size="sm" variant="ghost">
-          Cancel
+          {t("common.actions.cancel")}
         </Button>
         <Button
           disabled={busy || instances.length === 0 || !selectedId}
@@ -129,7 +135,7 @@ export const SelectInstanceDialog = ({
             void handleConfirm()
           }}
           size="sm">
-          {busy ? "Adding..." : "Confirm"}
+          {busy ? t("common.states.adding") : t("common.actions.confirm")}
         </Button>
       </ModalFooter>
     </Modal>

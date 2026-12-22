@@ -1,6 +1,7 @@
 import { Check, Edit2, Power, Trash2, X } from "lucide-react"
 
 import { formatDateTime, type BlockedDomain } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import { Checkbox, IconButton, Input } from "../../../ui"
 
 interface BlockSiteItemProps {
@@ -30,6 +31,7 @@ export const BlockSiteItem = ({
   onToggleEnable,
   onDelete
 }: BlockSiteItemProps) => {
+  const { t, locale } = useTranslation()
   const isEnabled = item.enabled !== false
 
   return (
@@ -61,7 +63,7 @@ export const BlockSiteItem = ({
           <IconButton
             onClick={() => onSaveEdit(item.id)}
             size="xs"
-            title="Save edit"
+            title={t("blockSite.item.saveEdit")}
             tone="emerald"
             variant="tinted">
             <Check className="h-3.5 w-3.5" />
@@ -69,7 +71,7 @@ export const BlockSiteItem = ({
           <IconButton
             onClick={onCancelEdit}
             size="xs"
-            title="Cancel edit"
+            title={t("blockSite.item.cancelEdit")}
             tone="neutral"
             variant="ghost">
             <X className="h-3.5 w-3.5" />
@@ -79,7 +81,9 @@ export const BlockSiteItem = ({
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <Checkbox
-              aria-label={`Select ${item.domain}`}
+              aria-label={t("blockSite.item.selectAria", {
+                domain: item.domain
+              })}
               checked={selected}
               containerClassName="shrink-0"
               label=""
@@ -93,7 +97,9 @@ export const BlockSiteItem = ({
                 {item.domain}
               </p>
               <p className="truncate text-[10px] leading-tight text-heta-muted">
-                Modified: {formatDateTime(item.modifiedAt)}
+                {t("common.states.modifiedAt", {
+                  date: formatDateTime(item.modifiedAt, locale)
+                })}
               </p>
             </div>
           </div>
@@ -105,8 +111,8 @@ export const BlockSiteItem = ({
               size="xs"
               title={
                 isEnabled
-                  ? "Disable blocking for this domain"
-                  : "Enable blocking for this domain"
+                  ? t("blockSite.item.disableTitle")
+                  : t("blockSite.item.enableTitle")
               }
               tone={isEnabled ? "teal" : "neutral"}
               variant="tinted">
@@ -117,7 +123,7 @@ export const BlockSiteItem = ({
               className="h-6 w-6"
               onClick={() => onStartEdit(item)}
               size="xs"
-              title="Edit domain"
+              title={t("blockSite.item.editTitle")}
               tone="neutral"
               variant="ghost">
               <Edit2 className="h-3 w-3" />
@@ -127,7 +133,7 @@ export const BlockSiteItem = ({
               className="h-6 w-6"
               onClick={() => onDelete(item.id)}
               size="xs"
-              title="Remove domain"
+              title={t("blockSite.item.removeTitle")}
               variant="danger">
               <Trash2 className="h-3 w-3" />
             </IconButton>

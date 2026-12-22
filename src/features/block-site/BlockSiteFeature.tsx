@@ -7,6 +7,7 @@ import {
   getActiveTab,
   type BlockedDomain
 } from "../../core"
+import { useTranslation } from "../../core/i18n/react"
 import {
   Button,
   EmptyState,
@@ -61,6 +62,7 @@ export const BlockSiteFeature = ({
   const [sortFilter, setSortFilter] =
     useState<BlockSiteSortFilter>(DEFAULT_SORT_FILTER)
 
+  const { t, tPlural } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
   const infoDialog = useDialog()
@@ -103,7 +105,7 @@ export const BlockSiteFeature = ({
   const handleAdd = async () => {
     const res = await addSingleBlockedDomain(domainInput, value)
     if (!res.success) {
-      toast.error(res.error ?? "Invalid domain or URL pattern.")
+      toast.error(res.error ?? t("blockSite.toasts.invalidPattern"))
       return
     }
 
@@ -116,26 +118,28 @@ export const BlockSiteFeature = ({
       const activeTab = await getActiveTab()
       const currentUrl = activeTab?.url
       if (!currentUrl || !currentUrl.startsWith("http")) {
-        toast.error("Active tab is not a valid HTTP URL.")
+        toast.error(t("blockSite.toasts.invalidActiveTab"))
         return
       }
 
       const domain = extractDomain(currentUrl)
       if (!domain) {
-        toast.error("Failed to extract domain from active tab.")
+        toast.error(t("blockSite.toasts.extractDomainFailed"))
         return
       }
 
       const res = await addSingleBlockedDomain(domain, value)
       if (!res.success) {
-        toast.error(res.error ?? "Invalid domain.")
+        toast.error(res.error ?? t("blockSite.toasts.invalidDomain"))
         return
       }
 
       void onChange(res.list)
-      toast.success(`Blocked domain "${res.domain}".`)
+      toast.success(
+        t("blockSite.toasts.blockedDomain", { domain: res.domain ?? domain })
+      )
     } catch {
-      toast.error("Failed to extract domain from active tab.")
+      toast.error(t("blockSite.toasts.extractDomainFailed"))
     }
   }
 
@@ -144,33 +148,35 @@ export const BlockSiteFeature = ({
       const activeTab = await getActiveTab()
       const currentUrl = activeTab?.url
       if (!currentUrl || !currentUrl.startsWith("http")) {
-        toast.error("Active tab is not a valid HTTP URL.")
+        toast.error(t("blockSite.toasts.invalidActiveTab"))
         return
       }
 
       const urlPath = extractUrlPath(currentUrl)
       if (!urlPath) {
-        toast.error("Failed to extract URL path from active tab.")
+        toast.error(t("blockSite.toasts.extractPathFailed"))
         return
       }
 
       const res = await addSingleBlockedDomain(urlPath, value)
       if (!res.success) {
-        toast.error(res.error ?? "Invalid URL pattern.")
+        toast.error(res.error ?? t("blockSite.toasts.invalidPattern"))
         return
       }
 
       void onChange(res.list)
-      toast.success(`Blocked URL path "${res.domain}".`)
+      toast.success(
+        t("blockSite.toasts.blockedPath", { path: res.domain ?? urlPath })
+      )
     } catch {
-      toast.error("Failed to extract URL path from active tab.")
+      toast.error(t("blockSite.toasts.extractPathFailed"))
     }
   }
 
   const handleBulkAdd = async (text: string) => {
     const lines = parseBulkDomains(text)
     if (lines.length === 0) {
-      toast.error("No valid domains provided.")
+      toast.error(t("blockSite.toasts.noValidDomains"))
       return
     }
 
@@ -178,11 +184,21 @@ export const BlockSiteFeature = ({
     void onChange(res.list)
 
     const summary = formatBulkAddSummary({
-      actionVerb: "Blocked",
-      entityLabel: "domain(s)",
+      actionVerb: t("blockSite.toasts.bulkActionVerb"),
+      entityLabel: t("blockSite.toasts.bulkEntity"),
       addedCount: res.successCount,
       duplicateCount: res.duplicates.length,
-      invalidCount: res.invalids.length
+      invalidCount: res.invalids.length,
+      labels: {
+        formatDuplicate: (count) => tPlural("common.bulk.duplicates", count),
+        formatInvalid: (count) => t("common.bulk.invalid", { count }),
+        formatAllAdded: (action, count, entity) =>
+          t("common.bulk.addedAll", { action, count, entity }),
+        formatPartialAdded: (action, count, skipped) =>
+          t("common.bulk.addedPartial", { action, count, skipped }),
+        formatNoneAdded: (entity, skipped) =>
+          t("common.bulk.addedNone", { entity, skipped })
+      }
     })
     if (summary) {
       toast.show(summary.message, summary.tone)
@@ -202,7 +218,7 @@ export const BlockSiteFeature = ({
   const handleSaveEdit = async (id: string) => {
     const res = await updateBlockedDomain(id, editingValue, value)
     if (!res.success) {
-      toast.error(res.error ?? "Invalid domain.")
+      toast.error(res.error ?? t("blockSite.toasts.invalidDomain"))
       return
     }
 
@@ -221,9 +237,11 @@ export const BlockSiteFeature = ({
     if (!target) return
 
     const ok = await confirm({
-      title: "Remove blocked domain?",
-      description: `Are you sure you want to unblock and remove "${target.domain}"?`,
-      confirmLabel: "Remove",
+      title: t("blockSite.confirm.removeTitle"),
+      description: t("blockSite.confirm.removeDescription", {
+        domain: target.domain
+      }),
+      confirmLabel: t("common.actions.remove"),
       variant: "danger",
       defaultFocus: "cancel"
     })
@@ -249,9 +267,13 @@ export const BlockSiteFeature = ({
     if (enabledSelectedCount === 0) return
 
     const ok = await confirm({
-      title: `Disable ${enabledSelectedCount} selected domain(s)?`,
-      description: `This will pause blocking for ${enabledSelectedCount} currently active selected domain(s).`,
-      confirmLabel: "Disable Selected",
+      title: t("blockSite.confirm.disableSelectedTitle", {
+        count: enabledSelectedCount
+      }),
+      description: t("blockSite.confirm.disableSelectedDescription", {
+        count: enabledSelectedCount
+      }),
+      confirmLabel: t("common.actions.disableSelectedConfirm"),
       variant: "warning",
       defaultFocus: "cancel"
     })
@@ -269,9 +291,13 @@ export const BlockSiteFeature = ({
     if (disabledSelectedCount === 0) return
 
     const ok = await confirm({
-      title: `Enable ${disabledSelectedCount} selected domain(s)?`,
-      description: `This will re-enable blocking for ${disabledSelectedCount} paused selected domain(s).`,
-      confirmLabel: "Enable Selected",
+      title: t("blockSite.confirm.enableSelectedTitle", {
+        count: disabledSelectedCount
+      }),
+      description: t("blockSite.confirm.enableSelectedDescription", {
+        count: disabledSelectedCount
+      }),
+      confirmLabel: t("common.actions.enableSelectedConfirm"),
       variant: "primary",
       defaultFocus: "cancel"
     })
@@ -290,9 +316,9 @@ export const BlockSiteFeature = ({
     if (count === 0) return
 
     const ok = await confirm({
-      title: `Remove ${count} selected domain(s)?`,
-      description: `This will remove ${count} selected domain(s) from the block list and restore normal access.`,
-      confirmLabel: "Delete Selected",
+      title: t("blockSite.confirm.deleteSelectedTitle", { count }),
+      description: t("blockSite.confirm.deleteSelectedDescription", { count }),
+      confirmLabel: t("common.actions.deleteSelectedConfirm"),
       variant: "danger",
       defaultFocus: "cancel"
     })
@@ -365,9 +391,9 @@ export const BlockSiteFeature = ({
         {value.length === 0 ? (
           <EmptyState
             className="py-12"
-            description="Add a domain above to get started."
+            description={t("blockSite.empty.description")}
             icon={<Ban className="h-5 w-5" />}
-            title="No blocked domains yet"
+            title={t("blockSite.empty.title")}
           />
         ) : displayedDomains.length === 0 ? (
           <EmptyState
@@ -377,13 +403,13 @@ export const BlockSiteFeature = ({
                 size="sm"
                 type="button"
                 variant="ghost">
-                Reset Filter
+                {t("common.actions.resetFilter")}
               </Button>
             }
             className="py-12"
-            description="No domains match the current status filter."
+            description={t("blockSite.empty.noMatchDescription")}
             icon={<Ban className="h-5 w-5" />}
-            title="No matching domains"
+            title={t("blockSite.empty.noMatchTitle")}
           />
         ) : null}
       </div>

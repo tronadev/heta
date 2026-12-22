@@ -2,6 +2,7 @@ import { ArrowRightLeft } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import { applyRedirectRules, type RedirectRule } from "../../core"
+import { useTranslation } from "../../core/i18n/react"
 import {
   Button,
   EmptyState,
@@ -61,6 +62,7 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
   const [sortFilter, setSortFilter] =
     useState<RedirectSortFilter>(DEFAULT_SORT_FILTER)
 
+  const { t, tPlural } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
   const infoDialog = useDialog()
@@ -122,18 +124,18 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     const trimmedTo = toUrl.trim()
 
     if (!trimmedFrom) {
-      toast.error("Source URL cannot be empty.")
+      toast.error(t("redirect.toasts.emptySource"))
       return
     }
 
     if (!trimmedTo) {
-      toast.error("Target URL cannot be empty.")
+      toast.error(t("redirect.toasts.emptyTarget"))
       return
     }
 
     const validation = validateRedirectRule(trimmedFrom, trimmedTo, value)
     if (!validation.valid || !validation.fromUrl || !validation.toUrl) {
-      toast.error(validation.error ?? "Invalid rule.")
+      toast.error(validation.error ?? t("redirect.toasts.invalidRule"))
       return
     }
 
@@ -150,7 +152,7 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
   const handleBulkAdd = (text: string, bulkPreservePath = false) => {
     const rows = parseBulkRedirectRules(text)
     if (rows.length === 0) {
-      toast.error("No valid redirect rules provided.")
+      toast.error(t("redirect.toasts.noValidRules"))
       return
     }
 
@@ -180,11 +182,21 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     syncAndApply(next)
 
     const summary = formatBulkAddSummary({
-      actionVerb: "Added",
-      entityLabel: "redirect rule(s)",
+      actionVerb: t("redirect.toasts.bulkActionVerb"),
+      entityLabel: t("redirect.toasts.bulkEntity"),
       addedCount: success,
       duplicateCount: duplicateList.length,
-      invalidCount: invalidList.length
+      invalidCount: invalidList.length,
+      labels: {
+        formatDuplicate: (count) => tPlural("common.bulk.duplicates", count),
+        formatInvalid: (count) => t("common.bulk.invalid", { count }),
+        formatAllAdded: (action, count, entity) =>
+          t("common.bulk.addedAll", { action, count, entity }),
+        formatPartialAdded: (action, count, skipped) =>
+          t("common.bulk.addedPartial", { action, count, skipped }),
+        formatNoneAdded: (entity, skipped) =>
+          t("common.bulk.addedNone", { entity, skipped })
+      }
     })
     if (summary) {
       toast.show(summary.message, summary.tone)
@@ -214,7 +226,7 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     )
 
     if (!validation.valid || !validation.fromUrl || !validation.toUrl) {
-      toast.error(validation.error ?? "Invalid rule.")
+      toast.error(validation.error ?? t("redirect.toasts.invalidRule"))
       return
     }
 
@@ -277,9 +289,12 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     if (!target) return
 
     const ok = await confirm({
-      title: "Remove redirect rule?",
-      description: `Are you sure you want to remove rule from "${target.fromUrl}" to "${target.toUrl}"?`,
-      confirmLabel: "Remove",
+      title: t("redirect.confirm.removeTitle"),
+      description: t("redirect.confirm.removeDescription", {
+        fromUrl: target.fromUrl,
+        toUrl: target.toUrl
+      }),
+      confirmLabel: t("common.actions.remove"),
       variant: "danger",
       defaultFocus: "cancel"
     })
@@ -305,9 +320,13 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     if (enabledSelectedCount === 0) return
 
     const ok = await confirm({
-      title: `Disable ${enabledSelectedCount} selected redirect rule(s)?`,
-      description: `This will pause redirection for ${enabledSelectedCount} currently active selected rule(s).`,
-      confirmLabel: "Disable Selected",
+      title: t("redirect.confirm.disableSelectedTitle", {
+        count: enabledSelectedCount
+      }),
+      description: t("redirect.confirm.disableSelectedDescription", {
+        count: enabledSelectedCount
+      }),
+      confirmLabel: t("common.actions.disableSelectedConfirm"),
       variant: "warning",
       defaultFocus: "cancel"
     })
@@ -327,9 +346,13 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     if (disabledSelectedCount === 0) return
 
     const ok = await confirm({
-      title: `Enable ${disabledSelectedCount} selected redirect rule(s)?`,
-      description: `This will re-enable redirection for ${disabledSelectedCount} paused selected rule(s).`,
-      confirmLabel: "Enable Selected",
+      title: t("redirect.confirm.enableSelectedTitle", {
+        count: disabledSelectedCount
+      }),
+      description: t("redirect.confirm.enableSelectedDescription", {
+        count: disabledSelectedCount
+      }),
+      confirmLabel: t("common.actions.enableSelectedConfirm"),
       variant: "primary",
       defaultFocus: "cancel"
     })
@@ -350,9 +373,9 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     if (count === 0) return
 
     const ok = await confirm({
-      title: `Remove ${count} selected redirect rule(s)?`,
-      description: `This will remove ${count} selected redirect rule(s) from your settings.`,
-      confirmLabel: "Delete Selected",
+      title: t("redirect.confirm.deleteSelectedTitle", { count }),
+      description: t("redirect.confirm.deleteSelectedDescription", { count }),
+      confirmLabel: t("common.actions.deleteSelectedConfirm"),
       variant: "danger",
       defaultFocus: "cancel"
     })
@@ -429,9 +452,9 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
         {value.length === 0 ? (
           <EmptyState
             className="py-12"
-            description="Add a redirect pattern above to get started."
+            description={t("redirect.empty.description")}
             icon={<ArrowRightLeft className="h-5 w-5" />}
-            title="No redirect rules yet"
+            title={t("redirect.empty.title")}
           />
         ) : displayedRules.length === 0 ? (
           <EmptyState
@@ -441,13 +464,13 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
                 size="sm"
                 type="button"
                 variant="ghost">
-                Reset Filter
+                {t("common.actions.resetFilter")}
               </Button>
             }
             className="py-12"
-            description="No redirect rules match the current status filter."
+            description={t("redirect.empty.noMatchDescription")}
             icon={<ArrowRightLeft className="h-5 w-5" />}
-            title="No matching redirect rules"
+            title={t("redirect.empty.noMatchTitle")}
           />
         ) : null}
       </div>

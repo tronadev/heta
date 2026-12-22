@@ -6,6 +6,7 @@ import type {
   ProfileOperationResult,
   ProfileRecord
 } from "../../core"
+import { useTranslation } from "../../core/i18n/react"
 import { EmptyState, useConfirm, useDialog, useToast } from "../../ui"
 import { ProfileCard } from "./components/ProfileCard"
 import {
@@ -50,6 +51,7 @@ export const ProfilesFeature = ({
     null
   )
 
+  const { t } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
   const infoDialog = useDialog()
@@ -128,26 +130,28 @@ export const ProfilesFeature = ({
       .text()
       .then((text) => importProfilesFromJson(text))
       .then((count) => {
-        toast.success(`Imported ${count} profile(s).`)
+        toast.success(t("profiles.toasts.imported", { count }))
         return refresh()
       })
       .catch((err) => {
         toast.error(
           err instanceof Error && err.message
             ? err.message
-            : "Invalid profile JSON file."
+            : t("profiles.toasts.invalidJson")
         )
       })
   }
 
   const handleSaveSnapshot = async (profile: ProfileRecord) => {
-    const scopeLabels = getIncludedProfileScopes(profile.data).map(
-      (def) => def.label
+    const scopeLabels = getIncludedProfileScopes(profile.data).map((def) =>
+      t(`profiles.scopes.${def.id}.label`)
     )
     const ok = await confirm({
-      title: `Update profile "${profile.name}"?`,
-      description: `Overwrite saved snapshot for: ${scopeLabels.join(", ")} with your current workspace state?`,
-      confirmLabel: "Save Snapshot",
+      title: t("profiles.confirm.saveTitle", { name: profile.name }),
+      description: t("profiles.confirm.saveDescription", {
+        scopes: scopeLabels.join(", ")
+      }),
+      confirmLabel: t("profiles.confirm.saveConfirm"),
       variant: "warning"
     })
     if (!ok) return
@@ -158,13 +162,36 @@ export const ProfilesFeature = ({
   }
 
   const handleLoadProfile = async (profile: ProfileRecord) => {
-    const scopeSummaries = getIncludedProfileScopes(profile.data).map((def) =>
-      def.formatSummary(profile.data)
-    )
+    const scopeLabels = getIncludedProfileScopes(profile.data).map((def) => {
+      const label = t(`profiles.scopes.${def.id}.label`)
+      if (def.id === "batchUrl") {
+        const count = profile.data.batchUrl?.generatedUrls?.length ?? 0
+        if (count > 0) {
+          return t("profiles.scopes.batchUrl.summaryUrls", { count })
+        }
+        if (profile.data.batchUrl?.urlPattern) {
+          return t("profiles.scopes.batchUrl.summaryPattern")
+        }
+        return t("profiles.scopes.summaryEmpty", { label })
+      }
+      if (def.id === "extractor") return label
+      const arr =
+        def.id === "blockSite"
+          ? profile.data.blockedDomains
+          : def.id === "redirect"
+            ? profile.data.redirectRules
+            : profile.data.instances
+      const count = Array.isArray(arr) ? arr.length : 0
+      return count > 0
+        ? t("profiles.scopes.summaryCount", { label, count })
+        : t("profiles.scopes.summaryEmpty", { label })
+    })
     const ok = await confirm({
-      title: `Load profile "${profile.name}"?`,
-      description: `This will replace the following scope(s) in your current workspace: ${scopeSummaries.join(", ")}. Unselected scopes will be kept intact.`,
-      confirmLabel: "Load Profile",
+      title: t("profiles.confirm.loadTitle", { name: profile.name }),
+      description: t("profiles.confirm.loadDescription", {
+        scopes: scopeLabels.join(", ")
+      }),
+      confirmLabel: t("profiles.confirm.loadConfirm"),
       variant: "primary"
     })
     if (!ok) return
@@ -177,7 +204,7 @@ export const ProfilesFeature = ({
   const handleExportAll = () => {
     void exportProfiles().then((count) => {
       if (count === 0) {
-        toast.info("No profiles to export.")
+        toast.info(t("profiles.toasts.noProfilesToExport"))
       }
     })
   }
@@ -191,9 +218,11 @@ export const ProfilesFeature = ({
     setMenuOpenId(null)
 
     const ok = await confirm({
-      title: `Delete profile "${profile.name}"?`,
-      description: `Are you sure you want to delete profile "${profile.name}"? This action cannot be undone.`,
-      confirmLabel: "Delete Profile",
+      title: t("profiles.confirm.deleteTitle", { name: profile.name }),
+      description: t("profiles.confirm.deleteDescription", {
+        name: profile.name
+      }),
+      confirmLabel: t("profiles.confirm.deleteConfirm"),
       variant: "danger",
       defaultFocus: "cancel"
     })
@@ -241,12 +270,15 @@ export const ProfilesFeature = ({
             className="py-12"
             description={
               <span>
-                Click <strong>+ Create</strong> or <strong>Import</strong> to
-                get started.
+                {t("profiles.empty.descriptionPrefix")}
+                <strong>{t("profiles.empty.createHighlight")}</strong>
+                {t("profiles.empty.orText")}
+                <strong>{t("profiles.empty.importHighlight")}</strong>
+                {t("profiles.empty.descriptionSuffix")}
               </span>
             }
             icon={<UserRound className="h-5 w-5" />}
-            title="No profiles available"
+            title={t("profiles.empty.title")}
           />
         ) : null}
       </div>

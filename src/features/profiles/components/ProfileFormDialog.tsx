@@ -15,6 +15,7 @@ import type {
   ProfileScopeId,
   ProfileScopeSelection
 } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import {
   Alert,
   Button,
@@ -63,6 +64,7 @@ export const ProfileFormDialog = ({
   onClose,
   onSubmit
 }: ProfileFormDialogProps) => {
+  const { t } = useTranslation()
   const isEdit = Boolean(profile)
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
@@ -108,13 +110,13 @@ export const ProfileFormDialog = ({
       profile?.id ?? null
     )
     if (!validation.valid) {
-      setError(validation.error ?? "Invalid profile name.")
+      setError(validation.error ?? t("profiles.formDialog.invalidName"))
       return
     }
 
     const hasAnyScope = Object.values(scopes).some(Boolean)
     if (!hasAnyScope) {
-      setError("Please select at least one scope to include in this profile.")
+      setError(t("profiles.formDialog.selectAtLeastOneScope"))
       return
     }
 
@@ -133,8 +135,8 @@ export const ProfileFormDialog = ({
         err instanceof Error
           ? err.message
           : isEdit
-            ? "Failed to update profile."
-            : "Failed to create profile."
+            ? t("profiles.formDialog.updateFailed")
+            : t("profiles.formDialog.createFailed")
       )
     } finally {
       setBusy(false)
@@ -148,7 +150,8 @@ export const ProfileFormDialog = ({
     onClose,
     onSubmit,
     profile?.id,
-    scopes
+    scopes,
+    t
   ])
 
   useKeyboardShortcuts(
@@ -167,11 +170,12 @@ export const ProfileFormDialog = ({
   return (
     <Modal className="max-w-[440px]" onClose={onClose} open={open}>
       <ModalHeader
-        closeTitle="Close (`)"
+        closeAriaLabel={t("common.modal.close")}
+        closeTitle={t("common.modal.closeWithKey")}
         description={
           isEdit
-            ? "Update profile details and inclusion scopes"
-            : "Save your extension configurations with selective scopes"
+            ? t("profiles.formDialog.editDescription")
+            : t("profiles.formDialog.createDescription")
         }
         icon={
           isEdit ? (
@@ -181,13 +185,17 @@ export const ProfileFormDialog = ({
           )
         }
         onClose={onClose}
-        title={isEdit ? "Edit Profile" : "Create New Profile"}
+        title={
+          isEdit
+            ? t("profiles.formDialog.editTitle")
+            : t("profiles.formDialog.createTitle")
+        }
       />
 
       <div className="space-y-3 p-4 text-xs">
         <div className="space-y-1">
           <label className="block text-[11px] font-semibold text-heta-text-secondary">
-            Profile Name
+            {t("profiles.formDialog.nameLabel")}
           </label>
           <Input
             autoFocus
@@ -195,20 +203,22 @@ export const ProfileFormDialog = ({
               setName(event.target.value)
               if (error) setError("")
             }}
-            placeholder="e.g. Work Workspace, Dev Setup, Shopping"
+            placeholder={t("profiles.formDialog.namePlaceholder")}
             value={name}
           />
         </div>
 
         <div className="space-y-1">
           <label className="block text-[11px] font-semibold text-heta-text-secondary">
-            Description{" "}
-            <span className="font-normal text-heta-muted">(optional)</span>
+            {t("profiles.formDialog.descriptionLabel")}{" "}
+            <span className="font-normal text-heta-muted">
+              {t("profiles.formDialog.optionalLabel")}
+            </span>
           </label>
           <Textarea
             className="h-16 resize-none text-xs"
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="Notes or details about this profile..."
+            placeholder={t("profiles.formDialog.descriptionPlaceholder")}
             rows={2}
             value={description}
           />
@@ -217,13 +227,13 @@ export const ProfileFormDialog = ({
         <div className="space-y-1.5 pt-1">
           <div className="flex items-center justify-between">
             <label className="block text-[11px] font-semibold text-heta-text-secondary">
-              Included Scopes
+              {t("profiles.formDialog.includedScopesLabel")}
             </label>
             <button
               className="cursor-pointer text-[10.5px] font-medium text-heta-accent hover:underline"
               onClick={selectAllScopes}
               type="button">
-              Select All
+              {t("common.actions.selectAll")}
             </button>
           </div>
 
@@ -244,7 +254,7 @@ export const ProfileFormDialog = ({
                   label={
                     <span className="flex items-center gap-1.5">
                       <Icon className="h-3.5 w-3.5 text-heta-muted" />
-                      <span>{def.description}</span>
+                      <span>{t(`profiles.scopes.${def.id}.description`)}</span>
                     </span>
                   }
                   onChange={() => toggleScope(def.id)}
@@ -255,9 +265,7 @@ export const ProfileFormDialog = ({
 
           {isEdit ? (
             <p className="text-[10.5px] leading-snug text-heta-muted">
-              Unchecked scopes will be removed; newly checked scopes capture
-              your current workspace; unchanged scopes keep their saved
-              snapshot.
+              {t("profiles.formDialog.editScopesHint")}
             </p>
           ) : null}
         </div>
@@ -267,7 +275,7 @@ export const ProfileFormDialog = ({
 
       <ModalFooter>
         <Button disabled={busy} onClick={onClose} size="sm" variant="ghost">
-          Cancel
+          {t("common.actions.cancel")}
         </Button>
         <Button
           disabled={busy || !name.trim()}
@@ -277,11 +285,11 @@ export const ProfileFormDialog = ({
           size="sm">
           {busy
             ? isEdit
-              ? "Saving..."
-              : "Creating..."
+              ? t("common.states.saving")
+              : t("common.states.creating")
             : isEdit
-              ? "Save Changes"
-              : "Create Profile"}
+              ? t("common.actions.saveChanges")
+              : t("profiles.formDialog.createButton")}
         </Button>
       </ModalFooter>
     </Modal>

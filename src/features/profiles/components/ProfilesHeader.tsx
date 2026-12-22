@@ -1,6 +1,7 @@
 import { Download, HelpCircle, Plus, Upload, Users } from "lucide-react"
 import { useRef } from "react"
 
+import { useTranslation } from "../../../core/i18n/react"
 import { Button, IconButton, StatCapsule } from "../../../ui"
 
 interface ProfilesHeaderProps {
@@ -18,13 +19,14 @@ export const ProfilesHeader = ({
   onImportFile,
   onOpenCreate
 }: ProfilesHeaderProps) => {
+  const { t, tPlural } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-2">
         <h2 className="shrink-0 text-sm font-bold text-heta-text">
-          Profile Manager
+          {t("profiles.title")}
         </h2>
 
         <StatCapsule
@@ -33,7 +35,7 @@ export const ProfilesHeader = ({
               id: "profiles",
               icon: <Users className="h-3 w-3" />,
               value: profileCount,
-              label: `${profileCount} ${profileCount === 1 ? "profile" : "profiles"}`,
+              label: tPlural("profiles.capsule.profiles", profileCount),
               tone: "accent"
             }
           ]}
@@ -43,20 +45,20 @@ export const ProfilesHeader = ({
       <div className="ml-auto flex items-center gap-1.5">
         <IconButton
           onClick={onOpenInfo}
-          title="About Profile Manager feature"
+          title={t("profiles.aboutTitle")}
           tone="sky"
           variant="outline">
           <HelpCircle className="h-4 w-4" />
         </IconButton>
 
         <IconButton
-          aria-label="Export all profiles to JSON"
+          aria-label={t("profiles.header.exportAllAria")}
           disabled={profileCount === 0}
           onClick={onExportAll}
           title={
             profileCount === 0
-              ? "No profiles to export"
-              : "Export all profiles to JSON"
+              ? t("profiles.header.exportEmptyTitle")
+              : t("profiles.header.exportAllAria")
           }
           tone="neutral"
           variant="outline">
@@ -65,7 +67,7 @@ export const ProfilesHeader = ({
 
         <IconButton
           onClick={() => fileInputRef.current?.click()}
-          title="Import profiles from JSON"
+          title={t("profiles.header.importTitle")}
           tone="neutral"
           variant="outline">
           <Upload className="h-4 w-4" />
@@ -93,7 +95,7 @@ export const ProfilesHeader = ({
           size="sm"
           type="button">
           <Plus className="h-3.5 w-3.5" />
-          <span>Create</span>
+          <span>{t("common.actions.create")}</span>
         </Button>
       </div>
     </div>

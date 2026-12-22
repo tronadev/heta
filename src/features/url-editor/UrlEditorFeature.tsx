@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
+import { useTranslation } from "../../core/i18n/react"
 import {
   Button,
   CopyButton,
@@ -18,6 +19,7 @@ import { UrlQueryParamsSection } from "./components/UrlQueryParamsSection"
 import { useUrlEditor } from "./hooks/useUrlEditor"
 
 export const UrlEditorFeature = () => {
+  const { t, tPlural } = useTranslation()
   const {
     currentUrl,
     currentUrlError,
@@ -61,9 +63,9 @@ export const UrlEditorFeature = () => {
     if (result.loaded) {
       triggerReloaded()
     } else {
-      toast.error("No active tab URL to reload.")
+      toast.error(t("urlEditor.toasts.noActiveTabReload"))
     }
-  }, [reloadActiveTab, toast, triggerReloaded])
+  }, [reloadActiveTab, t, toast, triggerReloaded])
 
   const handleClean = useCallback(() => {
     const result = cleanUrl()
@@ -71,27 +73,34 @@ export const UrlEditorFeature = () => {
 
     const details: string[] = []
     if (result.unwrappedFrom) {
-      details.push(`unwrapped ${result.unwrappedFrom}`)
+      details.push(
+        t("urlEditor.toasts.cleanedUnwrap", { rule: result.unwrappedFrom })
+      )
     }
     if (result.pathCleaned) {
-      details.push("cleaned path")
+      details.push(t("urlEditor.toasts.cleanedPath"))
     }
     if (result.removedParamCount > 0) {
       details.push(
-        `removed ${result.removedParamCount} tracking param${result.removedParamCount === 1 ? "" : "s"}`
+        tPlural("urlEditor.toasts.cleanedParams", result.removedParamCount)
       )
     }
 
-    toast.success(`Cleaned URL: ${details.join(", ")}.`)
-  }, [cleanUrl, toast])
+    toast.success(
+      t("urlEditor.toasts.cleaned", { details: details.join(", ") })
+    )
+  }, [cleanUrl, t, tPlural, toast])
 
   const handleClearAllParams = useCallback(async () => {
     if (queryParams.length === 0) return
 
     const ok = await confirm({
-      title: "Clear all parameters?",
-      description: `Remove all ${queryParams.length} query parameter${queryParams.length > 1 ? "s" : ""}? This cannot be undone.`,
-      confirmLabel: "Clear All",
+      title: t("urlEditor.confirm.clearTitle"),
+      description: tPlural(
+        "urlEditor.confirm.clearDescription",
+        queryParams.length
+      ),
+      confirmLabel: t("urlEditor.confirm.clearConfirm"),
       variant: "danger",
       defaultFocus: "cancel"
     })
@@ -99,15 +108,15 @@ export const UrlEditorFeature = () => {
     if (ok) {
       clearAllQueryRows()
     }
-  }, [clearAllQueryRows, confirm, queryParams.length])
+  }, [clearAllQueryRows, confirm, queryParams.length, t, tPlural])
 
   const handleTogglePin = useCallback(() => {
     void togglePin().then((saved) => {
       if (!saved) {
-        toast.error("Failed to save preview pin preference.")
+        toast.error(t("urlEditor.toasts.pinSaveFailed"))
       }
     })
-  }, [toast, togglePin])
+  }, [t, toast, togglePin])
 
   const handleCopy = useCallback(async () => {
     if (!previewUrl) return
@@ -115,9 +124,9 @@ export const UrlEditorFeature = () => {
     if (ok) {
       triggerCopied()
     } else {
-      toast.error("Failed to copy URL.")
+      toast.error(t("urlEditor.toasts.copyFailed"))
     }
-  }, [copyPreview, previewUrl, toast, triggerCopied])
+  }, [copyPreview, previewUrl, t, toast, triggerCopied])
 
   const handleApply = useCallback(async () => {
     const result = await applyToActiveTab()
@@ -212,9 +221,10 @@ export const UrlEditorFeature = () => {
             className="h-8 flex-1 gap-1.5 font-semibold"
             copied={copied}
             copiedIconClassName="text-emerald-600 dark:text-emerald-400"
+            copiedLabel={t("common.actions.copied")}
             disabled={!previewUrl}
             iconClassName="text-heta-muted"
-            label="Copy Preview"
+            label={t("urlEditor.footer.copyPreview")}
             onClick={() => {
               void handleCopy()
             }}
@@ -228,10 +238,10 @@ export const UrlEditorFeature = () => {
               void handleApply()
             }}
             size="sm"
-            title="Apply to Active Tab (Ctrl+Enter)"
+            title={t("urlEditor.footer.applyTitle")}
             type="button">
             <ExternalLink className="h-3.5 w-3.5" />
-            <span>Apply to Tab</span>
+            <span>{t("urlEditor.footer.applyToTab")}</span>
           </Button>
         </div>
       </div>
