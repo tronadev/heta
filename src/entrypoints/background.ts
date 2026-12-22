@@ -1,5 +1,6 @@
 import {
   applyBlockRules,
+  applyRedirectRules,
   clearRedirectBadgeTimer,
   findMatchingRedirectRule,
   flashRedirectBadge,
@@ -17,6 +18,7 @@ import {
   OPEN_INSTANCE_TABS_MESSAGE,
   openInstanceTabs,
   registerCommandListener,
+  runAppStorageMigrations,
   syncFreezeBadge,
   updateContextMenuDebugInfo,
   updateContextMenus,
@@ -24,14 +26,15 @@ import {
 } from "../core"
 
 export default defineBackground(() => {
-  const syncBlockRulesFromStorage = async () => {
+  const syncDnrRulesFromStorage = async () => {
     try {
       const state = await getCurrentState()
-      if (state.blockedDomains.length > 0) {
-        await applyBlockRules(state.blockedDomains)
-      }
+      await Promise.all([
+        applyBlockRules(state.blockedDomains),
+        applyRedirectRules(state.redirectRules)
+      ])
     } catch (err) {
-      console.error("Failed to re-sync block rules on install/update", err)
+      console.error("Failed to re-sync DNR rules on install/update", err)
     }
   }
 
@@ -49,17 +52,24 @@ export default defineBackground(() => {
     }
   }
 
-  // Setup context menus, reconcile freeze state, and re-sync DNR block rules on install/update
+  // Run migrations first, then sync context menus, freeze state, and DNR rules
   chrome.runtime.onInstalled.addListener(() => {
-    void updateContextMenus()
-    void handleFreezeStartup()
-    void syncBlockRulesFromStorage()
+    void (async () => {
+      await runAppStorageMigrations()
+      await Promise.allSettled([
+        updateContextMenus(),
+        handleFreezeStartup(),
+        syncDnrRulesFromStorage()
+      ])
+    })()
   })
 
-  // Setup context menus & reconcile freeze state on browser startup
+  // Ensure migrations completed, then sync context menus & freeze state on startup
   chrome.runtime.onStartup.addListener(() => {
-    void updateContextMenus()
-    void handleFreezeStartup()
+    void (async () => {
+      await runAppStorageMigrations()
+      await Promise.allSettled([updateContextMenus(), handleFreezeStartup()])
+    })()
   })
 
   // Handle global extension keyboard commands
