@@ -1,12 +1,14 @@
-import { Copy, ExternalLink } from "lucide-react"
+import { ExternalLink } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
 import {
   Button,
+  CopyButton,
   useConfirm,
   useDialog,
   useKeyboardShortcuts,
-  useToast
+  useToast,
+  useTransientFlag
 } from "../../ui"
 import { UrlComponentsForm } from "./components/UrlComponentsForm"
 import { UrlEditorHeader } from "./components/UrlEditorHeader"
@@ -51,15 +53,17 @@ export const UrlEditorFeature = () => {
   const toast = useToast()
   const confirm = useConfirm()
   const infoDialog = useDialog()
+  const [copied, triggerCopied] = useTransientFlag(1800)
+  const [reloaded, triggerReloaded] = useTransientFlag(1200)
 
   const handleReload = useCallback(async () => {
     const result = await reloadActiveTab()
     if (result.loaded) {
-      toast.info("Reloaded active tab URL.")
+      triggerReloaded()
     } else {
       toast.error("No active tab URL to reload.")
     }
-  }, [reloadActiveTab, toast])
+  }, [reloadActiveTab, toast, triggerReloaded])
 
   const handleClean = useCallback(() => {
     const result = cleanUrl()
@@ -94,9 +98,8 @@ export const UrlEditorFeature = () => {
 
     if (ok) {
       clearAllQueryRows()
-      toast.info("Cleared all query parameters.")
     }
-  }, [clearAllQueryRows, confirm, queryParams.length, toast])
+  }, [clearAllQueryRows, confirm, queryParams.length])
 
   const handleTogglePin = useCallback(() => {
     void togglePin().then((saved) => {
@@ -107,17 +110,14 @@ export const UrlEditorFeature = () => {
   }, [toast, togglePin])
 
   const handleCopy = useCallback(async () => {
-    if (!previewUrl) {
-      toast.error(buildError || "No valid URL to copy.")
-      return
-    }
+    if (!previewUrl) return
     const ok = await copyPreview()
     if (ok) {
-      toast.success("Preview URL copied.")
+      triggerCopied()
     } else {
       toast.error("Failed to copy URL.")
     }
-  }, [buildError, copyPreview, previewUrl, toast])
+  }, [copyPreview, previewUrl, toast, triggerCopied])
 
   const handleApply = useCallback(async () => {
     const result = await applyToActiveTab()
@@ -153,6 +153,7 @@ export const UrlEditorFeature = () => {
           void handleReload()
         }}
         paramCount={queryParams.length}
+        reloaded={reloaded}
       />
 
       <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto border-t border-heta-border pt-2.5">
@@ -207,18 +208,18 @@ export const UrlEditorFeature = () => {
         ) : null}
 
         <div className="flex items-center gap-2">
-          <Button
+          <CopyButton
             className="h-8 flex-1 gap-1.5 font-semibold"
+            copied={copied}
+            copiedIconClassName="text-emerald-600 dark:text-emerald-400"
             disabled={!previewUrl}
+            iconClassName="text-heta-muted"
+            label="Copy Preview"
             onClick={() => {
               void handleCopy()
             }}
-            size="sm"
-            type="button"
-            variant="ghost">
-            <Copy className="h-3.5 w-3.5 text-heta-muted" />
-            <span>Copy Preview</span>
-          </Button>
+            variant="ghost"
+          />
 
           <Button
             className="h-8 flex-1 gap-1.5 font-semibold"

@@ -1,4 +1,4 @@
-import { HelpCircle, RotateCcw, SlidersHorizontal, Sparkles } from "lucide-react"
+import { Check, HelpCircle, RotateCcw, SlidersHorizontal, Sparkles } from "lucide-react"
 
 import { cn, IconButton, StatCapsule } from "../../../ui"
 import type { CleanUrlResult } from "../types"
@@ -6,6 +6,7 @@ import type { CleanUrlResult } from "../types"
 interface UrlEditorHeaderProps {
   paramCount: number
   cleanResult: CleanUrlResult
+  reloaded?: boolean
   onClean: () => void
   onReload: () => void
   onOpenInfo: () => void
@@ -34,6 +35,7 @@ const buildCleanTooltip = (cleanResult: CleanUrlResult): string => {
 export const UrlEditorHeader = ({
   paramCount,
   cleanResult,
+  reloaded = false,
   onClean,
   onReload,
   onOpenInfo
@@ -78,10 +80,14 @@ export const UrlEditorHeader = ({
 
         <IconButton
           onClick={onReload}
-          title="Reload URL from active tab"
-          tone="neutral"
+          title={reloaded ? "URL reloaded" : "Reload URL from active tab"}
+          tone={reloaded ? "emerald" : "neutral"}
           variant="outline">
-          <RotateCcw className="h-3.5 w-3.5" />
+          {reloaded ? (
+            <Check className="h-3.5 w-3.5" />
+          ) : (
+            <RotateCcw className="h-3.5 w-3.5" />
+          )}
         </IconButton>
 
         <IconButton

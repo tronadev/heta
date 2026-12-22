@@ -1,6 +1,5 @@
 import {
   CheckCheck,
-  Copy,
   Download,
   Eye,
   FileCode2,
@@ -19,6 +18,7 @@ import {
   BulkSelectButton,
   Button,
   Checkbox,
+  CopyButton,
   EmptyState,
   IconButton,
   Input,
@@ -26,7 +26,7 @@ import {
   StatCapsule,
   useDialog,
   useMultiSelect,
-  useToast
+  useTransientFlag
 } from "../../ui"
 import { ExportFormatDialog } from "./components/ExportFormatDialog"
 import { processFormat, validateTemplate } from "./exportFormatService"
@@ -42,7 +42,7 @@ export const ExtractorFeature = ({
 }: ExtractorFeatureProps) => {
   const [tabs, setTabs] = useState<TabSummary[]>([])
   const [filterText, setFilterText] = useState("")
-  const toast = useToast()
+  const [copied, triggerCopied] = useTransientFlag(1800)
   const formatDialog = useDialog()
   const previewDialog = useDialog()
 
@@ -95,23 +95,16 @@ export const ExtractorFeature = ({
   }, [exportFormat, selectedTabs])
 
   const handleCopy = async () => {
-    if (formattedOutput.length === 0) {
-      toast.error("No rows available to copy.")
-      return
-    }
+    if (formattedOutput.length === 0) return
 
     await navigator.clipboard.writeText(formattedOutput.join("\n"))
-    toast.success(`Copied ${formattedOutput.length} row(s) to clipboard.`)
+    triggerCopied()
   }
 
   const handleDownload = () => {
-    if (formattedOutput.length === 0) {
-      toast.error("No rows available to export.")
-      return
-    }
+    if (formattedOutput.length === 0) return
 
     downloadTextFile(formattedOutput.join("\n"), "heta-export.txt")
-    toast.success(`Downloaded ${formattedOutput.length} row(s).`)
   }
 
   return (
@@ -246,16 +239,14 @@ export const ExtractorFeature = ({
               <Eye className="h-3.5 w-3.5 text-heta-accent" />
               <span>Show</span>
             </Button>
-            <Button
-              className="gap-1 font-semibold"
+            <CopyButton
+              className="min-w-[78px] font-semibold"
+              copied={copied}
               disabled={formattedOutput.length === 0}
               onClick={() => {
                 void handleCopy()
               }}
-              size="sm">
-              <Copy className="h-3.5 w-3.5" />
-              <span>Copy</span>
-            </Button>
+            />
             <Button
               className="gap-1 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
               disabled={formattedOutput.length === 0}
@@ -278,7 +269,6 @@ export const ExtractorFeature = ({
         onClose={formatDialog.onClose}
         onSave={(newFormat) => {
           void onExportFormatChange(newFormat)
-          toast.success("Export format updated.")
         }}
         open={formatDialog.open}
         sampleTabs={selectedTabs}

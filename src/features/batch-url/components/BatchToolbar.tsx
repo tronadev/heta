@@ -1,10 +1,11 @@
-import { Plus, Trash2, Wand2 } from "lucide-react"
+import { Check, Plus, Trash2, Wand2 } from "lucide-react"
 
 import { IconButton } from "../../../ui"
 
 interface BatchToolbarProps {
   urlCount: number
   isBatchIdle: boolean
+  addedTab?: boolean
   onAddActiveTab: () => void
   onOpenPatternImport: () => void
   onClearUrls: () => void
@@ -13,6 +14,7 @@ interface BatchToolbarProps {
 export const BatchToolbar = ({
   urlCount,
   isBatchIdle,
+  addedTab = false,
   onAddActiveTab,
   onOpenPatternImport,
   onClearUrls
@@ -29,13 +31,19 @@ export const BatchToolbar = ({
           disabled={!isBatchIdle}
           onClick={onAddActiveTab}
           title={
-            isBatchIdle
-              ? "Add active tab URL to list"
-              : "Cannot add URLs while batch opening is in progress"
+            !isBatchIdle
+              ? "Cannot add URLs while batch opening is in progress"
+              : addedTab
+                ? "Added active tab URL"
+                : "Add active tab URL to list"
           }
-          tone="teal"
+          tone={addedTab ? "emerald" : "teal"}
           variant="outline">
-          <Plus className="h-4 w-4" />
+          {addedTab ? (
+            <Check className="h-4 w-4" />
+          ) : (
+            <Plus className="h-4 w-4" />
+          )}
         </IconButton>
 
         <IconButton

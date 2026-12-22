@@ -7,7 +7,13 @@ import {
   type BatchUrlState,
   type BlockedDomain
 } from "../../core"
-import { Textarea, useConfirm, useDialog, useToast } from "../../ui"
+import {
+  Textarea,
+  useConfirm,
+  useDialog,
+  useToast,
+  useTransientFlag
+} from "../../ui"
 import {
   addMultipleBlockedDomains,
   loadBlockedDomains
@@ -48,6 +54,7 @@ export const BatchUrlFeature = ({
   const toast = useToast()
   const confirm = useConfirm()
   const patternDialog = useDialog()
+  const [addedTab, triggerAddedTab] = useTransientFlag(1200)
 
   const [openMode, setOpenMode] = useState<BatchOpenMode>("normal")
 
@@ -93,41 +100,20 @@ export const BatchUrlFeature = ({
   const handleModeChange = async (mode: BatchOpenMode) => {
     setOpenMode(mode)
     await persistBatchOpenMode(mode)
-    toast.success(
-      mode === "freeze"
-        ? "Batch open mode set to Freeze (strict protection)."
-        : mode === "anti-redirect"
-          ? "Batch open mode set to Anti-Redirect (smart protection)."
-          : "Batch open mode set to Normal."
-    )
   }
 
   const handleOpenAll = async () => {
-    if (urls.length === 0) {
-      toast.error("No URLs available to open.")
-      return
-    }
+    if (urls.length === 0) return
 
     await openUrlsWithMode(urls, openMode)
     update({
       generatedUrls: urls,
       currentOpenIndex: urls.length
     })
-
-    const modeLabel =
-      openMode === "freeze"
-        ? " with Freeze"
-        : openMode === "anti-redirect"
-          ? " with Anti-Redirect"
-          : ""
-    toast.success(`Opened all ${urls.length} URL(s)${modeLabel}.`)
   }
 
   const handleOpenNextBatch = async () => {
-    if (urls.length === 0) {
-      toast.error("No URLs available to open.")
-      return
-    }
+    if (urls.length === 0) return
 
     if (value.currentOpenIndex >= urls.length) {
       update({ currentOpenIndex: 0 })
@@ -146,22 +132,6 @@ export const BatchUrlFeature = ({
       generatedUrls: urls,
       currentOpenIndex: result.newIndex
     })
-
-    const info = calculateBatchInfo(urls.length, result.newIndex, batchSize)
-    const modeLabel =
-      openMode === "freeze"
-        ? " [Freeze]"
-        : openMode === "anti-redirect"
-          ? " [Anti-Redirect]"
-          : ""
-
-    if (info.isComplete) {
-      toast.success(`Completed opening all URLs${modeLabel}.`)
-    } else {
-      toast.info(
-        `Opened batch ${info.currentBatch - 1}/${info.totalBatches} (${result.urlsOpened.length} URLs)${modeLabel}.`
-      )
-    }
   }
 
   const handleClearUrls = async () => {
@@ -181,12 +151,10 @@ export const BatchUrlFeature = ({
       generatedUrls: [],
       currentOpenIndex: 0
     })
-    toast.info("Cleared URL list.")
   }
 
   const handleResetProgress = () => {
     update({ currentOpenIndex: 0 })
-    toast.info("Reset batch progress to 0.")
   }
 
   const handleAddActiveTab = async () => {
@@ -206,37 +174,24 @@ export const BatchUrlFeature = ({
       const nextUrls = [...urls, currentUrl]
       setRawText(nextUrls.join("\n"))
       update({ generatedUrls: nextUrls })
-      toast.success("Added active tab URL to Batch Links.")
+      triggerAddedTab()
     } catch {
       toast.error("Failed to get active tab.")
     }
   }
 
   const handleOpenAddToInstance = async () => {
-    if (urls.length === 0) {
-      toast.error("No URLs in the list to add.")
-      return
-    }
+    if (urls.length === 0) return
     await onAddUrlsToInstance?.(urls)
   }
 
   const handleOpenCreateInstance = () => {
-    if (urls.length === 0) {
-      toast.error("No URLs in the list to create instance.")
-      return
-    }
+    if (urls.length === 0) return
     void onCreateInstanceFromUrls?.(urls)
   }
 
   const handleBlockExtracted = async (kind: "domains" | "paths") => {
-    if (urls.length === 0) {
-      toast.error(
-        kind === "domains"
-          ? "No URLs in the list to extract domains."
-          : "No URLs in the list to extract paths."
-      )
-      return
-    }
+    if (urls.length === 0) return
 
     const extracted = Array.from(
       new Set(
@@ -302,6 +257,7 @@ export const BatchUrlFeature = ({
   return (
     <div className="flex h-full flex-col space-y-2">
       <BatchToolbar
+        addedTab={addedTab}
         isBatchIdle={isBatchIdle}
         onAddActiveTab={() => void handleAddActiveTab()}
         onClearUrls={() => void handleClearUrls()}
@@ -368,7 +324,6 @@ export const BatchUrlFeature = ({
             endId: meta.endId,
             currentOpenIndex: 0
           })
-          toast.success(`Imported ${importedUrls.length} URLs from pattern.`)
         }}
         open={patternDialog.open}
       />

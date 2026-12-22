@@ -93,7 +93,27 @@ describe("UrlEditorFeature", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Host")).toHaveValue("www.google.com")
     })
-    expect(screen.getByText("Reloaded active tab URL.")).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "URL reloaded" })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText("Reloaded active tab URL.")
+    ).not.toBeInTheDocument()
+  })
+
+  it("shows inline Copied! feedback instead of toast when copying preview URL", async () => {
+    const user = userEvent.setup()
+    renderUrlEditor()
+
+    await screen.findByLabelText("Host")
+    await user.click(screen.getByRole("button", { name: "Copy Preview" }))
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Copied!" })
+      ).toBeInTheDocument()
+    })
+    expect(screen.queryByText("Preview URL copied.")).not.toBeInTheDocument()
   })
 
   it("shows specific field error for invalid port and disables Apply button", async () => {
