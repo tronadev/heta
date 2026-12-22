@@ -1,4 +1,12 @@
-import { ArrowDown, ArrowUp, Check, ListFilter, RotateCcw } from "lucide-react"
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Check,
+  Filter,
+  ListFilter,
+  RotateCcw
+} from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 import { cn } from "./cn"
@@ -39,7 +47,9 @@ export interface SortFilterButtonProps<
   filterOptions?: FilterOption<TFilter>[]
   defaultValue?: SortFilterValue<TField, TFilter>
   sortSectionLabel?: string
+  sortSectionIcon?: ReactNode
   filterSectionLabel?: string
+  filterSectionIcon?: ReactNode
   disabled?: boolean
   size?: IconButtonSize
   align?: "left" | "right"
@@ -61,7 +71,9 @@ export const SortFilterButton = <
   filterOptions = [],
   defaultValue,
   sortSectionLabel = "Sort by",
+  sortSectionIcon,
   filterSectionLabel = "Status",
+  filterSectionIcon,
   disabled = false,
   size = "md",
   align = "right",
@@ -229,8 +241,11 @@ export const SortFilterButton = <
               menuWidthClassName
             )}>
             <div className="mb-1 flex items-center justify-between px-1.5 pt-0.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-heta-muted">
-                {sortSectionLabel}
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-heta-muted">
+                <span aria-hidden="true" className="inline-flex shrink-0">
+                  {sortSectionIcon ?? <ArrowUpDown className="h-3 w-3" />}
+                </span>
+                <span>{sortSectionLabel}</span>
               </span>
               {defaultValue && isModified ? (
                 <button
@@ -285,8 +300,11 @@ export const SortFilterButton = <
               <>
                 <div className="my-1.5 border-t border-heta-border-subtle" />
                 <div className="mb-1 px-1.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-heta-muted">
-                    {filterSectionLabel}
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-heta-muted">
+                    <span aria-hidden="true" className="inline-flex shrink-0">
+                      {filterSectionIcon ?? <Filter className="h-3 w-3" />}
+                    </span>
+                    <span>{filterSectionLabel}</span>
                   </span>
                 </div>
                 <div className="space-y-0.5">
