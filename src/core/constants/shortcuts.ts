@@ -4,6 +4,37 @@ export interface ShortcutInfo {
   description: string
 }
 
+export interface ExtensionCommandMeta {
+  name: string
+  title: string
+  description: string
+}
+
+export const EXTENSION_COMMANDS = {
+  OPEN_POPUP: "_execute_action",
+  TOGGLE_FREEZE_ACTIVE_TAB: "toggle-freeze-active-tab"
+} as const
+
+export type ExtensionCommandId =
+  (typeof EXTENSION_COMMANDS)[keyof typeof EXTENSION_COMMANDS]
+
+export const EXTENSION_COMMAND_META: Record<
+  ExtensionCommandId,
+  ExtensionCommandMeta
+> = {
+  [EXTENSION_COMMANDS.OPEN_POPUP]: {
+    name: EXTENSION_COMMANDS.OPEN_POPUP,
+    title: "Open Heta Popup",
+    description: "Open the Heta - Tab Helper popup from anywhere"
+  },
+  [EXTENSION_COMMANDS.TOGGLE_FREEZE_ACTIVE_TAB]: {
+    name: EXTENSION_COMMANDS.TOGGLE_FREEZE_ACTIVE_TAB,
+    title: "Toggle Freeze (Active Tab)",
+    description:
+      "Lock or unlock Freeze protection on the currently active http/https tab"
+  }
+}
+
 export const DEFAULT_SHORTCUTS = {
   switchWorkspace: "1",
   switchActiveTab: "2",

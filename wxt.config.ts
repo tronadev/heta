@@ -41,6 +41,22 @@ export default defineConfig({
       "contextMenus",
       "webNavigation"
     ],
+    commands: {
+      _execute_action: {
+        suggested_key: {
+          default: "Alt+Shift+H",
+          mac: "Alt+Shift+H"
+        },
+        description: "Open Heta - Tab Helper popup"
+      },
+      "toggle-freeze-active-tab": {
+        suggested_key: {
+          default: "Alt+Shift+F",
+          mac: "Alt+Shift+F"
+        },
+        description: "Toggle Freeze protection for the active tab"
+      }
+    },
     ...(browser === "firefox"
       ? {
           optional_permissions: ["tabGroups"]

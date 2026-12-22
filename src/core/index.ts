@@ -1,4 +1,5 @@
 export * from "./assets"
+export * from "./browser/commands"
 export * from "./browser/contextMenus"
 export * from "./browser/dnr"
 export * from "./browser/freezeTabBadge"

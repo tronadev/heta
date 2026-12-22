@@ -16,6 +16,7 @@ import {
   hasActiveRedirectBadge,
   OPEN_INSTANCE_TABS_MESSAGE,
   openInstanceTabs,
+  registerCommandListener,
   syncFreezeBadge,
   updateContextMenuDebugInfo,
   updateContextMenus,
@@ -60,6 +61,9 @@ export default defineBackground(() => {
     void updateContextMenus()
     void handleFreezeStartup()
   })
+
+  // Handle global extension keyboard commands
+  registerCommandListener()
 
   // Handle context menu clicks
   chrome.contextMenus.onClicked.addListener((info, tab) => {
