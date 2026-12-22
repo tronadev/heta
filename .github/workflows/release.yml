@@ -30,6 +30,38 @@ jobs:
           node-version: 22
           cache: "pnpm"
 
+      - name: Validate Tag & Resolve Release Metadata
+        id: meta
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          TAG_VERSION="${TAG_NAME#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+
+          IS_HOTFIX="false"
+          EXPECTED_PKG_VERSION="${TAG_VERSION}"
+          if [[ "${TAG_VERSION}" == *-hf* ]]; then
+            IS_HOTFIX="true"
+            EXPECTED_PKG_VERSION="${TAG_VERSION%%-hf*}"
+          fi
+
+          if [ "${EXPECTED_PKG_VERSION}" != "${PKG_VERSION}" ]; then
+            echo "::error::Tag ${TAG_NAME} (expected package version ${EXPECTED_PKG_VERSION}) does not match package.json version ${PKG_VERSION}."
+            exit 1
+          fi
+
+          IS_PRERELEASE="false"
+          if [[ "${TAG_VERSION}" =~ -(alpha|beta|rc|pre|preview)([.-]|$) ]]; then
+            IS_PRERELEASE="true"
+          fi
+
+          echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "tag_version=${TAG_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "pkg_version=${PKG_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "is_hotfix=${IS_HOTFIX}" >> "$GITHUB_OUTPUT"
+          echo "prerelease=${IS_PRERELEASE}" >> "$GITHUB_OUTPUT"
+
+          echo "Validated tag=${TAG_NAME}, pkg_version=${PKG_VERSION}, prerelease=${IS_PRERELEASE}, hotfix=${IS_HOTFIX}"
+
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
@@ -53,23 +85,67 @@ jobs:
       - name: Verify Manifests & Bundles
         run: pnpm verify:build
 
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install chromium --with-deps
+
+      - name: Run E2E Smoke Tests (Chromium MV3)
+        run: pnpm test:e2e
+
+      - name: Upload Playwright Report on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.ref_name }}
+          path: playwright-report/
+          retention-days: 7
+
       - name: Prepare Release Artifacts & Generate SHA-256 Checksums
         run: |
-          TAG_NAME="${GITHUB_REF_NAME}"
-          VERSION="${TAG_NAME#v}"
-          echo "Preparing release artifacts for tag: ${TAG_NAME}"
-          cp ".output/heta-${VERSION}-chrome.zip" "heta-${TAG_NAME}-chrome.zip"
-          cp ".output/heta-${VERSION}-edge.zip" "heta-${TAG_NAME}-edge.zip"
-          cp ".output/heta-${VERSION}-firefox.zip" "heta-${TAG_NAME}-firefox.zip"
-          if [ -f ".output/heta-${VERSION}-sources.zip" ]; then
-            cp ".output/heta-${VERSION}-sources.zip" "heta-${TAG_NAME}-sources.zip"
-          fi
-          
+          TAG_NAME="${{ steps.meta.outputs.tag_name }}"
+          PKG_VERSION="${{ steps.meta.outputs.pkg_version }}"
+          echo "Preparing release artifacts for tag: ${TAG_NAME} (package version: ${PKG_VERSION})"
+          cp ".output/heta-${PKG_VERSION}-chrome.zip" "heta-${TAG_NAME}-chrome.zip"
+          cp ".output/heta-${PKG_VERSION}-edge.zip" "heta-${TAG_NAME}-edge.zip"
+          cp ".output/heta-${PKG_VERSION}-firefox.zip" "heta-${TAG_NAME}-firefox.zip"
+          cp ".output/heta-${PKG_VERSION}-sources.zip" "heta-${TAG_NAME}-sources.zip"
+
           echo "===================================================="
           echo "  OFFICIAL IMMUTABLE SHA-256 CHECKSUMS (LOG RECORD)"
           echo "===================================================="
-          sha256sum heta-${TAG_NAME}-*.zip | tee SHA256SUMS.txt
+          sha256sum "heta-${TAG_NAME}-chrome.zip" "heta-${TAG_NAME}-edge.zip" "heta-${TAG_NAME}-firefox.zip" "heta-${TAG_NAME}-sources.zip" | tee SHA256SUMS.txt
           echo "===================================================="
+
+      - name: Extract Release Notes from CHANGELOG.md
+        id: notes
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const tagVersion = process.env.TAG_VERSION;
+            const pkgVersion = process.env.PKG_VERSION;
+            const content = fs.readFileSync("CHANGELOG.md", "utf8");
+            const candidates = tagVersion === pkgVersion ? [tagVersion] : [tagVersion, pkgVersion];
+            const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            let section = "";
+            for (const ver of candidates) {
+              const header = new RegExp(`^## \\[${escape(ver)}\\]` + "[^\\r\\n]*\\r?\\n", "m");
+              const match = header.exec(content);
+              if (!match) continue;
+              const start = match.index + match[0].length;
+              const rest = content.slice(start);
+              const nextHeader = rest.search(/^## \[/m);
+              section = (nextHeader === -1 ? rest : rest.slice(0, nextHeader)).trim();
+              if (section) break;
+            }
+            if (section) {
+              fs.writeFileSync("RELEASE_NOTES.md", section + "\n");
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, "has_notes=true\n");
+            } else {
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, "has_notes=false\n");
+            }
+          '
+        env:
+          TAG_VERSION: ${{ steps.meta.outputs.tag_version }}
+          PKG_VERSION: ${{ steps.meta.outputs.pkg_version }}
 
       - name: Generate Artifact Attestations (Sigstore Cryptographic Signatures)
         uses: actions/attest-build-provenance@v1
@@ -84,18 +160,37 @@ jobs:
             heta-${{ github.ref_name }}-*.zip
             SHA256SUMS.txt
 
-      - name: Create GitHub Release
-        if: ${{ !contains(github.ref_name, '-hf') }}
+      - name: Create GitHub Release (from CHANGELOG.md)
+        if: ${{ steps.meta.outputs.is_hotfix != 'true' && steps.notes.outputs.has_notes == 'true' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Heta ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
+          generate_release_notes: false
+          draft: false
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          files: |
+            heta-${{ github.ref_name }}-chrome.zip
+            heta-${{ github.ref_name }}-edge.zip
+            heta-${{ github.ref_name }}-firefox.zip
+            heta-${{ github.ref_name }}-sources.zip
+            SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create GitHub Release (Auto-generated Notes Fallback)
+        if: ${{ steps.meta.outputs.is_hotfix != 'true' && steps.notes.outputs.has_notes != 'true' }}
         uses: softprops/action-gh-release@v2
         with:
           name: Heta ${{ github.ref_name }}
           generate_release_notes: true
           draft: false
-          prerelease: false
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
           files: |
             heta-${{ github.ref_name }}-chrome.zip
             heta-${{ github.ref_name }}-edge.zip
             heta-${{ github.ref_name }}-firefox.zip
+            heta-${{ github.ref_name }}-sources.zip
             SHA256SUMS.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
