@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "Tab helper utilities for browser: batch URL generator, URL extractor, site blocker, URL redirect rules, tab freeze & anti-redirect guard, multi-instance workspace switcher and profile manager.",
+    "message": "Browser tab toolkit: batch URLs, export, site blocker, redirects, tab freeze & anti-redirect, instances, and profiles.",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {

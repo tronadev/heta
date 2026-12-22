@@ -4,7 +4,7 @@
     "description": "Nom affiché de l'extension dans le navigateur et les boutiques en ligne"
   },
   "extDescription": {
-    "message": "Outils d'onglets pour navigateur : ouverture d'URL en lot, export d'URL, blocage de sites, redirections, gel d'onglet et anti-redirection, gestionnaire de sessions et de profils.",
+    "message": "Outils d'onglets et d'URL : lots, export, blocage, redirections, verrouillage et anti-redirection, sessions et profils.",
     "description": "Description de l'extension affichée dans le navigateur et les boutiques en ligne"
   },
   "cmdOpenPopup": {
@@ -12,7 +12,7 @@
     "description": "Description du raccourci clavier pour ouvrir la fenêtre contextuelle de l'extension"
   },
   "cmdToggleFreeze": {
-    "message": "Activer/désactiver le gel pour l'onglet actif",
-    "description": "Description du raccourci clavier pour activer ou désactiver la protection Gel sur l'onglet actif"
+    "message": "Activer/désactiver le verrouillage pour l'onglet actif",
+    "description": "Description du raccourci clavier pour activer ou désactiver la protection Verrouillage sur l'onglet actif"
   }
 }

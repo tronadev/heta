@@ -77,6 +77,16 @@ for (const target of targets) {
     )
 
     assert(
+      manifest.name === "__MSG_extName__",
+      `[${target.name}] Expected manifest.name === "__MSG_extName__", got ${manifest.name}`
+    )
+
+    assert(
+      manifest.description === "__MSG_extDescription__",
+      `[${target.name}] Expected manifest.description === "__MSG_extDescription__", got ${manifest.description}`
+    )
+
+    assert(
       manifest.default_locale === "en",
       `[${target.name}] Expected default_locale === "en", got ${manifest.default_locale}`
     )
@@ -114,6 +124,21 @@ for (const target of targets) {
       hasBlockedResource,
       `[${target.name}] Missing blocked.html in web_accessible_resources`
     )
+
+    if (target.browser === "chrome") {
+      assert(
+        typeof manifest.author === "object" &&
+          manifest.author !== null &&
+          typeof manifest.author.email === "string" &&
+          manifest.author.email.length > 0,
+        `[${target.name}] Expected manifest.author object with non-empty email`
+      )
+    } else {
+      assert(
+        typeof manifest.author === "string" && manifest.author.length > 0,
+        `[${target.name}] Expected manifest.author to be a non-empty string`
+      )
+    }
 
     if (target.browser === "firefox") {
       assert(

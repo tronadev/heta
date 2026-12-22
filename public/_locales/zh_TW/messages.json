@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "瀏覽器分頁實用工具：批次產生網址、擷取分頁網址、封鎖網站、網址重新導向規則、分頁凍結與防重導防護、多工作階段切換及設定檔管理。",
+    "message": "分頁與網址工具：批次網址、匯出、封鎖網站、重新導向、分頁凍結與防重導、工作階段與設定檔管理。",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {

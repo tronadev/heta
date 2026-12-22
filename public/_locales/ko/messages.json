@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "브라우저 탭 유틸리티: 일괄 URL 생성기, URL 추출기, 사이트 차단, URL 리디렉션 규칙, 탭 고정 및 리디렉션 방지, 다중 세션 작업 공간 전환, 프로필 관리.",
+    "message": "브라우저 탭·URL 도구: 일괄 URL, 내보내기, 사이트 차단, 리디렉션, 탭 동결 및 리디렉션 방지, 세션·프로필 관리.",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {
@@ -12,7 +12,7 @@
     "description": "Keyboard shortcut description for opening the extension popup"
   },
   "cmdToggleFreeze": {
-    "message": "현재 탭의 고정 보호 전환",
+    "message": "현재 탭의 동결 보호 전환",
     "description": "Keyboard shortcut description for toggling Freeze protection on the active tab"
   }
 }

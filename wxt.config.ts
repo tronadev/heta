@@ -18,8 +18,11 @@ export default defineConfig({
     sourcesTemplate: "{{name}}-{{version}}-sources.zip",
     excludeSources: [
       "coverage/**",
+      "playwright-report/**",
+      "test-results/**",
       "TODO.md",
       "SPECIFICATION.md",
+      "EVALUATION.md",
       "*.tsbuildinfo"
     ]
   },
@@ -29,11 +32,11 @@ export default defineConfig({
     description: "__MSG_extDescription__",
     version: pkg.version,
     author:
-      browser === "firefox"
-        ? pkg.author
-        : {
+      browser === "chrome"
+        ? {
             email: "tronadev@gmail.com"
-          },
+          }
+        : pkg.author,
     permissions: [
       "storage",
       "tabs",

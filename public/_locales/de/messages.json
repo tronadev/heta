@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "Tab-Werkzeuge für den Browser: Stapel-URL-Generator, URL-Export, Website-Blocker, URL-Umleitungen, Tab-Einfrieren & Anti-Redirect-Schutz, Sitzungs-Umschalter und Profilmanager.",
+    "message": "Tab- & URL-Tools: Stapel-URLs, Export, Website-Blocker, Weiterleitungen, Einfrieren & Anti-Redirect, Sitzungen & Profile.",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {

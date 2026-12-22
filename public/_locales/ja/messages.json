@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "ブラウザ向けのタブ支援ツール: URL一括生成、URL抽出、サイトブロック、リダイレクトルール、タブ凍結・リダイレクト防止、セッション切り替え、プロファイル管理。",
+    "message": "タブ＆URLツール：URL一括生成、エクスポート、サイトブロック、リダイレクト、タブ凍結・リダイレクト防止、セッション＆プロファイル管理。",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {

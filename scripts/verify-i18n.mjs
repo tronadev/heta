@@ -8,6 +8,8 @@ const WXT_CONFIG_PATH = path.join(ROOT, "wxt.config.ts")
 const PUBLIC_LOCALES_DIR = path.join(ROOT, "public/_locales")
 
 const PLURAL_CATEGORIES = new Set(["zero", "one", "two", "few", "many", "other"])
+const MAX_EXT_NAME_LEN = 45
+const MAX_EXT_DESCRIPTION_LEN = 132
 
 const errors = []
 const assert = (condition, message) => {
@@ -251,6 +253,20 @@ const run = () => {
           typeof json[refKey]?.message === "string" &&
             json[refKey].message.trim().length > 0,
           `[${id}] Missing or empty "${refKey}" in public/_locales/${chromeLocale}/messages.json`
+        )
+      }
+
+      if (typeof json.extName?.message === "string") {
+        assert(
+          json.extName.message.length <= MAX_EXT_NAME_LEN,
+          `[${id}] extName exceeds ${MAX_EXT_NAME_LEN} chars (${json.extName.message.length}): "${json.extName.message}"`
+        )
+      }
+
+      if (typeof json.extDescription?.message === "string") {
+        assert(
+          json.extDescription.message.length <= MAX_EXT_DESCRIPTION_LEN,
+          `[${id}] extDescription exceeds ${MAX_EXT_DESCRIPTION_LEN} chars (${json.extDescription.message.length}): "${json.extDescription.message}"`
         )
       }
     }

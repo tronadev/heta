@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "Utilidades para pestañas del navegador: generador de URL por lote, extractor de URL, bloqueador de sitios, reglas de redirección, congelación de pestañas y protección antirredirección, sesiones de trabajo y gestor de perfiles.",
+    "message": "Herramientas de pestañas y URL: lotes, exportar, bloqueo, redirecciones, congelación y antirredirección, sesiones y perfiles.",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {
