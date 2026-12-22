@@ -117,5 +117,28 @@ export const deFreezeTab = {
     unlockFailed: "Tab konnte nicht entsperrt werden.",
     unlockAllFailed: "Tabs konnten nicht entsperrt werden.",
     switchFailed: "Wechsel zum Tab fehlgeschlagen."
+  },
+  messages: {
+    applyRuleFailed:
+      "Browser-Schutzregel konnte nicht angewendet werden. Prüfe die Website-Zugriffsrechte.",
+    saveStateFailed: "Tab-Schutzstatus konnte nicht gespeichert werden.",
+    openTabFailed: "Es konnte kein neuer Browser-Tab geöffnet werden.",
+    applyRuleNewTabFailed:
+      "Schutzregel konnte nicht angewendet werden. Prüfe die Website-Berechtigungen.",
+    tabOpenedRuleFailed:
+      "Tab geöffnet, aber die Schutzregel konnte nicht angewendet werden. Prüfe die Website-Berechtigungen.",
+    persistNewTabFailed:
+      "Schutzstatus für den neuen Tab konnte nicht gespeichert werden.",
+    navigateFailed: "Geschützter Tab konnte nicht navigiert werden.",
+    entryNotFound: "Eintrag für den geschützten Tab wurde nicht gefunden.",
+    updateRuleFailed:
+      "Browser-Schutzregel konnte nicht aktualisiert werden. Prüfe die Website-Zugriffsrechte.",
+    saveUpdatedUrlFailed:
+      "Aktualisierte Schutz-URL konnte nicht gespeichert werden.",
+    unlockedTabs: "{{count}} Tab(s) entsperrt.",
+    noProtectedTabs: "Keine geschützten Tabs zum Entsperren.",
+    unlockAllFailed: "Alle geschützten Tabs konnten nicht entsperrt werden.",
+    updateProtectionFailed: "Tab-Schutz konnte nicht aktualisiert werden.",
+    cannotFreezeNonWeb: "Nicht-Webseiten können nicht eingefroren werden."
   }
 } as const

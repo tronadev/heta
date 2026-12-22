@@ -120,5 +120,25 @@ export const koProfiles = {
     imported: "프로필 {{count}}개를 가져왔습니다.",
     invalidJson: "유효하지 않은 프로필 JSON 파일입니다.",
     noProfilesToExport: "내보낼 프로필이 없습니다."
+  },
+  validation: {
+    nameRequired: "프로필 이름은 필수입니다.",
+    nameMinLength: "프로필 이름은 2자 이상이어야 합니다.",
+    nameDuplicate: "이미 존재하는 프로필 이름입니다."
+  },
+  messages: {
+    createdAndActivated: "\"{{name}}\" 프로필을 만들고 활성화했습니다.",
+    notFound: "프로필을 찾을 수 없습니다.",
+    updated: "\"{{name}}\" 프로필을 업데이트했습니다.",
+    snapshotSaveFailed: "프로필 스냅샷을 업데이트하지 못했습니다.",
+    snapshotSaved: "현재 작업 공간을 \"{{name}}\"에 저장했습니다.",
+    applyStateFailed: "프로필 상태를 적용하지 못했습니다.",
+    restoreInstancesFailed: "프로필 세션을 복원하지 못했습니다.",
+    activated: "\"{{name}}\" 프로필을 활성화했습니다.",
+    activateFailed: "프로필을 활성화하지 못했습니다.",
+    deleteFailed: "프로필을 삭제하지 못했습니다.",
+    deleted: "\"{{name}}\" 프로필을 삭제했습니다.",
+    noValidProfilesInJson: "JSON 파일에서 유효한 프로필을 찾을 수 없습니다.",
+    importSaveFailed: "가져온 프로필을 저장하지 못했습니다."
   }
 } as const

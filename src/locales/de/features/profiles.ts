@@ -121,5 +121,26 @@ export const deProfiles = {
     imported: "{{count}} Profil(e) importiert.",
     invalidJson: "Ungültige Profil-JSON-Datei.",
     noProfilesToExport: "Keine Profile zum Exportieren."
+  },
+  validation: {
+    nameRequired: "Profilname ist erforderlich.",
+    nameMinLength: "Profilname muss mindestens 2 Zeichen lang sein.",
+    nameDuplicate: "Ein Profil mit diesem Namen existiert bereits."
+  },
+  messages: {
+    createdAndActivated: "„{{name}}“ erstellt und aktiviert.",
+    notFound: "Profil nicht gefunden.",
+    updated: "Profil „{{name}}“ aktualisiert.",
+    snapshotSaveFailed: "Profil-Snapshot konnte nicht aktualisiert werden.",
+    snapshotSaved: "Aktuellen Arbeitsbereich in „{{name}}“ gespeichert.",
+    applyStateFailed: "Profilstatus konnte nicht angewendet werden.",
+    restoreInstancesFailed:
+      "Sitzungen des Profils konnten nicht wiederhergestellt werden.",
+    activated: "Profil „{{name}}“ aktiviert.",
+    activateFailed: "Profil konnte nicht aktiviert werden.",
+    deleteFailed: "Profil konnte nicht gelöscht werden.",
+    deleted: "Profil „{{name}}“ gelöscht.",
+    noValidProfilesInJson: "Keine gültigen Profile in der JSON-Datei gefunden.",
+    importSaveFailed: "Importierte Profile konnten nicht gespeichert werden."
   }
 } as const

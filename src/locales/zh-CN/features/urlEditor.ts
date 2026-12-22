@@ -96,5 +96,26 @@ export const zhCNUrlEditor = {
     },
     pinSaveFailed: "保存预览固定偏好设置失败。",
     copyFailed: "复制 URL 失败。"
+  },
+  validation: {
+    invalidCurrentUrl: "请输入包含协议的完整有效 URL（例如：https://example.com）。",
+    decomposeFailed: "无法将当前标签页 URL 拆解为标准组成部分。",
+    invalidScheme: "协议必须以字母开头，并仅使用有效的 URL 字符。",
+    blockedScheme: "出于安全原因，协议“{{scheme}}:”已被阻止。",
+    hostRequired: "主机不能为空。",
+    invalidHostChars: "主机不能包含空格、斜杠或协议前缀。",
+    portNotSupported: "“{{scheme}}:”URL 不支持端口号。",
+    invalidPortRange: "端口必须是 1 到 65535 之间的数字。",
+    invalidSyntax: "主机或 URL 语法无效。",
+    enterValidUrl: "请输入要应用的有效 URL。"
+  },
+  messages: {
+    invalidUrl: "请输入有效的 URL。",
+    noActiveTab: "当前没有可用的标签页。",
+    unlockBeforeNonHttp: "在跳转到非 HTTP URL 之前，请先解锁此标签页的冻结保护。",
+    updateFreezeFailed: "更新冻结保护 URL 失败。",
+    appliedAndUpdatedFreeze: "已应用并更新冻结保护 URL。",
+    applyFailed: "将 URL 应用到当前标签页失败。",
+    applied: "已应用到当前标签页。"
   }
 } as const

@@ -96,5 +96,26 @@ export const zhTWUrlEditor = {
     },
     pinSaveFailed: "儲存預覽釘選偏好失敗。",
     copyFailed: "複製網址失敗。"
+  },
+  validation: {
+    invalidCurrentUrl: "請輸入包含通訊協定的完整有效網址（例如 https://example.com）。",
+    decomposeFailed: "無法將目前分頁網址拆解為標準組件。",
+    invalidScheme: "通訊協定必須以字母開頭，並僅使用有效的網址字元。",
+    blockedScheme: "基於安全考量，通訊協定「{{scheme}}:」已被封鎖。",
+    hostRequired: "主機為必填欄位。",
+    invalidHostChars: "主機不可包含空格、斜線或通訊協定前綴。",
+    portNotSupported: "「{{scheme}}:」網址不支援連接埠。",
+    invalidPortRange: "連接埠必須是 1 到 65535 之間的數字。",
+    invalidSyntax: "無效的主機或網址語法。",
+    enterValidUrl: "請輸入要套用的有效網址。"
+  },
+  messages: {
+    invalidUrl: "請輸入有效的網址。",
+    noActiveTab: "目前沒有可用的分頁。",
+    unlockBeforeNonHttp: "導向至非 HTTP 網址前，請先解除此分頁的凍結防護。",
+    updateFreezeFailed: "更新凍結防護網址失敗。",
+    appliedAndUpdatedFreeze: "已套用並更新凍結防護網址。",
+    applyFailed: "套用網址至目前分頁失敗。",
+    applied: "已套用至目前分頁。"
   }
 } as const

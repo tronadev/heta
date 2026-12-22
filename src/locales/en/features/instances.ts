@@ -143,5 +143,40 @@ export const enInstances = {
     noTabsForBatch: "\"{{name}}\" has no tabs to open in Batch.",
     alreadyEmpty: "\"{{name}}\" is already empty.",
     updateFailed: "Failed to update instance."
+  },
+  validation: {
+    nameRequired: "Instance name is required.",
+    nameMinLength: "Instance name must be at least 2 characters."
+  },
+  messages: {
+    created: "Created instance \"{{name}}\".",
+    createFailed: "Failed to create instance.",
+    noTabsToSave: "No tabs available to save.",
+    notFound: "Instance not found.",
+    saveFailed: "Failed to save instance.",
+    savedTabs: "Saved {{count}} tab(s).",
+    savedTabsWithGroups: "Saved {{count}} tab(s) ({{groupCount}} group(s)).",
+    noTabs: "This instance has no tabs.",
+    openFailed: "Failed to open tabs.",
+    openedAppend: "Appended {{count}} tab(s).",
+    openedReplace: "Replaced workspace with {{count}} tab(s).",
+    openedGroup: "Opened {{count}} tab(s) in a new tab group.",
+    openedNewWindow: "Opened {{count}} tab(s) in a new window.",
+    noValidActiveTab: "No valid web tab active.",
+    updateFailed: "Failed to update instance.",
+    pushedTab: "Pushed tab into \"{{name}}\".",
+    addedTab: "Added tab to \"{{name}}\".",
+    noValidUrls: "No valid URLs to add.",
+    addedUrls: "Added {{count}} URL(s) to \"{{name}}\".",
+    noTabsToPop: "Instance has no tabs to pop.",
+    poppedTab: "Popped tab \"{{title}}\".",
+    emptyFailed: "Failed to empty instance.",
+    emptiedTabs: "Emptied all tabs in \"{{name}}\".",
+    deleteFailed: "Failed to delete instance.",
+    deleted: "Deleted instance \"{{name}}\".",
+    unlinkedMenu: "Unlinked \"{{name}}\" from context menu.",
+    unlinkedMenuGeneric: "Unlinked instance from context menu.",
+    linkedMenu: "Linked \"{{name}}\" to browser context menu!",
+    linkedMenuGeneric: "Linked instance to browser context menu!"
   }
 } as const

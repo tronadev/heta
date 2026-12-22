@@ -112,5 +112,25 @@ export const jaProfiles = {
     imported: "{{count}} 件のプロファイルをインポートしました。",
     invalidJson: "無効なプロファイルJSONファイルです。",
     noProfilesToExport: "エクスポートするプロファイルがありません。"
+  },
+  validation: {
+    nameRequired: "プロファイル名を入力してください。",
+    nameMinLength: "プロファイル名は2文字以上で入力してください。",
+    nameDuplicate: "同じ名前のプロファイルがすでに存在します。"
+  },
+  messages: {
+    createdAndActivated: "「{{name}}」を作成し有効化しました。",
+    notFound: "プロファイルが見つかりません。",
+    updated: "プロファイル「{{name}}」を更新しました。",
+    snapshotSaveFailed: "プロファイルのスナップショット更新に失敗しました。",
+    snapshotSaved: "現在のワークスペースを「{{name}}」に保存しました。",
+    applyStateFailed: "プロファイル状態の適用に失敗しました。",
+    restoreInstancesFailed: "プロファイルのセッション復元に失敗しました。",
+    activated: "プロファイル「{{name}}」を有効化しました。",
+    activateFailed: "プロファイルの有効化に失敗しました。",
+    deleteFailed: "プロファイルの削除に失敗しました。",
+    deleted: "プロファイル「{{name}}」を削除しました。",
+    noValidProfilesInJson: "JSONファイル内に有効なプロファイルが見つかりませんでした。",
+    importSaveFailed: "インポートしたプロファイルの保存に失敗しました。"
   }
 } as const

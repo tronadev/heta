@@ -109,5 +109,34 @@ export const esUrlEditor = {
     },
     pinSaveFailed: "Error al guardar la preferencia de vista previa fijada.",
     copyFailed: "Error al copiar la URL."
+  },
+  validation: {
+    invalidCurrentUrl:
+      "Introduce una URL completa válida incluido el esquema (p. ej. https://example.com).",
+    decomposeFailed:
+      "No se pudo descomponer la URL de la pestaña activa en partes estándar.",
+    invalidScheme:
+      "El esquema debe empezar por una letra y usar caracteres de URL válidos.",
+    blockedScheme:
+      "El esquema \"{{scheme}}:\" está bloqueado por motivos de seguridad.",
+    hostRequired: "El host es obligatorio.",
+    invalidHostChars:
+      "El host no debe contener espacios, barras ni un prefijo de esquema.",
+    portNotSupported:
+      "El puerto no es compatible con URL \"{{scheme}}:\".",
+    invalidPortRange: "El puerto debe ser un número entre 1 y 65535.",
+    invalidSyntax: "Sintaxis de host o URL no válida.",
+    enterValidUrl: "Introduce una URL válida para aplicar."
+  },
+  messages: {
+    invalidUrl: "Introduce una URL válida.",
+    noActiveTab: "No hay ninguna pestaña activa disponible.",
+    unlockBeforeNonHttp:
+      "Desbloquea la protección de congelación en esta pestaña antes de navegar a una URL no HTTP.",
+    updateFreezeFailed: "Error al actualizar la URL de protección Congelar.",
+    appliedAndUpdatedFreeze:
+      "Aplicada y URL de protección Congelar actualizada.",
+    applyFailed: "Error al aplicar la URL a la pestaña activa.",
+    applied: "Aplicada a la pestaña activa."
   }
 } as const

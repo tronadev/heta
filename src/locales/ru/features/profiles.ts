@@ -126,5 +126,25 @@ export const ruProfiles = {
     imported: "Импортировано профилей: {{count}}.",
     invalidJson: "Некорректный JSON-файл профиля.",
     noProfilesToExport: "Нет профилей для экспорта."
+  },
+  validation: {
+    nameRequired: "Укажите название профиля.",
+    nameMinLength: "Название профиля должно содержать минимум 2 символа.",
+    nameDuplicate: "Профиль с таким названием уже существует."
+  },
+  messages: {
+    createdAndActivated: "Создан и активирован профиль «{{name}}».",
+    notFound: "Профиль не найден.",
+    updated: "Обновлён профиль «{{name}}».",
+    snapshotSaveFailed: "Не удалось обновить снимок профиля.",
+    snapshotSaved: "Текущее пространство сохранено в «{{name}}».",
+    applyStateFailed: "Не удалось применить состояние профиля.",
+    restoreInstancesFailed: "Не удалось восстановить сессии профиля.",
+    activated: "Активирован профиль «{{name}}».",
+    activateFailed: "Не удалось активировать профиль.",
+    deleteFailed: "Не удалось удалить профиль.",
+    deleted: "Удалён профиль «{{name}}».",
+    noValidProfilesInJson: "В JSON-файле не найдено корректных профилей.",
+    importSaveFailed: "Не удалось сохранить импортированные профили."
   }
 } as const

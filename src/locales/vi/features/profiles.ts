@@ -115,5 +115,25 @@ export const viProfiles = {
     imported: "Đã nhập {{count}} hồ sơ.",
     invalidJson: "Tệp JSON hồ sơ không hợp lệ.",
     noProfilesToExport: "Không có hồ sơ nào để xuất."
+  },
+  validation: {
+    nameRequired: "Vui lòng nhập tên hồ sơ.",
+    nameMinLength: "Tên hồ sơ phải có ít nhất 2 ký tự.",
+    nameDuplicate: "Tên hồ sơ đã tồn tại."
+  },
+  messages: {
+    createdAndActivated: "Đã tạo và kích hoạt \"{{name}}\".",
+    notFound: "Không tìm thấy hồ sơ.",
+    updated: "Đã cập nhật hồ sơ \"{{name}}\".",
+    snapshotSaveFailed: "Không thể cập nhật bản chụp hồ sơ.",
+    snapshotSaved: "Đã lưu không gian hiện tại vào \"{{name}}\".",
+    applyStateFailed: "Không thể áp dụng trạng thái hồ sơ.",
+    restoreInstancesFailed: "Không thể khôi phục danh sách phiên của hồ sơ.",
+    activated: "Đã kích hoạt hồ sơ \"{{name}}\".",
+    activateFailed: "Không thể kích hoạt hồ sơ.",
+    deleteFailed: "Không thể xóa hồ sơ.",
+    deleted: "Đã xóa hồ sơ \"{{name}}\".",
+    noValidProfilesInJson: "Không tìm thấy hồ sơ hợp lệ trong tệp JSON.",
+    importSaveFailed: "Không thể lưu các hồ sơ đã nhập."
   }
 } as const

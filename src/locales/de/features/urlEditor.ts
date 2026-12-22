@@ -108,5 +108,34 @@ export const deUrlEditor = {
     },
     pinSaveFailed: "Einstellung zum Anheften konnte nicht gespeichert werden.",
     copyFailed: "URL konnte nicht kopiert werden."
+  },
+  validation: {
+    invalidCurrentUrl:
+      "Gib eine gültige vollständige URL inklusive Schema ein (z. B. https://example.com).",
+    decomposeFailed:
+      "Die URL des aktiven Tabs konnte nicht in Standardteile zerlegt werden.",
+    invalidScheme:
+      "Das Schema muss mit einem Buchstaben beginnen und gültige URL-Zeichen verwenden.",
+    blockedScheme:
+      "Das Schema „{{scheme}}:“ ist aus Sicherheitsgründen blockiert.",
+    hostRequired: "Host ist erforderlich.",
+    invalidHostChars:
+      "Der Host darf keine Leerzeichen, Schrägstriche oder ein Schema-Präfix enthalten.",
+    portNotSupported: "Port wird für „{{scheme}}:“-URLs nicht unterstützt.",
+    invalidPortRange: "Der Port muss eine Zahl zwischen 1 und 65535 sein.",
+    invalidSyntax: "Ungültige Host- oder URL-Syntax.",
+    enterValidUrl: "Gib eine gültige URL zum Anwenden ein."
+  },
+  messages: {
+    invalidUrl: "Bitte eine gültige URL eingeben.",
+    noActiveTab: "Kein aktiver Tab verfügbar.",
+    unlockBeforeNonHttp:
+      "Entsperre den Einfrier-Schutz für diesen Tab, bevor du zu einer Nicht-HTTP-URL navigierst.",
+    updateFreezeFailed:
+      "URL für den Einfrier-Schutz konnte nicht aktualisiert werden.",
+    appliedAndUpdatedFreeze:
+      "Angewendet und URL für den Einfrier-Schutz aktualisiert.",
+    applyFailed: "URL konnte nicht auf den aktiven Tab angewendet werden.",
+    applied: "Auf aktiven Tab angewendet."
   }
 } as const

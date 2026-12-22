@@ -109,5 +109,26 @@ export const viFreezeTab = {
     unlockFailed: "Không thể mở khóa tab.",
     unlockAllFailed: "Không thể mở khóa các tab.",
     switchFailed: "Không thể chuyển sang tab."
+  },
+  messages: {
+    applyRuleFailed:
+      "Không thể áp dụng quy tắc bảo vệ. Hãy kiểm tra quyền truy cập trang web.",
+    saveStateFailed: "Không thể lưu trạng thái bảo vệ của tab.",
+    openTabFailed: "Không thể mở tab trình duyệt mới.",
+    applyRuleNewTabFailed:
+      "Không thể áp dụng quy tắc bảo vệ. Hãy kiểm tra quyền truy cập trang web.",
+    tabOpenedRuleFailed:
+      "Đã mở tab nhưng không thể áp dụng quy tắc bảo vệ. Hãy kiểm tra quyền truy cập.",
+    persistNewTabFailed: "Không thể lưu trạng thái bảo vệ cho tab mới.",
+    navigateFailed: "Không thể điều hướng tab được bảo vệ.",
+    entryNotFound: "Không tìm thấy mục tab đang bảo vệ.",
+    updateRuleFailed:
+      "Không thể cập nhật quy tắc bảo vệ. Hãy kiểm tra quyền truy cập trang web.",
+    saveUpdatedUrlFailed: "Không thể lưu URL bảo vệ đã cập nhật.",
+    unlockedTabs: "Đã mở khóa {{count}} tab.",
+    noProtectedTabs: "Không có tab bảo vệ nào để mở khóa.",
+    unlockAllFailed: "Không thể mở khóa toàn bộ tab bảo vệ.",
+    updateProtectionFailed: "Không thể cập nhật bảo vệ cho tab.",
+    cannotFreezeNonWeb: "Không thể đóng băng trang không phải web."
   }
 } as const

@@ -150,5 +150,42 @@ export const frInstances = {
     noTabsForBatch: "« {{name}} » n'a aucun onglet à ouvrir en lot.",
     alreadyEmpty: "« {{name}} » est déjà vide.",
     updateFailed: "Échec de la mise à jour de la session."
+  },
+  validation: {
+    nameRequired: "Le nom de la session est requis.",
+    nameMinLength: "Le nom de la session doit contenir au moins 2 caractères."
+  },
+  messages: {
+    created: "Session « {{name}} » créée.",
+    createFailed: "Échec de la création de la session.",
+    noTabsToSave: "Aucun onglet à enregistrer.",
+    notFound: "Session introuvable.",
+    saveFailed: "Échec de l'enregistrement de la session.",
+    savedTabs: "{{count}} onglet(s) enregistré(s).",
+    savedTabsWithGroups:
+      "{{count}} onglet(s) enregistré(s) ({{groupCount}} groupe(s)).",
+    noTabs: "Cette session n'a aucun onglet.",
+    openFailed: "Échec de l'ouverture des onglets.",
+    openedAppend: "{{count}} onglet(s) ajouté(s).",
+    openedReplace: "Espace remplacé par {{count}} onglet(s).",
+    openedGroup: "{{count}} onglet(s) ouvert(s) dans un nouveau groupe.",
+    openedNewWindow:
+      "{{count}} onglet(s) ouvert(s) dans une nouvelle fenêtre.",
+    noValidActiveTab: "Aucun onglet web actif valide.",
+    updateFailed: "Échec de la mise à jour de la session.",
+    pushedTab: "Onglet déplacé dans « {{name}} ».",
+    addedTab: "Onglet ajouté à « {{name}} ».",
+    noValidUrls: "Aucune URL valide à ajouter.",
+    addedUrls: "{{count}} URL ajoutée(s) à « {{name}} ».",
+    noTabsToPop: "La session n'a aucun onglet à extraire.",
+    poppedTab: "Onglet « {{title}} » extrait.",
+    emptyFailed: "Échec du vidage de la session.",
+    emptiedTabs: "Tous les onglets de « {{name}} » ont été vidés.",
+    deleteFailed: "Échec de la suppression de la session.",
+    deleted: "Session « {{name}} » supprimée.",
+    unlinkedMenu: "« {{name}} » déliée du menu contextuel.",
+    unlinkedMenuGeneric: "Session déliée du menu contextuel.",
+    linkedMenu: "« {{name}} » liée au menu contextuel du navigateur !",
+    linkedMenuGeneric: "Session liée au menu contextuel du navigateur !"
   }
 } as const

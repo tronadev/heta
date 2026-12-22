@@ -118,5 +118,28 @@ export const frFreezeTab = {
     unlockFailed: "Échec du déverrouillage de l'onglet.",
     unlockAllFailed: "Échec du déverrouillage des onglets.",
     switchFailed: "Impossible de basculer vers l'onglet."
+  },
+  messages: {
+    applyRuleFailed:
+      "Impossible d'appliquer la règle de protection. Vérifiez l'accès aux sites.",
+    saveStateFailed: "Échec de l'enregistrement de l'état de protection.",
+    openTabFailed: "Impossible d'ouvrir un nouvel onglet.",
+    applyRuleNewTabFailed:
+      "Impossible d'appliquer la règle de protection. Vérifiez les autorisations de sites.",
+    tabOpenedRuleFailed:
+      "Onglet ouvert, mais la règle de protection n'a pas pu être appliquée. Vérifiez les autorisations.",
+    persistNewTabFailed:
+      "Échec de l'enregistrement de la protection pour le nouvel onglet.",
+    navigateFailed: "Échec de la navigation dans l'onglet protégé.",
+    entryNotFound: "Entrée d'onglet protégé introuvable.",
+    updateRuleFailed:
+      "Impossible de mettre à jour la règle de protection. Vérifiez l'accès aux sites.",
+    saveUpdatedUrlFailed: "Échec de l'enregistrement de l'URL mise à jour.",
+    unlockedTabs: "{{count}} onglet(s) déverrouillé(s).",
+    noProtectedTabs: "Aucun onglet protégé à déverrouiller.",
+    unlockAllFailed: "Échec du déverrouillage de tous les onglets protégés.",
+    updateProtectionFailed:
+      "Échec de la mise à jour de la protection de l'onglet.",
+    cannotFreezeNonWeb: "Impossible de geler des pages non web."
   }
 } as const

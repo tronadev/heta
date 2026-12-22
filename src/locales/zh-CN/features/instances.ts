@@ -136,5 +136,40 @@ export const zhCNInstances = {
     noTabsForBatch: "“{{name}}”中没有可在批量中打开的标签页。",
     alreadyEmpty: "“{{name}}”已经是空的。",
     updateFailed: "更新会话失败。"
+  },
+  validation: {
+    nameRequired: "请输入会话名称。",
+    nameMinLength: "会话名称至少需要 2 个字符。"
+  },
+  messages: {
+    created: "已创建会话“{{name}}”。",
+    createFailed: "新建会话失败。",
+    noTabsToSave: "没有可保存的标签页。",
+    notFound: "未找到该会话。",
+    saveFailed: "保存会话失败。",
+    savedTabs: "已保存 {{count}} 个标签页。",
+    savedTabsWithGroups: "已保存 {{count}} 个标签页（{{groupCount}} 个分组）。",
+    noTabs: "此会话中没有标签页。",
+    openFailed: "打开标签页失败。",
+    openedAppend: "已追加打开 {{count}} 个标签页。",
+    openedReplace: "已用 {{count}} 个标签页替换当前工作区。",
+    openedGroup: "已在新标签页组中打开 {{count}} 个标签页。",
+    openedNewWindow: "已在新窗口中打开 {{count}} 个标签页。",
+    noValidActiveTab: "当前没有有效的网页标签页。",
+    updateFailed: "更新会话失败。",
+    pushedTab: "已将标签页推入“{{name}}”。",
+    addedTab: "已将标签页添加到“{{name}}”。",
+    noValidUrls: "没有可添加的有效 URL。",
+    addedUrls: "已将 {{count}} 个 URL 添加到“{{name}}”。",
+    noTabsToPop: "会话中没有可弹出的标签页。",
+    poppedTab: "已弹出标签页“{{title}}”。",
+    emptyFailed: "清空会话失败。",
+    emptiedTabs: "已清空“{{name}}”中的所有标签页。",
+    deleteFailed: "删除会话失败。",
+    deleted: "已删除会话“{{name}}”。",
+    unlinkedMenu: "已取消将“{{name}}”关联到右键菜单。",
+    unlinkedMenuGeneric: "已取消会话与右键菜单的关联。",
+    linkedMenu: "已将“{{name}}”关联到浏览器右键菜单！",
+    linkedMenuGeneric: "已将会话关联到浏览器右键菜单！"
   }
 } as const

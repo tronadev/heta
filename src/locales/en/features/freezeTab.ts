@@ -114,5 +114,26 @@ export const enFreezeTab = {
     unlockFailed: "Failed to unlock tab.",
     unlockAllFailed: "Failed to unlock tabs.",
     switchFailed: "Could not switch to tab."
+  },
+  messages: {
+    applyRuleFailed:
+      "Could not apply browser protection rule. Check site access permissions.",
+    saveStateFailed: "Failed to save tab protection state.",
+    openTabFailed: "Could not open a new browser tab.",
+    applyRuleNewTabFailed:
+      "Could not apply protection rule. Check site permissions.",
+    tabOpenedRuleFailed:
+      "Tab opened, but protection rule could not be applied. Check site permissions.",
+    persistNewTabFailed: "Failed to persist protection state for new tab.",
+    navigateFailed: "Failed to navigate protected tab.",
+    entryNotFound: "Protected tab entry was not found.",
+    updateRuleFailed:
+      "Could not update browser protection rule. Check site access permissions.",
+    saveUpdatedUrlFailed: "Failed to save updated protection URL.",
+    unlockedTabs: "Unlocked {{count}} tab(s).",
+    noProtectedTabs: "No protected tabs to unlock.",
+    unlockAllFailed: "Failed to unlock all protected tabs.",
+    updateProtectionFailed: "Failed to update tab protection.",
+    cannotFreezeNonWeb: "Cannot freeze non-web pages."
   }
 } as const

@@ -115,5 +115,31 @@ export const ruUrlEditor = {
     },
     pinSaveFailed: "Не удалось сохранить закрепление предпросмотра.",
     copyFailed: "Не удалось скопировать URL."
+  },
+  validation: {
+    invalidCurrentUrl:
+      "Введите корректный полный URL со схемой (напр. https://example.com).",
+    decomposeFailed:
+      "Не удалось разобрать URL активной вкладки на стандартные части.",
+    invalidScheme:
+      "Схема должна начинаться с буквы и содержать допустимые символы URL.",
+    blockedScheme: "Схема «{{scheme}}:» заблокирована в целях безопасности.",
+    hostRequired: "Укажите хост.",
+    invalidHostChars:
+      "Хост не должен содержать пробелы, слэши или префикс схемы.",
+    portNotSupported: "Порт не поддерживается для URL со схемой «{{scheme}}:».",
+    invalidPortRange: "Порт должен быть числом от 1 до 65535.",
+    invalidSyntax: "Некорректный хост или синтаксис URL.",
+    enterValidUrl: "Введите корректный URL для применения."
+  },
+  messages: {
+    invalidUrl: "Введите корректный URL.",
+    noActiveTab: "Нет доступной активной вкладки.",
+    unlockBeforeNonHttp:
+      "Снимите заморозку с этой вкладки перед переходом на не-HTTP URL.",
+    updateFreezeFailed: "Не удалось обновить URL защиты заморозки.",
+    appliedAndUpdatedFreeze: "Применено, URL защиты заморозки обновлён.",
+    applyFailed: "Не удалось применить URL к активной вкладке.",
+    applied: "Применено к активной вкладке."
   }
 } as const

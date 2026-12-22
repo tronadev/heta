@@ -103,5 +103,31 @@ export const koUrlEditor = {
     },
     pinSaveFailed: "미리보기 고정 설정을 저장하지 못했습니다.",
     copyFailed: "URL을 복사하지 못했습니다."
+  },
+  validation: {
+    invalidCurrentUrl:
+      "스킴을 포함한 유효한 전체 URL을 입력하세요(예: https://example.com).",
+    decomposeFailed:
+      "현재 탭의 URL을 표준 구성 요소로 분해할 수 없습니다.",
+    invalidScheme:
+      "스킴은 영문자로 시작하고 유효한 URL 문자를 사용해야 합니다.",
+    blockedScheme: "보안상의 이유로 \"{{scheme}}:\" 스킴은 차단됩니다.",
+    hostRequired: "호스트는 필수입니다.",
+    invalidHostChars:
+      "호스트에는 공백, 슬래시 또는 스킴 접두사를 포함할 수 없습니다.",
+    portNotSupported: "\"{{scheme}}:\" URL에서는 포트가 지원되지 않습니다.",
+    invalidPortRange: "포트는 1에서 65535 사이의 숫자여야 합니다.",
+    invalidSyntax: "호스트 또는 URL 구문이 유효하지 않습니다.",
+    enterValidUrl: "적용할 유효한 URL을 입력하세요."
+  },
+  messages: {
+    invalidUrl: "유효한 URL을 입력하세요.",
+    noActiveTab: "사용 가능한 현재 탭이 없습니다.",
+    unlockBeforeNonHttp:
+      "HTTP가 아닌 URL로 이동하기 전에 이 탭의 고정 보호를 해제하세요.",
+    updateFreezeFailed: "고정 보호 URL을 업데이트하지 못했습니다.",
+    appliedAndUpdatedFreeze: "적용하고 고정 보호 URL을 업데이트했습니다.",
+    applyFailed: "현재 탭에 URL을 적용하지 못했습니다.",
+    applied: "현재 탭에 적용했습니다."
   }
 } as const

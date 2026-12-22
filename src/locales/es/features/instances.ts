@@ -151,5 +151,41 @@ export const esInstances = {
     noTabsForBatch: "\"{{name}}\" no tiene pestañas para abrir en Lote.",
     alreadyEmpty: "\"{{name}}\" ya está vacía.",
     updateFailed: "Error al actualizar la sesión."
+  },
+  validation: {
+    nameRequired: "El nombre de la sesión es obligatorio.",
+    nameMinLength: "El nombre de la sesión debe tener al menos 2 caracteres."
+  },
+  messages: {
+    created: "Sesión \"{{name}}\" creada.",
+    createFailed: "Error al crear la sesión.",
+    noTabsToSave: "No hay pestañas disponibles para guardar.",
+    notFound: "Sesión no encontrada.",
+    saveFailed: "Error al guardar la sesión.",
+    savedTabs: "Se guardaron {{count}} pestaña(s).",
+    savedTabsWithGroups:
+      "Se guardaron {{count}} pestaña(s) ({{groupCount}} grupo(s)).",
+    noTabs: "Esta sesión no tiene pestañas.",
+    openFailed: "Error al abrir las pestañas.",
+    openedAppend: "Se añadieron {{count}} pestaña(s).",
+    openedReplace: "Espacio reemplazado con {{count}} pestaña(s).",
+    openedGroup: "Se abrieron {{count}} pestaña(s) en un nuevo grupo.",
+    openedNewWindow: "Se abrieron {{count}} pestaña(s) en una ventana nueva.",
+    noValidActiveTab: "No hay ninguna pestaña web válida activa.",
+    updateFailed: "Error al actualizar la sesión.",
+    pushedTab: "Pestaña enviada a \"{{name}}\".",
+    addedTab: "Pestaña añadida a \"{{name}}\".",
+    noValidUrls: "No hay URL válidas para añadir.",
+    addedUrls: "Se añadieron {{count}} URL a \"{{name}}\".",
+    noTabsToPop: "La sesión no tiene pestañas para sacar.",
+    poppedTab: "Pestaña sacada: \"{{title}}\".",
+    emptyFailed: "Error al vaciar la sesión.",
+    emptiedTabs: "Se vaciaron todas las pestañas de \"{{name}}\".",
+    deleteFailed: "Error al eliminar la sesión.",
+    deleted: "Sesión \"{{name}}\" eliminada.",
+    unlinkedMenu: "Se desvinculó \"{{name}}\" del menú contextual.",
+    unlinkedMenuGeneric: "Se desvinculó la sesión del menú contextual.",
+    linkedMenu: "\"{{name}}\" vinculada al menú contextual del navegador.",
+    linkedMenuGeneric: "Sesión vinculada al menú contextual del navegador."
   }
 } as const

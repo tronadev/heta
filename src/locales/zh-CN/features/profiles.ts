@@ -110,5 +110,25 @@ export const zhCNProfiles = {
     imported: "已导入 {{count}} 个配置。",
     invalidJson: "无效的配置 JSON 文件。",
     noProfilesToExport: "暂无可导出的配置。"
+  },
+  validation: {
+    nameRequired: "请输入配置名称。",
+    nameMinLength: "配置名称至少需要 2 个字符。",
+    nameDuplicate: "配置名称已存在。"
+  },
+  messages: {
+    createdAndActivated: "已创建并启用“{{name}}”。",
+    notFound: "未找到该配置。",
+    updated: "已更新配置“{{name}}”。",
+    snapshotSaveFailed: "更新配置快照失败。",
+    snapshotSaved: "已将当前工作区保存到“{{name}}”。",
+    applyStateFailed: "应用配置状态失败。",
+    restoreInstancesFailed: "恢复配置会话失败。",
+    activated: "已启用配置“{{name}}”。",
+    activateFailed: "启用配置失败。",
+    deleteFailed: "删除配置失败。",
+    deleted: "已删除配置“{{name}}”。",
+    noValidProfilesInJson: "JSON 文件中未找到有效配置。",
+    importSaveFailed: "保存导入的配置失败。"
   }
 } as const

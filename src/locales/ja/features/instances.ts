@@ -137,5 +137,40 @@ export const jaInstances = {
     noTabsForBatch: "「{{name}}」に一括リンクで開くタブがありません。",
     alreadyEmpty: "「{{name}}」はすでに空です。",
     updateFailed: "セッションの更新に失敗しました。"
+  },
+  validation: {
+    nameRequired: "セッション名を入力してください。",
+    nameMinLength: "セッション名は2文字以上で入力してください。"
+  },
+  messages: {
+    created: "セッション「{{name}}」を作成しました。",
+    createFailed: "セッションの作成に失敗しました。",
+    noTabsToSave: "保存できるタブがありません。",
+    notFound: "セッションが見つかりません。",
+    saveFailed: "セッションの保存に失敗しました。",
+    savedTabs: "{{count}} タブを保存しました。",
+    savedTabsWithGroups: "{{count}} タブ（{{groupCount}} グループ）を保存しました。",
+    noTabs: "このセッションにはタブがありません。",
+    openFailed: "タブを開けませんでした。",
+    openedAppend: "{{count}} タブを追加して開きました。",
+    openedReplace: "ワークスペースを {{count}} タブで置き換えました。",
+    openedGroup: "{{count}} タブを新しいタブグループで開きました。",
+    openedNewWindow: "{{count}} タブを新しいウィンドウで開きました。",
+    noValidActiveTab: "有効なWebタブが開かれていません。",
+    updateFailed: "セッションの更新に失敗しました。",
+    pushedTab: "タブを「{{name}}」に移動しました。",
+    addedTab: "タブを「{{name}}」に追加しました。",
+    noValidUrls: "追加できる有効なURLがありません。",
+    addedUrls: "{{count}} 件のURLを「{{name}}」に追加しました。",
+    noTabsToPop: "取り出せるタブがこのセッションにありません。",
+    poppedTab: "タブ「{{title}}」を取り出しました。",
+    emptyFailed: "セッションを空にできませんでした。",
+    emptiedTabs: "「{{name}}」のすべてのタブを空にしました。",
+    deleteFailed: "セッションの削除に失敗しました。",
+    deleted: "セッション「{{name}}」を削除しました。",
+    unlinkedMenu: "「{{name}}」のコンテキストメニュー連携を解除しました。",
+    unlinkedMenuGeneric: "セッションのコンテキストメニュー連携を解除しました。",
+    linkedMenu: "「{{name}}」をブラウザのコンテキストメニューに連携しました！",
+    linkedMenuGeneric: "セッションをブラウザのコンテキストメニューに連携しました！"
   }
 } as const

@@ -139,5 +139,40 @@ export const koInstances = {
     noTabsForBatch: "\"{{name}}\"에 일괄 링크로 열 탭이 없습니다.",
     alreadyEmpty: "\"{{name}}\" 세션은 이미 비어 있습니다.",
     updateFailed: "세션을 업데이트하지 못했습니다."
+  },
+  validation: {
+    nameRequired: "세션 이름은 필수입니다.",
+    nameMinLength: "세션 이름은 2자 이상이어야 합니다."
+  },
+  messages: {
+    created: "\"{{name}}\" 세션을 만들었습니다.",
+    createFailed: "세션을 만들지 못했습니다.",
+    noTabsToSave: "저장할 수 있는 탭이 없습니다.",
+    notFound: "세션을 찾을 수 없습니다.",
+    saveFailed: "세션을 저장하지 못했습니다.",
+    savedTabs: "탭 {{count}}개를 저장했습니다.",
+    savedTabsWithGroups: "탭 {{count}}개(그룹 {{groupCount}}개)를 저장했습니다.",
+    noTabs: "이 세션에 탭이 없습니다.",
+    openFailed: "탭을 열지 못했습니다.",
+    openedAppend: "탭 {{count}}개를 이어 열었습니다.",
+    openedReplace: "작업 공간을 탭 {{count}}개로 교체했습니다.",
+    openedGroup: "새 탭 그룹에 탭 {{count}}개를 열었습니다.",
+    openedNewWindow: "새 창에서 탭 {{count}}개를 열었습니다.",
+    noValidActiveTab: "활성화된 유효한 웹 탭이 없습니다.",
+    updateFailed: "세션을 업데이트하지 못했습니다.",
+    pushedTab: "탭을 \"{{name}}\"에 넣었습니다.",
+    addedTab: "탭을 \"{{name}}\"에 추가했습니다.",
+    noValidUrls: "추가할 유효한 URL이 없습니다.",
+    addedUrls: "URL {{count}}개를 \"{{name}}\"에 추가했습니다.",
+    noTabsToPop: "세션에서 꺼낼 탭이 없습니다.",
+    poppedTab: "\"{{title}}\" 탭을 꺼냈습니다.",
+    emptyFailed: "세션을 비우지 못했습니다.",
+    emptiedTabs: "\"{{name}}\"의 모든 탭을 비웠습니다.",
+    deleteFailed: "세션을 삭제하지 못했습니다.",
+    deleted: "\"{{name}}\" 세션을 삭제했습니다.",
+    unlinkedMenu: "\"{{name}}\"의 컨텍스트 메뉴 연결을 해제했습니다.",
+    unlinkedMenuGeneric: "세션의 컨텍스트 메뉴 연결을 해제했습니다.",
+    linkedMenu: "\"{{name}}\"을(를) 브라우저 컨텍스트 메뉴에 연결했습니다!",
+    linkedMenuGeneric: "세션을 브라우저 컨텍스트 메뉴에 연결했습니다!"
   }
 } as const

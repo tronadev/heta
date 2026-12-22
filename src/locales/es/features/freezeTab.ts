@@ -118,5 +118,29 @@ export const esFreezeTab = {
     unlockFailed: "Error al desbloquear la pestaña.",
     unlockAllFailed: "Error al desbloquear las pestañas.",
     switchFailed: "No se pudo cambiar a la pestaña."
+  },
+  messages: {
+    applyRuleFailed:
+      "No se pudo aplicar la regla de protección del navegador. Comprueba los permisos de acceso a sitios.",
+    saveStateFailed: "Error al guardar el estado de protección de la pestaña.",
+    openTabFailed: "No se pudo abrir una nueva pestaña del navegador.",
+    applyRuleNewTabFailed:
+      "No se pudo aplicar la regla de protección. Comprueba los permisos del sitio.",
+    tabOpenedRuleFailed:
+      "Pestaña abierta, pero no se pudo aplicar la regla de protección. Comprueba los permisos del sitio.",
+    persistNewTabFailed:
+      "Error al guardar el estado de protección de la nueva pestaña.",
+    navigateFailed: "Error al navegar la pestaña protegida.",
+    entryNotFound: "No se encontró el registro de la pestaña protegida.",
+    updateRuleFailed:
+      "No se pudo actualizar la regla de protección del navegador. Comprueba los permisos de acceso a sitios.",
+    saveUpdatedUrlFailed:
+      "Error al guardar la URL de protección actualizada.",
+    unlockedTabs: "Se desbloquearon {{count}} pestaña(s).",
+    noProtectedTabs: "No hay pestañas protegidas para desbloquear.",
+    unlockAllFailed: "Error al desbloquear todas las pestañas protegidas.",
+    updateProtectionFailed:
+      "Error al actualizar la protección de la pestaña.",
+    cannotFreezeNonWeb: "No se pueden congelar páginas que no sean web."
   }
 } as const

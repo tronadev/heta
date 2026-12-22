@@ -137,5 +137,40 @@ export const viInstances = {
     noTabsForBatch: "\"{{name}}\" không có tab nào để mở trong Mở loạt.",
     alreadyEmpty: "\"{{name}}\" đã trống sẵn.",
     updateFailed: "Không thể cập nhật phiên."
+  },
+  validation: {
+    nameRequired: "Vui lòng nhập tên phiên.",
+    nameMinLength: "Tên phiên phải có ít nhất 2 ký tự."
+  },
+  messages: {
+    created: "Đã tạo phiên \"{{name}}\".",
+    createFailed: "Không thể tạo phiên.",
+    noTabsToSave: "Không có tab nào để lưu.",
+    notFound: "Không tìm thấy phiên.",
+    saveFailed: "Không thể lưu phiên.",
+    savedTabs: "Đã lưu {{count}} tab.",
+    savedTabsWithGroups: "Đã lưu {{count}} tab ({{groupCount}} nhóm).",
+    noTabs: "Phiên này không có tab nào.",
+    openFailed: "Không thể mở các tab.",
+    openedAppend: "Đã mở thêm {{count}} tab.",
+    openedReplace: "Đã thay thế bằng {{count}} tab.",
+    openedGroup: "Đã mở {{count}} tab trong nhóm tab mới.",
+    openedNewWindow: "Đã mở {{count}} tab trong cửa sổ mới.",
+    noValidActiveTab: "Không có tab web hợp lệ đang mở.",
+    updateFailed: "Không thể cập nhật phiên.",
+    pushedTab: "Đã đẩy tab vào \"{{name}}\".",
+    addedTab: "Đã thêm tab vào \"{{name}}\".",
+    noValidUrls: "Không có URL hợp lệ để thêm.",
+    addedUrls: "Đã thêm {{count}} URL vào \"{{name}}\".",
+    noTabsToPop: "Phiên không còn tab để lấy ra.",
+    poppedTab: "Đã mở và lấy tab \"{{title}}\" ra.",
+    emptyFailed: "Không thể làm trống phiên.",
+    emptiedTabs: "Đã xóa toàn bộ tab trong \"{{name}}\".",
+    deleteFailed: "Không thể xóa phiên.",
+    deleted: "Đã xóa phiên \"{{name}}\".",
+    unlinkedMenu: "Đã hủy liên kết \"{{name}}\" khỏi menu chuột phải.",
+    unlinkedMenuGeneric: "Đã hủy liên kết phiên khỏi menu chuột phải.",
+    linkedMenu: "Đã liên kết \"{{name}}\" với menu chuột phải!",
+    linkedMenuGeneric: "Đã liên kết phiên với menu chuột phải!"
   }
 } as const

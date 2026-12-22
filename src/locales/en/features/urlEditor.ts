@@ -107,5 +107,31 @@ export const enUrlEditor = {
     },
     pinSaveFailed: "Failed to save preview pin preference.",
     copyFailed: "Failed to copy URL."
+  },
+  validation: {
+    invalidCurrentUrl:
+      "Enter a valid full URL including scheme (e.g. https://example.com).",
+    decomposeFailed:
+      "Active tab URL could not be decomposed into standard parts.",
+    invalidScheme:
+      "Scheme must start with a letter and use valid URL characters.",
+    blockedScheme: "Scheme \"{{scheme}}:\" is blocked for security reasons.",
+    hostRequired: "Host is required.",
+    invalidHostChars:
+      "Host must not contain spaces, slashes, or a scheme prefix.",
+    portNotSupported: "Port is not supported for \"{{scheme}}:\" URLs.",
+    invalidPortRange: "Port must be a number between 1 and 65535.",
+    invalidSyntax: "Invalid host or URL syntax.",
+    enterValidUrl: "Enter a valid URL to apply."
+  },
+  messages: {
+    invalidUrl: "Please enter a valid URL.",
+    noActiveTab: "No active tab available.",
+    unlockBeforeNonHttp:
+      "Unlock Freeze protection on this tab before navigating to a non-HTTP URL.",
+    updateFreezeFailed: "Failed to update Freeze protection URL.",
+    appliedAndUpdatedFreeze: "Applied and updated Freeze protection URL.",
+    applyFailed: "Failed to apply URL to active tab.",
+    applied: "Applied to active tab."
   }
 } as const

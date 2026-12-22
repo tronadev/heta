@@ -103,5 +103,22 @@ export const zhTWFreezeTab = {
     unlockFailed: "解除鎖定分頁失敗。",
     unlockAllFailed: "解除鎖定所有分頁失敗。",
     switchFailed: "無法切換至該分頁。"
+  },
+  messages: {
+    applyRuleFailed: "無法套用瀏覽器防護規則，請檢查網站存取權限。",
+    saveStateFailed: "儲存分頁防護狀態失敗。",
+    openTabFailed: "無法開啟新的瀏覽器分頁。",
+    applyRuleNewTabFailed: "無法套用防護規則，請檢查網站權限。",
+    tabOpenedRuleFailed: "分頁已開啟，但無法套用防護規則，請檢查網站權限。",
+    persistNewTabFailed: "儲存新分頁的防護狀態失敗。",
+    navigateFailed: "無法將受保護分頁導向目標網址。",
+    entryNotFound: "找不到該受保護分頁項目。",
+    updateRuleFailed: "無法更新瀏覽器防護規則，請檢查網站存取權限。",
+    saveUpdatedUrlFailed: "儲存更新後的防護網址失敗。",
+    unlockedTabs: "已解除鎖定 {{count}} 個分頁。",
+    noProtectedTabs: "沒有可解除鎖定的受保護分頁。",
+    unlockAllFailed: "解除鎖定所有受保護分頁失敗。",
+    updateProtectionFailed: "更新分頁防護失敗。",
+    cannotFreezeNonWeb: "無法凍結非網頁頁面。"
   }
 } as const

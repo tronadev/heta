@@ -151,5 +151,41 @@ export const ruInstances = {
     noTabsForBatch: "В «{{name}}» нет вкладок для открытия в пакете.",
     alreadyEmpty: "Сессия «{{name}}» уже пуста.",
     updateFailed: "Не удалось обновить сессию."
+  },
+  validation: {
+    nameRequired: "Укажите название сессии.",
+    nameMinLength: "Название сессии должно содержать минимум 2 символа."
+  },
+  messages: {
+    created: "Создана сессия «{{name}}».",
+    createFailed: "Не удалось создать сессию.",
+    noTabsToSave: "Нет вкладок для сохранения.",
+    notFound: "Сессия не найдена.",
+    saveFailed: "Не удалось сохранить сессию.",
+    savedTabs: "Сохранено вкладок: {{count}}.",
+    savedTabsWithGroups:
+      "Сохранено вкладок: {{count}} (групп: {{groupCount}}).",
+    noTabs: "В этой сессии нет вкладок.",
+    openFailed: "Не удалось открыть вкладки.",
+    openedAppend: "Добавлено вкладок: {{count}}.",
+    openedReplace: "Пространство заменено ({{count}} вкл.).",
+    openedGroup: "Открыто вкладок в новой группе: {{count}}.",
+    openedNewWindow: "Открыто вкладок в новом окне: {{count}}.",
+    noValidActiveTab: "Нет активной веб-вкладки.",
+    updateFailed: "Не удалось обновить сессию.",
+    pushedTab: "Вкладка перенесена в «{{name}}».",
+    addedTab: "Вкладка добавлена в «{{name}}».",
+    noValidUrls: "Нет корректных URL для добавления.",
+    addedUrls: "Добавлено URL в «{{name}}»: {{count}}.",
+    noTabsToPop: "В сессии нет вкладок для извлечения.",
+    poppedTab: "Извлечена вкладка «{{title}}».",
+    emptyFailed: "Не удалось очистить сессию.",
+    emptiedTabs: "Все вкладки в «{{name}}» очищены.",
+    deleteFailed: "Не удалось удалить сессию.",
+    deleted: "Удалена сессия «{{name}}».",
+    unlinkedMenu: "Сессия «{{name}}» отвязана от контекстного меню.",
+    unlinkedMenuGeneric: "Сессия отвязана от контекстного меню.",
+    linkedMenu: "Сессия «{{name}}» связана с контекстным меню браузера!",
+    linkedMenuGeneric: "Сессия связана с контекстным меню браузера!"
   }
 } as const

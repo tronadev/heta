@@ -123,5 +123,25 @@ export const frProfiles = {
     imported: "{{count}} profil(s) importé(s).",
     invalidJson: "Fichier JSON de profils invalide.",
     noProfilesToExport: "Aucun profil à exporter."
+  },
+  validation: {
+    nameRequired: "Le nom du profil est requis.",
+    nameMinLength: "Le nom du profil doit contenir au moins 2 caractères.",
+    nameDuplicate: "Ce nom de profil existe déjà."
+  },
+  messages: {
+    createdAndActivated: "Profil « {{name}} » créé et activé.",
+    notFound: "Profil introuvable.",
+    updated: "Profil « {{name}} » mis à jour.",
+    snapshotSaveFailed: "Échec de la mise à jour de l'instantané du profil.",
+    snapshotSaved: "Espace actuel enregistré dans « {{name}} ».",
+    applyStateFailed: "Échec de l'application de l'état du profil.",
+    restoreInstancesFailed: "Échec de la restauration des sessions du profil.",
+    activated: "Profil « {{name}} » activé.",
+    activateFailed: "Échec de l'activation du profil.",
+    deleteFailed: "Échec de la suppression du profil.",
+    deleted: "Profil « {{name}} » supprimé.",
+    noValidProfilesInJson: "Aucun profil valide trouvé dans le fichier JSON.",
+    importSaveFailed: "Échec de l'enregistrement des profils importés."
   }
 } as const

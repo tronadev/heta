@@ -135,5 +135,40 @@ export const zhTWInstances = {
     noTabsForBatch: "「{{name}}」沒有可在批次中開啟的分頁。",
     alreadyEmpty: "「{{name}}」已經是空的。",
     updateFailed: "更新工作階段失敗。"
+  },
+  validation: {
+    nameRequired: "請輸入工作階段名稱。",
+    nameMinLength: "工作階段名稱至少需要 2 個字元。"
+  },
+  messages: {
+    created: "已建立工作階段「{{name}}」。",
+    createFailed: "建立工作階段失敗。",
+    noTabsToSave: "沒有可儲存的分頁。",
+    notFound: "找不到工作階段。",
+    saveFailed: "儲存工作階段失敗。",
+    savedTabs: "已儲存 {{count}} 個分頁。",
+    savedTabsWithGroups: "已儲存 {{count}} 個分頁（{{groupCount}} 個群組）。",
+    noTabs: "此工作階段沒有任何分頁。",
+    openFailed: "開啟分頁失敗。",
+    openedAppend: "已附加開啟 {{count}} 個分頁。",
+    openedReplace: "已用 {{count}} 個分頁取代目前工作區。",
+    openedGroup: "已在新分頁群組中開啟 {{count}} 個分頁。",
+    openedNewWindow: "已在新視窗中開啟 {{count}} 個分頁。",
+    noValidActiveTab: "目前沒有有效的網頁分頁。",
+    updateFailed: "更新工作階段失敗。",
+    pushedTab: "已將分頁推入「{{name}}」。",
+    addedTab: "已將分頁加入「{{name}}」。",
+    noValidUrls: "沒有可加入的有效網址。",
+    addedUrls: "已將 {{count}} 個網址加入「{{name}}」。",
+    noTabsToPop: "工作階段中沒有可彈出的分頁。",
+    poppedTab: "已彈出分頁「{{title}}」。",
+    emptyFailed: "清空工作階段失敗。",
+    emptiedTabs: "已清空「{{name}}」中的所有分頁。",
+    deleteFailed: "刪除工作階段失敗。",
+    deleted: "已刪除工作階段「{{name}}」。",
+    unlinkedMenu: "已取消將「{{name}}」連結至右鍵選單。",
+    unlinkedMenuGeneric: "已取消工作階段與右鍵選單的連結。",
+    linkedMenu: "已將「{{name}}」連結至瀏覽器右鍵選單！",
+    linkedMenuGeneric: "已將工作階段連結至瀏覽器右鍵選單！"
   }
 } as const

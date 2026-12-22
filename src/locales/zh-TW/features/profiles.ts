@@ -110,5 +110,25 @@ export const zhTWProfiles = {
     imported: "已匯入 {{count}} 個設定檔。",
     invalidJson: "無效的設定檔 JSON 檔案。",
     noProfilesToExport: "沒有可匯出的設定檔。"
+  },
+  validation: {
+    nameRequired: "請輸入設定檔名稱。",
+    nameMinLength: "設定檔名稱至少需要 2 個字元。",
+    nameDuplicate: "設定檔名稱已存在。"
+  },
+  messages: {
+    createdAndActivated: "已建立並啟用「{{name}}」。",
+    notFound: "找不到設定檔。",
+    updated: "已更新設定檔「{{name}}」。",
+    snapshotSaveFailed: "更新設定檔快照失敗。",
+    snapshotSaved: "已將目前工作區儲存至「{{name}}」。",
+    applyStateFailed: "套用設定檔狀態失敗。",
+    restoreInstancesFailed: "還原設定檔工作階段失敗。",
+    activated: "已啟用設定檔「{{name}}」。",
+    activateFailed: "啟用設定檔失敗。",
+    deleteFailed: "刪除設定檔失敗。",
+    deleted: "已刪除設定檔「{{name}}」。",
+    noValidProfilesInJson: "JSON 檔案中找不到有效的設定檔。",
+    importSaveFailed: "儲存匯入的設定檔失敗。"
   }
 } as const

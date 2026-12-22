@@ -96,5 +96,30 @@ export const viUrlEditor = {
     },
     pinSaveFailed: "Không thể lưu tùy chọn ghim khung xem trước.",
     copyFailed: "Không thể sao chép URL."
+  },
+  validation: {
+    invalidCurrentUrl:
+      "Nhập URL đầy đủ hợp lệ bao gồm giao thức (vd: https://example.com).",
+    decomposeFailed: "Không thể tách URL của tab hiện tại thành các thành phần.",
+    invalidScheme:
+      "Giao thức phải bắt đầu bằng chữ cái và chỉ dùng ký tự URL hợp lệ.",
+    blockedScheme: "Giao thức \"{{scheme}}:\" bị chặn vì lý do bảo mật.",
+    hostRequired: "Tên miền (Host) là bắt buộc.",
+    invalidHostChars:
+      "Tên miền không được chứa dấu cách, dấu gạch chéo hoặc giao thức.",
+    portNotSupported: "Không hỗ trợ cổng (Port) cho URL \"{{scheme}}:\".",
+    invalidPortRange: "Cổng phải là số từ 1 đến 65535.",
+    invalidSyntax: "Tên miền hoặc cú pháp URL không hợp lệ.",
+    enterValidUrl: "Nhập URL hợp lệ để áp dụng."
+  },
+  messages: {
+    invalidUrl: "Vui lòng nhập URL hợp lệ.",
+    noActiveTab: "Không có tab nào đang mở.",
+    unlockBeforeNonHttp:
+      "Hãy mở khóa Đóng băng trên tab này trước khi chuyển đến URL không phải HTTP.",
+    updateFreezeFailed: "Không thể cập nhật URL bảo vệ Đóng băng.",
+    appliedAndUpdatedFreeze: "Đã áp dụng và cập nhật URL bảo vệ Đóng băng.",
+    applyFailed: "Không thể áp dụng URL cho tab hiện tại.",
+    applied: "Đã áp dụng cho tab hiện tại."
   }
 } as const

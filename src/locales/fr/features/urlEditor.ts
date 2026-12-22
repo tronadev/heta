@@ -108,5 +108,33 @@ export const frUrlEditor = {
     },
     pinSaveFailed: "Échec de l'enregistrement de la préférence d'épinglage.",
     copyFailed: "Échec de la copie de l'URL."
+  },
+  validation: {
+    invalidCurrentUrl:
+      "Saisissez une URL complète valide avec le protocole (ex. https://example.com).",
+    decomposeFailed:
+      "L'URL de l'onglet actif n'a pas pu être décomposée en composants standard.",
+    invalidScheme:
+      "Le protocole doit commencer par une lettre et utiliser des caractères d'URL valides.",
+    blockedScheme:
+      "Le protocole « {{scheme}}: » est bloqué pour des raisons de sécurité.",
+    hostRequired: "L'hôte est requis.",
+    invalidHostChars:
+      "L'hôte ne doit pas contenir d'espaces, de barres obliques ni de préfixe de protocole.",
+    portNotSupported:
+      "Le port n'est pas pris en charge pour les URL « {{scheme}}: ».",
+    invalidPortRange: "Le port doit être un nombre entre 1 et 65535.",
+    invalidSyntax: "Hôte ou syntaxe d'URL invalide.",
+    enterValidUrl: "Saisissez une URL valide à appliquer."
+  },
+  messages: {
+    invalidUrl: "Veuillez saisir une URL valide.",
+    noActiveTab: "Aucun onglet actif disponible.",
+    unlockBeforeNonHttp:
+      "Déverrouillez la protection Gel sur cet onglet avant d'ouvrir une URL non HTTP.",
+    updateFreezeFailed: "Échec de la mise à jour de l'URL protégée par Gel.",
+    appliedAndUpdatedFreeze: "Appliqué et URL protégée par Gel mise à jour.",
+    applyFailed: "Échec de l'application de l'URL à l'onglet actif.",
+    applied: "Appliqué à l'onglet actif."
   }
 } as const

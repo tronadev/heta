@@ -122,5 +122,25 @@ export const enProfiles = {
     imported: "Imported {{count}} profile(s).",
     invalidJson: "Invalid profile JSON file.",
     noProfilesToExport: "No profiles to export."
+  },
+  validation: {
+    nameRequired: "Profile name is required.",
+    nameMinLength: "Profile name must be at least 2 characters.",
+    nameDuplicate: "Profile name already exists."
+  },
+  messages: {
+    createdAndActivated: "Created and activated \"{{name}}\".",
+    notFound: "Profile not found.",
+    updated: "Updated profile \"{{name}}\".",
+    snapshotSaveFailed: "Failed to update profile snapshot.",
+    snapshotSaved: "Saved current workspace to \"{{name}}\".",
+    applyStateFailed: "Failed to apply profile state.",
+    restoreInstancesFailed: "Failed to restore profile instances.",
+    activated: "Activated profile \"{{name}}\".",
+    activateFailed: "Failed to activate profile.",
+    deleteFailed: "Failed to delete profile.",
+    deleted: "Deleted profile \"{{name}}\".",
+    noValidProfilesInJson: "No valid profiles found in JSON file.",
+    importSaveFailed: "Failed to save imported profiles."
   }
 } as const

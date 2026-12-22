@@ -108,5 +108,26 @@ export const jaFreezeTab = {
     unlockFailed: "タブのロック解除に失敗しました。",
     unlockAllFailed: "タブの一括ロック解除に失敗しました。",
     switchFailed: "タブへの切り替えに失敗しました。"
+  },
+  messages: {
+    applyRuleFailed:
+      "ブラウザの保護ルールを適用できませんでした。サイトへのアクセス権限を確認してください。",
+    saveStateFailed: "タブ保護状態の保存に失敗しました。",
+    openTabFailed: "新しいブラウザタブを開けませんでした。",
+    applyRuleNewTabFailed:
+      "保護ルールを適用できませんでした。サイトへのアクセス権限を確認してください。",
+    tabOpenedRuleFailed:
+      "タブは開かれましたが、保護ルールを適用できませんでした。サイトへのアクセス権限を確認してください。",
+    persistNewTabFailed: "新しいタブの保護状態の保存に失敗しました。",
+    navigateFailed: "保護タブのページ移動に失敗しました。",
+    entryNotFound: "保護タブのエントリが見つかりませんでした。",
+    updateRuleFailed:
+      "ブラウザの保護ルールを更新できませんでした。サイトへのアクセス権限を確認してください。",
+    saveUpdatedUrlFailed: "更新された保護URLの保存に失敗しました。",
+    unlockedTabs: "{{count}} タブのロックを解除しました。",
+    noProtectedTabs: "解除できる保護タブがありません。",
+    unlockAllFailed: "すべての保護タブのロック解除に失敗しました。",
+    updateProtectionFailed: "タブ保護の更新に失敗しました。",
+    cannotFreezeNonWeb: "Webページ以外は凍結できません。"
   }
 } as const

@@ -147,5 +147,40 @@ export const deInstances = {
       "„{{name}}“ enthält keine Tabs zum Öffnen im Stapel.",
     alreadyEmpty: "„{{name}}“ ist bereits leer.",
     updateFailed: "Sitzung konnte nicht aktualisiert werden."
+  },
+  validation: {
+    nameRequired: "Sitzungsname ist erforderlich.",
+    nameMinLength: "Sitzungsname muss mindestens 2 Zeichen lang sein."
+  },
+  messages: {
+    created: "Sitzung „{{name}}“ erstellt.",
+    createFailed: "Sitzung konnte nicht erstellt werden.",
+    noTabsToSave: "Keine Tabs zum Speichern verfügbar.",
+    notFound: "Sitzung nicht gefunden.",
+    saveFailed: "Sitzung konnte nicht gespeichert werden.",
+    savedTabs: "{{count}} Tab(s) gespeichert.",
+    savedTabsWithGroups: "{{count}} Tab(s) gespeichert ({{groupCount}} Gruppe(n)).",
+    noTabs: "Diese Sitzung enthält keine Tabs.",
+    openFailed: "Tabs konnten nicht geöffnet werden.",
+    openedAppend: "{{count}} Tab(s) angehängt.",
+    openedReplace: "Arbeitsbereich durch {{count}} Tab(s) ersetzt.",
+    openedGroup: "{{count}} Tab(s) in einer neuen Tab-Gruppe geöffnet.",
+    openedNewWindow: "{{count}} Tab(s) in einem neuen Fenster geöffnet.",
+    noValidActiveTab: "Kein gültiger Web-Tab aktiv.",
+    updateFailed: "Sitzung konnte nicht aktualisiert werden.",
+    pushedTab: "Tab in „{{name}}“ verschoben.",
+    addedTab: "Tab zu „{{name}}“ hinzugefügt.",
+    noValidUrls: "Keine gültigen URLs zum Hinzufügen.",
+    addedUrls: "{{count}} URL(s) zu „{{name}}“ hinzugefügt.",
+    noTabsToPop: "Sitzung enthält keine Tabs zum Holen.",
+    poppedTab: "Tab „{{title}}“ geholt.",
+    emptyFailed: "Sitzung konnte nicht geleert werden.",
+    emptiedTabs: "Alle Tabs in „{{name}}“ geleert.",
+    deleteFailed: "Sitzung konnte nicht gelöscht werden.",
+    deleted: "Sitzung „{{name}}“ gelöscht.",
+    unlinkedMenu: "Verknüpfung von „{{name}}“ mit dem Kontextmenü gelöst.",
+    unlinkedMenuGeneric: "Verknüpfung der Sitzung mit dem Kontextmenü gelöst.",
+    linkedMenu: "„{{name}}“ mit dem Browser-Kontextmenü verknüpft!",
+    linkedMenuGeneric: "Sitzung mit dem Browser-Kontextmenü verknüpft!"
   }
 } as const

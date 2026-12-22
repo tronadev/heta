@@ -103,5 +103,22 @@ export const zhCNFreezeTab = {
     unlockFailed: "解锁标签页失败。",
     unlockAllFailed: "解锁全部标签页失败。",
     switchFailed: "无法切换到该标签页。"
+  },
+  messages: {
+    applyRuleFailed: "无法应用浏览器保护规则，请检查网站访问权限。",
+    saveStateFailed: "保存标签页保护状态失败。",
+    openTabFailed: "无法打开新的浏览器标签页。",
+    applyRuleNewTabFailed: "无法应用保护规则，请检查网站权限。",
+    tabOpenedRuleFailed: "标签页已打开，但无法应用保护规则，请检查网站权限。",
+    persistNewTabFailed: "保存新标签页的保护状态失败。",
+    navigateFailed: "跳转受保护标签页失败。",
+    entryNotFound: "未找到该受保护标签页记录。",
+    updateRuleFailed: "无法更新浏览器保护规则，请检查网站访问权限。",
+    saveUpdatedUrlFailed: "保存更新后的保护 URL 失败。",
+    unlockedTabs: "已解锁 {{count}} 个标签页。",
+    noProtectedTabs: "没有可解锁的受保护标签页。",
+    unlockAllFailed: "解锁全部受保护标签页失败。",
+    updateProtectionFailed: "更新标签页保护失败。",
+    cannotFreezeNonWeb: "无法冻结非网页页面。"
   }
 } as const

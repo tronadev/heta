@@ -98,5 +98,31 @@ export const jaUrlEditor = {
     },
     pinSaveFailed: "プレビューの固定設定を保存できませんでした。",
     copyFailed: "URLのコピーに失敗しました。"
+  },
+  validation: {
+    invalidCurrentUrl:
+      "スキームを含む有効な完全URLを入力してください（例: https://example.com）。",
+    decomposeFailed:
+      "現在のタブのURLを標準パーツに分解できませんでした。",
+    invalidScheme:
+      "スキームは英字で始まり、有効なURL文字のみ使用してください。",
+    blockedScheme: "セキュリティ上の理由によりスキーム「{{scheme}}:」はブロックされています。",
+    hostRequired: "ホストは必須です。",
+    invalidHostChars:
+      "ホストにスペース、スラッシュ、またはスキームプレフィックスを含めないでください。",
+    portNotSupported: "「{{scheme}}:」URLではポートはサポートされていません。",
+    invalidPortRange: "ポートは1〜65535の数値で入力してください。",
+    invalidSyntax: "ホストまたはURLの構文が無効です。",
+    enterValidUrl: "適用する有効なURLを入力してください。"
+  },
+  messages: {
+    invalidUrl: "有効なURLを入力してください。",
+    noActiveTab: "利用可能なアクティブタブがありません。",
+    unlockBeforeNonHttp:
+      "HTTP以外のURLへ移動する前に、このタブの凍結保護を解除してください。",
+    updateFreezeFailed: "凍結保護URLの更新に失敗しました。",
+    appliedAndUpdatedFreeze: "適用し、凍結保護URLを更新しました。",
+    applyFailed: "現在のタブへのURL適用に失敗しました。",
+    applied: "現在のタブに適用しました。"
   }
 } as const

@@ -114,5 +114,26 @@ export const koFreezeTab = {
     unlockFailed: "탭 잠금을 해제하지 못했습니다.",
     unlockAllFailed: "탭 잠금을 모두 해제하지 못했습니다.",
     switchFailed: "탭으로 전환하지 못했습니다."
+  },
+  messages: {
+    applyRuleFailed:
+      "브라우저 보호 규칙을 적용할 수 없습니다. 사이트 접근 권한을 확인하세요.",
+    saveStateFailed: "탭 보호 상태를 저장하지 못했습니다.",
+    openTabFailed: "새 브라우저 탭을 열 수 없습니다.",
+    applyRuleNewTabFailed:
+      "보호 규칙을 적용할 수 없습니다. 사이트 권한을 확인하세요.",
+    tabOpenedRuleFailed:
+      "탭이 열렸지만 보호 규칙을 적용할 수 없습니다. 사이트 권한을 확인하세요.",
+    persistNewTabFailed: "새 탭의 보호 상태를 저장하지 못했습니다.",
+    navigateFailed: "보호된 탭을 이동하지 못했습니다.",
+    entryNotFound: "보호된 탭 항목을 찾을 수 없습니다.",
+    updateRuleFailed:
+      "브라우저 보호 규칙을 업데이트할 수 없습니다. 사이트 접근 권한을 확인하세요.",
+    saveUpdatedUrlFailed: "업데이트된 보호 URL을 저장하지 못했습니다.",
+    unlockedTabs: "탭 {{count}}개의 잠금을 해제했습니다.",
+    noProtectedTabs: "잠금을 해제할 보호된 탭이 없습니다.",
+    unlockAllFailed: "모든 보호된 탭의 잠금을 해제하지 못했습니다.",
+    updateProtectionFailed: "탭 보호를 업데이트하지 못했습니다.",
+    cannotFreezeNonWeb: "웹 페이지가 아닌 탭은 고정할 수 없습니다."
   }
 } as const
