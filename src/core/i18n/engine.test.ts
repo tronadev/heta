@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { createI18nEngine } from "./engine"
-import { resolveLocalizedMessage } from "./types"
+import { LocalizedError, resolveLocalizedMessage } from "./types"
 
 describe("rosetta i18n engine", () => {
   it("translates nested keys with interpolation", () => {
@@ -93,5 +93,14 @@ describe("rosetta i18n engine", () => {
     expect(
       resolveLocalizedMessage({ message: "Legacy fallback" }, engine.t)
     ).toBe("Legacy fallback")
+
+    expect(
+      resolveLocalizedMessage({ error: "Validation fallback" }, engine.t)
+    ).toBe("Validation fallback")
+
+    const err = new LocalizedError("Saved 2", "saved", { count: 2 })
+    expect(err.message).toBe("Saved 2")
+    expect(err.name).toBe("LocalizedError")
+    expect(resolveLocalizedMessage(err, engine.t)).toBe("Đã lưu 2")
   })
 })

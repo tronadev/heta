@@ -63,7 +63,8 @@ describe("urlEditorService", () => {
     const result = await applyUrlToActiveTab("https://bing.com/search?q=test")
     expect(result).toEqual({
       success: true,
-      message: "Applied to active tab."
+      message: "Applied to active tab.",
+      messageKey: "urlEditor.messages.applied"
     })
     expect(mocks.updateTabUrl).toHaveBeenCalledWith(
       1,
@@ -76,6 +77,8 @@ describe("urlEditorService", () => {
     const blocked = await applyUrlToActiveTab("javascript:alert(1)")
     expect(blocked.success).toBe(false)
     expect(blocked.message).toContain("blocked")
+    expect(blocked.messageKey).toBe("urlEditor.validation.blockedScheme")
+    expect(blocked.messageParams).toEqual({ scheme: "javascript" })
 
     const invalid = await applyUrlToActiveTab("not a url")
     expect(invalid.success).toBe(false)
@@ -93,6 +96,7 @@ describe("urlEditorService", () => {
     expect(result).toEqual({
       success: true,
       message: "Applied and updated Freeze protection URL.",
+      messageKey: "urlEditor.messages.appliedAndUpdatedFreeze",
       updatedFreeze: true
     })
     expect(mocks.updateProtectedTabUrlWithResult).toHaveBeenCalledWith(
