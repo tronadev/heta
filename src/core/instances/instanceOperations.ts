@@ -44,12 +44,24 @@ export const OPEN_INSTANCE_TABS_MESSAGE = "HETA_OPEN_INSTANCE_TABS"
 
 const OPEN_MODE_RESULT_LABEL: Record<
   InstanceOpenMode,
-  (count: number) => string
+  (count: number) => { message: string; messageKey: string }
 > = {
-  append: (count) => `Appended ${count} tab(s).`,
-  replace: (count) => `Replaced workspace with ${count} tab(s).`,
-  group: (count) => `Opened ${count} tab(s) in a new tab group.`,
-  "new-window": (count) => `Opened ${count} tab(s) in a new window.`
+  append: (count) => ({
+    message: `Appended ${count} tab(s).`,
+    messageKey: "instances.messages.openedAppend"
+  }),
+  replace: (count) => ({
+    message: `Replaced workspace with ${count} tab(s).`,
+    messageKey: "instances.messages.openedReplace"
+  }),
+  group: (count) => ({
+    message: `Opened ${count} tab(s) in a new tab group.`,
+    messageKey: "instances.messages.openedGroup"
+  }),
+  "new-window": (count) => ({
+    message: `Opened ${count} tab(s) in a new window.`,
+    messageKey: "instances.messages.openedNewWindow"
+  })
 }
 
 export const syncContextMenuForInstance = async (
@@ -113,6 +125,7 @@ export const createNewInstance = async (
     return {
       success: false,
       message: "Failed to create instance.",
+      messageKey: "instances.messages.createFailed",
       tabCount: 0
     }
   }
@@ -121,6 +134,8 @@ export const createNewInstance = async (
   return {
     success: true,
     message: `Created instance "${instance.name}".`,
+    messageKey: "instances.messages.created",
+    messageParams: { name: instance.name },
     tabCount: instance.tabs.length,
     data: instance
   }
@@ -134,6 +149,7 @@ export const saveCurrentTabsToInstance = async (
     return {
       success: false,
       message: "No tabs available to save.",
+      messageKey: "instances.messages.noTabsToSave",
       tabCount: 0
     }
   }
@@ -144,7 +160,12 @@ export const saveCurrentTabsToInstance = async (
       return {
         next: all,
         save: false,
-        result: { success: false, message: "Instance not found.", tabCount: 0 }
+        result: {
+          success: false,
+          message: "Instance not found.",
+          messageKey: "instances.messages.notFound",
+          tabCount: 0
+        }
       }
     }
 
@@ -162,23 +183,38 @@ export const saveCurrentTabsToInstance = async (
         result: {
           success: false,
           message: "Failed to save instance.",
+          messageKey: "instances.messages.saveFailed",
           tabCount: 0
         }
       }
     }
 
-    const groupSuffix =
-      snapshot.groups.length > 0
-        ? ` (${snapshot.groups.length} group(s))`
-        : ""
+    const hasGroups = snapshot.groups.length > 0
+    const groupSuffix = hasGroups
+      ? ` (${snapshot.groups.length} group(s))`
+      : ""
+    const operationResult: InstanceOperationResult = hasGroups
+      ? {
+          success: true,
+          message: `Saved ${snapshot.tabs.length} tab(s)${groupSuffix}.`,
+          messageKey: "instances.messages.savedTabsWithGroups",
+          messageParams: {
+            count: snapshot.tabs.length,
+            groupCount: snapshot.groups.length
+          },
+          tabCount: snapshot.tabs.length
+        }
+      : {
+          success: true,
+          message: `Saved ${snapshot.tabs.length} tab(s).`,
+          messageKey: "instances.messages.savedTabs",
+          messageParams: { count: snapshot.tabs.length },
+          tabCount: snapshot.tabs.length
+        }
     return {
       next: all,
       save: false,
-      result: {
-        success: true,
-        message: `Saved ${snapshot.tabs.length} tab(s)${groupSuffix}.`,
-        tabCount: snapshot.tabs.length
-      }
+      result: operationResult
     }
   })
 
@@ -198,13 +234,19 @@ export const openInstanceTabs = async (
   const target = all.find((entry) => entry.id === instanceId)
 
   if (!target) {
-    return { success: false, message: "Instance not found.", tabCount: 0 }
+    return {
+      success: false,
+      message: "Instance not found.",
+      messageKey: "instances.messages.notFound",
+      tabCount: 0
+    }
   }
 
   if (target.tabs.length === 0) {
     return {
       success: false,
       message: "This instance has no tabs.",
+      messageKey: "instances.messages.noTabs",
       tabCount: 0
     }
   }
@@ -219,7 +261,12 @@ export const openInstanceTabs = async (
   })
 
   if (!opened) {
-    return { success: false, message: "Failed to open tabs.", tabCount: 0 }
+    return {
+      success: false,
+      message: "Failed to open tabs.",
+      messageKey: "instances.messages.openFailed",
+      tabCount: 0
+    }
   }
 
   // Only update lastOpenedAt; opening does not modify saved content.
@@ -232,9 +279,12 @@ export const openInstanceTabs = async (
     return { next: current, save: true, result: undefined }
   })
 
+  const openLabel = OPEN_MODE_RESULT_LABEL[mode](target.tabs.length)
   return {
     success: true,
-    message: OPEN_MODE_RESULT_LABEL[mode](target.tabs.length),
+    message: openLabel.message,
+    messageKey: openLabel.messageKey,
+    messageParams: { count: target.tabs.length },
     tabCount: target.tabs.length
   }
 }
@@ -289,7 +339,8 @@ export const addTabToInstance = async (
   if (!targetTab || !isHttpUrl(targetTab.url)) {
     return {
       success: false,
-      message: "No valid web tab active."
+      message: "No valid web tab active.",
+      messageKey: "instances.messages.noValidActiveTab"
     }
   }
 
@@ -310,7 +361,12 @@ export const addTabToInstance = async (
       return {
         next: all,
         save: false,
-        result: { success: false, message: "Instance not found.", tabCount: 0 }
+        result: {
+          success: false,
+          message: "Instance not found.",
+          messageKey: "instances.messages.notFound",
+          tabCount: 0
+        }
       }
     }
 
@@ -327,6 +383,7 @@ export const addTabToInstance = async (
         result: {
           success: false,
           message: "Failed to update instance.",
+          messageKey: "instances.messages.updateFailed",
           tabCount: target.tabs.length
         }
       }
@@ -340,6 +397,10 @@ export const addTabToInstance = async (
         message: options.closeTabAfter
           ? `Pushed tab into "${target.name}".`
           : `Added tab to "${target.name}".`,
+        messageKey: options.closeTabAfter
+          ? "instances.messages.pushedTab"
+          : "instances.messages.addedTab",
+        messageParams: { name: target.name },
         tabCount: target.tabs.length
       }
     }
@@ -367,7 +428,11 @@ export const addMultipleUrlsToInstance = async (
 ): Promise<InstanceOperationResult<InstanceRecord>> => {
   const newTabs = buildTabsFromUrls(urls)
   if (newTabs.length === 0) {
-    return { success: false, message: "No valid URLs to add." }
+    return {
+      success: false,
+      message: "No valid URLs to add.",
+      messageKey: "instances.messages.noValidUrls"
+    }
   }
 
   const result = await mutateInstances<InstanceOperationResult<InstanceRecord>>(
@@ -377,7 +442,11 @@ export const addMultipleUrlsToInstance = async (
         return {
           next: all,
           save: false,
-          result: { success: false, message: "Instance not found." }
+          result: {
+            success: false,
+            message: "Instance not found.",
+            messageKey: "instances.messages.notFound"
+          }
         }
       }
 
@@ -391,7 +460,11 @@ export const addMultipleUrlsToInstance = async (
         return {
           next: all,
           save: false,
-          result: { success: false, message: "Failed to update instance." }
+          result: {
+            success: false,
+            message: "Failed to update instance.",
+            messageKey: "instances.messages.updateFailed"
+          }
         }
       }
 
@@ -401,6 +474,8 @@ export const addMultipleUrlsToInstance = async (
         result: {
           success: true,
           message: `Added ${newTabs.length} URL(s) to "${target.name}".`,
+          messageKey: "instances.messages.addedUrls",
+          messageParams: { count: newTabs.length, name: target.name },
           tabCount: target.tabs.length,
           data: target
         }
@@ -428,7 +503,12 @@ export const popTabFromInstance = async (
         next: all,
         save: false,
         result: {
-          result: { success: false, message: "Instance not found.", tabCount: 0 }
+          result: {
+            success: false,
+            message: "Instance not found.",
+            messageKey: "instances.messages.notFound",
+            tabCount: 0
+          }
         }
       }
     }
@@ -441,6 +521,7 @@ export const popTabFromInstance = async (
           result: {
             success: false,
             message: "Instance has no tabs to pop.",
+            messageKey: "instances.messages.noTabsToPop",
             tabCount: 0
           }
         }
@@ -460,12 +541,14 @@ export const popTabFromInstance = async (
           result: {
             success: false,
             message: "Failed to update instance.",
+            messageKey: "instances.messages.updateFailed",
             tabCount: target.tabs.length
           }
         }
       }
     }
 
+    const title = poppedTab.title || poppedTab.url
     return {
       next: all,
       save: false,
@@ -473,7 +556,9 @@ export const popTabFromInstance = async (
         tab: poppedTab,
         result: {
           success: true,
-          message: `Popped tab "${poppedTab.title || poppedTab.url}".`,
+          message: `Popped tab "${title}".`,
+          messageKey: "instances.messages.poppedTab",
+          messageParams: { title },
           tabCount: target.tabs.length
         }
       }
@@ -497,7 +582,11 @@ export const emptyInstanceTabs = async (
       return {
         next: all,
         save: false,
-        result: { success: false, message: "Instance not found." }
+        result: {
+          success: false,
+          message: "Instance not found.",
+          messageKey: "instances.messages.notFound"
+        }
       }
     }
 
@@ -511,7 +600,11 @@ export const emptyInstanceTabs = async (
       return {
         next: all,
         save: false,
-        result: { success: false, message: "Failed to empty instance." }
+        result: {
+          success: false,
+          message: "Failed to empty instance.",
+          messageKey: "instances.messages.emptyFailed"
+        }
       }
     }
 
@@ -521,6 +614,8 @@ export const emptyInstanceTabs = async (
       result: {
         success: true,
         message: `Emptied all tabs in "${target.name}".`,
+        messageKey: "instances.messages.emptiedTabs",
+        messageParams: { name: target.name },
         tabCount: 0
       }
     }
@@ -540,7 +635,11 @@ export const deleteInstance = async (
   const target = all.find((item) => item.id === instanceId)
   const deleted = await removeInstanceRecord(instanceId)
   if (!deleted) {
-    return { success: false, message: "Failed to delete instance." }
+    return {
+      success: false,
+      message: "Failed to delete instance.",
+      messageKey: "instances.messages.deleteFailed"
+    }
   }
 
   const linkedId = await getLinkedContextMenuInstanceId()
@@ -549,9 +648,12 @@ export const deleteInstance = async (
     await updateContextMenus()
   }
 
+  const deletedName = target?.name ?? "Instance"
   return {
     success: true,
-    message: `Deleted instance "${target?.name ?? "Instance"}".`
+    message: `Deleted instance "${deletedName}".`,
+    messageKey: "instances.messages.deleted",
+    messageParams: { name: deletedName }
   }
 }
 
@@ -572,6 +674,14 @@ export const toggleLinkedContextMenuInstance = async (
     message: isCurrentlyLinked
       ? `Unlinked ${label} from context menu.`
       : `Linked ${label} to browser context menu!`,
+    messageKey: isCurrentlyLinked
+      ? instanceName
+        ? "instances.messages.unlinkedMenu"
+        : "instances.messages.unlinkedMenuGeneric"
+      : instanceName
+        ? "instances.messages.linkedMenu"
+        : "instances.messages.linkedMenuGeneric",
+    ...(instanceName ? { messageParams: { name: instanceName } } : {}),
     data: { linkedId: nextLinkedId }
   }
 }

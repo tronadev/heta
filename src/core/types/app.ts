@@ -1,3 +1,5 @@
+import type { LocalizedMessage } from "../i18n/types"
+
 export interface BatchUrlState {
   urlPattern: string
   startId: string
@@ -66,7 +68,8 @@ export interface InstanceRecord {
   lastOpenedAt: string | null
 }
 
-export interface InstanceOperationResult<T = undefined> {
+export interface InstanceOperationResult<T = undefined>
+  extends LocalizedMessage {
   success: boolean
   message: string
   tabCount?: number
@@ -95,7 +98,8 @@ export interface ProfileData extends Partial<PersistedCurrentState> {
   instanceAppendMode?: boolean
 }
 
-export interface ProfileOperationResult<T = undefined> {
+export interface ProfileOperationResult<T = undefined>
+  extends LocalizedMessage {
   success: boolean
   message: string
   data?: T

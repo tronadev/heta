@@ -1,3 +1,5 @@
+import type { LocalizedMessage } from "../i18n/types"
+
 export type FreezeMode = "freeze" | "anti-redirect"
 
 export interface FreezeEntry {
@@ -25,7 +27,7 @@ export interface FreezeModeDefinition {
   openDescription: string
 }
 
-export interface FreezeOperationResult<T = void> {
+export interface FreezeOperationResult<T = void> extends LocalizedMessage {
   success: boolean
   message?: string
   data?: T

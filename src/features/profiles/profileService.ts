@@ -6,6 +6,7 @@ import {
   getCurrentState,
   getInstanceOpenMode,
   loadInstances,
+  LocalizedError,
   reconcileLinkedInstanceAfterBulkReplace,
   replaceAllInstances,
   saveActiveProfileId,
@@ -82,14 +83,16 @@ export const createProfileFromCurrentState = async (
   if (!validation.valid) {
     return {
       success: false,
-      message: validation.error ?? "Invalid profile name."
+      message: validation.error ?? "Invalid profile name.",
+      messageKey: validation.messageKey ?? "profiles.formDialog.invalidName"
     }
   }
 
   if (!Object.values(input.scopes).some(Boolean)) {
     return {
       success: false,
-      message: "Please select at least one scope to include in this profile."
+      message: "Please select at least one scope to include in this profile.",
+      messageKey: "profiles.formDialog.selectAtLeastOneScope"
     }
   }
 
@@ -99,13 +102,19 @@ export const createProfileFromCurrentState = async (
 
   const saved = await saveProfileRecord(newProfile)
   if (!saved) {
-    return { success: false, message: "Failed to create profile." }
+    return {
+      success: false,
+      message: "Failed to create profile.",
+      messageKey: "profiles.formDialog.createFailed"
+    }
   }
 
   await saveActiveProfileId(newProfile.id)
   return {
     success: true,
     message: `Created and activated "${newProfile.name}".`,
+    messageKey: "profiles.messages.createdAndActivated",
+    messageParams: { name: newProfile.name },
     data: newProfile
   }
 }
@@ -122,21 +131,27 @@ export const updateProfileFromForm = async (
   const existing = await loadProfiles()
   const target = existing.find((p) => p.id === input.id)
   if (!target) {
-    return { success: false, message: "Profile not found." }
+    return {
+      success: false,
+      message: "Profile not found.",
+      messageKey: "profiles.messages.notFound"
+    }
   }
 
   const validation = validateProfileName(input.name, existing, input.id)
   if (!validation.valid) {
     return {
       success: false,
-      message: validation.error ?? "Invalid profile name."
+      message: validation.error ?? "Invalid profile name.",
+      messageKey: validation.messageKey ?? "profiles.formDialog.invalidName"
     }
   }
 
   if (!Object.values(input.scopes).some(Boolean)) {
     return {
       success: false,
-      message: "Please select at least one scope to include in this profile."
+      message: "Please select at least one scope to include in this profile.",
+      messageKey: "profiles.formDialog.selectAtLeastOneScope"
     }
   }
 
@@ -159,12 +174,18 @@ export const updateProfileFromForm = async (
 
   const saved = await saveProfileRecord(updated)
   if (!saved) {
-    return { success: false, message: "Failed to update profile." }
+    return {
+      success: false,
+      message: "Failed to update profile.",
+      messageKey: "profiles.formDialog.updateFailed"
+    }
   }
 
   return {
     success: true,
     message: `Updated profile "${updated.name}".`,
+    messageKey: "profiles.messages.updated",
+    messageParams: { name: updated.name },
     data: updated
   }
 }
@@ -176,7 +197,11 @@ export const saveCurrentStateToProfile = async (
   const existing = await loadProfiles()
   const target = existing.find((p) => p.id === profileId)
   if (!target) {
-    return { success: false, message: "Profile not found." }
+    return {
+      success: false,
+      message: "Profile not found.",
+      messageKey: "profiles.messages.notFound"
+    }
   }
 
   const scopes = extractProfileScopeSelection(target.data)
@@ -191,12 +216,18 @@ export const saveCurrentStateToProfile = async (
 
   const saved = await saveProfileRecord(updated)
   if (!saved) {
-    return { success: false, message: "Failed to update profile snapshot." }
+    return {
+      success: false,
+      message: "Failed to update profile snapshot.",
+      messageKey: "profiles.messages.snapshotSaveFailed"
+    }
   }
 
   return {
     success: true,
     message: `Saved current workspace to "${updated.name}".`,
+    messageKey: "profiles.messages.snapshotSaved",
+    messageParams: { name: updated.name },
     data: updated
   }
 }
@@ -217,7 +248,11 @@ export const applyProfile = async (
       } else {
         const saved = await saveCurrentState(nextState)
         if (!saved) {
-          return { success: false, message: "Failed to apply profile state." }
+          return {
+            success: false,
+            message: "Failed to apply profile state.",
+            messageKey: "profiles.messages.applyStateFailed"
+          }
         }
       }
     }
@@ -235,7 +270,8 @@ export const applyProfile = async (
       if (!replaced) {
         return {
           success: false,
-          message: "Failed to restore profile instances."
+          message: "Failed to restore profile instances.",
+          messageKey: "profiles.messages.restoreInstancesFailed"
         }
       }
       await reconcileLinkedInstanceAfterBulkReplace()
@@ -259,6 +295,8 @@ export const applyProfile = async (
     return {
       success: true,
       message: `Activated profile "${profile.name}".`,
+      messageKey: "profiles.messages.activated",
+      messageParams: { name: profile.name },
       data: { appliedScopeLabels }
     }
   } catch (err) {
@@ -266,7 +304,12 @@ export const applyProfile = async (
     return {
       success: false,
       message:
-        err instanceof Error ? err.message : "Failed to activate profile."
+        err instanceof Error ? err.message : "Failed to activate profile.",
+      ...(err instanceof LocalizedError
+        ? { messageKey: err.messageKey, messageParams: err.messageParams }
+        : err instanceof Error
+          ? {}
+          : { messageKey: "profiles.messages.activateFailed" })
     }
   }
 }
@@ -276,7 +319,11 @@ export const deleteProfileWithActiveCleanup = async (
 ): Promise<ProfileOperationResult> => {
   const deleted = await deleteProfileRecord(profile.id)
   if (!deleted) {
-    return { success: false, message: "Failed to delete profile." }
+    return {
+      success: false,
+      message: "Failed to delete profile.",
+      messageKey: "profiles.messages.deleteFailed"
+    }
   }
 
   const activeId = await getActiveProfileId()
@@ -286,7 +333,9 @@ export const deleteProfileWithActiveCleanup = async (
 
   return {
     success: true,
-    message: `Deleted profile "${profile.name}".`
+    message: `Deleted profile "${profile.name}".`,
+    messageKey: "profiles.messages.deleted",
+    messageParams: { name: profile.name }
   }
 }
 
@@ -318,7 +367,10 @@ export const importProfilesFromJson = async (
   const candidates = parseImportedProfilesJson(rawText)
   const result = await appendImportedProfiles(candidates)
   if (!result.saved) {
-    throw new Error("Failed to save imported profiles.")
+    throw new LocalizedError(
+      "Failed to save imported profiles.",
+      "profiles.messages.importSaveFailed"
+    )
   }
   return result.count
 }

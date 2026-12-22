@@ -1,3 +1,5 @@
+import type { LocalizedMessage } from "../../core/i18n/types"
+
 export interface QueryParam {
   key: string
   value: string
@@ -20,13 +22,13 @@ export interface ParsedUrlParts {
 
 export type UrlValidationField = "currentUrl" | "scheme" | "host" | "port" | null
 
-export interface UrlBuildResult {
+export interface UrlBuildResult extends LocalizedMessage {
   url: string
   error: string | null
   invalidField: UrlValidationField
 }
 
-export interface UrlEditorOperationResult {
+export interface UrlEditorOperationResult extends LocalizedMessage {
   success: boolean
   message: string
   updatedFreeze?: boolean

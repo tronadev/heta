@@ -1,4 +1,4 @@
-import type { TabSummary } from "../../core"
+import type { LocalizedMessage, TabSummary } from "../../core"
 
 export const FORMAT_PARAMETERS = {
   ID: "<id>",
@@ -47,9 +47,15 @@ export const processFormat = (template: string, tabs: TabSummary[]): string[] =>
       .replace(/<name>/g, tab.title || "Untitled")
   })
 
-export const validateTemplate = (template: string): { valid: boolean; error?: string } => {
+export const validateTemplate = (
+  template: string
+): { valid: boolean; error?: string } & LocalizedMessage => {
   if (!template.trim()) {
-    return { valid: false, error: "Template must not be empty." }
+    return {
+      valid: false,
+      error: "Template must not be empty.",
+      messageKey: "extractor.validation.empty"
+    }
   }
 
   const validParams = Object.values(FORMAT_PARAMETERS)
@@ -57,9 +63,12 @@ export const validateTemplate = (template: string): { valid: boolean; error?: st
   const invalid = found.filter((item) => !validParams.includes(item as (typeof validParams)[number]))
 
   if (invalid.length > 0) {
+    const params = invalid.join(", ")
     return {
       valid: false,
-      error: `Unsupported parameters: ${invalid.join(", ")}`
+      error: `Unsupported parameters: ${params}`,
+      messageKey: "extractor.validation.unsupportedParams",
+      messageParams: { params }
     }
   }
 

@@ -1,4 +1,9 @@
-import { createId, toIsoNow, type RedirectRule } from "../../core"
+import {
+  createId,
+  toIsoNow,
+  type LocalizedMessage,
+  type RedirectRule
+} from "../../core"
 
 const SOURCE_PATTERN_REGEX =
   /^[a-zA-Z0-9*]([a-zA-Z0-9*-]{0,61}[a-zA-Z0-9*])?(\.[a-zA-Z0-9*]([a-zA-Z0-9*-]{0,61}[a-zA-Z0-9*])?)*$/
@@ -14,7 +19,7 @@ export const validateRedirectRule = (
   toUrl?: string
   error?: string
   reason?: "duplicate" | "invalid"
-} => {
+} & LocalizedMessage => {
   const source = fromUrl.trim()
   let target = toUrl.trim()
 
@@ -22,6 +27,7 @@ export const validateRedirectRule = (
     return {
       valid: false,
       error: "Source URL cannot be empty.",
+      messageKey: "redirect.validation.emptySource",
       reason: "invalid"
     }
   }
@@ -30,6 +36,7 @@ export const validateRedirectRule = (
     return {
       valid: false,
       error: "Target URL cannot be empty.",
+      messageKey: "redirect.validation.emptyTarget",
       reason: "invalid"
     }
   }
@@ -59,6 +66,7 @@ export const validateRedirectRule = (
     return {
       valid: false,
       error: "Source URL pattern must contain at least two segments.",
+      messageKey: "redirect.validation.minSegments",
       reason: "invalid"
     }
   }
@@ -67,6 +75,7 @@ export const validateRedirectRule = (
     return {
       valid: false,
       error: "Source URL pattern format is invalid.",
+      messageKey: "redirect.validation.invalidSourceFormat",
       reason: "invalid"
     }
   }
@@ -74,7 +83,12 @@ export const validateRedirectRule = (
   try {
     new URL(target)
   } catch {
-    return { valid: false, error: "Target URL is invalid.", reason: "invalid" }
+    return {
+      valid: false,
+      error: "Target URL is invalid.",
+      messageKey: "redirect.validation.invalidTargetUrl",
+      reason: "invalid"
+    }
   }
 
   const duplicate = existingRules.some(
@@ -86,6 +100,7 @@ export const validateRedirectRule = (
     return {
       valid: false,
       error: "Redirect rule already exists.",
+      messageKey: "redirect.validation.duplicate",
       reason: "duplicate"
     }
   }

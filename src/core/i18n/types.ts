@@ -55,6 +55,27 @@ export interface LocalizedMessage {
 
 export interface LocalizableResult extends LocalizedMessage {
   message?: string
+  error?: string | null
+}
+
+/**
+ * Error subclass carrying an optional localization descriptor while keeping
+ * its English `message` intact for logs, tests, and non-UI callers.
+ */
+export class LocalizedError extends Error implements LocalizedMessage {
+  readonly messageKey?: string
+  readonly messageParams?: TranslationParams
+
+  constructor(
+    message: string,
+    messageKey?: string,
+    messageParams?: TranslationParams
+  ) {
+    super(message)
+    this.name = "LocalizedError"
+    this.messageKey = messageKey
+    this.messageParams = messageParams
+  }
 }
 
 export const resolveLocalizedMessage = (
@@ -68,5 +89,5 @@ export const resolveLocalizedMessage = (
       return translated
     }
   }
-  return result.message ?? fallback
+  return result.message ?? result.error ?? fallback
 }

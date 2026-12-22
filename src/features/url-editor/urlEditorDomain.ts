@@ -90,6 +90,7 @@ export const buildUrlResultFromParts = ({
     return {
       url: "",
       error: "Scheme must start with a letter and use valid URL characters.",
+      messageKey: "urlEditor.validation.invalidScheme",
       invalidField: "scheme"
     }
   }
@@ -98,6 +99,8 @@ export const buildUrlResultFromParts = ({
     return {
       url: "",
       error: `Scheme "${normalizedScheme}:" is blocked for security reasons.`,
+      messageKey: "urlEditor.validation.blockedScheme",
+      messageParams: { scheme: normalizedScheme },
       invalidField: "scheme"
     }
   }
@@ -109,6 +112,7 @@ export const buildUrlResultFromParts = ({
     return {
       url: "",
       error: "Host is required.",
+      messageKey: "urlEditor.validation.hostRequired",
       invalidField: "host"
     }
   }
@@ -120,6 +124,7 @@ export const buildUrlResultFromParts = ({
     return {
       url: "",
       error: "Host must not contain spaces, slashes, or a scheme prefix.",
+      messageKey: "urlEditor.validation.invalidHostChars",
       invalidField: "host"
     }
   }
@@ -130,6 +135,8 @@ export const buildUrlResultFromParts = ({
       return {
         url: "",
         error: `Port is not supported for "${normalizedScheme}:" URLs.`,
+        messageKey: "urlEditor.validation.portNotSupported",
+        messageParams: { scheme: normalizedScheme },
         invalidField: "port"
       }
     }
@@ -143,6 +150,7 @@ export const buildUrlResultFromParts = ({
       return {
         url: "",
         error: "Port must be a number between 1 and 65535.",
+        messageKey: "urlEditor.validation.invalidPortRange",
         invalidField: "port"
       }
     }
@@ -169,6 +177,7 @@ export const buildUrlResultFromParts = ({
     return {
       url: "",
       error: "Invalid host or URL syntax.",
+      messageKey: "urlEditor.validation.invalidSyntax",
       invalidField: "host"
     }
   }

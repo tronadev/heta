@@ -30,7 +30,8 @@ export const applyUrlToActiveTab = async (
   if (!parsed) {
     return {
       success: false,
-      message: "Please enter a valid URL."
+      message: "Please enter a valid URL.",
+      messageKey: "urlEditor.messages.invalidUrl"
     }
   }
 
@@ -38,7 +39,9 @@ export const applyUrlToActiveTab = async (
   if (isBlockedScheme(scheme)) {
     return {
       success: false,
-      message: `Scheme "${scheme}:" is blocked for security reasons.`
+      message: `Scheme "${scheme}:" is blocked for security reasons.`,
+      messageKey: "urlEditor.validation.blockedScheme",
+      messageParams: { scheme }
     }
   }
 
@@ -46,7 +49,8 @@ export const applyUrlToActiveTab = async (
   if (tab?.id === undefined) {
     return {
       success: false,
-      message: "No active tab available."
+      message: "No active tab available.",
+      messageKey: "urlEditor.messages.noActiveTab"
     }
   }
 
@@ -56,7 +60,8 @@ export const applyUrlToActiveTab = async (
       return {
         success: false,
         message:
-          "Unlock Freeze protection on this tab before navigating to a non-HTTP URL."
+          "Unlock Freeze protection on this tab before navigating to a non-HTTP URL.",
+        messageKey: "urlEditor.messages.unlockBeforeNonHttp"
       }
     }
 
@@ -69,13 +74,19 @@ export const applyUrlToActiveTab = async (
       return {
         success: false,
         message:
-          freezeResult.message || "Failed to update Freeze protection URL."
+          freezeResult.message || "Failed to update Freeze protection URL.",
+        messageKey:
+          freezeResult.messageKey ?? "urlEditor.messages.updateFreezeFailed",
+        ...(freezeResult.messageParams
+          ? { messageParams: freezeResult.messageParams }
+          : {})
       }
     }
 
     return {
       success: true,
       message: "Applied and updated Freeze protection URL.",
+      messageKey: "urlEditor.messages.appliedAndUpdatedFreeze",
       updatedFreeze: true
     }
   }
@@ -84,13 +95,15 @@ export const applyUrlToActiveTab = async (
   if (!updated) {
     return {
       success: false,
-      message: "Failed to apply URL to active tab."
+      message: "Failed to apply URL to active tab.",
+      messageKey: "urlEditor.messages.applyFailed"
     }
   }
 
   return {
     success: true,
-    message: "Applied to active tab."
+    message: "Applied to active tab.",
+    messageKey: "urlEditor.messages.applied"
   }
 }
 

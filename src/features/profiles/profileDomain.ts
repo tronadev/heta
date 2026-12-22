@@ -3,11 +3,13 @@ import {
   createId,
   extractLegacyProfileInstances,
   isValidInstanceOpenMode,
+  LocalizedError,
   normalizeInstance,
   toIsoNow,
   type BatchUrlState,
   type BlockedDomain,
   type InstanceRecord,
+  type LocalizedMessage,
   type ProfileData,
   type ProfileRecord,
   type RedirectRule
@@ -27,14 +29,22 @@ export const validateProfileName = (
   name: string,
   existing: ProfileRecord[],
   excludeId: string | null = null
-): { valid: boolean; error?: string } => {
+): { valid: boolean; error?: string } & LocalizedMessage => {
   const trimmed = name.trim()
   if (!trimmed) {
-    return { valid: false, error: "Profile name is required." }
+    return {
+      valid: false,
+      error: "Profile name is required.",
+      messageKey: "profiles.validation.nameRequired"
+    }
   }
 
   if (trimmed.length < 2) {
-    return { valid: false, error: "Profile name must be at least 2 characters." }
+    return {
+      valid: false,
+      error: "Profile name must be at least 2 characters.",
+      messageKey: "profiles.validation.nameMinLength"
+    }
   }
 
   const duplicate = existing.some(
@@ -44,7 +54,11 @@ export const validateProfileName = (
   )
 
   if (duplicate) {
-    return { valid: false, error: "Profile name already exists." }
+    return {
+      valid: false,
+      error: "Profile name already exists.",
+      messageKey: "profiles.validation.nameDuplicate"
+    }
   }
 
   return { valid: true }
@@ -269,7 +283,10 @@ export const parseImportedProfilesJson = (
   }
 
   if (candidates.length === 0) {
-    throw new Error("No valid profiles found in JSON file.")
+    throw new LocalizedError(
+      "No valid profiles found in JSON file.",
+      "profiles.messages.noValidProfilesInJson"
+    )
   }
 
   return candidates

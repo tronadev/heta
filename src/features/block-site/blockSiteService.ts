@@ -1,4 +1,5 @@
 import { applyBlockRules } from "../../core/browser/dnr"
+import type { LocalizedMessage } from "../../core/i18n/types"
 import { getCurrentState, saveCurrentState } from "../../core/storage/stateStore"
 import type { BlockedDomain } from "../../core/types"
 import { toIsoNow } from "../../core/utils/date"
@@ -60,11 +61,16 @@ export const validateDomain = (
   domain?: string
   error?: string
   reason?: "duplicate" | "invalid"
-} => {
+} & LocalizedMessage => {
   const normalized = normalizeDomainOrUrl(rawInput)
 
   if (!normalized) {
-    return { valid: false, error: "Input cannot be empty.", reason: "invalid" }
+    return {
+      valid: false,
+      error: "Input cannot be empty.",
+      messageKey: "blockSite.validation.empty",
+      reason: "invalid"
+    }
   }
 
   // Check if it has a path or wildcard pattern
@@ -79,6 +85,7 @@ export const validateDomain = (
       return {
         valid: false,
         error: "Invalid domain/host in URL pattern.",
+        messageKey: "blockSite.validation.invalidHost",
         reason: "invalid"
       }
     }
@@ -89,6 +96,7 @@ export const validateDomain = (
       return {
         valid: false,
         error: "Domain must have at least two segments (e.g. example.com).",
+        messageKey: "blockSite.validation.minSegments",
         reason: "invalid"
       }
     }
@@ -97,6 +105,7 @@ export const validateDomain = (
       return {
         valid: false,
         error: "Domain format is invalid.",
+        messageKey: "blockSite.validation.invalidFormat",
         reason: "invalid"
       }
     }
@@ -113,6 +122,7 @@ export const validateDomain = (
     return {
       valid: false,
       error: "This domain or pattern is already blocked.",
+      messageKey: "blockSite.validation.duplicate",
       reason: "duplicate"
     }
   }
@@ -157,12 +167,24 @@ export const saveAndApplyBlockedDomains = async (
 export const addSingleBlockedDomain = async (
   domain: string,
   currentList?: BlockedDomain[]
-): Promise<{ success: boolean; domain?: string; error?: string; list: BlockedDomain[] }> => {
+): Promise<
+  {
+    success: boolean
+    domain?: string
+    error?: string
+    list: BlockedDomain[]
+  } & LocalizedMessage
+> => {
   const list = currentList ? [...currentList] : await loadBlockedDomains()
   const validation = validateDomain(domain, list)
 
   if (!validation.valid || !validation.domain) {
-    return { success: false, error: validation.error ?? "Invalid domain.", list }
+    return {
+      success: false,
+      error: validation.error ?? "Invalid domain.",
+      messageKey: validation.messageKey ?? "blockSite.toasts.invalidDomain",
+      list
+    }
   }
 
   const nextList = [...list, createBlockedDomain(validation.domain)]
@@ -215,12 +237,24 @@ export const updateBlockedDomain = async (
   id: string,
   newDomain: string,
   currentList?: BlockedDomain[]
-): Promise<{ success: boolean; domain?: string; error?: string; list: BlockedDomain[] }> => {
+): Promise<
+  {
+    success: boolean
+    domain?: string
+    error?: string
+    list: BlockedDomain[]
+  } & LocalizedMessage
+> => {
   const list = currentList ? [...currentList] : await loadBlockedDomains()
   const validation = validateDomain(newDomain, list, id)
 
   if (!validation.valid || !validation.domain) {
-    return { success: false, error: validation.error ?? "Invalid domain.", list }
+    return {
+      success: false,
+      error: validation.error ?? "Invalid domain.",
+      messageKey: validation.messageKey ?? "blockSite.toasts.invalidDomain",
+      list
+    }
   }
 
   const validatedDomain = validation.domain

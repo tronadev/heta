@@ -3,6 +3,7 @@ import {
   normalizeInstanceIcon
 } from "../constants/instance"
 import { resolveOpenableUrl } from "../browser/tabsApi"
+import type { LocalizedMessage } from "../i18n/types"
 import type {
   InstanceRecord,
   InstanceTab,
@@ -59,16 +60,21 @@ export const normalizeInstance = (
 
 export const validateInstanceName = (
   name: string
-): { valid: boolean; error?: string } => {
+): { valid: boolean; error?: string } & LocalizedMessage => {
   const trimmed = name.trim()
   if (!trimmed) {
-    return { valid: false, error: "Instance name is required." }
+    return {
+      valid: false,
+      error: "Instance name is required.",
+      messageKey: "instances.validation.nameRequired"
+    }
   }
 
   if (trimmed.length < 2) {
     return {
       valid: false,
-      error: "Instance name must be at least 2 characters."
+      error: "Instance name must be at least 2 characters.",
+      messageKey: "instances.validation.nameMinLength"
     }
   }
 

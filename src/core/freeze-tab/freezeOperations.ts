@@ -93,7 +93,8 @@ export const protectCurrentTabWithResult = async (
   if (!targetUrl) {
     return {
       success: false,
-      message: "Please enter a valid http/https URL."
+      message: "Please enter a valid http/https URL.",
+      messageKey: "freezeTab.openDialog.invalidUrl"
     }
   }
 
@@ -112,7 +113,8 @@ export const protectCurrentTabWithResult = async (
     return {
       success: false,
       message:
-        "Could not apply browser protection rule. Check site access permissions."
+        "Could not apply browser protection rule. Check site access permissions.",
+      messageKey: "freezeTab.messages.applyRuleFailed"
     }
   }
 
@@ -131,7 +133,8 @@ export const protectCurrentTabWithResult = async (
     await removeTabFreezeRule(ruleId, allowRuleId)
     return {
       success: false,
-      message: "Failed to save tab protection state."
+      message: "Failed to save tab protection state.",
+      messageKey: "freezeTab.messages.saveStateFailed"
     }
   }
 
@@ -173,7 +176,8 @@ export const openProtectedTabWithResult = async (
   if (!targetUrl) {
     return {
       success: false,
-      message: "Please enter a valid http/https URL."
+      message: "Please enter a valid http/https URL.",
+      messageKey: "freezeTab.openDialog.invalidUrl"
     }
   }
 
@@ -194,7 +198,8 @@ export const openProtectedTabWithResult = async (
   if (!tab?.id) {
     return {
       success: false,
-      message: "Could not open a new browser tab."
+      message: "Could not open a new browser tab.",
+      messageKey: "freezeTab.messages.openTabFailed"
     }
   }
 
@@ -219,7 +224,10 @@ export const openProtectedTabWithResult = async (
       success: false,
       message: supportsTwoPhase
         ? "Could not apply protection rule. Check site permissions."
-        : "Tab opened, but protection rule could not be applied. Check site permissions."
+        : "Tab opened, but protection rule could not be applied. Check site permissions.",
+      messageKey: supportsTwoPhase
+        ? "freezeTab.messages.applyRuleNewTabFailed"
+        : "freezeTab.messages.tabOpenedRuleFailed"
     }
   }
 
@@ -241,7 +249,8 @@ export const openProtectedTabWithResult = async (
     }
     return {
       success: false,
-      message: "Failed to persist protection state for new tab."
+      message: "Failed to persist protection state for new tab.",
+      messageKey: "freezeTab.messages.persistNewTabFailed"
     }
   }
 
@@ -260,7 +269,8 @@ export const openProtectedTabWithResult = async (
       await closeTabs([tabId])
       return {
         success: false,
-        message: "Failed to navigate protected tab."
+        message: "Failed to navigate protected tab.",
+        messageKey: "freezeTab.messages.navigateFailed"
       }
     }
   }
@@ -287,7 +297,8 @@ export const requestOpenProtectedTab = async (
   if (!targetUrl) {
     return {
       success: false,
-      message: "Please enter a valid http/https URL."
+      message: "Please enter a valid http/https URL.",
+      messageKey: "freezeTab.openDialog.invalidUrl"
     }
   }
 
@@ -360,7 +371,8 @@ export const updateProtectedTabUrlWithResult = async (
   if (!targetUrl) {
     return {
       success: false,
-      message: "Please enter a valid http/https URL."
+      message: "Please enter a valid http/https URL.",
+      messageKey: "freezeTab.openDialog.invalidUrl"
     }
   }
 
@@ -368,7 +380,8 @@ export const updateProtectedTabUrlWithResult = async (
   if (!current) {
     return {
       success: false,
-      message: "Protected tab entry was not found."
+      message: "Protected tab entry was not found.",
+      messageKey: "freezeTab.messages.entryNotFound"
     }
   }
 
@@ -386,7 +399,8 @@ export const updateProtectedTabUrlWithResult = async (
     return {
       success: false,
       message:
-        "Could not update browser protection rule. Check site access permissions."
+        "Could not update browser protection rule. Check site access permissions.",
+      messageKey: "freezeTab.messages.updateRuleFailed"
     }
   }
 
@@ -410,7 +424,8 @@ export const updateProtectedTabUrlWithResult = async (
     })
     return {
       success: false,
-      message: "Failed to save updated protection URL."
+      message: "Failed to save updated protection URL.",
+      messageKey: "freezeTab.messages.saveUpdatedUrlFailed"
     }
   }
 
@@ -483,13 +498,19 @@ export const unprotectAllTabs = async (): Promise<
       message:
         tabIds.length > 0
           ? `Unlocked ${tabIds.length} tab(s).`
-          : "No protected tabs to unlock."
+          : "No protected tabs to unlock.",
+      messageKey:
+        tabIds.length > 0
+          ? "freezeTab.messages.unlockedTabs"
+          : "freezeTab.messages.noProtectedTabs",
+      ...(tabIds.length > 0 ? { messageParams: { count: tabIds.length } } : {})
     }
   } catch (error) {
     console.error("Failed to unlock all protected tabs", error)
     return {
       success: false,
-      message: "Failed to unlock all protected tabs."
+      message: "Failed to unlock all protected tabs.",
+      messageKey: "freezeTab.messages.unlockAllFailed"
     }
   }
 }
@@ -514,7 +535,12 @@ export const toggleTabProtection = async (
     return {
       success: unlocked,
       data: { active: false, entry: null },
-      ...(unlocked ? {} : { message: "Failed to unlock tab." })
+      ...(unlocked
+        ? {}
+        : {
+            message: "Failed to unlock tab.",
+            messageKey: "freezeTab.toasts.unlockFailed"
+          })
     }
   }
 
@@ -522,7 +548,9 @@ export const toggleTabProtection = async (
   if (!res.success || !res.data) {
     return {
       success: false,
-      message: res.message || "Failed to update tab protection."
+      message: res.message || "Failed to update tab protection.",
+      messageKey: res.messageKey ?? "freezeTab.messages.updateProtectionFailed",
+      ...(res.messageParams ? { messageParams: res.messageParams } : {})
     }
   }
 

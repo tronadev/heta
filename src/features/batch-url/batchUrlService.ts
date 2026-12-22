@@ -1,5 +1,6 @@
 import {
   getBatchOpenMode,
+  LocalizedError,
   openProtectedTab,
   openUrls,
   saveBatchOpenMode
@@ -17,26 +18,46 @@ export const validateBatchInputs = (
   endId: string
 ): BatchValidationResult => {
   if (!pattern.trim()) {
-    return { valid: false, error: "URL pattern is required." }
+    return {
+      valid: false,
+      error: "URL pattern is required.",
+      messageKey: "batchUrl.validation.patternRequired"
+    }
   }
 
   if (!pattern.includes("{id}")) {
-    return { valid: false, error: "Pattern must contain {id} placeholder." }
+    return {
+      valid: false,
+      error: "Pattern must contain {id} placeholder.",
+      messageKey: "batchUrl.validation.missingPlaceholder"
+    }
   }
 
   const start = Number.parseInt(startId, 10)
   const end = Number.parseInt(endId, 10)
 
   if (Number.isNaN(start) || Number.isNaN(end)) {
-    return { valid: false, error: "Start ID and End ID must be valid numbers." }
+    return {
+      valid: false,
+      error: "Start ID and End ID must be valid numbers.",
+      messageKey: "batchUrl.validation.invalidNumbers"
+    }
   }
 
   if (start > end) {
-    return { valid: false, error: "Start ID must be less than or equal to End ID." }
+    return {
+      valid: false,
+      error: "Start ID must be less than or equal to End ID.",
+      messageKey: "batchUrl.validation.startGreaterThanEnd"
+    }
   }
 
   if (end - start + 1 > 10000) {
-    return { valid: false, error: "Range too large (max 10,000 URLs)." }
+    return {
+      valid: false,
+      error: "Range too large (max 10,000 URLs).",
+      messageKey: "batchUrl.validation.rangeTooLarge"
+    }
   }
 
   return { valid: true }
@@ -52,7 +73,11 @@ export const generateBatchUrls = (
 ): string[] => {
   const validation = validateBatchInputs(pattern, startId, endId)
   if (!validation.valid) {
-    throw new Error(validation.error)
+    throw new LocalizedError(
+      validation.error ?? "Invalid batch inputs.",
+      validation.messageKey,
+      validation.messageParams
+    )
   }
 
   const start = Number.parseInt(startId, 10)
