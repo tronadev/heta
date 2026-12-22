@@ -27,9 +27,12 @@ export default defineConfig({
     name: pkg.displayName,
     description: pkg.description,
     version: pkg.version,
-    author: {
-      email: "trong.ajtt.dev@gmail.com"
-    },
+    author:
+      browser === "firefox"
+        ? pkg.author
+        : {
+            email: "tronadev@gmail.com"
+          },
     permissions: [
       "storage",
       "tabs",
@@ -54,7 +57,7 @@ export default defineConfig({
       ? {
           browser_specific_settings: {
             gecko: {
-              id: "heta@trongajtt.com",
+              id: "heta@tronadev.com",
               strict_min_version: "113.0",
               data_collection_permissions: {
                 required: ["none"]
