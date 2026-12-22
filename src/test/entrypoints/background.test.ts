@@ -8,6 +8,7 @@ import {
 
 const mockCore = vi.hoisted(() => ({
   applyBlockRules: vi.fn(async () => ({ success: true, message: "ok" })),
+  applyRedirectRules: vi.fn(async () => ({ success: true, message: "ok" })),
   clearRedirectBadgeTimer: vi.fn(),
   findMatchingRedirectRule: vi.fn(() => null),
   flashRedirectBadge: vi.fn(async () => {}),
@@ -42,6 +43,13 @@ const mockCore = vi.hoisted(() => ({
     success: true,
     message: "Opened 2 tab(s) in a new window.",
     tabCount: 2
+  })),
+  registerCommandListener: vi.fn(),
+  runAppStorageMigrations: vi.fn(async () => ({
+    fromVersion: 0,
+    toVersion: 2,
+    appliedIds: ["v1-to-v2-storage"],
+    skipped: false
   })),
   syncFreezeBadge: vi.fn(async () => {}),
   updateContextMenuDebugInfo: vi.fn(async () => {}),
@@ -104,7 +112,31 @@ describe("background entrypoint", () => {
     vi.clearAllMocks()
   })
 
-  it("syncs context menus, reconciles freeze state, and syncs block rules on install/update", async () => {
+  it("runs migrations before syncing context menus, freeze state, and all DNR rules on install/update", async () => {
+    const callOrder: string[] = []
+    mockCore.runAppStorageMigrations.mockImplementationOnce(async () => {
+      callOrder.push("migrate")
+      return {
+        fromVersion: 0,
+        toVersion: 2,
+        appliedIds: ["v1-to-v2-storage"],
+        skipped: false
+      }
+    })
+    mockCore.updateContextMenus.mockImplementationOnce(async () => {
+      callOrder.push("contextMenus")
+    })
+    mockCore.handleFreezeStartup.mockImplementationOnce(async () => {
+      callOrder.push("freeze")
+    })
+    mockCore.applyBlockRules.mockImplementationOnce(async () => {
+      callOrder.push("blockRules")
+      return { success: true, message: "ok" }
+    })
+    mockCore.applyRedirectRules.mockImplementationOnce(async () => {
+      callOrder.push("redirectRules")
+      return { success: true, message: "ok" }
+    })
     mockCore.getCurrentState.mockResolvedValueOnce({
       blockedDomains: [
         { id: "1", domain: "example.com", modifiedAt: "2026-01-01T00:00:00.000Z" }
@@ -113,17 +145,21 @@ describe("background entrypoint", () => {
     })
     const { onInstalled, onStartup } = setupBackground()
 
-    onInstalled.emit({ reason: "update", previousVersion: "1.9.0" })
+    onInstalled.emit({ reason: "update", previousVersion: "1.1.0" })
     await flushAsync()
 
+    expect(mockCore.runAppStorageMigrations).toHaveBeenCalledTimes(1)
+    expect(callOrder[0]).toBe("migrate")
     expect(mockCore.updateContextMenus).toHaveBeenCalledTimes(1)
     expect(mockCore.handleFreezeStartup).toHaveBeenCalledTimes(1)
     expect(mockCore.applyBlockRules).toHaveBeenCalledWith([
       { id: "1", domain: "example.com", modifiedAt: "2026-01-01T00:00:00.000Z" }
     ])
+    expect(mockCore.applyRedirectRules).toHaveBeenCalledWith([])
 
     onStartup.emit()
     await flushAsync()
+    expect(mockCore.runAppStorageMigrations).toHaveBeenCalledTimes(2)
     expect(mockCore.handleFreezeStartup).toHaveBeenCalledTimes(2)
   })
 

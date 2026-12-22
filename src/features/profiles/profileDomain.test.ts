@@ -117,6 +117,48 @@ describe("profileDomain", () => {
     expect(valid[0]?.name).toBe("Valid")
   })
 
+  it("imports v1.1.0 profile JSON with wrapped instances object and MUI icon names", () => {
+    const legacyExport = [
+      {
+        id: "legacy-1",
+        name: "Work v1.1",
+        description: "Exported from v1.1.0",
+        modifiedAt: "2026-01-10T00:00:00.000Z",
+        data: {
+          exportFormat: "<url>",
+          instances: {
+            appendMode: true,
+            value: [
+              {
+                id: "inst-1",
+                name: "Dev Workspace",
+                color: "#42A5F5",
+                icon: "WorkspacesIcon",
+                tabs: [
+                  {
+                    url: "https://developer.mozilla.org",
+                    title: "MDN",
+                    groupId: null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+
+    const imported = parseImportedProfilesJson(JSON.stringify(legacyExport))
+    expect(imported).toHaveLength(1)
+    expect(imported[0]?.data.instanceOpenMode).toBe("append")
+    expect(imported[0]?.data.instances).toHaveLength(1)
+    expect(imported[0]?.data.instances?.[0]).toMatchObject({
+      id: "inst-1",
+      name: "Dev Workspace",
+      icon: "grid"
+    })
+  })
+
   it("selectively merges profile data into current state without leaking instance keys", () => {
     const base = createDefaultCurrentState()
     base.exportFormat = "<title>"
