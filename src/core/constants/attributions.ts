@@ -43,6 +43,13 @@ export const ATTRIBUTIONS: LibraryAttribution[] = [
     url: "https://lucide.dev"
   },
   {
+    name: "rosetta",
+    version: "^1.1.0",
+    description: "Tiny, zero-dependency internationalization utility for runtime translations.",
+    license: "MIT",
+    url: "https://github.com/lukeed/rosetta"
+  },
+  {
     name: "clsx & tailwind-merge",
     version: "^2.1.1 / ^3.5.0",
     description: "Utilities for conditional and conflict-free Tailwind class construction.",

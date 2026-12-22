@@ -133,11 +133,12 @@ export const extractUrlPath = (str?: string | null): string => {
 export const formatDebugMenuTitle = (
   prefix: string,
   url?: string | null,
-  maxLen: number = CONTEXT_MENU_URL_DEBUG_MAX_LENGTH
+  maxLen: number = CONTEXT_MENU_URL_DEBUG_MAX_LENGTH,
+  emptyLabel = "(none)"
 ): string => {
   const trimmed = url?.trim() || ""
   if (!trimmed) {
-    return `${prefix}: (none)`
+    return `${prefix}: ${emptyLabel}`
   }
   if (trimmed.length <= maxLen) {
     return `${prefix}: ${trimmed}`

@@ -1,6 +1,9 @@
 export const toIsoNow = (): string => new Date().toISOString()
 
-export const formatDateTime = (iso: string | null | undefined): string => {
+export const formatDateTime = (
+  iso: string | null | undefined,
+  locale?: string
+): string => {
   if (!iso) {
     return "-"
   }
@@ -10,5 +13,5 @@ export const formatDateTime = (iso: string | null | undefined): string => {
     return "-"
   }
 
-  return date.toLocaleString()
+  return date.toLocaleString(locale)
 }

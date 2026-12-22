@@ -224,3 +224,11 @@ export const saveRedirectBadgeEnabled = async (
 ): Promise<boolean> =>
   saveToStorage(STORAGE_KEYS.REDIRECT_BADGE_ENABLED, enabled)
 
+export const getLocalePreference = async (): Promise<string | null> =>
+  getFromStorage<string>(STORAGE_KEYS.LOCALE_PREFERENCE)
+
+export const saveLocalePreference = async (
+  preference: string
+): Promise<boolean> =>
+  saveToStorage(STORAGE_KEYS.LOCALE_PREFERENCE, preference)
+

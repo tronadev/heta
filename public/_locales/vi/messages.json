@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Heta - Trợ lý Tab",
+    "description": "Tên hiển thị của tiện ích trên trình duyệt và cửa hàng"
+  },
+  "extDescription": {
+    "message": "Bộ công cụ hỗ trợ tab cho trình duyệt: tạo URL hàng loạt, trích xuất URL, chặn trang web, quy tắc chuyển hướng, đóng băng tab & chống chuyển hướng, quản lý phiên làm việc và hồ sơ.",
+    "description": "Mô tả tiện ích hiển thị trên trình duyệt và cửa hàng"
+  },
+  "cmdOpenPopup": {
+    "message": "Mở cửa sổ Heta - Trợ lý Tab",
+    "description": "Mô tả phím tắt để mở popup tiện ích"
+  },
+  "cmdToggleFreeze": {
+    "message": "Bật/tắt đóng băng tab hiện tại",
+    "description": "Mô tả phím tắt bật/tắt bảo vệ đóng băng cho tab hiện tại"
+  }
+}

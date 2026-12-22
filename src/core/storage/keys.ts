@@ -16,6 +16,7 @@ export const STORAGE_KEYS = {
   CONTEXT_MENU_SETTINGS: "contextMenuSettings",
   BATCH_OPEN_MODE: "batchOpenMode",
   THEME_PREFERENCE: "themePreference",
+  LOCALE_PREFERENCE: "localePreference",
   REDIRECT_BADGE_ENABLED: "redirectBadgeEnabled",
   STORAGE_SCHEMA_VERSION: "storageSchemaVersion"
 } as const

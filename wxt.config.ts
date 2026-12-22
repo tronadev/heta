@@ -24,8 +24,9 @@ export default defineConfig({
     ]
   },
   manifest: ({ browser }) => ({
-    name: pkg.displayName,
-    description: pkg.description,
+    default_locale: "en",
+    name: "__MSG_extName__",
+    description: "__MSG_extDescription__",
     version: pkg.version,
     author:
       browser === "firefox"
@@ -47,14 +48,14 @@ export default defineConfig({
           default: "Alt+Shift+H",
           mac: "Alt+Shift+H"
         },
-        description: "Open Heta - Tab Helper popup"
+        description: "__MSG_cmdOpenPopup__"
       },
       "toggle-freeze-active-tab": {
         suggested_key: {
           default: "Alt+Shift+F",
           mac: "Alt+Shift+F"
         },
-        description: "Toggle Freeze protection for the active tab"
+        description: "__MSG_cmdToggleFreeze__"
       }
     },
     ...(browser === "firefox"

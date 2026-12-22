@@ -24,9 +24,10 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "verify:build": "node scripts/verify-build.mjs",
+    "verify:i18n": "node scripts/verify-i18n.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "check": "wxt prepare && pnpm typecheck && pnpm lint && pnpm test",
+    "check": "wxt prepare && pnpm typecheck && pnpm lint && pnpm verify:i18n && pnpm test",
     "verify": "pnpm check && pnpm build:chrome && pnpm build:edge && pnpm build:firefox && pnpm verify:build"
   },
   "@comment dependencies@": "If there is any change in this section, update the attributions.ts file.",
@@ -35,6 +36,7 @@
     "lucide-react": "^1.7.0",
     "react": "18.2.0",
     "react-dom": "18.2.0",
+    "rosetta": "^1.1.0",
     "tailwind-merge": "^3.5.0"
   },
   "devDependencies": {
