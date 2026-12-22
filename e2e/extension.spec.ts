@@ -93,6 +93,7 @@ test.describe("Heta extension E2E smoke suite", () => {
   test("locks a tab in Freeze mode and prevents link navigation", async ({
     context,
     extensionId,
+    serviceWorker,
     baseUrl
   }) => {
     const popupPage = await context.newPage()
@@ -114,11 +115,19 @@ test.describe("Heta extension E2E smoke suite", () => {
     await popupPage.getByRole("button", { name: /Open with Freeze/i }).click()
 
     const frozenPage = await pagePromise
-    await frozenPage.waitForLoadState("domcontentloaded")
+    await frozenPage.waitForURL(`${baseUrl}/page-a`)
+    await frozenPage.waitForLoadState("load")
     await expect(frozenPage.getByText("Page A")).toBeVisible()
 
-    // Wait briefly so freeze-guard content script finishes fetching initial freeze state
-    await frozenPage.waitForTimeout(400)
+    // Wait until two-phase launch finalizes to strict Freeze ALLOW + REDIRECT session rules
+    await expect
+      .poll(async () =>
+        serviceWorker.evaluate(async () => {
+          const rules = await chrome.declarativeNetRequest.getSessionRules()
+          return rules.length
+        })
+      )
+      .toBe(2)
 
     await frozenPage.locator("#go-b").click()
     await frozenPage.waitForTimeout(300)

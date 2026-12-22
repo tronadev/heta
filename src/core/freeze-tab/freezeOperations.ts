@@ -583,25 +583,36 @@ export const reconcileFreezeState = async (): Promise<{
     }
 
     const tabs = await queryAllTabs()
+    const liveTabIds = new Set<number>()
     const liveHttpTabIds = new Set<number>()
     for (const tab of tabs) {
-      if (
-        typeof tab.id === "number" &&
-        tab.url &&
-        /^https?:\/\//i.test(tab.url)
-      ) {
+      if (typeof tab.id !== "number") continue
+      liveTabIds.add(tab.id)
+      const hasHttpUrl =
+        Boolean(tab.url && /^https?:\/\//i.test(tab.url)) ||
+        Boolean(tab.pendingUrl && /^https?:\/\//i.test(tab.pendingUrl))
+      if (hasHttpUrl) {
         liveHttpTabIds.add(tab.id)
       }
     }
 
     const staleTabIds: number[] = []
-    const survivingEntries: FreezeEntry[] = []
+    const survivingEntries: Array<{
+      entry: FreezeEntry
+      initializing: Awaited<ReturnType<typeof getTabInitializing>>
+    }> = []
 
     for (const entry of entries) {
-      if (!liveHttpTabIds.has(entry.tabId)) {
+      if (!liveTabIds.has(entry.tabId)) {
+        staleTabIds.push(entry.tabId)
+        continue
+      }
+
+      const initializing = await getTabInitializing(entry.tabId)
+      if (!liveHttpTabIds.has(entry.tabId) && !initializing) {
         staleTabIds.push(entry.tabId)
       } else {
-        survivingEntries.push(entry)
+        survivingEntries.push({ entry, initializing })
       }
     }
 
@@ -618,11 +629,8 @@ export const reconcileFreezeState = async (): Promise<{
     const validRuleIds = new Set<number>()
     let restoredCount = 0
 
-    for (const entry of survivingEntries) {
-      const [initializing, suspended] = await Promise.all([
-        getTabInitializing(entry.tabId),
-        isRuleSuspended(entry.tabId)
-      ])
+    for (const { entry, initializing } of survivingEntries) {
+      const suspended = await isRuleSuspended(entry.tabId)
 
       const expectedAllowId =
         entry.mode === "freeze" && !initializing ? entry.allowRuleId : undefined

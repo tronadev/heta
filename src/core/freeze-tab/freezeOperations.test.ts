@@ -257,6 +257,68 @@ describe("freezeOperations", () => {
     expect(mockDnr.getSessionRulesSnapshot().map((r) => r.id)).toEqual([30060])
   })
 
+  it("preserves two-phase initializing tabs while still on about:blank and prunes closed ones", async () => {
+    const mockDnr = createMockDnrApi(
+      [],
+      [
+        {
+          id: 30080,
+          action: {
+            type: "redirect" as chrome.declarativeNetRequest.RuleActionType,
+            redirect: { url: "https://example.com/" }
+          },
+          condition: {
+            urlFilter: "|http",
+            excludedRequestDomains: ["example.com"]
+          }
+        }
+      ]
+    )
+    const mockAction = createMockActionApi()
+
+    vi.stubGlobal("chrome", {
+      storage: globalThis.chrome.storage,
+      declarativeNetRequest: mockDnr.api,
+      action: mockAction.api,
+      tabs: {
+        query: vi.fn(async () => [
+          { id: 40, url: "about:blank", active: false }
+        ])
+      }
+    })
+
+    await saveFreezeTabState({
+      "40": {
+        tabId: 40,
+        lockedUrl: "https://example.com/",
+        title: "https://example.com/",
+        mode: "freeze",
+        ruleId: 30080,
+        allowRuleId: 30081,
+        createdAt: "2026-01-01T00:00:00.000Z"
+      },
+      "41": {
+        tabId: 41,
+        lockedUrl: "https://closed.example.com/",
+        title: "Closed",
+        mode: "freeze",
+        ruleId: 30082,
+        allowRuleId: 30083,
+        createdAt: "2026-01-01T00:00:00.000Z"
+      }
+    })
+
+    await markTabInitializing(40, "https://example.com/")
+    await markTabInitializing(41, "https://closed.example.com/")
+
+    const summary = await reconcileFreezeState()
+    expect(summary).toEqual({ prunedCount: 1, restoredCount: 0 })
+    expect((await listFreezeEntries()).map((e) => e.tabId)).toEqual([40])
+    expect(await getTabInitializing(40)).not.toBeNull()
+    expect(await getTabInitializing(41)).toBeNull()
+    expect(mockDnr.getSessionRulesSnapshot().map((r) => r.id)).toEqual([30080])
+  })
+
   it("serializes concurrent session state updates without losing sibling tab keys", async () => {
     await Promise.all([
       recordTabGesture(101, 1000),
