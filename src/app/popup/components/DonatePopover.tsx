@@ -2,11 +2,12 @@ import { Coffee, ExternalLink, Heart, QrCode } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 import { DONATION_LINKS } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import { cn, IconButton } from "../../../ui"
 
 interface DonateOption {
   id: string
-  label: string
+  labelKey: string
   href: string
   icon: ReactNode
 }
@@ -14,13 +15,13 @@ interface DonateOption {
 const DONATE_OPTIONS: DonateOption[] = [
   {
     id: "buy-me-a-coffee",
-    label: "Buy Me a Coffee",
+    labelKey: "app.donate.buyMeACoffee",
     href: DONATION_LINKS.BUY_ME_A_COFFEE,
     icon: <Coffee className="h-4 w-4 text-amber-500 dark:text-amber-400" />
   },
   {
     id: "github-sponsors",
-    label: "GitHub Sponsors",
+    labelKey: "app.donate.githubSponsors",
     href: DONATION_LINKS.GITHUB_SPONSORS,
     icon: (
       <svg
@@ -33,13 +34,13 @@ const DONATE_OPTIONS: DonateOption[] = [
   },
   {
     id: "vietqr",
-    label: "VietQR (VN Bank)",
+    labelKey: "app.donate.vietqr",
     href: DONATION_LINKS.VIETQR,
     icon: <QrCode className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
   },
   {
     id: "author-donation",
-    label: "Author Donation Page",
+    labelKey: "app.donate.authorPage",
     href: DONATION_LINKS.AUTHOR_SPONSOR,
     icon: <Heart className="h-4 w-4 text-rose-500 dark:text-rose-400" />
   }
@@ -49,6 +50,7 @@ const OPEN_DELAY_MS = 120
 const CLOSE_DELAY_MS = 150
 
 export const DonatePopover = () => {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -146,7 +148,7 @@ export const DonatePopover = () => {
           setOpen((prev) => !prev)
         }}
         size="sm"
-        title="Support the project"
+        title={t("app.donate.title")}
         tone="neutral"
         variant="ghost">
         <Heart className="h-4 w-4 transition group-hover:scale-110" />
@@ -158,11 +160,12 @@ export const DonatePopover = () => {
           role="menu">
           <div className="w-56 rounded-xl border border-heta-border bg-heta-surface p-2 shadow-lg animate-pop-in dark:shadow-black/50">
             <div className="mb-1 px-2 pt-0.5 text-[10px] font-semibold uppercase tracking-wide text-heta-muted">
-              Support the project
+              {t("app.donate.title")}
             </div>
 
             <div className="space-y-0.5">
               {DONATE_OPTIONS.map((option) => {
+                const label = t(option.labelKey)
                 const hasUrl = option.href.trim().length > 0
                 const rowClassName = cn(
                   "group flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-xs font-medium transition",
@@ -179,13 +182,13 @@ export const DonatePopover = () => {
                       disabled
                       key={option.id}
                       role="menuitem"
-                      title="Link coming soon"
+                      title={t("app.donate.comingSoon")}
                       type="button">
                       <span className="flex min-w-0 items-center gap-2.5">
                         <span aria-hidden="true" className="shrink-0">
                           {option.icon}
                         </span>
-                        <span className="truncate">{option.label}</span>
+                        <span className="truncate">{label}</span>
                       </span>
                       <ExternalLink
                         aria-hidden="true"
@@ -208,7 +211,7 @@ export const DonatePopover = () => {
                       <span aria-hidden="true" className="shrink-0">
                         {option.icon}
                       </span>
-                      <span className="truncate">{option.label}</span>
+                      <span className="truncate">{label}</span>
                     </span>
                     <ExternalLink
                       aria-hidden="true"

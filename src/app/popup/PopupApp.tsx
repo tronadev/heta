@@ -23,7 +23,6 @@ import {
   loadInstances,
   navigateTo,
   STORAGE_KEYS,
-  TAB_LABELS,
   useExtensionStorage,
   useTheme,
   WORKSPACE_TABS,
@@ -32,6 +31,7 @@ import {
   type InstanceRecord,
   type PersistedCurrentState
 } from "../../core"
+import { useTranslation } from "../../core/i18n/react"
 import {
   BatchUrlFeature,
   BlockSiteFeature,
@@ -72,6 +72,7 @@ const tabIconMap: Record<AppTabId, JSX.Element> = {
 
 const PopupShell = () => {
   useTheme()
+  const { t } = useTranslation()
   const toast = useToast()
   const selectInstanceDialog = useDialog()
   const createInstanceDialog = useDialog()
@@ -153,10 +154,10 @@ const PopupShell = () => {
     const res = await addMultipleUrlsToInstance(instanceId, pendingBatchUrls)
     if (res.success && res.data) {
       toast.success(
-        res.message || `Added URLs to instance "${res.data.name}".`
+        t("batchUrl.toasts.addedToInstance", { name: res.data.name })
       )
     } else {
-      toast.error(res.message || "Failed to add URLs to instance.")
+      toast.error(res.message || t("batchUrl.toasts.addToInstanceFailed"))
     }
     setPendingBatchUrls([])
   }
@@ -178,10 +179,13 @@ const PopupShell = () => {
     )
     if (res.success && res.data) {
       toast.success(
-        `Created new instance "${res.data.name}" with ${res.data.tabs.length} URL(s).`
+        t("batchUrl.toasts.createdInstance", {
+          name: res.data.name,
+          count: res.data.tabs.length
+        })
       )
     } else {
-      toast.error(res.message || "Failed to create instance.")
+      toast.error(res.message || t("batchUrl.toasts.createInstanceFailed"))
     }
     setPendingBatchUrls([])
   }
@@ -247,10 +251,10 @@ const PopupShell = () => {
     () =>
       visibleTabIds.map((tabId) => ({
         id: tabId,
-        label: TAB_LABELS[tabId],
+        label: t(`app.tabs.${tabId}`),
         icon: tabIconMap[tabId]
       })),
-    [visibleTabIds]
+    [t, visibleTabIds]
   )
 
   return (
@@ -271,8 +275,8 @@ const PopupShell = () => {
               items={tabItems}
               nextGroupTitle={
                 mode === "workspace"
-                  ? "Switch to Active Tab (2)"
-                  : "Switch to Workspace (1)"
+                  ? t("app.modes.switchToActiveTabHint")
+                  : t("app.modes.switchToWorkspaceHint")
               }
               onChange={(tab) => {
                 void setActiveTab(tab)
@@ -290,8 +294,8 @@ const PopupShell = () => {
               }
               prevGroupTitle={
                 mode === "workspace"
-                  ? "Switch to Active Tab (2)"
-                  : "Switch to Workspace (1)"
+                  ? t("app.modes.switchToActiveTabHint")
+                  : t("app.modes.switchToWorkspaceHint")
               }
             />
 
@@ -406,10 +410,27 @@ const PopupShell = () => {
   )
 }
 
+const LocalizedConfirmProvider = ({
+  children
+}: {
+  children: React.ReactNode
+}) => {
+  const { t } = useTranslation()
+  return (
+    <ConfirmProvider
+      defaultLabels={{
+        confirmLabel: t("common.actions.confirm"),
+        cancelLabel: t("common.actions.cancel")
+      }}>
+      {children}
+    </ConfirmProvider>
+  )
+}
+
 export const PopupApp = () => (
-  <ConfirmProvider>
+  <LocalizedConfirmProvider>
     <ToastProvider>
       <PopupShell />
     </ToastProvider>
-  </ConfirmProvider>
+  </LocalizedConfirmProvider>
 )

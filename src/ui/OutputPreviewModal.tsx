@@ -27,6 +27,11 @@ export interface OutputPreviewModalProps {
   countLabel?: string
   exportPrefix?: string
   defaultFilename?: string
+  closeLabel?: string
+  downloadLabel?: string
+  copyAllLabel?: string
+  copiedLabel?: string
+  emptyMessage?: string
   onDownload?: (content: string, filename: string) => void
   icon?: React.ComponentType<{ className?: string }>
 }
@@ -40,6 +45,11 @@ export const OutputPreviewModal = ({
   countLabel = "rows",
   exportPrefix = "extract",
   defaultFilename,
+  closeLabel = "Close",
+  downloadLabel = "Download",
+  copyAllLabel = "Copy All",
+  copiedLabel = "Copied!",
+  emptyMessage = "No items available to display.",
   onDownload,
   icon: Icon = Eye
 }: OutputPreviewModalProps) => {
@@ -98,7 +108,7 @@ export const OutputPreviewModal = ({
             ))
           ) : (
             <p className="py-6 text-center text-heta-muted">
-              No items available to display.
+              {emptyMessage}
             </p>
           )}
         </div>
@@ -106,7 +116,7 @@ export const OutputPreviewModal = ({
 
       <ModalFooter className="justify-between">
         <Button onClick={onClose} size="sm" variant="ghost">
-          Close
+          {closeLabel}
         </Button>
 
         <div className="flex items-center gap-1.5">
@@ -117,15 +127,16 @@ export const OutputPreviewModal = ({
             size="sm"
             variant="secondary">
             <Download className="h-3.5 w-3.5" />
-            <span>Download</span>
+            <span>{downloadLabel}</span>
           </Button>
 
           <CopyButton
             className="min-w-[90px]"
             copied={copied}
             copiedIconClassName="text-white"
+            copiedLabel={copiedLabel}
             disabled={rows.length === 0}
-            label="Copy All"
+            label={copyAllLabel}
             onClick={() => {
               void handleCopy()
             }}

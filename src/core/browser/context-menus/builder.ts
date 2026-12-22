@@ -1,3 +1,5 @@
+import { getBackgroundTranslator } from "../../i18n/backgroundRuntime"
+import type { Translator } from "../../i18n/types"
 import {
   getContextMenuSettings,
   getContextMenuUrlInfoEnabled,
@@ -110,57 +112,62 @@ const createMenuGroup = ({
 
 const createInstanceSection = (
   linkedInstance: InstanceRecord,
-  mode: "cascading" | "flat"
+  mode: "cascading" | "flat",
+  translator: Translator
 ): void => {
-  const tabCountLabel = `(${linkedInstance.tabs.length} tabs)`
+  const { t, tPlural } = translator
+  const countLabel = tPlural("contextMenu.tabCount", linkedInstance.tabs.length)
 
   if (mode === "cascading") {
     chrome.contextMenus.create({
       id: MENU_INSTANCE_ROOT,
       parentId: PARENT_MENU_ID,
-      title: `"${linkedInstance.name}" instance`,
+      title: t("contextMenu.instanceRoot", { name: linkedInstance.name }),
       contexts: ALL_CONTEXTS
     })
 
     chrome.contextMenus.create({
       id: MENU_ADD_TAB,
       parentId: MENU_INSTANCE_ROOT,
-      title: "Add tab (Keep tab)",
+      title: t("contextMenu.addTabCascading"),
       contexts: ALL_CONTEXTS
     })
 
     chrome.contextMenus.create({
       id: MENU_PUSH_TAB,
       parentId: MENU_INSTANCE_ROOT,
-      title: "Push tab (Add & close)",
+      title: t("contextMenu.pushTabCascading"),
       contexts: ALL_CONTEXTS
     })
 
     chrome.contextMenus.create({
       id: MENU_POP_TAB,
       parentId: MENU_INSTANCE_ROOT,
-      title: `Pop tab ${tabCountLabel}`,
+      title: t("contextMenu.popTabCascading", { countLabel }),
       contexts: ALL_CONTEXTS
     })
   } else {
     chrome.contextMenus.create({
       id: MENU_ADD_TAB,
       parentId: PARENT_MENU_ID,
-      title: `Add to "${linkedInstance.name}" (Keep tab)`,
+      title: t("contextMenu.addTabFlat", { name: linkedInstance.name }),
       contexts: ALL_CONTEXTS
     })
 
     chrome.contextMenus.create({
       id: MENU_PUSH_TAB,
       parentId: PARENT_MENU_ID,
-      title: `Push to "${linkedInstance.name}" (Add & close)`,
+      title: t("contextMenu.pushTabFlat", { name: linkedInstance.name }),
       contexts: ALL_CONTEXTS
     })
 
     chrome.contextMenus.create({
       id: MENU_POP_TAB,
       parentId: PARENT_MENU_ID,
-      title: `Pop tab from "${linkedInstance.name}" ${tabCountLabel}`,
+      title: t("contextMenu.popTabFlat", {
+        name: linkedInstance.name,
+        countLabel
+      }),
       contexts: ALL_CONTEXTS
     })
   }
@@ -168,7 +175,11 @@ const createInstanceSection = (
   createSeparator(MENU_SEPARATOR_1)
 }
 
-const createTabProtectionSection = (settings: ContextMenuSettings): void => {
+const createTabProtectionSection = (
+  settings: ContextMenuSettings,
+  translator: Translator
+): void => {
+  const { t } = translator
   const isAllCascading =
     settings.protectCurrentTab === "cascading" &&
     (settings.openUrl === "cascading" || settings.openUrl === "hidden") &&
@@ -181,16 +192,19 @@ const createTabProtectionSection = (settings: ContextMenuSettings): void => {
   // 1. Protect current tab
   createMenuGroup({
     rootId: MENU_PROTECT_CURRENT_ROOT,
-    title: "Protect current tab",
+    title: t("contextMenu.protectCurrent"),
     contexts: ALL_CONTEXTS,
     mode: protectMode,
     items: [
-      { id: MENU_PROTECT_CURRENT_FREEZE, title: "Freeze Mode" },
-      { id: MENU_PROTECT_CURRENT_ANTI_REDIRECT, title: "Anti-Redirect Mode" },
+      { id: MENU_PROTECT_CURRENT_FREEZE, title: t("contextMenu.freezeMode") },
+      {
+        id: MENU_PROTECT_CURRENT_ANTI_REDIRECT,
+        title: t("contextMenu.antiRedirectMode")
+      },
       {
         id: MENU_PROTECT_CURRENT_UNPROTECT,
-        title: "Unprotect Tab (Turn Off)",
-        flatTitle: "Unprotect Tab"
+        title: t("contextMenu.unprotectFull"),
+        flatTitle: t("contextMenu.unprotectFlat")
       }
     ],
     trailingSeparatorId: isAllCascading
@@ -201,13 +215,16 @@ const createTabProtectionSection = (settings: ContextMenuSettings): void => {
   // 2. Open URL in new protected tab
   createMenuGroup({
     rootId: MENU_OPEN_URL_ROOT,
-    title: "Open URL in new protected tab",
+    title: t("contextMenu.openUrl"),
     contexts: URL_CONTEXTS,
     mode: settings.openUrl,
     items: [
-      { id: MENU_OPEN_URL_FREEZE, title: "Freeze Mode" },
-      { id: MENU_OPEN_URL_ANTI_REDIRECT, title: "Anti-Redirect Mode" },
-      { id: MENU_OPEN_URL_CUSTOMIZE, title: "Customize & Open..." }
+      { id: MENU_OPEN_URL_FREEZE, title: t("contextMenu.freezeMode") },
+      {
+        id: MENU_OPEN_URL_ANTI_REDIRECT,
+        title: t("contextMenu.antiRedirectMode")
+      },
+      { id: MENU_OPEN_URL_CUSTOMIZE, title: t("contextMenu.customizeOpen") }
     ],
     trailingSeparatorId: isAllCascading
       ? undefined
@@ -217,13 +234,19 @@ const createTabProtectionSection = (settings: ContextMenuSettings): void => {
   // 3. Open selected URL in new protected tab
   createMenuGroup({
     rootId: MENU_OPEN_SELECTION_ROOT,
-    title: "Open selected URL in new protected tab",
+    title: t("contextMenu.openSelection"),
     contexts: SELECTION_OR_LINK_CONTEXTS,
     mode: settings.openSelection,
     items: [
-      { id: MENU_OPEN_SELECTION_FREEZE, title: "Freeze Mode" },
-      { id: MENU_OPEN_SELECTION_ANTI_REDIRECT, title: "Anti-Redirect Mode" },
-      { id: MENU_OPEN_SELECTION_CUSTOMIZE, title: "Customize & Open..." }
+      { id: MENU_OPEN_SELECTION_FREEZE, title: t("contextMenu.freezeMode") },
+      {
+        id: MENU_OPEN_SELECTION_ANTI_REDIRECT,
+        title: t("contextMenu.antiRedirectMode")
+      },
+      {
+        id: MENU_OPEN_SELECTION_CUSTOMIZE,
+        title: t("contextMenu.customizeOpen")
+      }
     ],
     trailingSeparatorId: isAllCascading
       ? undefined
@@ -233,17 +256,24 @@ const createTabProtectionSection = (settings: ContextMenuSettings): void => {
   createSeparator(MENU_SEPARATOR_2)
 }
 
-const createDebugSection = (): void => {
+const createDebugSection = (translator: Translator): void => {
+  const { t } = translator
   createSeparator(MENU_SEPARATOR_DEBUG)
 
   const anchorInfo = getLastClickedAnchorInfo()
   const targetUrl = anchorInfo?.linkUrl || anchorInfo?.pageUrl || ""
   const selectedUrl = anchorInfo?.selectedText || anchorInfo?.anchorText || ""
+  const noneLabel = t("contextMenu.debugNone")
 
   chrome.contextMenus.create({
     id: MENU_DEBUG_URL,
     parentId: PARENT_MENU_ID,
-    title: formatDebugMenuTitle("URL", targetUrl),
+    title: formatDebugMenuTitle(
+      t("contextMenu.debugUrl"),
+      targetUrl,
+      undefined,
+      noneLabel
+    ),
     enabled: false,
     contexts: ALL_CONTEXTS
   })
@@ -251,14 +281,19 @@ const createDebugSection = (): void => {
   chrome.contextMenus.create({
     id: MENU_DEBUG_SELECTED,
     parentId: PARENT_MENU_ID,
-    title: formatDebugMenuTitle("Selected", selectedUrl),
+    title: formatDebugMenuTitle(
+      t("contextMenu.debugSelected"),
+      selectedUrl,
+      undefined,
+      noneLabel
+    ),
     enabled: false,
     contexts: ALL_CONTEXTS
   })
 }
 
 /**
- * Rebuild and sync browser context menus based on linked instance, tab protection, and settings
+ * Rebuild and sync browser context menus based on linked instance, tab protection, settings, and locale
  */
 export const updateContextMenus = async (): Promise<void> => {
   if (typeof chrome === "undefined" || !chrome.contextMenus) {
@@ -268,41 +303,45 @@ export const updateContextMenus = async (): Promise<void> => {
   try {
     await chrome.contextMenus.removeAll()
 
-    const settings = await getContextMenuSettings()
-    const linkedInstanceId = await getLinkedContextMenuInstanceId()
-    const instances = await getInstances()
+    const [translator, settings, linkedInstanceId, instances, showDebugInfo] =
+      await Promise.all([
+        getBackgroundTranslator(),
+        getContextMenuSettings(),
+        getLinkedContextMenuInstanceId(),
+        getInstances(),
+        getContextMenuUrlInfoEnabled()
+      ])
+
     const linkedInstance = linkedInstanceId
       ? instances.find((inst: InstanceRecord) => inst.id === linkedInstanceId)
       : null
 
-    const showDebugInfo = await getContextMenuUrlInfoEnabled()
-
     // Root Menu Item
     chrome.contextMenus.create({
       id: PARENT_MENU_ID,
-      title: "Heta - Tab Helper",
+      title: translator.t("contextMenu.root"),
       contexts: ALL_CONTEXTS
     })
 
     // Section 1: Linked Instance Actions (if linked)
     if (linkedInstance) {
-      createInstanceSection(linkedInstance, settings.instanceSection)
+      createInstanceSection(linkedInstance, settings.instanceSection, translator)
     }
 
     // Section 2: Tab Protection (Cascading / Flat / Hidden)
-    createTabProtectionSection(settings)
+    createTabProtectionSection(settings, translator)
 
     // Section 3: Open Heta Popup
     chrome.contextMenus.create({
       id: MENU_OPEN_POPUP,
       parentId: PARENT_MENU_ID,
-      title: "Open Heta Helper",
+      title: translator.t("contextMenu.openHelper"),
       contexts: ALL_CONTEXTS
     })
 
     // Section 4: Detected URL Info (when enabled in Settings, non-clickable)
     if (showDebugInfo) {
-      createDebugSection()
+      createDebugSection(translator)
     }
   } catch (error) {
     console.error("Failed to update context menus", error)

@@ -17,9 +17,21 @@ interface ConfirmContextValue {
   ) => Promise<void>
 }
 
+export interface ConfirmDefaultLabels {
+  confirmLabel?: string
+  cancelLabel?: string
+  okLabel?: string
+}
+
 const ConfirmContext = createContext<ConfirmContextValue | null>(null)
 
-export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
+export const ConfirmProvider = ({
+  children,
+  defaultLabels
+}: {
+  children: ReactNode
+  defaultLabels?: ConfirmDefaultLabels
+}) => {
   const [dialogState, setDialogState] = useState<{
     open: boolean
     options: ConfirmDialogOptions
@@ -30,30 +42,40 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
 
   const resolverRef = useRef<((value: boolean) => void) | null>(null)
 
-  const confirm = useCallback((options: ConfirmDialogOptions): Promise<boolean> => {
-    return new Promise<boolean>((resolve) => {
-      resolverRef.current = resolve
-      setDialogState({
-        open: true,
-        options
+  const confirm = useCallback(
+    (options: ConfirmDialogOptions): Promise<boolean> => {
+      return new Promise<boolean>((resolve) => {
+        resolverRef.current = resolve
+        setDialogState({
+          open: true,
+          options: {
+            confirmLabel: defaultLabels?.confirmLabel,
+            cancelLabel: defaultLabels?.cancelLabel,
+            ...options
+          }
+        })
       })
-    })
-  }, [])
+    },
+    [defaultLabels?.cancelLabel, defaultLabels?.confirmLabel]
+  )
 
   const alert = useCallback(
-    (options: Omit<ConfirmDialogOptions, "hideCancel"> | string): Promise<void> => {
+    (
+      options: Omit<ConfirmDialogOptions, "hideCancel"> | string
+    ): Promise<void> => {
+      const okLabel = defaultLabels?.okLabel || "OK"
       const opts: ConfirmDialogOptions =
         typeof options === "string"
           ? {
               title: options,
-              confirmLabel: "OK",
+              confirmLabel: okLabel,
               hideCancel: true,
               variant: "info",
               defaultFocus: "confirm"
             }
           : {
               ...options,
-              confirmLabel: options.confirmLabel || "OK",
+              confirmLabel: options.confirmLabel || okLabel,
               hideCancel: true,
               defaultFocus: options.defaultFocus || "confirm"
             }
@@ -66,7 +88,7 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
         })
       })
     },
-    []
+    [defaultLabels?.okLabel]
   )
 
   const handleConfirm = useCallback(() => {

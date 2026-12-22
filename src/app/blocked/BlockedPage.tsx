@@ -9,12 +9,12 @@ import { useEffect, useState } from "react"
 
 import {
   APP_ASSETS,
-  APP_NAME,
   APP_TABS,
   openPopupWithNavigation,
   PROJECT_LINKS,
   useTheme
 } from "../../core"
+import { useTranslation } from "../../core/i18n/react"
 import { Button } from "../../ui"
 
 const hasHttpScheme = (value: string) =>
@@ -38,20 +38,18 @@ const resolveRetryUrl = (rawUrl: string): string | null => {
 }
 
 interface DisplayTarget {
-  label: string
+  isPattern: boolean
   primary: string
   secondary: string
-  isPattern: boolean
 }
 
 const resolveDisplayTarget = (rawUrl: string): DisplayTarget => {
   const trimmed = rawUrl.trim()
   if (!trimmed) {
-    return { label: "Blocked Target", primary: "", secondary: "", isPattern: false }
+    return { primary: "", secondary: "", isPattern: false }
   }
   if (trimmed.includes("*")) {
     return {
-      label: "Blocked Pattern",
       primary: trimmed,
       secondary: "",
       isPattern: true
@@ -62,14 +60,12 @@ const resolveDisplayTarget = (rawUrl: string): DisplayTarget => {
       hasHttpScheme(trimmed) ? trimmed : `https://${trimmed}`
     )
     return {
-      label: "Blocked Target",
       primary: parsed.hostname,
       secondary: trimmed !== parsed.hostname ? trimmed : "",
       isPattern: false
     }
   } catch {
     return {
-      label: "Blocked Target",
       primary: trimmed,
       secondary: "",
       isPattern: false
@@ -105,9 +101,14 @@ export const parseBlockedPageParams = (
 
 export default function BlockedPage() {
   useTheme()
+  const { t, locale } = useTranslation()
 
   const [blockedUrl, setBlockedUrl] = useState<string>("")
   const [blockedRule, setBlockedRule] = useState<string>("")
+
+  useEffect(() => {
+    document.title = t("blocked.pageTitle")
+  }, [locale, t])
 
   useEffect(() => {
     try {
@@ -126,6 +127,8 @@ export default function BlockedPage() {
   const retryUrl = resolveRetryUrl(blockedUrl)
   const showRuleHint =
     blockedRule && blockedRule !== target.primary && blockedRule !== blockedUrl
+
+  const appName = t("app.name")
 
   const handleGoBack = () => {
     if (window.history.length > 1) {
@@ -158,13 +161,12 @@ export default function BlockedPage() {
 
         {/* Title & Subtitle */}
         <h1 className="mb-2 text-2xl font-bold tracking-tight text-heta-text">
-          Website Blocked
+          {t("blocked.title")}
         </h1>
         <p className="mb-6 text-xs leading-relaxed text-heta-muted sm:text-sm">
-          Access to this {target.isPattern ? "pattern" : "domain"} has been
-          restricted by your{" "}
-          <span className="font-semibold text-heta-accent">{APP_NAME}</span>{" "}
-          settings.
+          {target.isPattern
+            ? t("blocked.subtitlePattern", { appName })
+            : t("blocked.subtitleDomain", { appName })}
         </p>
 
         {/* Target Details */}
@@ -172,7 +174,11 @@ export default function BlockedPage() {
           <div className="mb-6 rounded-xl border border-heta-border bg-heta-surface-subtle/60 p-3.5 text-left">
             <div className="mb-1 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-heta-muted">
               <Globe className="h-3.5 w-3.5 text-rose-500 dark:text-rose-400" />
-              <span>{target.label}</span>
+              <span>
+                {target.isPattern
+                  ? t("blocked.patternLabel")
+                  : t("blocked.targetLabel")}
+              </span>
             </div>
             <p className="truncate font-mono text-sm font-bold text-rose-600 dark:text-rose-400">
               {target.primary}
@@ -184,7 +190,7 @@ export default function BlockedPage() {
             ) : null}
             {showRuleHint ? (
               <p className="mt-1.5 truncate border-t border-heta-border-subtle pt-1.5 font-mono text-[10.5px] text-heta-muted">
-                Matched rule: {blockedRule}
+                {t("blocked.matchedRule", { rule: blockedRule })}
               </p>
             ) : null}
           </div>
@@ -197,7 +203,7 @@ export default function BlockedPage() {
             onClick={handleGoBack}
             variant="primary">
             <ArrowLeft className="h-4 w-4" />
-            <span>Go Back Safely</span>
+            <span>{t("blocked.goBack")}</span>
           </Button>
 
           <div
@@ -208,20 +214,20 @@ export default function BlockedPage() {
               <Button
                 className="py-2 text-xs"
                 onClick={handleTryAgain}
-                title="Retry opening this target after disabling its block rule"
+                title={t("blocked.tryAgainTitle")}
                 variant="ghost">
                 <RefreshCw className="h-3.5 w-3.5 text-heta-accent" />
-                <span>Try Again</span>
+                <span>{t("blocked.tryAgain")}</span>
               </Button>
             ) : null}
 
             <Button
               className="py-2 text-xs"
               onClick={handleOpenDashboard}
-              title="Open Heta dashboard to manage block rules"
+              title={t("blocked.manageRulesTitle")}
               variant="ghost">
               <Settings className="h-3.5 w-3.5 text-heta-accent" />
-              <span>Manage Rules</span>
+              <span>{t("blocked.manageRules")}</span>
             </Button>
           </div>
         </div>
@@ -229,12 +235,12 @@ export default function BlockedPage() {
         {/* Footer info */}
         <div className="mt-6 flex items-center justify-center gap-2 border-t border-heta-border pt-4 text-[11px] text-heta-muted">
           <img
-            alt="Heta"
+            alt={t("app.brand")}
             className="h-4 w-4 rounded"
             src={APP_ASSETS.APP_ICON}
           />
           <span className="font-medium text-heta-text-secondary">
-            {APP_NAME}
+            {appName}
           </span>
           <span>•</span>
           <span>v{PROJECT_LINKS.VERSION}</span>

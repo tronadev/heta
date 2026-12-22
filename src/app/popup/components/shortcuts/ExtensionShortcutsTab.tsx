@@ -1,11 +1,12 @@
 import { Check, ExternalLink } from "lucide-react"
-
 import { useState } from "react"
 
 import {
+  EXTENSION_COMMANDS,
   openExtensionShortcutSettings,
   type ExtensionCommandEntry
 } from "../../../../core"
+import { useTranslation } from "../../../../core/i18n/react"
 import { Button, useTransientFlag } from "../../../../ui"
 import { ShortcutRow } from "./ShortcutRow"
 
@@ -18,6 +19,7 @@ export const ExtensionShortcutsTab = ({
   commands,
   loading
 }: ExtensionShortcutsTabProps) => {
+  const { t } = useTranslation()
   const [copiedFallback, triggerCopiedFallback] = useTransientFlag(1800)
   const [manualUrl, setManualUrl] = useState<string | null>(null)
 
@@ -42,30 +44,52 @@ export const ExtensionShortcutsTab = ({
 
   const footerHint = manualUrl
     ? manualUrl === "about:addons"
-      ? "Open about:addons -> Manage Extension Shortcuts."
-      : `Open ${manualUrl} in your browser.`
-    : "Remap global shortcuts in browser settings."
+      ? t("app.shortcuts.extension.footerFirefoxManual")
+      : t("app.shortcuts.extension.footerChromiumManual", { url: manualUrl })
+    : t("app.shortcuts.extension.footerDefault")
+
+  const resolveCommandLabels = (cmd: ExtensionCommandEntry) => {
+    if (cmd.name === EXTENSION_COMMANDS.OPEN_POPUP) {
+      return {
+        title: t("app.shortcuts.extension.openPopup.title"),
+        description: t("app.shortcuts.extension.openPopup.description")
+      }
+    }
+    if (cmd.name === EXTENSION_COMMANDS.TOGGLE_FREEZE_ACTIVE_TAB) {
+      return {
+        title: t("app.shortcuts.extension.toggleFreeze.title"),
+        description: t("app.shortcuts.extension.toggleFreeze.description")
+      }
+    }
+    return {
+      title: cmd.title,
+      description: cmd.description
+    }
+  }
 
   return (
     <div className="flex flex-col">
       <div className="divide-y divide-heta-border-subtle px-4 py-1 text-xs">
         {loading && commands.length === 0 ? (
           <p className="py-6 text-center text-[11px] text-heta-muted">
-            Loading browser shortcuts...
+            {t("app.shortcuts.extension.loading")}
           </p>
         ) : commands.length === 0 ? (
           <p className="py-6 text-center text-[11px] text-heta-muted">
-            No extension shortcuts are registered in this browser.
+            {t("app.shortcuts.extension.empty")}
           </p>
         ) : (
-          commands.map((cmd) => (
-            <ShortcutRow
-              description={cmd.description}
-              key={cmd.name}
-              shortcut={cmd.shortcut}
-              title={cmd.title}
-            />
-          ))
+          commands.map((cmd) => {
+            const labels = resolveCommandLabels(cmd)
+            return (
+              <ShortcutRow
+                description={labels.description}
+                key={cmd.name}
+                shortcut={cmd.shortcut}
+                title={labels.title}
+              />
+            )
+          })
         )}
       </div>
 
@@ -80,11 +104,11 @@ export const ExtensionShortcutsTab = ({
           {copiedFallback ? (
             <>
               <Check className="h-3 w-3" />
-              Copied URL
+              {t("common.actions.copiedUrl")}
             </>
           ) : (
             <>
-              Customize
+              {t("app.shortcuts.extension.customize")}
               <ExternalLink className="h-3 w-3" />
             </>
           )}

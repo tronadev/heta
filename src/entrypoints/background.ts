@@ -19,6 +19,7 @@ import {
   openInstanceTabs,
   registerCommandListener,
   runAppStorageMigrations,
+  STORAGE_KEYS,
   syncFreezeBadge,
   updateContextMenuDebugInfo,
   updateContextMenus,
@@ -74,6 +75,16 @@ export default defineBackground(() => {
 
   // Handle global extension keyboard commands
   registerCommandListener()
+
+  // Rebuild context menus immediately when user changes language preference
+  if (typeof chrome !== "undefined" && chrome.storage?.onChanged) {
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName !== "local") return
+      if (changes[STORAGE_KEYS.LOCALE_PREFERENCE]) {
+        void updateContextMenus()
+      }
+    })
+  }
 
   // Handle context menu clicks
   chrome.contextMenus.onClicked.addListener((info, tab) => {

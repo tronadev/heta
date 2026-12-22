@@ -50,6 +50,9 @@ export interface SortFilterButtonProps<
   sortSectionIcon?: ReactNode
   filterSectionLabel?: string
   filterSectionIcon?: ReactNode
+  resetLabel?: string
+  defaultAscLabel?: string
+  defaultDescLabel?: string
   disabled?: boolean
   size?: IconButtonSize
   align?: "left" | "right"
@@ -74,6 +77,9 @@ export const SortFilterButton = <
   sortSectionIcon,
   filterSectionLabel = "Status",
   filterSectionIcon,
+  resetLabel = "Reset",
+  defaultAscLabel = "Asc",
+  defaultDescLabel = "Desc",
   disabled = false,
   size = "md",
   align = "right",
@@ -253,7 +259,7 @@ export const SortFilterButton = <
                   onClick={() => onChange(defaultValue)}
                   type="button">
                   <RotateCcw className="h-2.5 w-2.5" />
-                  <span>Reset</span>
+                  <span>{resetLabel}</span>
                 </button>
               ) : null}
             </div>
@@ -263,8 +269,8 @@ export const SortFilterButton = <
                 const isActive = value.sortBy === option.id
                 const dirText = isActive
                   ? value.sortDir === "asc"
-                    ? option.ascLabel ?? "Asc"
-                    : option.descLabel ?? "Desc"
+                    ? option.ascLabel ?? defaultAscLabel
+                    : option.descLabel ?? defaultDescLabel
                   : null
 
                 return (

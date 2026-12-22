@@ -67,6 +67,7 @@ export interface ModalHeaderProps {
   badge?: ReactNode
   onClose: () => void
   closeTitle?: string
+  closeAriaLabel?: string
   className?: string
 }
 
@@ -77,6 +78,7 @@ export const ModalHeader = ({
   badge,
   onClose,
   closeTitle = "Close (` or Esc)",
+  closeAriaLabel = "Close",
   className
 }: ModalHeaderProps) => (
   <div
@@ -101,7 +103,7 @@ export const ModalHeader = ({
       </div>
     </div>
     <IconButton
-      aria-label="Close"
+      aria-label={closeAriaLabel}
       className="shrink-0"
       onClick={onClose}
       size="xs"

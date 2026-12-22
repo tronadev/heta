@@ -1,4 +1,4 @@
-import { Monitor, Moon, Settings, Sun } from "lucide-react"
+import { Globe, Monitor, Moon, Settings, Sun } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import {
@@ -7,6 +7,7 @@ import {
   getContextMenuSettings,
   getContextMenuUrlInfoEnabled,
   getRedirectBadgeEnabled,
+  LOCALE_MAP,
   saveContextMenuSettings,
   saveContextMenuUrlInfoEnabled,
   saveRedirectBadgeEnabled,
@@ -15,8 +16,10 @@ import {
   type ContextMenuDisplayMode,
   type ContextMenuDisplayModeExtended,
   type ContextMenuSettings,
+  type LocalePreference,
   type ThemePreference
 } from "../../../core"
+import { useI18n } from "../../../core/i18n/react"
 import {
   Button,
   Modal,
@@ -32,44 +35,58 @@ interface SettingsModalProps {
   onClose: () => void
 }
 
-const THEME_OPTIONS: SegmentedSwitchOption<ThemePreference>[] = [
-  {
-    value: "system",
-    label: "System",
-    icon: <Monitor className="h-3.5 w-3.5" />
-  },
-  {
-    value: "light",
-    label: "Light",
-    icon: <Sun className="h-3.5 w-3.5" />
-  },
-  {
-    value: "dark",
-    label: "Dark",
-    icon: <Moon className="h-3.5 w-3.5" />
-  }
-]
-
-const TWO_MODE_OPTIONS: SegmentedSwitchOption<ContextMenuDisplayMode>[] = [
-  { value: "cascading", label: "Cascading" },
-  { value: "flat", label: "Flat" }
-]
-
-const THREE_MODE_OPTIONS: SegmentedSwitchOption<ContextMenuDisplayModeExtended>[] =
-  [
-    { value: "cascading", label: "Cascading" },
-    { value: "flat", label: "Flat" },
-    { value: "hidden", label: "Hidden" }
-  ]
-
 export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
   const { theme, setTheme } = useTheme()
+  const {
+    t,
+    preference: localePreference,
+    browserResolvedLocale,
+    availableLocales,
+    setPreference: setLocalePreference
+  } = useI18n()
+
   const [showUrlInfo, setShowUrlInfo] = useState(false)
   const [redirectBadgeEnabled, setRedirectBadgeEnabled] = useState(false)
   const [menuSettings, setMenuSettings] = useState<ContextMenuSettings>(
     DEFAULT_CONTEXT_MENU_SETTINGS
   )
   const [loading, setLoading] = useState(true)
+
+  const themeOptions: SegmentedSwitchOption<ThemePreference>[] = [
+    {
+      value: "system",
+      label: t("app.settings.appearance.themes.system"),
+      icon: <Monitor className="h-3.5 w-3.5" />
+    },
+    {
+      value: "light",
+      label: t("app.settings.appearance.themes.light"),
+      icon: <Sun className="h-3.5 w-3.5" />
+    },
+    {
+      value: "dark",
+      label: t("app.settings.appearance.themes.dark"),
+      icon: <Moon className="h-3.5 w-3.5" />
+    }
+  ]
+
+  const twoModeOptions: SegmentedSwitchOption<ContextMenuDisplayMode>[] = [
+    {
+      value: "cascading",
+      label: t("app.settings.contextMenu.modes.cascading")
+    },
+    { value: "flat", label: t("app.settings.contextMenu.modes.flat") }
+  ]
+
+  const threeModeOptions: SegmentedSwitchOption<ContextMenuDisplayModeExtended>[] =
+    [
+      {
+        value: "cascading",
+        label: t("app.settings.contextMenu.modes.cascading")
+      },
+      { value: "flat", label: t("app.settings.contextMenu.modes.flat") },
+      { value: "hidden", label: t("app.settings.contextMenu.modes.hidden") }
+    ]
 
   useEffect(() => {
     if (!open) return
@@ -109,60 +126,105 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
     await updateContextMenus()
   }
 
+  const handleLocaleChange = async (next: LocalePreference) => {
+    await setLocalePreference(next)
+    await updateContextMenus()
+  }
+
+  const browserNativeName =
+    LOCALE_MAP[browserResolvedLocale]?.nativeName ?? "English"
+
   return (
     <Modal
       className="max-h-[560px] max-w-[492px]"
       onClose={onClose}
       open={open}>
       <ModalHeader
-        description="Appearance & context menu preferences"
+        closeAriaLabel={t("common.modal.close")}
+        closeTitle={t("common.modal.closeWithKeys")}
+        description={t("app.settings.description")}
         icon={<Settings className="h-4 w-4" />}
         onClose={onClose}
-        title="Settings"
+        title={t("app.settings.title")}
       />
 
       {/* Flat divided body */}
       <div className="flex-1 divide-y divide-heta-border overflow-y-auto px-4 text-xs">
-        {/* Appearance Section */}
-        <section className="py-3.5">
-          <h3 className="mb-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-heta-muted">
-            Appearance
-          </h3>
-
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-xs font-medium text-heta-text">Theme</div>
-              <p className="mt-0.5 text-[11px] text-heta-muted">
-                Follow system appearance or force a theme
-              </p>
-            </div>
-
-            <SegmentedSwitch
-              className="shrink-0"
-              onChange={(val) => {
-                void setTheme(val)
-              }}
-              options={THEME_OPTIONS}
-              size="sm"
-              value={theme}
-            />
-          </div>
-        </section>
-
-        {/* Context Menu Layout Section */}
+        {/* Appearance Section (kept at top) */}
         <section className="py-3.5">
           <h3 className="mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-heta-muted">
-            Context Menu
+            {t("app.settings.appearance.title")}
           </h3>
 
           <div className="divide-y divide-heta-border-subtle">
             <div className="flex items-center justify-between gap-3 py-2.5">
               <div className="min-w-0">
                 <div className="text-xs font-medium text-heta-text">
-                  Linked Instance
+                  {t("app.settings.appearance.themeLabel")}
                 </div>
                 <p className="mt-0.5 text-[11px] text-heta-muted">
-                  Add, Push, and Pop tab actions
+                  {t("app.settings.appearance.themeDescription")}
+                </p>
+              </div>
+
+              <SegmentedSwitch
+                className="shrink-0"
+                onChange={(val) => {
+                  void setTheme(val)
+                }}
+                options={themeOptions}
+                size="sm"
+                value={theme}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-3 py-2.5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-heta-text">
+                  <Globe className="h-3.5 w-3.5 text-heta-muted" />
+                  <span>{t("app.settings.appearance.languageLabel")}</span>
+                </div>
+                <p className="mt-0.5 text-[11px] text-heta-muted">
+                  {t("app.settings.appearance.languageDescription")}
+                </p>
+              </div>
+
+              <select
+                aria-label={t("app.settings.appearance.languageLabel")}
+                className="h-8 shrink-0 cursor-pointer rounded-lg border border-heta-border bg-heta-surface px-2.5 text-xs font-medium text-heta-text outline-none transition hover:border-teal-500/40 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                onChange={(e) => {
+                  void handleLocaleChange(e.target.value as LocalePreference)
+                }}
+                value={localePreference}>
+                <option value="auto">
+                  {t("app.settings.appearance.languageAuto", {
+                    language: browserNativeName
+                  })}
+                </option>
+                {availableLocales.map((loc) => (
+                  <option key={loc.id} value={loc.id}>
+                    {loc.nativeName}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </section>
+
+        {/* Context Menu Layout Section */}
+        <section className="py-3.5">
+          <h3 className="mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-heta-muted">
+            {t("app.settings.contextMenu.title")}
+          </h3>
+
+          <div className="divide-y divide-heta-border-subtle">
+            <div className="flex items-center justify-between gap-3 py-2.5">
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-heta-text">
+                  {t("app.settings.contextMenu.linkedInstance.label")}
+                </div>
+                <p className="mt-0.5 text-[11px] text-heta-muted">
+                  {t("app.settings.contextMenu.linkedInstance.description")}
                 </p>
               </div>
 
@@ -171,7 +233,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
                 onChange={(val) =>
                   void handleUpdateMenuSetting("instanceSection", val)
                 }
-                options={TWO_MODE_OPTIONS}
+                options={twoModeOptions}
                 size="sm"
                 value={menuSettings.instanceSection}
               />
@@ -180,10 +242,10 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
             <div className="flex items-center justify-between gap-3 py-2.5">
               <div className="min-w-0">
                 <div className="text-xs font-medium text-heta-text">
-                  Protect Current Tab
+                  {t("app.settings.contextMenu.protectCurrentTab.label")}
                 </div>
                 <p className="mt-0.5 text-[11px] text-heta-muted">
-                  Freeze, Anti-Redirect, Unprotect
+                  {t("app.settings.contextMenu.protectCurrentTab.description")}
                 </p>
               </div>
 
@@ -192,7 +254,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
                 onChange={(val) =>
                   void handleUpdateMenuSetting("protectCurrentTab", val)
                 }
-                options={TWO_MODE_OPTIONS}
+                options={twoModeOptions}
                 size="sm"
                 value={menuSettings.protectCurrentTab}
               />
@@ -201,17 +263,17 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
             <div className="flex items-center justify-between gap-3 py-2.5">
               <div className="min-w-0">
                 <div className="text-xs font-medium text-heta-text">
-                  Open Link Protected
+                  {t("app.settings.contextMenu.openUrl.label")}
                 </div>
                 <p className="mt-0.5 text-[11px] text-heta-muted">
-                  Triggered on links and media
+                  {t("app.settings.contextMenu.openUrl.description")}
                 </p>
               </div>
 
               <SegmentedSwitch
                 className="shrink-0"
                 onChange={(val) => void handleUpdateMenuSetting("openUrl", val)}
-                options={THREE_MODE_OPTIONS}
+                options={threeModeOptions}
                 size="sm"
                 value={menuSettings.openUrl}
               />
@@ -220,10 +282,10 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
             <div className="flex items-center justify-between gap-3 py-2.5">
               <div className="min-w-0">
                 <div className="text-xs font-medium text-heta-text">
-                  Open Selection Protected
+                  {t("app.settings.contextMenu.openSelection.label")}
                 </div>
                 <p className="mt-0.5 text-[11px] text-heta-muted">
-                  Triggered on selected text
+                  {t("app.settings.contextMenu.openSelection.description")}
                 </p>
               </div>
 
@@ -232,7 +294,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
                 onChange={(val) =>
                   void handleUpdateMenuSetting("openSelection", val)
                 }
-                options={THREE_MODE_OPTIONS}
+                options={threeModeOptions}
                 size="sm"
                 value={menuSettings.openSelection}
               />
@@ -243,17 +305,16 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
         {/* Redirect Section */}
         <section className="py-3.5">
           <h3 className="mb-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-heta-muted">
-            Redirect
+            {t("app.settings.redirect.title")}
           </h3>
 
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="text-xs font-medium text-heta-text">
-                Show temporary badge on redirect
+                {t("app.settings.redirect.badgeLabel")}
               </div>
               <p className="mt-0.5 text-[11px] leading-relaxed text-heta-muted">
-                Briefly flashes a badge on the extension icon when a redirect
-                rule triggers.
+                {t("app.settings.redirect.badgeDescription")}
               </p>
             </div>
             <SwitchToggle
@@ -267,18 +328,18 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
         {/* Diagnostics Section */}
         <section className="py-3.5">
           <h3 className="mb-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-heta-muted">
-            Diagnostics
+            {t("app.settings.diagnostics.title")}
           </h3>
 
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="text-xs font-medium text-heta-text">
-                Show detected URL info in context menu
+                {t("app.settings.diagnostics.urlInfoLabel")}
               </div>
               <p className="mt-0.5 text-[11px] leading-relaxed text-heta-muted">
-                Adds 2 info items below &ldquo;Open Heta Helper&rdquo; showing
-                the detected target and selected URL (max{" "}
-                {CONTEXT_MENU_URL_DEBUG_MAX_LENGTH} chars).
+                {t("app.settings.diagnostics.urlInfoDescription", {
+                  maxLength: CONTEXT_MENU_URL_DEBUG_MAX_LENGTH
+                })}
               </p>
             </div>
             <SwitchToggle
@@ -292,7 +353,7 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
 
       <ModalFooter>
         <Button onClick={onClose} size="sm" variant="ghost">
-          Close
+          {t("common.actions.close")}
         </Button>
       </ModalFooter>
     </Modal>

@@ -1,12 +1,7 @@
 import { ExternalLink, FileText, Globe, ShieldCheck } from "lucide-react"
 
-import {
-  APP_ASSETS,
-  APP_DESCRIPTION,
-  APP_NAME,
-  ATTRIBUTIONS,
-  PROJECT_LINKS
-} from "../../../core"
+import { APP_ASSETS, ATTRIBUTIONS, PROJECT_LINKS } from "../../../core"
+import { useTranslation } from "../../../core/i18n/react"
 import { Badge, Button, Modal, ModalFooter, ModalHeader } from "../../../ui"
 
 interface AboutModalProps {
@@ -15,6 +10,8 @@ interface AboutModalProps {
 }
 
 export const AboutModal = ({ open, onClose }: AboutModalProps) => {
+  const { t, tPlural } = useTranslation()
+
   return (
     <Modal
       className="max-h-[530px] max-w-[470px]"
@@ -26,29 +23,31 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
             v{PROJECT_LINKS.VERSION}
           </Badge>
         }
-        description="Tab Helper & Workspace Organizer"
+        closeAriaLabel={t("common.modal.close")}
+        closeTitle={t("common.modal.closeWithKeys")}
+        description={t("app.aboutSubtitle")}
         icon={
           <img
-            alt="Heta"
+            alt={t("app.brand")}
             className="h-8 w-8 rounded-lg"
             src={APP_ASSETS.APP_ICON}
           />
         }
         onClose={onClose}
-        title={APP_NAME}
+        title={t("app.name")}
       />
 
       {/* Flat divided body */}
       <div className="flex-1 divide-y divide-heta-border overflow-y-auto px-4 text-xs text-heta-text-secondary">
         {/* About */}
         <section className="space-y-1.5 py-3.5">
-          <p className="leading-relaxed">{APP_DESCRIPTION}</p>
+          <p className="leading-relaxed">{t("app.description")}</p>
           <p className="text-[11px] text-heta-muted">
-            Author:{" "}
+            {t("app.about.author")}{" "}
             <strong className="font-semibold text-heta-text-secondary">
               {PROJECT_LINKS.AUTHOR}
             </strong>{" "}
-            • License:{" "}
+            • {t("app.about.license")}{" "}
             <strong className="font-semibold text-heta-text-secondary">
               {PROJECT_LINKS.LICENSE}
             </strong>
@@ -58,7 +57,7 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
         {/* Links */}
         <section className="space-y-2 py-3.5">
           <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-heta-muted">
-            Links & Legal
+            {t("app.about.linksTitle")}
           </h3>
 
           <div className="grid grid-cols-2 gap-1.5">
@@ -72,7 +71,9 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
                 viewBox="0 0 24 24">
                 <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
               </svg>
-              <span className="truncate text-xs">Source Code</span>
+              <span className="truncate text-xs">
+                {t("app.about.sourceCode")}
+              </span>
               <ExternalLink className="ml-auto h-3 w-3 shrink-0 opacity-50" />
             </a>
 
@@ -82,7 +83,7 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
               rel="noopener noreferrer"
               target="_blank">
               <Globe className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
-              <span className="truncate text-xs">Home Page</span>
+              <span className="truncate text-xs">{t("app.about.homePage")}</span>
               <ExternalLink className="ml-auto h-3 w-3 shrink-0 opacity-50" />
             </a>
 
@@ -92,7 +93,7 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
               rel="noopener noreferrer"
               target="_blank">
               <FileText className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-              <span className="truncate text-xs">Terms of Service</span>
+              <span className="truncate text-xs">{t("app.about.terms")}</span>
               <ExternalLink className="ml-auto h-3 w-3 shrink-0 opacity-50" />
             </a>
 
@@ -102,7 +103,7 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
               rel="noopener noreferrer"
               target="_blank">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
-              <span className="truncate text-xs">Privacy Policy</span>
+              <span className="truncate text-xs">{t("app.about.privacy")}</span>
               <ExternalLink className="ml-auto h-3 w-3 shrink-0 opacity-50" />
             </a>
           </div>
@@ -112,10 +113,10 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
         <section className="py-3.5">
           <div className="mb-1 flex items-center justify-between">
             <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-heta-muted">
-              Open Source Attributions
+              {t("app.about.attributionsTitle")}
             </h3>
             <span className="text-[10px] text-heta-muted">
-              {ATTRIBUTIONS.length} libraries
+              {tPlural("app.about.libraryCount", ATTRIBUTIONS.length)}
             </span>
           </div>
 
@@ -151,7 +152,7 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
 
       <ModalFooter>
         <Button onClick={onClose} size="sm" variant="ghost">
-          Close
+          {t("common.actions.close")}
         </Button>
       </ModalFooter>
     </Modal>
