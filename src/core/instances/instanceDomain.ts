@@ -1,6 +1,6 @@
 import {
   DEFAULT_INSTANCE_COLOR,
-  DEFAULT_INSTANCE_ICON
+  normalizeInstanceIcon
 } from "../constants/instance"
 import { resolveOpenableUrl } from "../browser/tabsApi"
 import type {
@@ -47,7 +47,7 @@ export const normalizeInstance = (
     id: raw.id ?? createId(),
     name: (raw.name ?? "Untitled Instance").trim(),
     color: raw.color ?? DEFAULT_INSTANCE_COLOR,
-    icon: raw.icon ?? DEFAULT_INSTANCE_ICON,
+    icon: normalizeInstanceIcon(raw.icon),
     tabs,
     ...(groups.length > 0 ? { groups } : {}),
     createdAt: raw.createdAt ?? toIsoNow(),

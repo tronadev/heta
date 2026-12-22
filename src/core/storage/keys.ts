@@ -16,7 +16,14 @@ export const STORAGE_KEYS = {
   CONTEXT_MENU_SETTINGS: "contextMenuSettings",
   BATCH_OPEN_MODE: "batchOpenMode",
   THEME_PREFERENCE: "themePreference",
-  REDIRECT_BADGE_ENABLED: "redirectBadgeEnabled"
+  REDIRECT_BADGE_ENABLED: "redirectBadgeEnabled",
+  STORAGE_SCHEMA_VERSION: "storageSchemaVersion"
+} as const
+
+export const LEGACY_STORAGE_KEYS = {
+  BLOCKED_DOMAINS: "blockedDomains",
+  REDIRECT_RULES: "redirectRules",
+  INSTANCE_APPEND_MODE: STORAGE_KEYS.INSTANCE_APPEND_MODE
 } as const
 
 

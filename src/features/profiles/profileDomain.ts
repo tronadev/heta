@@ -1,11 +1,12 @@
 import {
   createDefaultBatchUrlState,
   createId,
+  extractLegacyProfileInstances,
+  isValidInstanceOpenMode,
   normalizeInstance,
   toIsoNow,
   type BatchUrlState,
   type BlockedDomain,
-  type InstanceOpenMode,
   type InstanceRecord,
   type ProfileData,
   type ProfileRecord,
@@ -15,12 +16,6 @@ import { hasAnyProfileScope } from "./profileScopes"
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
-
-const isValidInstanceOpenMode = (value: unknown): value is InstanceOpenMode =>
-  value === "append" ||
-  value === "replace" ||
-  value === "group" ||
-  value === "new-window"
 
 const parseTimestamp = (iso?: string): number => {
   if (!iso) return 0
@@ -196,7 +191,8 @@ export const sanitizeProfileData = (raw: unknown): ProfileData | null => {
     data.redirectRules = redirectRules
   }
 
-  const instances = sanitizeInstances(raw.instances)
+  const extractedInstances = extractLegacyProfileInstances(raw.instances)
+  const instances = sanitizeInstances(extractedInstances.instances)
   if (instances !== undefined) {
     data.instances = instances
   }
@@ -205,6 +201,10 @@ export const sanitizeProfileData = (raw: unknown): ProfileData | null => {
     data.instanceOpenMode = raw.instanceOpenMode
   } else if (typeof raw.instanceAppendMode === "boolean") {
     data.instanceOpenMode = raw.instanceAppendMode ? "append" : "replace"
+  } else if (typeof extractedInstances.legacyAppendMode === "boolean") {
+    data.instanceOpenMode = extractedInstances.legacyAppendMode
+      ? "append"
+      : "replace"
   }
 
   return hasAnyProfileScope(data) ? data : null

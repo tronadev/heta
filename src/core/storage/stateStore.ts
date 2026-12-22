@@ -10,7 +10,8 @@ import type {
   ThemePreference
 } from "../types"
 import {
-  DEFAULT_INSTANCE_OPEN_MODE
+  DEFAULT_INSTANCE_OPEN_MODE,
+  isValidInstanceOpenMode
 } from "../constants/instance"
 import {
   createDefaultCurrentState,
@@ -77,12 +78,6 @@ export const getInstances = async (): Promise<InstanceRecord[]> => {
 export const saveInstances = async (
   instances: InstanceRecord[]
 ): Promise<boolean> => saveToStorage(STORAGE_KEYS.INSTANCES, instances)
-
-const isValidInstanceOpenMode = (value: unknown): value is InstanceOpenMode =>
-  value === "append" ||
-  value === "replace" ||
-  value === "group" ||
-  value === "new-window"
 
 export const getInstanceOpenMode = async (): Promise<InstanceOpenMode> => {
   const stored = await getFromStorage<unknown>(STORAGE_KEYS.INSTANCE_OPEN_MODE)
