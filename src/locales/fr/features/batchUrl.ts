@@ -33,7 +33,7 @@ export const frBatchUrl = {
     modes: {
       normal: "Normal",
       antiRedirect: "Anti-redirection",
-      freeze: "Gel"
+      freeze: "Verrouillage"
     },
     modeDescriptions: {
       normal: "Ouverture standard des onglets sans protection.",

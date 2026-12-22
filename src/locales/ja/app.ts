@@ -3,7 +3,7 @@ export const jaApp = {
   slogan: "タブヘルパー",
   name: "Heta - タブヘルパー",
   description:
-    "URL一括オープン、タブ抽出、ブロック／リダイレクトルール、セッション管理、プロファイル保存。",
+    "URL一括オープン、タブエクスポート、ブロック／リダイレクトルール、セッション管理、プロファイル保存。",
   aboutSubtitle: "タブヘルパー＆ワークスペース整理",
   modes: {
     workspace: "ワークスペース",
@@ -14,9 +14,9 @@ export const jaApp = {
   },
   tabs: {
     "batch-url": "一括",
-    extractor: "抽出",
+    extractor: "エクスポート",
     "block-site": "ブロック",
-    redirect: "転送",
+    redirect: "リダイレクト",
     instance: "セッション",
     profiles: "プロファイル",
     "freeze-tab": "凍結",
@@ -59,7 +59,7 @@ export const jaApp = {
       switchWorkspace: {
         title: "ワークスペースに切り替え",
         description:
-          "ワークスペースツール群（一括、抽出、ブロック、転送、セッション、プロファイル）に切り替え"
+          "ワークスペースツール群（一括、エクスポート、ブロック、リダイレクト、セッション、プロファイル）に切り替え"
       },
       switchActiveTab: {
         title: "現在のタブに切り替え",

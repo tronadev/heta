@@ -3,7 +3,7 @@ export const zhTWApp = {
   slogan: "分頁助手",
   name: "Heta - 分頁助手",
   description:
-    "批次處理網址、擷取分頁、封鎖／重新導向規則、工作階段及設定檔快照。",
+    "批次處理網址、匯出分頁、封鎖／重新導向規則、工作階段及設定檔快照。",
   aboutSubtitle: "分頁助手與工作區整理工具",
   modes: {
     workspace: "工作區",
@@ -14,7 +14,7 @@ export const zhTWApp = {
   },
   tabs: {
     "batch-url": "批次",
-    extractor: "擷取",
+    extractor: "匯出",
     "block-site": "封鎖",
     redirect: "重導",
     instance: "工作階段",
@@ -59,7 +59,7 @@ export const zhTWApp = {
       switchWorkspace: {
         title: "切換至工作區",
         description:
-          "切換至工作區工具群組（批次、擷取、封鎖、重導、工作階段、設定檔）"
+          "切換至工作區工具群組（批次、匯出、封鎖、重導、工作階段、設定檔）"
       },
       switchActiveTab: {
         title: "切換至目前分頁",

@@ -27,8 +27,8 @@ export const jaFreezeTab = {
     },
     "anti-redirect": {
       label: "リダイレクト防止",
-      shortLabel: "転送防止",
-      description: "スマートロック: 自動転送を遮断し、クリック操作は許可",
+      shortLabel: "リダイレクト防止",
+      description: "スマートロック: 自動リダイレクトを遮断し、クリック操作は許可",
       activeStatusLabel: "有効: リダイレクト防止ガード",
       openButtonLabel: "リダイレクト防止で開く",
       openDescription: "自動リダイレクトを遮断し、通常のリンククリックは許可します。"
@@ -41,7 +41,7 @@ export const jaFreezeTab = {
     loading: "保護中のタブを読み込み中...",
     emptyTitle: "ロック中のタブはありません",
     emptyDescription:
-      "任意のタブで「凍結」または「転送防止」を選ぶと、不要なページ遷移から保護できます。",
+      "任意のタブで「凍結」または「リダイレクト防止」を選ぶと、不要なページ遷移から保護できます。",
     editAria: "{{target}} のURLを編集",
     editTitle: "ロックURLを編集",
     switchAria: "{{target}} に切り替え",

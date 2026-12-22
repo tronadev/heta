@@ -82,7 +82,7 @@ export const koUrlEditor = {
     feature3:
       "전역 추적 매개변수 및 주요 사이트(Google, YouTube, Amazon, Shopee, Facebook, X, TikTok, Reddit 등)용 조건부 URL 정리 버튼",
     feature4:
-      "보호된 탭에 URL 적용 시 고정 기능과 자동 연동",
+      "보호된 탭에 URL 적용 시 동결 기능과 자동 연동",
     feature5:
       "즉시 클립보드 복사 및 탭 이동이 가능한 고정 작업 바"
   },
@@ -124,9 +124,9 @@ export const koUrlEditor = {
     invalidUrl: "유효한 URL을 입력하세요.",
     noActiveTab: "사용 가능한 현재 탭이 없습니다.",
     unlockBeforeNonHttp:
-      "HTTP가 아닌 URL로 이동하기 전에 이 탭의 고정 보호를 해제하세요.",
-    updateFreezeFailed: "고정 보호 URL을 업데이트하지 못했습니다.",
-    appliedAndUpdatedFreeze: "적용하고 고정 보호 URL을 업데이트했습니다.",
+      "HTTP가 아닌 URL로 이동하기 전에 이 탭의 동결 보호를 해제하세요.",
+    updateFreezeFailed: "동결 보호 URL을 업데이트하지 못했습니다.",
+    appliedAndUpdatedFreeze: "적용하고 동결 보호 URL을 업데이트했습니다.",
     applyFailed: "현재 탭에 URL을 적용하지 못했습니다.",
     applied: "현재 탭에 적용했습니다."
   }

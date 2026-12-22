@@ -92,7 +92,7 @@ export const esProfiles = {
     useful3:
       "Hacer copias de seguridad y restaurar datos mediante exportación/importación JSON",
     useful4:
-      "Personalizar qué ámbitos (Lote, Extraer, Bloquear, Redirigir, Sesiones) guardar",
+      "Personalizar qué ámbitos (Lote, Exportar, Bloquear, Redirigir, Sesiones) guardar",
     step1: "Haz clic en + Crear para crear un nuevo perfil con ámbitos selectivos",
     step2:
       "Haz clic en Guardar en cualquier perfil para actualizar su captura con tu espacio actual",
@@ -101,7 +101,7 @@ export const esProfiles = {
     step4:
       "Usa el menú de opciones (...) para editar detalles/ámbitos, exportar o eliminar",
     feature1:
-      "Selección granular de ámbitos: Lote, Extraer, Bloquear, Redirigir, Sesiones",
+      "Selección granular de ámbitos: Lote, Exportar, Bloquear, Redirigir, Sesiones",
     feature2: "Importa y exporta perfiles como archivos JSON estándar",
     feature3: "Indicador visual del perfil activo con sincronización rápida",
     feature4: "Registro automático de fecha y hora para cada modificación"

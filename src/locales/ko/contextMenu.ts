@@ -14,7 +14,7 @@ export const koContextMenu = {
   protectCurrent: "현재 탭 보호",
   openUrl: "새 보호 탭에서 URL 열기",
   openSelection: "새 보호 탭에서 선택한 URL 열기",
-  freezeMode: "고정 모드",
+  freezeMode: "동결 모드",
   antiRedirectMode: "리디렉션 방지 모드",
   unprotectFull: "탭 보호 해제 (끄기)",
   unprotectFlat: "탭 보호 해제",

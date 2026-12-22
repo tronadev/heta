@@ -3,7 +3,7 @@ export const deApp = {
   slogan: "Tab-Helfer",
   name: "Heta - Tab-Helfer",
   description:
-    "Stapel-URLs, Tab-Export, Sperr-/Umleitungsregeln, Sitzungen und Profil-Snapshots.",
+    "Stapel-URLs, Tab-Export, Sperr-/Weiterleitungsregeln, Sitzungen und Profil-Snapshots.",
   aboutSubtitle: "Tab-Helfer & Arbeitsbereich-Organisator",
   modes: {
     workspace: "Arbeitsbereich",
@@ -16,7 +16,7 @@ export const deApp = {
     "batch-url": "Stapel",
     extractor: "Export",
     "block-site": "Sperren",
-    redirect: "Umleiten",
+    redirect: "Weiterleiten",
     instance: "Sitzung",
     profiles: "Profile",
     "freeze-tab": "Einfrieren",
@@ -60,7 +60,7 @@ export const deApp = {
       switchWorkspace: {
         title: "Zu Arbeitsbereich wechseln",
         description:
-          "Zu Arbeitsbereich-Werkzeugen wechseln (Stapel, Export, Sperren, Umleiten, Sitzung, Profile)"
+          "Zu Arbeitsbereich-Werkzeugen wechseln (Stapel, Export, Sperren, Weiterleiten, Sitzung, Profile)"
       },
       switchActiveTab: {
         title: "Zu Aktiver Tab wechseln",
@@ -141,10 +141,10 @@ export const deApp = {
       }
     },
     redirect: {
-      title: "Umleitung",
-      badgeLabel: "Kurzes Badge bei Umleitung anzeigen",
+      title: "Weiterleitung",
+      badgeLabel: "Kurzes Badge bei Weiterleitung anzeigen",
       badgeDescription:
-        "Zeigt kurz ein Badge auf dem Erweiterungssymbol an, wenn eine Umleitungsregel greift."
+        "Zeigt kurz ein Badge auf dem Erweiterungssymbol an, wenn eine Weiterleitungsregel greift."
     },
     diagnostics: {
       title: "Diagnose",

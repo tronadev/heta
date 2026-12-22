@@ -10,7 +10,7 @@ export const deFreezeTab = {
   },
   hostAccess: {
     warning:
-      "Website-Zugriff wird für Einfrieren- & Anti-Redirect-Regeln benötigt.",
+      "Website-Zugriff wird für die Regeln „Einfrieren“ und „Anti-Redirect“ benötigt.",
     grantButton: "Zugriff erlauben",
     granted: "Website-Zugriff erteilt.",
     required: "Website-Zugriff ist für den Tab-Schutz erforderlich."

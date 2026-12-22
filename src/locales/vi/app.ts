@@ -16,7 +16,7 @@ export const viApp = {
     "batch-url": "Mở loạt",
     extractor: "Trích xuất",
     "block-site": "Chặn trang",
-    redirect: "Đổi hướng",
+    redirect: "Chuyển hướng",
     instance: "Phiên",
     profiles: "Hồ sơ",
     "freeze-tab": "Đóng băng",

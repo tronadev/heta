@@ -3,7 +3,7 @@ export const zhCNApp = {
   slogan: "标签页助手",
   name: "Heta - 标签页助手",
   description:
-    "批量打开 URL、提取标签页、拦截/重定向规则、工作区会话与配置快照。",
+    "批量打开 URL、导出标签页、拦截/重定向规则、工作区会话与配置文件快照。",
   aboutSubtitle: "标签页助手与工作区管理工具",
   modes: {
     workspace: "工作区",
@@ -14,11 +14,11 @@ export const zhCNApp = {
   },
   tabs: {
     "batch-url": "批量",
-    extractor: "提取",
+    extractor: "导出",
     "block-site": "拦截",
     redirect: "重定向",
     instance: "会话",
-    profiles: "配置",
+    profiles: "配置文件",
     "freeze-tab": "冻结",
     "url-editor": "编辑 URL"
   },
@@ -59,7 +59,7 @@ export const zhCNApp = {
       switchWorkspace: {
         title: "切换到工作区",
         description:
-          "切换到工作区工具组（批量、提取、拦截、重定向、会话、配置）"
+          "切换到工作区工具组（批量、导出、拦截、重定向、会话、配置文件）"
       },
       switchActiveTab: {
         title: "切换到当前标签页",

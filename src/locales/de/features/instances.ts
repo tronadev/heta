@@ -1,5 +1,5 @@
 export const deInstances = {
-  title: "Sitzungen",
+  title: "Sitzungsmanager",
   aboutTitle: "Über Sitzungen",
   capsule: {
     instances: {

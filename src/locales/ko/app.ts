@@ -3,7 +3,7 @@ export const koApp = {
   slogan: "탭 도우미",
   name: "Heta - 탭 도우미",
   description:
-    "일괄 URL, 탭 추출, 차단/리디렉션 규칙, 작업 공간 세션, 프로필 스냅샷.",
+    "일괄 URL, 탭 내보내기, 차단/리디렉션 규칙, 작업 공간 세션, 프로필 스냅샷.",
   aboutSubtitle: "탭 도우미 및 작업 공간 정리 도구",
   modes: {
     workspace: "작업 공간",
@@ -14,12 +14,12 @@ export const koApp = {
   },
   tabs: {
     "batch-url": "일괄",
-    extractor: "추출",
+    extractor: "내보내기",
     "block-site": "차단",
     redirect: "리디렉션",
     instance: "세션",
     profiles: "프로필",
-    "freeze-tab": "고정",
+    "freeze-tab": "동결",
     "url-editor": "URL 편집"
   },
   toolbar: {
@@ -59,11 +59,11 @@ export const koApp = {
       switchWorkspace: {
         title: "작업 공간으로 전환",
         description:
-          "작업 공간 도구 그룹으로 전환 (일괄, 추출, 차단, 리디렉션, 세션, 프로필)"
+          "작업 공간 도구 그룹으로 전환 (일괄, 내보내기, 차단, 리디렉션, 세션, 프로필)"
       },
       switchActiveTab: {
         title: "현재 탭으로 전환",
-        description: "현재 탭 도구 그룹으로 전환 (고정, URL 편집)"
+        description: "현재 탭 도구 그룹으로 전환 (동결, URL 편집)"
       },
       prevTab: {
         title: "이전 탭",
@@ -84,9 +84,9 @@ export const koApp = {
         description: "어디서나 Heta - 탭 도우미 팝업 열기"
       },
       toggleFreeze: {
-        title: "고정 전환 (현재 탭)",
+        title: "동결 전환 (현재 탭)",
         description:
-          "현재 활성화된 http/https 탭의 고정 보호를 켜거나 끄기"
+          "현재 활성화된 http/https 탭의 동결 보호를 켜거나 끄기"
       },
       fallbackDescription: "브라우저 확장 프로그램 명령",
       loading: "브라우저 단축키 불러오는 중...",
@@ -126,7 +126,7 @@ export const koApp = {
       },
       protectCurrentTab: {
         label: "현재 탭 보호",
-        description: "고정, 리디렉션 방지, 보호 해제"
+        description: "동결, 리디렉션 방지, 보호 해제"
       },
       openUrl: {
         label: "보호된 탭으로 링크 열기",

@@ -14,7 +14,7 @@ export const esApp = {
   },
   tabs: {
     "batch-url": "Lote",
-    extractor: "Extraer",
+    extractor: "Exportar",
     "block-site": "Bloquear",
     redirect: "Redirigir",
     instance: "Sesiones",
@@ -60,7 +60,7 @@ export const esApp = {
       switchWorkspace: {
         title: "Cambiar a Espacio",
         description:
-          "Cambiar al grupo de herramientas de Espacio (Lote, Extraer, Bloquear, Redirigir, Sesiones, Perfiles)"
+          "Cambiar al grupo de herramientas de Espacio (Lote, Exportar, Bloquear, Redirigir, Sesiones, Perfiles)"
       },
       switchActiveTab: {
         title: "Cambiar a Pestaña activa",

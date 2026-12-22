@@ -9,20 +9,20 @@ export const koFreezeTab = {
     refreshTitle: "탭 상태 새로 고침"
   },
   hostAccess: {
-    warning: "고정 및 리디렉션 방지 규칙을 사용하려면 웹사이트 접근 권한이 필요합니다.",
+    warning: "동결 및 리디렉션 방지 규칙을 사용하려면 웹사이트 접근 권한이 필요합니다.",
     grantButton: "권한 허용",
     granted: "웹사이트 접근 권한이 허용되었습니다.",
     required: "탭 보호를 적용하려면 웹사이트 접근 권한이 필요합니다."
   },
   noHttpTab:
-    "탭 고정 보호를 활성화하려면 웹 페이지(http/https) 탭으로 전환하세요.",
+    "탭 동결 보호를 활성화하려면 웹 페이지(http/https) 탭으로 전환하세요.",
   modes: {
     freeze: {
-      label: "고정 모드",
-      shortLabel: "고정",
+      label: "동결 모드",
+      shortLabel: "동결",
       description: "강력 잠금: 링크 이동, 폼 제출 및 리디렉션 차단",
-      activeStatusLabel: "활성: 전체 탐색 고정",
-      openButtonLabel: "고정 모드로 열기",
+      activeStatusLabel: "활성: 전체 탐색 동결",
+      openButtonLabel: "동결 모드로 열기",
       openDescription:
         "탭을 즉시 잠급니다. 모든 탐색과 리디렉션을 차단합니다."
     },
@@ -43,7 +43,7 @@ export const koFreezeTab = {
     loading: "보호된 탭 불러오는 중...",
     emptyTitle: "현재 잠긴 탭이 없습니다",
     emptyDescription:
-      "아무 브라우저 탭이나 활성화한 뒤 고정 또는 리디렉션 방지를 선택해 원치 않는 이동으로부터 보호하세요.",
+      "아무 브라우저 탭이나 활성화한 뒤 동결 또는 리디렉션 방지를 선택해 원치 않는 이동으로부터 보호하세요.",
     editAria: "{{target}} URL 편집",
     editTitle: "잠긴 URL 편집",
     switchAria: "{{target}}(으)로 전환",
@@ -76,10 +76,10 @@ export const koFreezeTab = {
     updateFailed: "잠긴 URL을 업데이트하지 못했습니다."
   },
   infoDialog: {
-    title: "탭 고정 및 보호 모드",
+    title: "탭 동결 및 보호 모드",
     description:
       "원치 않는 리디렉션을 방지하거나 현재 페이지 상태를 유지하도록 탭을 잠급니다",
-    freezeTitle: "고정 모드 [배지: F]",
+    freezeTitle: "동결 모드 [배지: F]",
     freezeIntro:
       "브라우저 Declarative Net Request 규칙으로 탭을 현재 URL에 엄격하게 잠급니다.",
     freezePoint1:
@@ -99,7 +99,7 @@ export const koFreezeTab = {
       "직접 탐색할 때 잠긴 대상 URL을 자동으로 업데이트합니다.",
     badgeTitle: "툴바 배지 표시:",
     badgeDescription:
-      "보호된 탭으로 전환하면 브라우저 툴바의 확장 프로그램 아이콘에 고정 모드는 주황색 F 배지, 리디렉션 방지 모드는 보라색 A 배지가 표시됩니다."
+      "보호된 탭으로 전환하면 브라우저 툴바의 확장 프로그램 아이콘에 동결 모드는 주황색 F 배지, 리디렉션 방지 모드는 보라색 A 배지가 표시됩니다."
   },
   confirm: {
     unlockTitle: "보호된 탭의 잠금을 해제하시겠습니까?",
@@ -110,7 +110,7 @@ export const koFreezeTab = {
       "보호된 탭 {{count}}개의 보호를 모두 비활성화하시겠습니까?"
   },
   toasts: {
-    updateFailed: "고정 상태를 업데이트하지 못했습니다.",
+    updateFailed: "동결 상태를 업데이트하지 못했습니다.",
     unlockFailed: "탭 잠금을 해제하지 못했습니다.",
     unlockAllFailed: "탭 잠금을 모두 해제하지 못했습니다.",
     switchFailed: "탭으로 전환하지 못했습니다."
@@ -134,6 +134,6 @@ export const koFreezeTab = {
     noProtectedTabs: "잠금을 해제할 보호된 탭이 없습니다.",
     unlockAllFailed: "모든 보호된 탭의 잠금을 해제하지 못했습니다.",
     updateProtectionFailed: "탭 보호를 업데이트하지 못했습니다.",
-    cannotFreezeNonWeb: "웹 페이지가 아닌 탭은 고정할 수 없습니다."
+    cannotFreezeNonWeb: "웹 페이지가 아닌 탭은 동결할 수 없습니다."
   }
 } as const

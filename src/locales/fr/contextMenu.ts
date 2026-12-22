@@ -15,7 +15,7 @@ export const frContextMenu = {
   protectCurrent: "Protéger l'onglet actif",
   openUrl: "Ouvrir l'URL dans un onglet protégé",
   openSelection: "Ouvrir l'URL sélectionnée dans un onglet protégé",
-  freezeMode: "Mode Gel",
+  freezeMode: "Mode Verrouillage",
   antiRedirectMode: "Mode Anti-redirection",
   unprotectFull: "Retirer la protection (désactiver)",
   unprotectFlat: "Retirer la protection",

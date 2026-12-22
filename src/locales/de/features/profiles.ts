@@ -43,8 +43,8 @@ export const deProfiles = {
       description: "Website-Blocker"
     },
     redirect: {
-      label: "Umleitungen",
-      description: "Umleitungen"
+      label: "Weiterleitungen",
+      description: "Weiterleitungen"
     },
     instances: {
       label: "Sitzungen",
@@ -89,7 +89,7 @@ export const deProfiles = {
     useful2: "Zwischen Arbeit, Studium oder Recherche wechseln",
     useful3: "Daten per JSON-Export/-Import sichern & wiederherstellen",
     useful4:
-      "Auswählen, welche Bereiche (Stapel, Export, Sperren, Umleiten, Sitzung) gesichert werden",
+      "Auswählen, welche Bereiche (Stapel, Export, Sperren, Weiterleiten, Sitzung) gesichert werden",
     step1: "Klicke auf + Erstellen, um ein Profil mit Bereichen anzulegen",
     step2:
       "Klicke auf Speichern, um den Snapshot aus dem aktuellen Stand zu aktualisieren",
@@ -98,7 +98,7 @@ export const deProfiles = {
     step4:
       "Über das Menü (...) Details/Bereiche bearbeiten, exportieren oder löschen",
     feature1:
-      "Feinkörnige Auswahl: Stapel, Export, Sperren, Umleiten, Sitzungen",
+      "Feinkörnige Auswahl: Stapel, Export, Sperren, Weiterleiten, Sitzungen",
     feature2: "Import & Export als Standard-JSON-Backup",
     feature3: "Visuelle Anzeige des aktiven Profils mit schneller Sync",
     feature4: "Automatische Zeitstempel für alle Änderungen"

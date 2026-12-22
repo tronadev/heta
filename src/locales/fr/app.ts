@@ -19,7 +19,7 @@ export const frApp = {
     redirect: "Redir.",
     instance: "Sessions",
     profiles: "Profils",
-    "freeze-tab": "Gel",
+    "freeze-tab": "Verrou",
     "url-editor": "Éditeur URL"
   },
   toolbar: {
@@ -64,7 +64,7 @@ export const frApp = {
       },
       switchActiveTab: {
         title: "Passer à Onglet actif",
-        description: "Afficher les outils Onglet actif (Gel, Éditeur URL)"
+        description: "Afficher les outils Onglet actif (Verrou, Éditeur URL)"
       },
       prevTab: {
         title: "Onglet précédent",
@@ -85,9 +85,9 @@ export const frApp = {
         description: "Ouvrir la fenêtre Heta - Assistant d'onglets depuis n'importe où"
       },
       toggleFreeze: {
-        title: "Basculer le gel (onglet actif)",
+        title: "Basculer le verrouillage (onglet actif)",
         description:
-          "Activer ou désactiver la protection Gel sur l'onglet http/https actif"
+          "Activer ou désactiver la protection par verrouillage sur l'onglet http/https actif"
       },
       fallbackDescription: "Commande d'extension du navigateur",
       loading: "Chargement des raccourcis du navigateur...",
@@ -129,7 +129,7 @@ export const frApp = {
       },
       protectCurrentTab: {
         label: "Protéger l'onglet actif",
-        description: "Gel, Anti-redirection, Retirer la protection"
+        description: "Verrouillage, Anti-redirection, Retirer la protection"
       },
       openUrl: {
         label: "Ouvrir le lien protégé",

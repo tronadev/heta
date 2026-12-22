@@ -84,7 +84,7 @@ export const frUrlEditor = {
     feature3:
       "Bouton Nettoyer pour les traqueurs globaux et sites courants (Google, YouTube, Amazon, Shopee, Facebook, X, TikTok, Reddit, etc.)",
     feature4:
-      "Intégration automatique avec le Gel pour les onglets protégés",
+      "Intégration automatique avec le verrouillage pour les onglets protégés",
     feature5:
       "Barre d'actions fixe avec copie rapide et navigation vers l'onglet"
   },
@@ -131,9 +131,9 @@ export const frUrlEditor = {
     invalidUrl: "Veuillez saisir une URL valide.",
     noActiveTab: "Aucun onglet actif disponible.",
     unlockBeforeNonHttp:
-      "Déverrouillez la protection Gel sur cet onglet avant d'ouvrir une URL non HTTP.",
-    updateFreezeFailed: "Échec de la mise à jour de l'URL protégée par Gel.",
-    appliedAndUpdatedFreeze: "Appliqué et URL protégée par Gel mise à jour.",
+      "Déverrouillez cet onglet avant d'ouvrir une URL non HTTP.",
+    updateFreezeFailed: "Échec de la mise à jour de l'URL protégée par verrouillage.",
+    appliedAndUpdatedFreeze: "Appliqué et URL protégée par verrouillage mise à jour.",
     applyFailed: "Échec de l'application de l'URL à l'onglet actif.",
     applied: "Appliqué à l'onglet actif."
   }

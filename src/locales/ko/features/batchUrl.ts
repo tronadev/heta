@@ -29,7 +29,7 @@ export const koBatchUrl = {
     modes: {
       normal: "일반",
       antiRedirect: "리디렉션 방지",
-      freeze: "고정"
+      freeze: "동결"
     },
     modeDescriptions: {
       normal: "보호 없이 일반 방식으로 탭을 엽니다.",

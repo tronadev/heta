@@ -10,21 +10,21 @@ export const frFreezeTab = {
   },
   hostAccess: {
     warning:
-      "L'accès aux sites web est requis pour les règles Gel et Anti-redirection.",
+      "L'accès aux sites web est requis pour les règles de verrouillage et Anti-redirection.",
     grantButton: "Autoriser l'accès",
     granted: "Accès aux sites web autorisé.",
     required: "L'accès aux sites web est requis pour protéger l'onglet."
   },
   noHttpTab:
-    "Sélectionnez une page web active (http/https) pour activer la protection Gel.",
+    "Sélectionnez une page web active (http/https) pour activer la protection par verrouillage.",
   modes: {
     freeze: {
-      label: "Mode Gel",
-      shortLabel: "Gel",
+      label: "Mode Verrouillage",
+      shortLabel: "Verrou",
       description:
         "Verrou strict : bloque liens, formulaires et redirections",
-      activeStatusLabel: "Actif : gel complet de la navigation",
-      openButtonLabel: "Ouvrir avec Gel",
+      activeStatusLabel: "Actif : verrouillage complet de la navigation",
+      openButtonLabel: "Ouvrir en mode Verrouillage",
       openDescription:
         "Verrouille l'onglet immédiatement. Bloque navigations et redirections."
     },
@@ -46,7 +46,7 @@ export const frFreezeTab = {
     loading: "Chargement des onglets protégés...",
     emptyTitle: "Aucun onglet verrouillé",
     emptyDescription:
-      "Ouvrez un onglet et choisissez Gel ou Anti-redirection pour le protéger des navigations indésirables.",
+      "Ouvrez un onglet et choisissez Verrouillage ou Anti-redirection pour le protéger des navigations indésirables.",
     editAria: "Modifier l'URL pour {{target}}",
     editTitle: "Modifier l'URL verrouillée",
     switchAria: "Aller à {{target}}",
@@ -80,10 +80,10 @@ export const frFreezeTab = {
     updateFailed: "Échec de la mise à jour de l'URL verrouillée."
   },
   infoDialog: {
-    title: "Gel d'onglet et modes de protection",
+    title: "Verrouillage d'onglet et modes de protection",
     description:
       "Verrouiller des onglets pour bloquer les redirections ou figer la page",
-    freezeTitle: "Mode Gel [Badge : F]",
+    freezeTitle: "Mode Verrouillage [Badge : F]",
     freezeIntro:
       "Verrouille strictement l'onglet sur son URL actuelle via les règles Declarative Net Request.",
     freezePoint1:
@@ -103,7 +103,7 @@ export const frFreezeTab = {
       "Met à jour automatiquement l'URL verrouillée lorsque vous naviguez volontairement.",
     badgeTitle: "Indicateur sur la barre d'outils :",
     badgeDescription:
-      "L'icône affiche un badge F orange pour le mode Gel ou A violet pour le mode Anti-redirection lorsque l'onglet actif est protégé."
+      "L'icône affiche un badge F orange pour le mode Verrouillage ou A violet pour le mode Anti-redirection lorsque l'onglet actif est protégé."
   },
   confirm: {
     unlockTitle: "Déverrouiller l'onglet protégé ?",
@@ -114,7 +114,7 @@ export const frFreezeTab = {
       "Désactiver la protection pour les {{count}} onglet(s) protégé(s) ?"
   },
   toasts: {
-    updateFailed: "Échec de la mise à jour de l'état de gel.",
+    updateFailed: "Échec de la mise à jour de l'état de verrouillage.",
     unlockFailed: "Échec du déverrouillage de l'onglet.",
     unlockAllFailed: "Échec du déverrouillage des onglets.",
     switchFailed: "Impossible de basculer vers l'onglet."
@@ -140,6 +140,6 @@ export const frFreezeTab = {
     unlockAllFailed: "Échec du déverrouillage de tous les onglets protégés.",
     updateProtectionFailed:
       "Échec de la mise à jour de la protection de l'onglet.",
-    cannotFreezeNonWeb: "Impossible de geler des pages non web."
+    cannotFreezeNonWeb: "Impossible de verrouiller des pages non web."
   }
 } as const

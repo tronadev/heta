@@ -33,8 +33,8 @@ export const koProfiles = {
       summaryPattern: "일괄 링크 (패턴)"
     },
     extractor: {
-      label: "URL 추출기",
-      description: "URL 추출기"
+      label: "URL 내보내기",
+      description: "URL 내보내기"
     },
     blockSite: {
       label: "사이트 차단",
@@ -88,7 +88,7 @@ export const koProfiles = {
     useful2: "업무, 학습, 리서치 등 목적에 따라 다른 설정으로 전환",
     useful3: "JSON 내보내기/가져오기를 통한 데이터 백업 및 복원",
     useful4:
-      "저장할 범위(일괄, 추출, 차단, 리디렉션, 세션) 선택 구성",
+      "저장할 범위(일괄, 내보내기, 차단, 리디렉션, 세션) 선택 구성",
     step1: "+ 만들기를 클릭해 범위를 지정한 새 프로필을 생성하세요",
     step2:
       "프로필 카드의 저장 버튼을 클릭해 현재 작업 공간의 스냅샷으로 업데이트하세요",
@@ -97,7 +97,7 @@ export const koProfiles = {
     step4:
       "옵션 메뉴(...)에서 정보/범위 편집, 내보내기 또는 삭제를 수행하세요",
     feature1:
-      "세밀한 범위 선택: 일괄 URL, 추출기, 사이트 차단, 리디렉션, 세션",
+      "세밀한 범위 선택: 일괄 URL, 내보내기, 사이트 차단, 리디렉션, 세션",
     feature2: "표준 JSON 백업 파일로 프로필 가져오기 및 내보내기",
     feature3: "빠른 동기화를 지원하는 활성 프로필 시각적 표시",
     feature4: "모든 변경 사항의 수정 시각 자동 기록"
