@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { fakeBrowser } from "wxt/testing/fake-browser"
 
 import { STORAGE_KEYS, THEME_CACHE_KEY } from "../../../core"
+import { I18nProvider } from "../../../core/i18n/react"
 import { SettingsModal } from "./SettingsModal"
 
 describe("SettingsModal", () => {
@@ -97,6 +98,29 @@ describe("SettingsModal", () => {
         STORAGE_KEYS.REDIRECT_BADGE_ENABLED
       )
       expect(saved[STORAGE_KEYS.REDIRECT_BADGE_ENABLED]).toBe(true)
+    })
+  })
+
+  it("renders Language selector inside Appearance and switches locale to Vietnamese", async () => {
+    const user = userEvent.setup()
+    render(
+      <I18nProvider initialLocale="en" initialPreference="en">
+        <SettingsModal onClose={vi.fn()} open={true} />
+      </I18nProvider>
+    )
+
+    const select = await screen.findByRole("combobox", { name: "Language" })
+    expect(select).toHaveValue("en")
+
+    await user.selectOptions(select, "vi")
+
+    await waitFor(async () => {
+      expect(screen.getByText("Cài đặt")).toBeInTheDocument()
+      expect(screen.getByText("Giao diện")).toBeInTheDocument()
+      const saved = await fakeBrowser.storage.local.get(
+        STORAGE_KEYS.LOCALE_PREFERENCE
+      )
+      expect(saved[STORAGE_KEYS.LOCALE_PREFERENCE]).toBe("vi")
     })
   })
 })

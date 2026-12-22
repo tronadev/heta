@@ -213,7 +213,7 @@ describe("BlockSiteFeature multi-select", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("Blocked 1 · 1 duplicate(s) · 1 invalid.")
+        screen.getByText("Blocked 1 · 1 duplicate · 1 invalid.")
       ).toBeInTheDocument()
     })
   })

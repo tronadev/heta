@@ -19,6 +19,8 @@ const REQUIRED_FILES = [
   "blocked.html",
   "background.js",
   "content-scripts/freeze-guard.js",
+  "_locales/en/messages.json",
+  "_locales/vi/messages.json",
   ...REQUIRED_ICONS.map((size) => `icons/${size}.png`)
 ]
 
@@ -60,6 +62,11 @@ for (const target of targets) {
     assert(
       manifest.manifest_version === 3,
       `[${target.name}] Expected manifest_version === 3, got ${manifest.manifest_version}`
+    )
+
+    assert(
+      manifest.default_locale === "en",
+      `[${target.name}] Expected default_locale === "en", got ${manifest.default_locale}`
     )
 
     for (const perm of REQUIRED_PERMISSIONS) {

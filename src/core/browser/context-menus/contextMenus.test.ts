@@ -31,7 +31,8 @@ const mockState = vi.hoisted(() => ({
   } as ContextMenuSettings,
   linkedInstanceId: null as string | null,
   instances: [] as InstanceRecord[],
-  showDebugInfo: false
+  showDebugInfo: false,
+  localePreference: "en" as string
 }))
 
 const mockDnr = vi.hoisted(() => ({
@@ -82,6 +83,13 @@ vi.mock("../../storage/stateStore", () => ({
   })
 }))
 
+vi.mock("../../i18n/preference", () => ({
+  resolveStoredEffectiveLocale: vi.fn(async () => ({
+    preference: mockState.localePreference,
+    locale: mockState.localePreference,
+    browserLanguage: mockState.localePreference
+  }))
+}))
 vi.mock("../../freeze-tab", () => mockDnr)
 vi.mock("../navigation", () => mockNav)
 vi.mock("../tabsApi", () => mockTabsApi)
@@ -126,6 +134,7 @@ describe("context-menus", () => {
     mockState.linkedInstanceId = null
     mockState.instances = []
     mockState.showDebugInfo = false
+    mockState.localePreference = "en"
   })
 
   afterEach(() => {
@@ -213,6 +222,19 @@ describe("context-menus", () => {
       expect(byId.has(MENU_OPEN_SELECTION_ROOT)).toBe(true)
       expect(byId.has("heta_sep_protect_flat")).toBe(true)
       expect(byId.has("heta_sep_open_selection_cascading")).toBe(true)
+    })
+
+    it("renders context menu labels in Vietnamese when locale is vi", async () => {
+      const { createdItems } = createMockChrome()
+      mockState.localePreference = "vi"
+
+      await updateContextMenus()
+
+      const byId = new Map(createdItems.map((i) => [i.id, i]))
+      expect(byId.get(MENU_PROTECT_CURRENT_ROOT)?.title).toBe(
+        "Bảo vệ tab hiện tại"
+      )
+      expect(byId.get(MENU_OPEN_POPUP)?.title).toBe("Mở Heta")
     })
   })
 
