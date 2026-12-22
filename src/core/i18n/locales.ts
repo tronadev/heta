@@ -29,24 +29,24 @@ export interface LocaleDefinition {
 export const LOCALE_REGISTRY: readonly LocaleDefinition[] = [
   { id: "en", chromeLocale: "en", nativeName: "English", enabled: true },
   { id: "vi", chromeLocale: "vi", nativeName: "Tiếng Việt", enabled: true },
-  { id: "ja", chromeLocale: "ja", nativeName: "日本語", enabled: false },
-  { id: "ko", chromeLocale: "ko", nativeName: "한국어", enabled: false },
+  { id: "ja", chromeLocale: "ja", nativeName: "日本語", enabled: true },
+  { id: "ko", chromeLocale: "ko", nativeName: "한국어", enabled: true },
   {
     id: "zh-CN",
     chromeLocale: "zh_CN",
     nativeName: "简体中文",
-    enabled: false
+    enabled: true
   },
   {
     id: "zh-TW",
     chromeLocale: "zh_TW",
     nativeName: "繁體中文",
-    enabled: false
+    enabled: true
   },
-  { id: "ru", chromeLocale: "ru", nativeName: "Русский", enabled: false },
-  { id: "fr", chromeLocale: "fr", nativeName: "Français", enabled: false },
-  { id: "de", chromeLocale: "de", nativeName: "Deutsch", enabled: false },
-  { id: "es", chromeLocale: "es", nativeName: "Español", enabled: false }
+  { id: "ru", chromeLocale: "ru", nativeName: "Русский", enabled: true },
+  { id: "fr", chromeLocale: "fr", nativeName: "Français", enabled: true },
+  { id: "de", chromeLocale: "de", nativeName: "Deutsch", enabled: true },
+  { id: "es", chromeLocale: "es", nativeName: "Español", enabled: true }
 ] as const
 
 export const LOCALE_MAP: Record<SupportedLocale, LocaleDefinition> =

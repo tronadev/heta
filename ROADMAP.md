@@ -44,7 +44,6 @@ Transient fixes and local QA checklists live separately in `TODO.md`.
 
 ## Future Backlog (v2.x+)
 
-- **Localization (i18n):** Externalize UI strings to support multiple languages beyond English.
 - **Manual v1 Migration Tool:** Provide an explicit import/export helper for legacy v1 user data if needed.
 - **React 19 Upgrade:** Evaluate upgrading from React `18.2.0` once ecosystem dependencies stabilize.
 
@@ -52,6 +51,7 @@ Transient fixes and local QA checklists live separately in `TODO.md`.
 
 ## Completed
 
+- **`v2.0.0`:** Multi-language localization (i18n) using `rosetta` + native WebExtension `_locales` across 10 languages (`en`, `vi`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ru`, `fr`, `de`, `es`) with live switching, lazy UI chunks, and parity verification.
 - **`v2.0.0`:** Global extension shortcuts (`_execute_action`, `toggle-freeze-active-tab`) via `manifest.commands` with live display in the Keyboard Shortcuts modal.
 
 ---

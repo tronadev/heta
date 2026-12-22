@@ -13,14 +13,26 @@ const REQUIRED_PERMISSIONS = [
 
 const REQUIRED_ICONS = ["16", "32", "48", "64", "128"]
 
+const REQUIRED_LOCALES = [
+  "en",
+  "vi",
+  "ja",
+  "ko",
+  "zh_CN",
+  "zh_TW",
+  "ru",
+  "fr",
+  "de",
+  "es"
+]
+
 const REQUIRED_FILES = [
   "manifest.json",
   "popup.html",
   "blocked.html",
   "background.js",
   "content-scripts/freeze-guard.js",
-  "_locales/en/messages.json",
-  "_locales/vi/messages.json",
+  ...REQUIRED_LOCALES.map((locale) => `_locales/${locale}/messages.json`),
   ...REQUIRED_ICONS.map((size) => `icons/${size}.png`)
 ]
 

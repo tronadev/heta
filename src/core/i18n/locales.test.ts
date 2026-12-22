@@ -8,9 +8,8 @@ import {
 } from "./locales"
 
 describe("i18n locale registry & resolver", () => {
-  it("registers all 10 target long-term locales", () => {
-    const ids = LOCALE_REGISTRY.map((l) => l.id)
-    expect(ids).toEqual([
+  it("registers and enables all 10 target locales", () => {
+    const expectedIds = [
       "en",
       "vi",
       "ja",
@@ -21,29 +20,28 @@ describe("i18n locale registry & resolver", () => {
       "fr",
       "de",
       "es"
-    ])
-  })
-
-  it("exposes en and vi as currently enabled locales", () => {
-    expect(getEnabledLocales().map((l) => l.id)).toEqual(["en", "vi"])
+    ]
+    expect(LOCALE_REGISTRY.map((l) => l.id)).toEqual(expectedIds)
+    expect(getEnabledLocales().map((l) => l.id)).toEqual(expectedIds)
   })
 
   it("normalizes Chinese script and region tags accurately", () => {
-    expect(resolveSupportedLocale("zh", { onlyEnabled: false })).toBe("zh-CN")
-    expect(resolveSupportedLocale("zh_SG", { onlyEnabled: false })).toBe("zh-CN")
-    expect(resolveSupportedLocale("zh-Hans-CN", { onlyEnabled: false })).toBe(
-      "zh-CN"
-    )
-    expect(resolveSupportedLocale("zh-HK", { onlyEnabled: false })).toBe("zh-TW")
-    expect(resolveSupportedLocale("zh_TW", { onlyEnabled: false })).toBe("zh-TW")
-    expect(resolveSupportedLocale("zh-Hant", { onlyEnabled: false })).toBe(
-      "zh-TW"
-    )
+    expect(resolveSupportedLocale("zh")).toBe("zh-CN")
+    expect(resolveSupportedLocale("zh_SG")).toBe("zh-CN")
+    expect(resolveSupportedLocale("zh-Hans-CN")).toBe("zh-CN")
+    expect(resolveSupportedLocale("zh-HK")).toBe("zh-TW")
+    expect(resolveSupportedLocale("zh_TW")).toBe("zh-TW")
+    expect(resolveSupportedLocale("zh-Hant")).toBe("zh-TW")
   })
 
-  it("falls back disabled or unsupported locales to English by default", () => {
+  it("resolves supported regional variants and falls back unsupported locales to English", () => {
     expect(resolveSupportedLocale("vi_VN")).toBe("vi")
-    expect(resolveSupportedLocale("ja-JP")).toBe("en")
+    expect(resolveSupportedLocale("ja-JP")).toBe("ja")
+    expect(resolveSupportedLocale("ko-KR")).toBe("ko")
+    expect(resolveSupportedLocale("ru-RU")).toBe("ru")
+    expect(resolveSupportedLocale("fr-CA")).toBe("fr")
+    expect(resolveSupportedLocale("de-AT")).toBe("de")
+    expect(resolveSupportedLocale("es-MX")).toBe("es")
     expect(resolveSupportedLocale("pt-BR")).toBe("en")
     expect(resolveSupportedLocale("")).toBe("en")
   })
@@ -52,6 +50,7 @@ describe("i18n locale registry & resolver", () => {
     expect(resolveEffectiveLocale("vi", "en-US")).toBe("vi")
     expect(resolveEffectiveLocale("en", "vi-VN")).toBe("en")
     expect(resolveEffectiveLocale("auto", "vi-VN")).toBe("vi")
-    expect(resolveEffectiveLocale("auto", "fr-FR")).toBe("en")
+    expect(resolveEffectiveLocale("auto", "fr-FR")).toBe("fr")
+    expect(resolveEffectiveLocale("auto", "pt-BR")).toBe("en")
   })
 })
