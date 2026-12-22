@@ -23,8 +23,6 @@ export interface FreezeModeDefinition {
   activeStatusLabel: string
   openButtonLabel: string
   openDescription: string
-  enabledToast: string
-  openedToast: string
 }
 
 export interface FreezeOperationResult<T = void> {

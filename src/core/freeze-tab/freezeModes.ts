@@ -23,9 +23,7 @@ export const FREEZE_MODE_DEFINITIONS: readonly FreezeModeDefinition[] = [
     description: "Strict lock: Blocks link navigations, forms & redirects",
     activeStatusLabel: "Active: Full Navigation Freeze",
     openButtonLabel: "Open with Freeze",
-    openDescription: "Locks tab immediately. Blocks navigations & redirects.",
-    enabledToast: "Tab locked! Navigations and redirects are frozen.",
-    openedToast: "New tab opened with Freeze Mode applied!"
+    openDescription: "Locks tab immediately. Blocks navigations & redirects."
   },
   {
     id: "anti-redirect",
@@ -37,9 +35,7 @@ export const FREEZE_MODE_DEFINITIONS: readonly FreezeModeDefinition[] = [
     description: "Smart lock: Blocks auto-redirects, allows clicks",
     activeStatusLabel: "Active: Anti-Redirect Guard",
     openButtonLabel: "Open with Anti-Redirect",
-    openDescription: "Blocks auto-redirects, allows interactive link clicks.",
-    enabledToast: "Anti-Redirect enabled! Auto-redirects will be blocked.",
-    openedToast: "New tab opened with Anti-Redirect Guard applied!"
+    openDescription: "Blocks auto-redirects, allows interactive link clicks."
   }
 ] as const
 

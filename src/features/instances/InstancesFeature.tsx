@@ -14,6 +14,7 @@ import {
   syncContextMenuForInstance,
   toggleLinkedContextMenuInstance,
   type InstanceOpenMode,
+  type InstanceOperationResult,
   type InstanceRecord
 } from "../../core"
 import {
@@ -79,6 +80,21 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     }
   }, [menuOpenId])
 
+  const executeWithToast = async <T = undefined>(
+    operation: () => Promise<InstanceOperationResult<T>>,
+    silentSuccess = false
+  ) => {
+    const result = await runOperation(operation)
+    if (result.success) {
+      if (!silentSuccess) {
+        toast.success(result.message)
+      }
+    } else {
+      toast.error(result.message)
+    }
+    return result
+  }
+
   const handleRequestOpen = (instance: InstanceRecord) => {
     if (instance.tabs.length === 0) {
       toast.info(`Instance "${instance.name}" has no saved tabs.`)
@@ -99,7 +115,10 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     openDialog.onClose()
     const targetId = openTarget.id
     setOpenTarget(null)
-    await runOperation(() => requestOpenInstanceTabs(targetId, mode))
+    await executeWithToast(
+      () => requestOpenInstanceTabs(targetId, mode),
+      true
+    )
   }
 
   const handleSaveCurrentTabs = async (instance: InstanceRecord) => {
@@ -118,14 +137,14 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
       if (!ok) return
     }
 
-    await runOperation(() => saveCurrentTabsToInstance(instance.id))
+    await executeWithToast(() => saveCurrentTabsToInstance(instance.id))
   }
 
   const handleToggleLinkContextMenu = async (instance: InstanceRecord) => {
     setMenuOpenId(null)
-    await runOperation(
+    await executeWithToast(
       () => toggleLinkedContextMenuInstance(instance.id, instance.name),
-      { toastVariant: linkedInstanceId === instance.id ? "info" : "success" }
+      true
     )
   }
 
@@ -155,7 +174,6 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
 
       const saved = await saveInstanceRecord(updated)
       if (saved) {
-        toast.success(`Updated instance "${formData.name}".`)
         await syncContextMenuForInstance(formData.id)
       } else {
         toast.error("Failed to update instance.")
@@ -174,9 +192,7 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
         },
         withCurrentTabs
       )
-      if (res.success) {
-        toast.success(res.message)
-      } else {
+      if (!res.success) {
         toast.error(res.message)
       }
     }
@@ -202,9 +218,7 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     })
     if (!ok) return
 
-    await runOperation(() => deleteInstance(instance.id), {
-      toastVariant: "info"
-    })
+    await executeWithToast(() => deleteInstance(instance.id), true)
   }
 
   const handleShowUrls = (instance: InstanceRecord) => {
@@ -231,7 +245,6 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     if (onOpenInBatch) {
       const urls = instance.tabs.map((t) => t.url).filter(Boolean)
       await onOpenInBatch(urls)
-      toast.success(`Loaded ${urls.length} URL(s) into Batch Links.`)
     }
   }
 
@@ -251,9 +264,7 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
     })
     if (!ok) return
 
-    await runOperation(() => emptyInstanceTabs(instance.id), {
-      toastVariant: "info"
-    })
+    await executeWithToast(() => emptyInstanceTabs(instance.id), true)
   }
 
   return (
@@ -272,15 +283,15 @@ export const InstancesFeature = ({ onOpenInBatch }: InstancesFeatureProps) => {
                 setMenuOpenId(menuOpenId === instance.id ? null : instance.id),
               onShowUrls: () => handleShowUrls(instance),
               onAddTab: () =>
-                void runOperation(() =>
+                void executeWithToast(() =>
                   addActiveTabToInstance(instance.id, false)
                 ),
               onPushTab: () =>
-                void runOperation(() =>
+                void executeWithToast(() =>
                   addActiveTabToInstance(instance.id, true)
                 ),
               onPopTab: () =>
-                void runOperation(() => popTabFromInstance(instance.id)),
+                void executeWithToast(() => popTabFromInstance(instance.id)),
               onSaveCurrentTabs: () => void handleSaveCurrentTabs(instance),
               onOpenAllTabs: () => handleRequestOpen(instance),
               onOpenInBatch: () => void handleOpenInBatch(instance),

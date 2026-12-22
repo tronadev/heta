@@ -1,7 +1,11 @@
 import { UserRound } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import type { PersistedCurrentState, ProfileRecord } from "../../core"
+import type {
+  PersistedCurrentState,
+  ProfileOperationResult,
+  ProfileRecord
+} from "../../core"
 import { EmptyState, useConfirm, useDialog, useToast } from "../../ui"
 import { ProfileCard } from "./components/ProfileCard"
 import {
@@ -61,6 +65,21 @@ export const ProfilesFeature = ({
     }
   }, [menuOpenId])
 
+  const executeWithToast = async <T = undefined>(
+    operation: () => Promise<ProfileOperationResult<T>>,
+    silentSuccess = false
+  ) => {
+    const result = await runOperation(operation)
+    if (result.success) {
+      if (!silentSuccess) {
+        toast.success(result.message)
+      }
+    } else {
+      toast.error(result.message)
+    }
+    return result
+  }
+
   const handleOpenCreate = () => {
     setSelectedProfile(null)
     formDialog.onOpen()
@@ -74,29 +93,33 @@ export const ProfilesFeature = ({
 
   const handleFormSubmit = async (formData: ProfileFormData) => {
     if (formData.id) {
-      await runOperation(() =>
-        updateProfileFromForm(
+      await executeWithToast(
+        () =>
+          updateProfileFromForm(
+            {
+              id: formData.id!,
+              name: formData.name,
+              description: formData.description,
+              scopes: formData.scopes
+            },
+            currentState
+          ),
+        true
+      )
+      return
+    }
+
+    await executeWithToast(
+      () =>
+        createProfileFromCurrentState(
           {
-            id: formData.id!,
             name: formData.name,
             description: formData.description,
             scopes: formData.scopes
           },
           currentState
-        )
-      )
-      return
-    }
-
-    await runOperation(() =>
-      createProfileFromCurrentState(
-        {
-          name: formData.name,
-          description: formData.description,
-          scopes: formData.scopes
-        },
-        currentState
-      )
+        ),
+      true
     )
   }
 
@@ -129,7 +152,9 @@ export const ProfilesFeature = ({
     })
     if (!ok) return
 
-    await runOperation(() => saveCurrentStateToProfile(profile.id, currentState))
+    await executeWithToast(() =>
+      saveCurrentStateToProfile(profile.id, currentState)
+    )
   }
 
   const handleLoadProfile = async (profile: ProfileRecord) => {
@@ -144,7 +169,7 @@ export const ProfilesFeature = ({
     })
     if (!ok) return
 
-    await runOperation(() =>
+    await executeWithToast(() =>
       applyProfile(profile, { onStateApplied: onApplyCurrentState })
     )
   }
@@ -153,16 +178,13 @@ export const ProfilesFeature = ({
     void exportProfiles().then((count) => {
       if (count === 0) {
         toast.info("No profiles to export.")
-        return
       }
-      toast.success(`Exported ${count} profile(s).`)
     })
   }
 
   const handleExportSingle = (profile: ProfileRecord) => {
     setMenuOpenId(null)
     exportSingleProfile(profile)
-    toast.success(`Exported profile "${profile.name}".`)
   }
 
   const handleDelete = async (profile: ProfileRecord) => {
@@ -177,9 +199,7 @@ export const ProfilesFeature = ({
     })
     if (!ok) return
 
-    await runOperation(() => deleteProfileWithActiveCleanup(profile), {
-      toastVariant: "info"
-    })
+    await executeWithToast(() => deleteProfileWithActiveCleanup(profile), true)
   }
 
   return (

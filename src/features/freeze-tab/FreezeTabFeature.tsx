@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react"
 
-import {
-  FREEZE_MODE_MAP,
-  type FreezeEntry,
-  type FreezeMode
-} from "../../core"
+import type { FreezeEntry, FreezeMode } from "../../core"
 import { useConfirm, useToast } from "../../ui"
 import { ActiveTabProtectionPanel } from "./components/ActiveTabProtectionPanel"
 import { EditProtectedUrlDialog } from "./components/EditProtectedUrlDialog"
@@ -50,13 +46,6 @@ export const FreezeTabFeature = () => {
     const result = await toggleMode(mode)
     if (!result.success) {
       toast.error(result.message || "Failed to update freeze state.")
-      return
-    }
-
-    if (result.data?.active && result.data.entry) {
-      toast.success(FREEZE_MODE_MAP[mode].enabledToast)
-    } else {
-      toast.info("Tab unlocked.")
     }
   }
 
@@ -72,9 +61,7 @@ export const FreezeTabFeature = () => {
     if (!ok) return
 
     const unlocked = await unlockTab(tabId)
-    if (unlocked) {
-      toast.info("Tab unlocked.")
-    } else {
+    if (!unlocked) {
       toast.error("Failed to unlock tab.")
     }
   }
@@ -90,9 +77,7 @@ export const FreezeTabFeature = () => {
     if (!ok) return
 
     const result = await unlockAllTabs()
-    if (result.success) {
-      toast.info(result.message || "All tabs unlocked.")
-    } else {
+    if (!result.success) {
       toast.error(result.message || "Failed to unlock tabs.")
     }
   }

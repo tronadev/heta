@@ -58,7 +58,6 @@ export const EditProtectedUrlDialog = ({
     try {
       const result = await onSave(entry.tabId, normalizedUrl, navigate)
       if (result.success) {
-        toast.success("Locked URL updated.")
         onClose()
       } else {
         toast.error(result.message || "Failed to update locked URL.")

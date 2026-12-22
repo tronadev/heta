@@ -234,9 +234,14 @@ describe("FreezeTabFeature", () => {
         url: "https://updated.example.com/post"
       })
     })
+    await waitFor(() => {
+      expect(
+        screen.queryByText("Edit Protected URL")
+      ).not.toBeInTheDocument()
+    })
     expect(
-      await screen.findByText("Locked URL updated.")
-    ).toBeInTheDocument()
+      screen.queryByText("Locked URL updated.")
+    ).not.toBeInTheDocument()
   })
 
   it("opens OpenProtectedTabDialog from pending URL and rejects invalid schemes", async () => {

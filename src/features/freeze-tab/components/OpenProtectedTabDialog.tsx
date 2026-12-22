@@ -3,7 +3,6 @@ import { useEffect, useState } from "react"
 
 import {
   FREEZE_MODE_DEFINITIONS,
-  FREEZE_MODE_MAP,
   normalizeFreezeTargetUrl,
   type FreezeMode
 } from "../../../core"
@@ -55,7 +54,6 @@ export const OpenProtectedTabDialog = ({
     try {
       const result = await openNewProtectedTab(normalizedUrl, mode)
       if (result.success && result.data) {
-        toast.success(FREEZE_MODE_MAP[mode].openedToast)
         setUrl("")
         onSuccess()
         onClose()

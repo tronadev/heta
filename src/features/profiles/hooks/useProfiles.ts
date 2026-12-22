@@ -7,7 +7,6 @@ import {
   type ProfileOperationResult,
   type ProfileRecord
 } from "../../../core"
-import { useToast } from "../../../ui"
 import { normalizeProfileRecord, sortProfiles } from "../profileDomain"
 import { loadProfiles } from "../profileRepository"
 
@@ -15,8 +14,6 @@ export const useProfiles = () => {
   const [profiles, setProfiles] = useState<ProfileRecord[]>([])
   const [activeProfileId, setActiveProfileId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-
-  const toast = useToast()
 
   const refresh = useCallback(async () => {
     const [loadedProfiles, active] = await Promise.all([
@@ -70,28 +67,20 @@ export const useProfiles = () => {
 
   const runOperation = useCallback(
     async <T = undefined>(
-      operation: () => Promise<ProfileOperationResult<T>>,
-      options: { toastVariant?: "success" | "info" } = {}
+      operation: () => Promise<ProfileOperationResult<T>>
     ): Promise<ProfileOperationResult<T>> => {
       setBusy(true)
       try {
         const result = await operation()
         if (result.success) {
-          if (options.toastVariant === "info") {
-            toast.info(result.message)
-          } else {
-            toast.success(result.message)
-          }
           await refresh()
-        } else {
-          toast.error(result.message)
         }
         return result
       } finally {
         setBusy(false)
       }
     },
-    [refresh, toast]
+    [refresh]
   )
 
   return {

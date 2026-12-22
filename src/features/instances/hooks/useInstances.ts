@@ -18,7 +18,6 @@ import {
   type InstanceOperationResult,
   type InstanceRecord
 } from "../../../core"
-import { useToast } from "../../../ui"
 
 export const useInstances = () => {
   const [instances, setInstances] = useState<InstanceRecord[]>([])
@@ -27,8 +26,6 @@ export const useInstances = () => {
     useState<InstanceOpenMode>(DEFAULT_INSTANCE_OPEN_MODE)
   const [tabGroupsPermitted, setTabGroupsPermitted] = useState(true)
   const [busy, setBusy] = useState(false)
-
-  const toast = useToast()
 
   const refresh = useCallback(async () => {
     const [all, linked, mode, hasGroupsPerm] = await Promise.all([
@@ -107,28 +104,20 @@ export const useInstances = () => {
 
   const runOperation = useCallback(
     async <T = undefined>(
-      operation: () => Promise<InstanceOperationResult<T>>,
-      options: { toastVariant?: "success" | "info" } = {}
+      operation: () => Promise<InstanceOperationResult<T>>
     ): Promise<InstanceOperationResult<T>> => {
       setBusy(true)
       try {
         const result = await operation()
         if (result.success) {
-          if (options.toastVariant === "info") {
-            toast.info(result.message)
-          } else {
-            toast.success(result.message)
-          }
           await refresh()
-        } else {
-          toast.error(result.message)
         }
         return result
       } finally {
         setBusy(false)
       }
     },
-    [refresh, toast]
+    [refresh]
   )
 
   return {
