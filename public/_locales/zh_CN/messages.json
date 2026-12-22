@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Heta - 标签页助手",
+    "description": "在浏览器和扩展商店中显示的扩展名称"
+  },
+  "extDescription": {
+    "message": "浏览器标签页实用工具集：批量生成 URL、提取 URL、拦截网站、URL 重定向规则、标签页冻结与防重定向保护、多会话工作区切换与配置管理。",
+    "description": "在浏览器和扩展商店中显示的扩展描述"
+  },
+  "cmdOpenPopup": {
+    "message": "打开 Heta - 标签页助手弹窗",
+    "description": "用于打开扩展弹窗的快捷键说明"
+  },
+  "cmdToggleFreeze": {
+    "message": "切换当前标签页的冻结保护",
+    "description": "用于切换当前活动标签页冻结保护的快捷键说明"
+  }
+}

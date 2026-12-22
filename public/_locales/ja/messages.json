@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Heta - タブヘルパー",
+    "description": "Extension display name shown in browser and web stores"
+  },
+  "extDescription": {
+    "message": "ブラウザ向けのタブ支援ツール: URL一括生成、URL抽出、サイトブロック、リダイレクトルール、タブ凍結・リダイレクト防止、セッション切り替え、プロファイル管理。",
+    "description": "Extension description shown in browser and web stores"
+  },
+  "cmdOpenPopup": {
+    "message": "Heta - タブヘルパーのポップアップを開く",
+    "description": "Keyboard shortcut description for opening the extension popup"
+  },
+  "cmdToggleFreeze": {
+    "message": "現在のタブの凍結保護を切り替える",
+    "description": "Keyboard shortcut description for toggling Freeze protection on the active tab"
+  }
+}
