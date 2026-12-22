@@ -236,6 +236,65 @@ describe("context-menus", () => {
       )
       expect(byId.get(MENU_OPEN_POPUP)?.title).toBe("Mở Heta")
     })
+
+    it("coalesces overlapping updateContextMenus calls without interleaving duplicate IDs", async () => {
+      const liveIds = new Set<string>()
+      const duplicates: string[] = []
+      let releaseFirstRemove!: () => void
+      let removeCallCount = 0
+
+      const removeAll = vi.fn(async () => {
+        removeCallCount += 1
+        if (removeCallCount === 1) {
+          await new Promise<void>((resolve) => {
+            releaseFirstRemove = resolve
+          })
+        }
+        liveIds.clear()
+      })
+
+      const create = vi.fn((props: chrome.contextMenus.CreateProperties) => {
+        const id = String(props.id ?? "")
+        if (liveIds.has(id)) {
+          duplicates.push(id)
+        }
+        liveIds.add(id)
+        return id
+      })
+
+      const titlesByRebuild: string[] = []
+      const createSpy = vi.fn((props: chrome.contextMenus.CreateProperties) => {
+        create(props)
+        if (props.id === MENU_OPEN_POPUP && props.title) {
+          titlesByRebuild.push(props.title)
+        }
+        return props.id ?? ""
+      })
+
+      vi.stubGlobal("chrome", {
+        contextMenus: { removeAll, create: createSpy, update: vi.fn() },
+        tabs: {
+          remove: vi.fn(async () => {}),
+          create: vi.fn(async () => ({ id: 99 })),
+          get: vi.fn(async () => ({ url: "https://example.com" }))
+        }
+      })
+
+      mockState.localePreference = "en"
+      const p1 = updateContextMenus()
+
+      // Switch locale while first rebuild is still waiting on removeAll()
+      mockState.localePreference = "vi"
+      const p2 = updateContextMenus()
+      const p3 = updateContextMenus()
+
+      releaseFirstRemove()
+      await Promise.all([p1, p2, p3])
+
+      expect(duplicates).toEqual([])
+      expect(removeCallCount).toBe(2)
+      expect(titlesByRebuild[titlesByRebuild.length - 1]).toBe("Mở Heta")
+    })
   })
 
   describe("handleContextMenuClick", () => {

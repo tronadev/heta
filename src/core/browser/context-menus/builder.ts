@@ -292,14 +292,10 @@ const createDebugSection = (translator: Translator): void => {
   })
 }
 
-/**
- * Rebuild and sync browser context menus based on linked instance, tab protection, settings, and locale
- */
-export const updateContextMenus = async (): Promise<void> => {
-  if (typeof chrome === "undefined" || !chrome.contextMenus) {
-    return
-  }
+let inFlightUpdate: Promise<void> | null = null
+let pendingUpdate = false
 
+const rebuildContextMenus = async (): Promise<void> => {
   try {
     await chrome.contextMenus.removeAll()
 
@@ -346,4 +342,34 @@ export const updateContextMenus = async (): Promise<void> => {
   } catch (error) {
     console.error("Failed to update context menus", error)
   }
+}
+
+/**
+ * Rebuild and sync browser context menus based on linked instance, tab protection, settings, and locale.
+ * Uses a coalescing single-flight queue so overlapping calls never interleave removeAll() and create().
+ */
+export const updateContextMenus = async (): Promise<void> => {
+  if (typeof chrome === "undefined" || !chrome.contextMenus) {
+    return
+  }
+
+  if (inFlightUpdate) {
+    pendingUpdate = true
+    await inFlightUpdate
+    return
+  }
+
+  const run = async (): Promise<void> => {
+    try {
+      do {
+        pendingUpdate = false
+        await rebuildContextMenus()
+      } while (pendingUpdate)
+    } finally {
+      inFlightUpdate = null
+    }
+  }
+
+  inFlightUpdate = run()
+  await inFlightUpdate
 }
