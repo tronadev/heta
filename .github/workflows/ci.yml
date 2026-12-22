@@ -35,6 +35,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Verify i18n Parity & Store Limits
+        run: pnpm verify:i18n
+
       - name: Unit & Integration Tests
         run: pnpm test
 

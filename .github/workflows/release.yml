@@ -35,8 +35,10 @@ jobs:
 
       - name: Run Quality Checks
         run: |
+          pnpm exec wxt prepare
           pnpm typecheck
           pnpm lint
+          pnpm verify:i18n
           pnpm test
 
       - name: Build Chrome Extension Package
@@ -47,6 +49,9 @@ jobs:
 
       - name: Build Firefox Extension Package
         run: pnpm package:firefox
+
+      - name: Verify Manifests & Bundles
+        run: pnpm verify:build
 
       - name: Prepare Release Artifacts & Generate SHA-256 Checksums
         run: |
