@@ -1,3 +1,5 @@
+import { version as pkgVersion } from "../../../package.json"
+
 export const DONATION_LINKS = {
   BUY_ME_A_COFFEE: "https://buymeacoffee.com/trongajtt",
   GITHUB_SPONSORS: "https://github.com/sponsors/tronadev",
@@ -12,5 +14,5 @@ export const PROJECT_LINKS = {
   PRIVACY: "https://www.tronadev.com/apps/heta/policy",
   AUTHOR: "tronadev",
   LICENSE: "Apache-2.0",
-  VERSION: "2.0.0"
+  VERSION: pkgVersion
 } as const
