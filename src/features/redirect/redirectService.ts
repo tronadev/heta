@@ -8,16 +8,30 @@ export const validateRedirectRule = (
   toUrl: string,
   existingRules: RedirectRule[],
   editingId: string | null = null
-): { valid: boolean; fromUrl?: string; toUrl?: string; error?: string } => {
+): {
+  valid: boolean
+  fromUrl?: string
+  toUrl?: string
+  error?: string
+  reason?: "duplicate" | "invalid"
+} => {
   const source = fromUrl.trim()
   let target = toUrl.trim()
 
   if (!source) {
-    return { valid: false, error: "Source URL cannot be empty." }
+    return {
+      valid: false,
+      error: "Source URL cannot be empty.",
+      reason: "invalid"
+    }
   }
 
   if (!target) {
-    return { valid: false, error: "Target URL cannot be empty." }
+    return {
+      valid: false,
+      error: "Target URL cannot be empty.",
+      reason: "invalid"
+    }
   }
 
   if (!target.startsWith("http://") && !target.startsWith("https://")) {
@@ -44,18 +58,23 @@ export const validateRedirectRule = (
   if (sourceParts.length < 2 || sourceParts.some((part) => !part)) {
     return {
       valid: false,
-      error: "Source URL pattern must contain at least two segments."
+      error: "Source URL pattern must contain at least two segments.",
+      reason: "invalid"
     }
   }
 
   if (!SOURCE_PATTERN_REGEX.test(source)) {
-    return { valid: false, error: "Source URL pattern format is invalid." }
+    return {
+      valid: false,
+      error: "Source URL pattern format is invalid.",
+      reason: "invalid"
+    }
   }
 
   try {
     new URL(target)
   } catch {
-    return { valid: false, error: "Target URL is invalid." }
+    return { valid: false, error: "Target URL is invalid.", reason: "invalid" }
   }
 
   const duplicate = existingRules.some(
@@ -64,7 +83,11 @@ export const validateRedirectRule = (
   )
 
   if (duplicate) {
-    return { valid: false, error: "Redirect rule already exists." }
+    return {
+      valid: false,
+      error: "Redirect rule already exists.",
+      reason: "duplicate"
+    }
   }
 
   return {

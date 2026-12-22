@@ -283,4 +283,26 @@ describe("RedirectFeature multi-select and sort/filter", () => {
       expect(screen.queryByText("keep path")).not.toBeInTheDocument()
     })
   })
+
+  it("consolidates bulk add results into a single summary toast", async () => {
+    const user = userEvent.setup()
+    render(<TestHarness />)
+
+    await user.hover(screen.getByRole("button", { name: "Add" }))
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Add Multiple" })
+    )
+
+    await user.type(
+      screen.getByPlaceholderText(/old\.example\.com/i),
+      "new-src.com new-dst.com\nalpha.com other.com\nbadlineonly"
+    )
+    await user.click(screen.getByRole("button", { name: "Add Rules" }))
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Added 1 · 1 duplicate(s) · 1 invalid.")
+      ).toBeInTheDocument()
+    })
+  })
 })

@@ -55,11 +55,16 @@ export const validateDomain = (
   rawInput: string,
   blockedDomains: BlockedDomain[],
   editingId: string | null = null
-): { valid: boolean; domain?: string; error?: string } => {
+): {
+  valid: boolean
+  domain?: string
+  error?: string
+  reason?: "duplicate" | "invalid"
+} => {
   const normalized = normalizeDomainOrUrl(rawInput)
 
   if (!normalized) {
-    return { valid: false, error: "Input cannot be empty." }
+    return { valid: false, error: "Input cannot be empty.", reason: "invalid" }
   }
 
   // Check if it has a path or wildcard pattern
@@ -71,7 +76,11 @@ export const validateDomain = (
       .replace(/^\*\.?/, "")
       .split(":")[0]
     if (hostPart && !DOMAIN_REGEX.test(hostPart)) {
-      return { valid: false, error: "Invalid domain/host in URL pattern." }
+      return {
+        valid: false,
+        error: "Invalid domain/host in URL pattern.",
+        reason: "invalid"
+      }
     }
   } else {
     // Plain domain validation
@@ -79,12 +88,17 @@ export const validateDomain = (
     if (parts.length < 2 || parts.some((item) => item.trim().length === 0)) {
       return {
         valid: false,
-        error: "Domain must have at least two segments (e.g. example.com)."
+        error: "Domain must have at least two segments (e.g. example.com).",
+        reason: "invalid"
       }
     }
 
     if (!DOMAIN_REGEX.test(normalized)) {
-      return { valid: false, error: "Domain format is invalid." }
+      return {
+        valid: false,
+        error: "Domain format is invalid.",
+        reason: "invalid"
+      }
     }
   }
 
@@ -96,7 +110,11 @@ export const validateDomain = (
   )
 
   if (exists) {
-    return { valid: false, error: "This domain or pattern is already blocked." }
+    return {
+      valid: false,
+      error: "This domain or pattern is already blocked.",
+      reason: "duplicate"
+    }
   }
 
   return { valid: true, domain: normalized }
@@ -173,7 +191,7 @@ export const addMultipleBlockedDomains = async (
     if (validation.valid && validation.domain) {
       nextList.push(createBlockedDomain(validation.domain))
       addedDomains.push(validation.domain)
-    } else if (validation.error?.toLowerCase().includes("already exists")) {
+    } else if (validation.reason === "duplicate") {
       duplicates.push(raw)
     } else {
       invalids.push(raw)

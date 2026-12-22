@@ -197,4 +197,24 @@ describe("BlockSiteFeature multi-select", () => {
       expect(screen.getByText("gamma.com")).toBeInTheDocument()
     })
   })
+
+  it("consolidates bulk add results into a single summary toast", async () => {
+    const user = userEvent.setup()
+    render(<TestHarness />)
+
+    await user.hover(screen.getByRole("button", { name: "Add" }))
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Add Multiple" })
+    )
+
+    const textarea = await screen.findByPlaceholderText(/youtube\.com\/shorts/i)
+    await user.type(textarea, "newsite.com\nalpha.com\ninvalid domain")
+    await user.click(screen.getByRole("button", { name: /Add Domains/i }))
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Blocked 1 · 1 duplicate(s) · 1 invalid.")
+      ).toBeInTheDocument()
+    })
+  })
 })

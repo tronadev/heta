@@ -5,6 +5,7 @@ import { applyRedirectRules, type RedirectRule } from "../../core"
 import {
   Button,
   EmptyState,
+  formatBulkAddSummary,
   useConfirm,
   useDialog,
   useMultiSelect,
@@ -144,9 +145,6 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     setFromUrl("")
     setToUrl("")
     setPreservePath(false)
-    toast.success(
-      `Added redirect rule "${validation.fromUrl} → ${validation.toUrl}".`
-    )
   }
 
   const handleBulkAdd = (text: string, bulkPreservePath = false) => {
@@ -172,7 +170,7 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
           )
         )
         success += 1
-      } else if (validation.error?.toLowerCase().includes("already exists")) {
+      } else if (validation.reason === "duplicate") {
         duplicateList.push(`${row.from}`)
       } else {
         invalidList.push(`${row.from}`)
@@ -181,20 +179,15 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
 
     syncAndApply(next)
 
-    if (success > 0) {
-      toast.success(`Bulk add: Added ${success} redirect rule(s).`)
-    }
-
-    if (duplicateList.length > 0) {
-      toast.error(
-        `Duplicate skipped (${duplicateList.length}): ${duplicateList.slice(0, 3).join(", ")}${duplicateList.length > 3 ? "..." : ""}`
-      )
-    }
-
-    if (invalidList.length > 0) {
-      toast.error(
-        `Invalid format (${invalidList.length}): ${invalidList.slice(0, 3).join(", ")}${invalidList.length > 3 ? "..." : ""}`
-      )
+    const summary = formatBulkAddSummary({
+      actionVerb: "Added",
+      entityLabel: "redirect rule(s)",
+      addedCount: success,
+      duplicateCount: duplicateList.length,
+      invalidCount: invalidList.length
+    })
+    if (summary) {
+      toast.show(summary.message, summary.tone)
     }
   }
 
@@ -245,7 +238,6 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     setEditingFromUrl("")
     setEditingToUrl("")
     setEditingPreservePath(false)
-    toast.success(`Updated rule "${validatedFrom} → ${validatedTo}".`)
   }
 
   const handleToggleEnable = (id: string) => {
@@ -262,12 +254,6 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     })
 
     syncAndApply(updated)
-    const target = updated.find((r) => r.id === id)
-    if (target?.enabled === false) {
-      toast.info(`Disabled redirect for "${target.fromUrl}".`)
-    } else {
-      toast.success(`Enabled redirect for "${target?.fromUrl}".`)
-    }
   }
 
   const handleTogglePreservePath = (id: string) => {
@@ -284,12 +270,6 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     })
 
     syncAndApply(updated)
-    const target = updated.find((r) => r.id === id)
-    if (target?.preservePath) {
-      toast.success(`Enabled path preservation for "${target.fromUrl}".`)
-    } else if (target) {
-      toast.info(`Disabled path preservation for "${target.fromUrl}".`)
-    }
   }
 
   const handleDelete = async (id: string) => {
@@ -307,7 +287,6 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
 
     const updated = value.filter((r) => r.id !== id)
     syncAndApply(updated)
-    toast.info(`Removed "${target.fromUrl}".`)
   }
 
   const { enabledSelectedCount, disabledSelectedCount } = useMemo(() => {
@@ -342,7 +321,6 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     if (res.updatedCount > 0) {
       syncAndApply(res.list)
     }
-    toast.info(`Disabled ${res.updatedCount} selected redirect rule(s).`)
   }
 
   const handleEnableSelected = async () => {
@@ -365,7 +343,6 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     if (res.updatedCount > 0) {
       syncAndApply(res.list)
     }
-    toast.success(`Enabled ${res.updatedCount} selected redirect rule(s).`)
   }
 
   const handleClearSelected = async () => {
@@ -384,7 +361,6 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     const res = removeRedirectRulesByIds(value, selection.selectedVisibleIds)
     syncAndApply(res.list)
     selection.clearAll()
-    toast.info(`Removed ${res.removedCount} selected redirect rule(s).`)
   }
 
   const enabledCount = value.filter((r) => r.enabled !== false).length

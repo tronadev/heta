@@ -10,6 +10,7 @@ import {
 import {
   Button,
   EmptyState,
+  formatBulkAddSummary,
   useConfirm,
   useDialog,
   useMultiSelect,
@@ -108,7 +109,6 @@ export const BlockSiteFeature = ({
 
     void onChange(res.list)
     setDomainInput("")
-    toast.success(`Blocked "${res.domain}".`)
   }
 
   const handleBlockActiveDomain = async () => {
@@ -177,20 +177,15 @@ export const BlockSiteFeature = ({
     const res = await addMultipleBlockedDomains(lines, value)
     void onChange(res.list)
 
-    if (res.successCount > 0) {
-      toast.success(`Bulk add: Blocked ${res.successCount} new domain(s).`)
-    }
-
-    if (res.duplicates.length > 0) {
-      toast.error(
-        `Duplicate skipped (${res.duplicates.length}): ${res.duplicates.slice(0, 3).join(", ")}${res.duplicates.length > 3 ? "..." : ""}`
-      )
-    }
-
-    if (res.invalids.length > 0) {
-      toast.error(
-        `Invalid format (${res.invalids.length}): ${res.invalids.slice(0, 3).join(", ")}${res.invalids.length > 3 ? "..." : ""}`
-      )
+    const summary = formatBulkAddSummary({
+      actionVerb: "Blocked",
+      entityLabel: "domain(s)",
+      addedCount: res.successCount,
+      duplicateCount: res.duplicates.length,
+      invalidCount: res.invalids.length
+    })
+    if (summary) {
+      toast.show(summary.message, summary.tone)
     }
   }
 
@@ -214,18 +209,11 @@ export const BlockSiteFeature = ({
     void onChange(res.list)
     setEditingId(null)
     setEditingValue("")
-    toast.success(`Updated domain to "${res.domain}".`)
   }
 
   const handleToggleEnable = async (id: string) => {
     const res = await toggleBlockedDomainEnable(id, value)
     void onChange(res.list)
-
-    if (res.target?.enabled === false) {
-      toast.info(`Unblocked "${res.target.domain}".`)
-    } else {
-      toast.success(`Blocked "${res.target?.domain}".`)
-    }
   }
 
   const handleDelete = async (id: string) => {
@@ -243,7 +231,6 @@ export const BlockSiteFeature = ({
 
     const res = await deleteBlockedDomain(id, value)
     void onChange(res.list)
-    toast.info(`Removed "${target.domain}".`)
   }
 
   const { enabledSelectedCount, disabledSelectedCount } = useMemo(() => {
@@ -276,7 +263,6 @@ export const BlockSiteFeature = ({
       value
     )
     void onChange(res.list)
-    toast.info(`Disabled ${res.updatedCount} selected domain(s).`)
   }
 
   const handleEnableSelected = async () => {
@@ -297,7 +283,6 @@ export const BlockSiteFeature = ({
       value
     )
     void onChange(res.list)
-    toast.success(`Enabled ${res.updatedCount} selected domain(s).`)
   }
 
   const handleClearSelected = async () => {
@@ -319,7 +304,6 @@ export const BlockSiteFeature = ({
     )
     void onChange(res.list)
     selection.clearAll()
-    toast.info(`Removed ${res.removedCount} selected domain(s).`)
   }
 
   const enabledCount = value.filter((i) => i.enabled !== false).length
