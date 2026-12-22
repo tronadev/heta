@@ -1,5 +1,7 @@
 import { Check, ExternalLink } from "lucide-react"
 
+import { useState } from "react"
+
 import {
   openExtensionShortcutSettings,
   type ExtensionCommandEntry
@@ -17,18 +19,32 @@ export const ExtensionShortcutsTab = ({
   loading
 }: ExtensionShortcutsTabProps) => {
   const [copiedFallback, triggerCopiedFallback] = useTransientFlag(1800)
+  const [manualUrl, setManualUrl] = useState<string | null>(null)
 
   const handleCustomize = async () => {
     const result = await openExtensionShortcutSettings()
-    if (!result.opened && result.url && navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(result.url)
-        triggerCopiedFallback()
-      } catch {
-        // Ignore clipboard denial
+    if (!result.opened) {
+      if (result.url) {
+        setManualUrl(result.url)
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(result.url)
+            triggerCopiedFallback()
+          } catch {
+            // Keep inline manualUrl hint visible even if clipboard write fails
+          }
+        }
       }
+      return
     }
+    setManualUrl(null)
   }
+
+  const footerHint = manualUrl
+    ? manualUrl === "about:addons"
+      ? "Open about:addons -> Manage Extension Shortcuts."
+      : `Open ${manualUrl} in your browser.`
+    : "Remap global shortcuts in browser settings."
 
   return (
     <div className="flex flex-col">
@@ -55,7 +71,7 @@ export const ExtensionShortcutsTab = ({
 
       <div className="flex items-center justify-between gap-2 border-t border-heta-border-subtle bg-heta-surface-subtle/50 px-4 py-2">
         <span className="text-[10.5px] leading-tight text-heta-muted">
-          Remap global shortcuts in browser settings.
+          {footerHint}
         </span>
         <Button
           onClick={() => void handleCustomize()}

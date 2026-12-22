@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { EXTENSION_COMMANDS } from "../constants/shortcuts"
 import { toggleTabProtection } from "../freeze-tab"
@@ -20,6 +20,10 @@ vi.mock("./tabsApi", () => ({
 describe("commands adapter", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
   })
 
   it("merges live browser commands with friendly metadata and preserves unset shortcuts", async () => {
@@ -83,6 +87,42 @@ describe("commands adapter", () => {
     })
     expect(res.opened).toBe(true)
     expect(res.method).toBe("tab")
+  })
+
+  it("falls back to browser.commands when chrome.commands is unavailable", async () => {
+    const openShortcutSettings = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal("chrome", undefined)
+    vi.stubGlobal("browser", {
+      commands: {
+        openShortcutSettings
+      }
+    })
+
+    const res = await openExtensionShortcutSettings()
+
+    expect(openShortcutSettings).toHaveBeenCalledTimes(1)
+    expect(res).toEqual({ opened: true, method: "native" })
+  })
+
+  it("returns about:addons fallback on Firefox when openShortcutSettings is unavailable", async () => {
+    const createTab = vi.fn()
+    vi.stubGlobal("navigator", {
+      userAgent:
+        "Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0"
+    })
+    vi.stubGlobal("chrome", {
+      commands: {},
+      tabs: { create: createTab }
+    })
+
+    const res = await openExtensionShortcutSettings()
+
+    expect(createTab).not.toHaveBeenCalled()
+    expect(res).toEqual({
+      opened: false,
+      method: "unsupported",
+      url: "about:addons"
+    })
   })
 
   it("toggles Freeze protection for the active http/https tab", async () => {

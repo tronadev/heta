@@ -80,4 +80,43 @@ describe("ShortcutsModal", () => {
       expect(openExtensionShortcutSettings).toHaveBeenCalledTimes(1)
     })
   })
+
+  it("shows manual about:addons hint and copies URL when Firefox shortcut settings cannot open", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText }
+    })
+
+    vi.mocked(getAllExtensionCommands).mockResolvedValue([
+      {
+        name: "_execute_action",
+        title: "Open Heta Popup",
+        description: "Open the popup from anywhere",
+        shortcut: "Alt+Shift+H"
+      }
+    ])
+    vi.mocked(openExtensionShortcutSettings).mockResolvedValue({
+      opened: false,
+      method: "unsupported",
+      url: "about:addons"
+    })
+
+    render(<ShortcutsModal onClose={vi.fn()} open />)
+
+    fireEvent.click(screen.getByRole("button", { name: "Extension" }))
+    await waitFor(() => {
+      expect(screen.getByText("Open Heta Popup")).toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByRole("button", { name: /Customize/i }))
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Open about:addons -> Manage Extension Shortcuts.")
+      ).toBeInTheDocument()
+    })
+    expect(writeText).toHaveBeenCalledWith("about:addons")
+    expect(screen.getByText("Copied URL")).toBeInTheDocument()
+  })
 })

@@ -29,7 +29,14 @@ const getCommandsApi = (): CommandsApiWithOptionalSettings | undefined => {
   if (typeof chrome !== "undefined" && chrome.commands) {
     return chrome.commands as CommandsApiWithOptionalSettings
   }
-  return undefined
+  return (
+    globalThis as { browser?: { commands?: CommandsApiWithOptionalSettings } }
+  ).browser?.commands
+}
+
+const isFirefoxBrowser = (): boolean => {
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent : ""
+  return /firefox/i.test(ua)
 }
 
 const isKnownCommandId = (name: string): name is ExtensionCommandId =>
@@ -40,11 +47,17 @@ const isKnownCommandId = (name: string): name is ExtensionCommandId =>
  * Returns null when running in Firefox (which uses native openShortcutSettings).
  */
 export const getShortcutSettingsUrl = (): string | null => {
+  if (isFirefoxBrowser()) return null
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : ""
-  if (/firefox/i.test(ua)) return null
   if (/edg\//i.test(ua)) return "edge://extensions/shortcuts"
   return "chrome://extensions/shortcuts"
 }
+
+/**
+ * Resolve a URL users can paste manually when automatic opening fails.
+ */
+export const getManualShortcutSettingsUrl = (): string | null =>
+  isFirefoxBrowser() ? "about:addons" : getShortcutSettingsUrl()
 
 /**
  * Fetch live extension commands from the browser with friendly metadata fallbacks.
@@ -131,7 +144,11 @@ export const openExtensionShortcutSettings =
       }
     }
 
-    return { opened: false, method: "unsupported", url: url ?? undefined }
+    return {
+      opened: false,
+      method: "unsupported",
+      url: getManualShortcutSettingsUrl() ?? undefined
+    }
   }
 
 /**
