@@ -1,4 +1,4 @@
-import { Heart, Info, Keyboard, Settings } from "lucide-react"
+import { Info, Keyboard, Settings } from "lucide-react"
 
 import {
   APP_ASSETS,
@@ -7,11 +7,11 @@ import {
   type AppMode
 } from "../../../core"
 import { IconButton } from "../../../ui"
+import { DonatePopover } from "./DonatePopover"
 
 interface PopupToolbarProps {
   mode: AppMode
   onModeChange: (mode: AppMode) => void
-  onOpenDonate: () => void
   onOpenShortcuts: () => void
   onOpenSettings: () => void
   onOpenAbout: () => void
@@ -20,7 +20,6 @@ interface PopupToolbarProps {
 export const PopupToolbar = ({
   mode,
   onModeChange,
-  onOpenDonate,
   onOpenShortcuts,
   onOpenSettings,
   onOpenAbout
@@ -52,15 +51,7 @@ export const PopupToolbar = ({
 
       {/* Action Buttons */}
       <div className="flex items-center gap-0.5">
-        <IconButton
-          className="group"
-          onClick={onOpenDonate}
-          size="sm"
-          title="Support Development (Donate)"
-          tone="rose"
-          variant="ghost">
-          <Heart className="h-4 w-4 transition group-hover:scale-110" />
-        </IconButton>
+        <DonatePopover />
 
         <IconButton
           className="group"

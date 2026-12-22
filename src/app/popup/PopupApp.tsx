@@ -55,7 +55,6 @@ import {
   type KeyboardShortcut
 } from "../../ui"
 import { AboutModal } from "./components/AboutModal"
-import { DonateModal } from "./components/DonateModal"
 import { PopupToolbar } from "./components/PopupToolbar"
 import { SettingsModal } from "./components/SettingsModal"
 import { ShortcutsModal } from "./components/ShortcutsModal"
@@ -94,7 +93,6 @@ const PopupShell = () => {
     )
 
   const [aboutOpen, setAboutOpen] = useState(false)
-  const [donateOpen, setDonateOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
 
@@ -139,7 +137,6 @@ const PopupShell = () => {
 
   const isAnyModalOpen =
     aboutOpen ||
-    donateOpen ||
     settingsOpen ||
     shortcutsOpen ||
     selectInstanceDialog.open ||
@@ -264,7 +261,6 @@ const PopupShell = () => {
               mode={mode}
               onModeChange={handleModeChange}
               onOpenAbout={() => setAboutOpen(true)}
-              onOpenDonate={() => setDonateOpen(true)}
               onOpenSettings={() => setSettingsOpen(true)}
               onOpenShortcuts={() => setShortcutsOpen(true)}
             />
@@ -406,7 +402,6 @@ const PopupShell = () => {
             open={settingsOpen}
           />
           <AboutModal onClose={() => setAboutOpen(false)} open={aboutOpen} />
-          <DonateModal onClose={() => setDonateOpen(false)} open={donateOpen} />
         </main>
   )
 }
