@@ -1,9 +1,10 @@
-import { Check, Copy, Download, Eye } from "lucide-react"
-import { useState } from "react"
+import { Download, Eye } from "lucide-react"
 
 import { Badge } from "./Badge"
 import { Button } from "./Button"
+import { CopyButton } from "./CopyButton"
 import { Modal, ModalFooter, ModalHeader } from "./Modal"
+import { useTransientFlag } from "./useTransientFlag"
 
 const triggerTextDownload = (content: string, filename: string): void => {
   const blob = new Blob([content], { type: "text/plain;charset=utf-8" })
@@ -42,15 +43,14 @@ export const OutputPreviewModal = ({
   onDownload,
   icon: Icon = Eye
 }: OutputPreviewModalProps) => {
-  const [copied, setCopied] = useState(false)
+  const [copied, triggerCopied] = useTransientFlag(1800)
 
   if (!open) return null
 
   const handleCopy = async () => {
     if (rows.length === 0) return
     await navigator.clipboard.writeText(rows.join("\n"))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1800)
+    triggerCopied()
   }
 
   const handleDownload = () => {
@@ -120,25 +120,16 @@ export const OutputPreviewModal = ({
             <span>Download</span>
           </Button>
 
-          <Button
-            className="min-w-[90px] gap-1"
+          <CopyButton
+            className="min-w-[90px]"
+            copied={copied}
+            copiedIconClassName="text-white"
             disabled={rows.length === 0}
+            label="Copy All"
             onClick={() => {
               void handleCopy()
             }}
-            size="sm">
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-white" />
-                <span>Copied!</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                <span>Copy All</span>
-              </>
-            )}
-          </Button>
+          />
         </div>
       </ModalFooter>
     </Modal>
