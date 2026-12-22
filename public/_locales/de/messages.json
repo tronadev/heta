@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Heta - Tab-Helfer",
+    "description": "Extension display name shown in browser and web stores"
+  },
+  "extDescription": {
+    "message": "Tab-Werkzeuge für den Browser: Stapel-URL-Generator, URL-Export, Website-Blocker, URL-Umleitungen, Tab-Einfrieren & Anti-Redirect-Schutz, Sitzungs-Umschalter und Profilmanager.",
+    "description": "Extension description shown in browser and web stores"
+  },
+  "cmdOpenPopup": {
+    "message": "Heta - Tab-Helfer Popup öffnen",
+    "description": "Keyboard shortcut description for opening the extension popup"
+  },
+  "cmdToggleFreeze": {
+    "message": "Einfrier-Schutz für den aktiven Tab umschalten",
+    "description": "Keyboard shortcut description for toggling Freeze protection on the active tab"
+  }
+}

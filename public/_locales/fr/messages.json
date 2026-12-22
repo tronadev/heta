@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Heta - Assistant d'onglets",
+    "description": "Nom affiché de l'extension dans le navigateur et les boutiques en ligne"
+  },
+  "extDescription": {
+    "message": "Outils d'onglets pour navigateur : ouverture d'URL en lot, export d'URL, blocage de sites, redirections, gel d'onglet et anti-redirection, gestionnaire de sessions et de profils.",
+    "description": "Description de l'extension affichée dans le navigateur et les boutiques en ligne"
+  },
+  "cmdOpenPopup": {
+    "message": "Ouvrir la fenêtre Heta - Assistant d'onglets",
+    "description": "Description du raccourci clavier pour ouvrir la fenêtre contextuelle de l'extension"
+  },
+  "cmdToggleFreeze": {
+    "message": "Activer/désactiver le gel pour l'onglet actif",
+    "description": "Description du raccourci clavier pour activer ou désactiver la protection Gel sur l'onglet actif"
+  }
+}
