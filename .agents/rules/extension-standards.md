@@ -7,7 +7,7 @@ trigger: always_on
 
 ## Manifest V3 & Cross-Browser Compatibility
 
-1. **Target Browsers**: Chrome MV3, Edge MV3, Firefox MV3 (using Gecko ID `heta@trongajtt.com`).
+1. **Target Browsers**: Chrome MV3, Edge MV3, Firefox MV3 (using Gecko ID `heta@tronadev.com`).
 2. **Asynchronous APIs**:
    - Always use Promise-based `chrome.*` or wrap callback APIs properly.
    - Guard against `chrome.runtime.lastError`.

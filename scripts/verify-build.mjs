@@ -103,7 +103,7 @@ for (const target of targets) {
         `[${target.name}] Missing optional_permission: tabGroups`
       )
       assert(
-        manifest.browser_specific_settings?.gecko?.id === "heta@trongajtt.com",
+        manifest.browser_specific_settings?.gecko?.id === "heta@tronadev.com",
         `[${target.name}] Missing or invalid gecko ID`
       )
       assert(

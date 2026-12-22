@@ -40,5 +40,5 @@ This skill guides the process of building, packaging, and verifying the Heta ext
 
 ## Common Issues & Troubleshooting
 
-- **Manifest V3 Firefox Gecko ID & `--mv3` flag**: WXT defaults Firefox builds to MV2 unless `--mv3` is passed (already configured in `package.json` scripts). Firefox requires `browser_specific_settings.gecko.id` in `wxt.config.ts` (`heta@trongajtt.com`).
+- **Manifest V3 Firefox Gecko ID & `--mv3` flag**: WXT defaults Firefox builds to MV2 unless `--mv3` is passed (already configured in `package.json` scripts). Firefox requires `browser_specific_settings.gecko.id` in `wxt.config.ts` (`heta@tronadev.com`).
 - **Tailwind At-Rules Warning**: Any editor warning regarding `@tailwind` in `.css` is a VS Code linter notice and does not affect the WXT/Vite build pipeline.
