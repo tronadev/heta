@@ -58,10 +58,7 @@ export const enCommon = {
       one: "{{count}} duplicate",
       other: "{{count}} duplicates"
     },
-    invalid: "{{count}} invalid",
-    addedAll: "{{action}} {{count}} {{entity}}.",
-    addedPartial: "{{action}} {{count}} · {{skipped}}.",
-    addedNone: "No {{entity}} added: {{skipped}}."
+    invalid: "{{count}} invalid"
   },
   sortFilter: {
     label: "Sort & Filter",

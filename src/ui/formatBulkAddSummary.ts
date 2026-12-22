@@ -3,18 +3,16 @@ import type { ToastTone } from "./Toast"
 export interface BulkAddSummaryLabels {
   formatDuplicate?: (count: number) => string
   formatInvalid?: (count: number) => string
-  formatAllAdded?: (action: string, count: number, entity: string) => string
-  formatPartialAdded?: (
-    action: string,
-    count: number,
-    skipped: string
-  ) => string
-  formatNoneAdded?: (entity: string, skipped: string) => string
+  /** Locale-owned full sentences: no word-order assumptions in the helper. */
+  formatAllAdded?: (count: number) => string
+  formatPartialAdded?: (count: number, skipped: string) => string
+  formatNoneAdded?: (skipped: string) => string
 }
 
 export interface BulkAddSummaryInput {
-  actionVerb: string
-  entityLabel: string
+  /** English fallback only; ignored when `labels` formatters are provided. */
+  actionVerb?: string
+  entityLabel?: string
   addedCount: number
   duplicateCount: number
   invalidCount: number
@@ -27,8 +25,8 @@ export interface BulkAddSummaryResult {
 }
 
 export const formatBulkAddSummary = ({
-  actionVerb,
-  entityLabel,
+  actionVerb = "Added",
+  entityLabel = "item(s)",
   addedCount,
   duplicateCount,
   invalidCount,
@@ -54,7 +52,7 @@ export const formatBulkAddSummary = ({
     return {
       tone: "success",
       message: labels?.formatAllAdded
-        ? labels.formatAllAdded(actionVerb, addedCount, entityLabel)
+        ? labels.formatAllAdded(addedCount)
         : `${actionVerb} ${addedCount} ${entityLabel}.`
     }
   }
@@ -64,7 +62,7 @@ export const formatBulkAddSummary = ({
     return {
       tone: "info",
       message: labels?.formatPartialAdded
-        ? labels.formatPartialAdded(actionVerb, addedCount, skipped)
+        ? labels.formatPartialAdded(addedCount, skipped)
         : `${actionVerb} ${addedCount} · ${skipped}.`
     }
   }
@@ -74,7 +72,7 @@ export const formatBulkAddSummary = ({
     return {
       tone: "error",
       message: labels?.formatNoneAdded
-        ? labels.formatNoneAdded(entityLabel, skipped)
+        ? labels.formatNoneAdded(skipped)
         : `No ${entityLabel} added: ${skipped}.`
     }
   }

@@ -57,10 +57,7 @@ export const zhCNCommon = {
     duplicates: {
       other: "{{count}} 个重复项"
     },
-    invalid: "{{count}} 个无效项",
-    addedAll: "{{action}} {{count}} 个{{entity}}。",
-    addedPartial: "{{action}} {{count}} 个 · {{skipped}}。",
-    addedNone: "未添加{{entity}}：{{skipped}}。"
+    invalid: "{{count}} 个无效项"
   },
   sortFilter: {
     label: "排序与筛选",

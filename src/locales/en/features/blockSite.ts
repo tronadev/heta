@@ -78,8 +78,15 @@ export const enBlockSite = {
     blockedDomain: "Blocked domain \"{{domain}}\".",
     blockedPath: "Blocked URL path \"{{path}}\".",
     noValidDomains: "No valid domains provided.",
-    bulkActionVerb: "Blocked",
-    bulkEntity: "domain(s)"
+    bulkAddedAll: {
+      one: "Blocked {{count}} domain.",
+      other: "Blocked {{count}} domains."
+    },
+    bulkAddedPartial: {
+      one: "Blocked {{count}} domain · {{skipped}}.",
+      other: "Blocked {{count}} domains · {{skipped}}."
+    },
+    bulkAddedNone: "No domains blocked: {{skipped}}."
   },
   validation: {
     empty: "Input cannot be empty.",

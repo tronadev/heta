@@ -76,8 +76,13 @@ export const jaBlockSite = {
     blockedDomain: "ドメイン「{{domain}}」をブロックしました。",
     blockedPath: "URLパス「{{path}}」をブロックしました。",
     noValidDomains: "有効なドメインが指定されていません。",
-    bulkActionVerb: "ブロック",
-    bulkEntity: "ドメイン"
+    bulkAddedAll: {
+      other: "{{count}} 件のドメインをブロックしました。"
+    },
+    bulkAddedPartial: {
+      other: "{{count}} 件ブロック · {{skipped}}。"
+    },
+    bulkAddedNone: "ブロックできたドメインはありません: {{skipped}}。"
   },
   validation: {
     empty: "入力内容が空です。",

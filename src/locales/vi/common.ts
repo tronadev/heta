@@ -57,10 +57,7 @@ export const viCommon = {
     duplicates: {
       other: "{{count}} mục trùng"
     },
-    invalid: "{{count}} không hợp lệ",
-    addedAll: "{{action}} {{count}} {{entity}}.",
-    addedPartial: "{{action}} {{count}} · {{skipped}}.",
-    addedNone: "Không thêm được {{entity}}: {{skipped}}."
+    invalid: "{{count}} không hợp lệ"
   },
   sortFilter: {
     label: "Sắp xếp & Lọc",

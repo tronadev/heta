@@ -58,10 +58,7 @@ export const deCommon = {
       one: "{{count}} Duplikat",
       other: "{{count}} Duplikate"
     },
-    invalid: "{{count}} ungültig",
-    addedAll: "{{action}} {{count}} {{entity}}.",
-    addedPartial: "{{action}} {{count}} · {{skipped}}.",
-    addedNone: "Keine {{entity}} hinzugefügt: {{skipped}}."
+    invalid: "{{count}} ungültig"
   },
   sortFilter: {
     label: "Sortieren & Filtern",

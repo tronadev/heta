@@ -58,10 +58,7 @@ export const esCommon = {
       one: "{{count}} duplicado",
       other: "{{count}} duplicados"
     },
-    invalid: "{{count}} no válidos",
-    addedAll: "{{action}} ({{count}} {{entity}}).",
-    addedPartial: "{{action}} ({{count}}) · {{skipped}}.",
-    addedNone: "No se añadieron {{entity}}: {{skipped}}."
+    invalid: "{{count}} no válidos"
   },
   sortFilter: {
     label: "Ordenar y filtrar",

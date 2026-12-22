@@ -78,8 +78,19 @@ export const ruBlockSite = {
     blockedDomain: "Домен «{{domain}}» заблокирован.",
     blockedPath: "Путь URL «{{path}}» заблокирован.",
     noValidDomains: "Не указано ни одного корректного домена.",
-    bulkActionVerb: "Заблокировано",
-    bulkEntity: "домен(ов)"
+    bulkAddedAll: {
+      one: "Заблокирован {{count}} домен.",
+      few: "Заблокировано {{count}} домена.",
+      many: "Заблокировано {{count}} доменов.",
+      other: "Заблокировано {{count}} домена."
+    },
+    bulkAddedPartial: {
+      one: "Заблокирован {{count}} домен · {{skipped}}.",
+      few: "Заблокировано {{count}} домена · {{skipped}}.",
+      many: "Заблокировано {{count}} доменов · {{skipped}}.",
+      other: "Заблокировано {{count}} домена · {{skipped}}."
+    },
+    bulkAddedNone: "Домены не заблокированы: {{skipped}}."
   },
   validation: {
     empty: "Поле не может быть пустым.",

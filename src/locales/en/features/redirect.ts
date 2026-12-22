@@ -85,8 +85,15 @@ export const enRedirect = {
     emptyTarget: "Target URL cannot be empty.",
     invalidRule: "Invalid rule.",
     noValidRules: "No valid redirect rules provided.",
-    bulkActionVerb: "Added",
-    bulkEntity: "redirect rule(s)"
+    bulkAddedAll: {
+      one: "Added {{count}} redirect rule.",
+      other: "Added {{count}} redirect rules."
+    },
+    bulkAddedPartial: {
+      one: "Added {{count}} rule · {{skipped}}.",
+      other: "Added {{count}} rules · {{skipped}}."
+    },
+    bulkAddedNone: "No redirect rules added: {{skipped}}."
   },
   validation: {
     emptySource: "Source URL cannot be empty.",

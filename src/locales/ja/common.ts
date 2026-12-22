@@ -57,10 +57,7 @@ export const jaCommon = {
     duplicates: {
       other: "重複 {{count}} 件"
     },
-    invalid: "無効 {{count}} 件",
-    addedAll: "{{count}} 件の{{entity}}を{{action}}しました。",
-    addedPartial: "{{action}}: {{count}} 件 · {{skipped}}。",
-    addedNone: "{{entity}}は追加されませんでした: {{skipped}}。"
+    invalid: "無効 {{count}} 件"
   },
   sortFilter: {
     label: "並び替え・フィルター",

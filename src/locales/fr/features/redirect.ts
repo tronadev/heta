@@ -91,8 +91,15 @@ export const frRedirect = {
     emptyTarget: "L'URL cible ne peut pas être vide.",
     invalidRule: "Règle invalide.",
     noValidRules: "Aucune règle de redirection valide fournie.",
-    bulkActionVerb: "Ajoutées :",
-    bulkEntity: "règle(s) de redirection"
+    bulkAddedAll: {
+      one: "{{count}} règle de redirection ajoutée.",
+      other: "{{count}} règles de redirection ajoutées."
+    },
+    bulkAddedPartial: {
+      one: "{{count}} règle ajoutée · {{skipped}}.",
+      other: "{{count}} règles ajoutées · {{skipped}}."
+    },
+    bulkAddedNone: "Aucune règle de redirection ajoutée : {{skipped}}."
   },
   validation: {
     emptySource: "L'URL source ne peut pas être vide.",

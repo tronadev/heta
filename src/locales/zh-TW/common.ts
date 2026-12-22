@@ -57,10 +57,7 @@ export const zhTWCommon = {
     duplicates: {
       other: "{{count}} 個重複項目"
     },
-    invalid: "{{count}} 個無效項目",
-    addedAll: "已{{action}} {{count}} 個{{entity}}。",
-    addedPartial: "已{{action}} {{count}} 個 · {{skipped}}。",
-    addedNone: "未新增任何{{entity}}：{{skipped}}。"
+    invalid: "{{count}} 個無效項目"
   },
   sortFilter: {
     label: "排序與篩選",

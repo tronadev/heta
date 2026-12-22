@@ -73,8 +73,13 @@ export const zhTWBlockSite = {
     blockedDomain: "已封鎖網域「{{domain}}」。",
     blockedPath: "已封鎖網址路徑「{{path}}」。",
     noValidDomains: "未提供有效的網域。",
-    bulkActionVerb: "封鎖",
-    bulkEntity: "網域"
+    bulkAddedAll: {
+      other: "已封鎖 {{count}} 個網域。"
+    },
+    bulkAddedPartial: {
+      other: "已封鎖 {{count}} 個 · {{skipped}}。"
+    },
+    bulkAddedNone: "未封鎖任何網域：{{skipped}}。"
   },
   validation: {
     empty: "輸入內容不能為空。",

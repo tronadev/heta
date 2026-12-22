@@ -60,10 +60,7 @@ export const ruCommon = {
       many: "{{count}} дубликатов",
       other: "{{count}} дубликата"
     },
-    invalid: "Некорректно: {{count}}",
-    addedAll: "{{action}} {{count}} {{entity}}.",
-    addedPartial: "{{action}} {{count}} · {{skipped}}.",
-    addedNone: "Не добавлено ({{entity}}): {{skipped}}."
+    invalid: "Некорректно: {{count}}"
   },
   sortFilter: {
     label: "Сортировка и фильтр",

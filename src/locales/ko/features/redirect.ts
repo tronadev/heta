@@ -85,8 +85,13 @@ export const koRedirect = {
     emptyTarget: "대상 URL을 입력하세요.",
     invalidRule: "유효하지 않은 규칙입니다.",
     noValidRules: "유효한 리디렉션 규칙이 입력되지 않았습니다.",
-    bulkActionVerb: "추가됨",
-    bulkEntity: "리디렉션 규칙"
+    bulkAddedAll: {
+      other: "리디렉션 규칙 {{count}}개를 추가했습니다."
+    },
+    bulkAddedPartial: {
+      other: "{{count}}개 추가됨 · {{skipped}}."
+    },
+    bulkAddedNone: "추가된 리디렉션 규칙이 없습니다: {{skipped}}."
   },
   validation: {
     emptySource: "원본 URL을 입력하세요.",

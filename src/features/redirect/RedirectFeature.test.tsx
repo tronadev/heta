@@ -301,7 +301,7 @@ describe("RedirectFeature multi-select and sort/filter", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("Added 1 · 1 duplicate · 1 invalid.")
+        screen.getByText("Added 1 rule · 1 duplicate · 1 invalid.")
       ).toBeInTheDocument()
     })
   })

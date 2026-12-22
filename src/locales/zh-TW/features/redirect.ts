@@ -80,8 +80,13 @@ export const zhTWRedirect = {
     emptyTarget: "目標網址不能為空。",
     invalidRule: "無效的規則。",
     noValidRules: "未提供有效的重新導向規則。",
-    bulkActionVerb: "新增",
-    bulkEntity: "重新導向規則"
+    bulkAddedAll: {
+      other: "已新增 {{count}} 條重新導向規則。"
+    },
+    bulkAddedPartial: {
+      other: "已新增 {{count}} 條 · {{skipped}}。"
+    },
+    bulkAddedNone: "未新增任何重新導向規則：{{skipped}}。"
   },
   validation: {
     emptySource: "來源網址不能為空。",

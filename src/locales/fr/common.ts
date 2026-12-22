@@ -58,10 +58,7 @@ export const frCommon = {
       one: "{{count}} doublon",
       other: "{{count}} doublons"
     },
-    invalid: "{{count}} invalide(s)",
-    addedAll: "{{action}} {{count}} {{entity}}.",
-    addedPartial: "{{action}} {{count}} · {{skipped}}.",
-    addedNone: "Aucun ajout ({{entity}}) : {{skipped}}."
+    invalid: "{{count}} invalide(s)"
   },
   sortFilter: {
     label: "Trier et filtrer",

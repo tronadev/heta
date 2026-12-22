@@ -192,20 +192,18 @@ export const RedirectFeature = ({ value, onChange }: RedirectFeatureProps) => {
     syncAndApply(next)
 
     const summary = formatBulkAddSummary({
-      actionVerb: t("redirect.toasts.bulkActionVerb"),
-      entityLabel: t("redirect.toasts.bulkEntity"),
       addedCount: success,
       duplicateCount: duplicateList.length,
       invalidCount: invalidList.length,
       labels: {
         formatDuplicate: (count) => tPlural("common.bulk.duplicates", count),
         formatInvalid: (count) => t("common.bulk.invalid", { count }),
-        formatAllAdded: (action, count, entity) =>
-          t("common.bulk.addedAll", { action, count, entity }),
-        formatPartialAdded: (action, count, skipped) =>
-          t("common.bulk.addedPartial", { action, count, skipped }),
-        formatNoneAdded: (entity, skipped) =>
-          t("common.bulk.addedNone", { entity, skipped })
+        formatAllAdded: (count) =>
+          tPlural("redirect.toasts.bulkAddedAll", count),
+        formatPartialAdded: (count, skipped) =>
+          tPlural("redirect.toasts.bulkAddedPartial", count, { skipped }),
+        formatNoneAdded: (skipped) =>
+          t("redirect.toasts.bulkAddedNone", { skipped })
       }
     })
     if (summary) {

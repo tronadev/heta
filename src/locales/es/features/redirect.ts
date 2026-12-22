@@ -91,8 +91,15 @@ export const esRedirect = {
     emptyTarget: "La URL de destino no puede estar vacía.",
     invalidRule: "Regla no válida.",
     noValidRules: "No se proporcionaron reglas de redirección válidas.",
-    bulkActionVerb: "Añadido",
-    bulkEntity: "regla(s) de redirección"
+    bulkAddedAll: {
+      one: "Se añadió {{count}} regla de redirección.",
+      other: "Se añadieron {{count}} reglas de redirección."
+    },
+    bulkAddedPartial: {
+      one: "Se añadió {{count}} regla · {{skipped}}.",
+      other: "Se añadieron {{count}} reglas · {{skipped}}."
+    },
+    bulkAddedNone: "No se añadieron reglas de redirección: {{skipped}}."
   },
   validation: {
     emptySource: "La URL de origen no puede estar vacía.",

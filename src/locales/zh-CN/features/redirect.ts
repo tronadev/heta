@@ -81,8 +81,13 @@ export const zhCNRedirect = {
     emptyTarget: "目标 URL 不能为空。",
     invalidRule: "无效的规则。",
     noValidRules: "未提供有效的重定向规则。",
-    bulkActionVerb: "已添加",
-    bulkEntity: "重定向规则"
+    bulkAddedAll: {
+      other: "已添加 {{count}} 条重定向规则。"
+    },
+    bulkAddedPartial: {
+      other: "已添加 {{count}} 条 · {{skipped}}。"
+    },
+    bulkAddedNone: "未添加任何重定向规则：{{skipped}}。"
   },
   validation: {
     emptySource: "源 URL 不能为空。",

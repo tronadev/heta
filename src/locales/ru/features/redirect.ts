@@ -72,10 +72,10 @@ export const ruRedirect = {
       "Удалить правило с «{{fromUrl}}» на «{{toUrl}}»?",
     disableSelectedTitle: "Отключить выбранные правила ({{count}})?",
     disableSelectedDescription:
-      "Приостановить перенаправление для активных выбранных правил ({{count}}).",
+      "Приостановить редирект для активных выбранных правил ({{count}}).",
     enableSelectedTitle: "Включить выбранные правила ({{count}})?",
     enableSelectedDescription:
-      "Возобновить перенаправление для приостановленных правил ({{count}}).",
+      "Возобновить редирект для приостановленных правил ({{count}}).",
     deleteSelectedTitle: "Удалить выбранные правила ({{count}})?",
     deleteSelectedDescription:
       "Выбранные правила ({{count}}) будут удалены из настроек."
@@ -85,8 +85,19 @@ export const ruRedirect = {
     emptyTarget: "Целевой URL не может быть пустым.",
     invalidRule: "Некорректное правило.",
     noValidRules: "Не указано ни одного корректного правила.",
-    bulkActionVerb: "Добавлено",
-    bulkEntity: "правил(а) редиректа"
+    bulkAddedAll: {
+      one: "Добавлено {{count}} правило редиректа.",
+      few: "Добавлено {{count}} правила редиректа.",
+      many: "Добавлено {{count}} правил редиректа.",
+      other: "Добавлено {{count}} правила редиректа."
+    },
+    bulkAddedPartial: {
+      one: "Добавлено {{count}} правило · {{skipped}}.",
+      few: "Добавлено {{count}} правила · {{skipped}}.",
+      many: "Добавлено {{count}} правил · {{skipped}}.",
+      other: "Добавлено {{count}} правила · {{skipped}}."
+    },
+    bulkAddedNone: "Правила редиректа не добавлены: {{skipped}}."
   },
   validation: {
     emptySource: "Исходный URL не может быть пустым.",

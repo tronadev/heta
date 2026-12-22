@@ -80,8 +80,13 @@ export const viRedirect = {
     emptyTarget: "URL đích không được để trống.",
     invalidRule: "Quy tắc không hợp lệ.",
     noValidRules: "Không có quy tắc chuyển hướng hợp lệ.",
-    bulkActionVerb: "Đã thêm",
-    bulkEntity: "quy tắc chuyển hướng"
+    bulkAddedAll: {
+      other: "Đã thêm {{count}} quy tắc chuyển hướng."
+    },
+    bulkAddedPartial: {
+      other: "Đã thêm {{count}} quy tắc · {{skipped}}."
+    },
+    bulkAddedNone: "Không thêm được quy tắc chuyển hướng nào: {{skipped}}."
   },
   validation: {
     emptySource: "URL nguồn không được để trống.",

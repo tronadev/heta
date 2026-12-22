@@ -81,8 +81,15 @@ export const esBlockSite = {
     blockedDomain: "Dominio \"{{domain}}\" bloqueado.",
     blockedPath: "Ruta URL \"{{path}}\" bloqueada.",
     noValidDomains: "No se proporcionaron dominios válidos.",
-    bulkActionVerb: "Bloqueado",
-    bulkEntity: "dominio(s)"
+    bulkAddedAll: {
+      one: "Se bloqueó {{count}} dominio.",
+      other: "Se bloquearon {{count}} dominios."
+    },
+    bulkAddedPartial: {
+      one: "Se bloqueó {{count}} dominio · {{skipped}}.",
+      other: "Se bloquearon {{count}} dominios · {{skipped}}."
+    },
+    bulkAddedNone: "No se bloqueó ningún dominio: {{skipped}}."
   },
   validation: {
     empty: "El campo no puede estar vacío.",

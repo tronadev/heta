@@ -75,8 +75,13 @@ export const zhCNBlockSite = {
     blockedDomain: "已拦截域名“{{domain}}”。",
     blockedPath: "已拦截 URL 路径“{{path}}”。",
     noValidDomains: "未提供有效域名。",
-    bulkActionVerb: "已拦截",
-    bulkEntity: "域名"
+    bulkAddedAll: {
+      other: "已拦截 {{count}} 个域名。"
+    },
+    bulkAddedPartial: {
+      other: "已拦截 {{count}} 个 · {{skipped}}。"
+    },
+    bulkAddedNone: "未拦截任何域名：{{skipped}}。"
   },
   validation: {
     empty: "输入不能为空。",

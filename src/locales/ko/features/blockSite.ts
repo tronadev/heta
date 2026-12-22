@@ -78,8 +78,13 @@ export const koBlockSite = {
     blockedDomain: "\"{{domain}}\" 도메인을 차단했습니다.",
     blockedPath: "\"{{path}}\" URL 경로를 차단했습니다.",
     noValidDomains: "유효한 도메인이 입력되지 않았습니다.",
-    bulkActionVerb: "차단됨",
-    bulkEntity: "도메인"
+    bulkAddedAll: {
+      other: "도메인 {{count}}개를 차단했습니다."
+    },
+    bulkAddedPartial: {
+      other: "{{count}}개 차단됨 · {{skipped}}."
+    },
+    bulkAddedNone: "차단된 도메인이 없습니다: {{skipped}}."
   },
   validation: {
     empty: "입력값을 비워 둘 수 없습니다.",

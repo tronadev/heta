@@ -80,8 +80,15 @@ export const deBlockSite = {
     blockedDomain: "Domain „{{domain}}“ gesperrt.",
     blockedPath: "URL-Pfad „{{path}}“ gesperrt.",
     noValidDomains: "Keine gültigen Domains angegeben.",
-    bulkActionVerb: "Gesperrt:",
-    bulkEntity: "Domain(s)"
+    bulkAddedAll: {
+      one: "{{count}} Domain gesperrt.",
+      other: "{{count}} Domains gesperrt."
+    },
+    bulkAddedPartial: {
+      one: "{{count}} Domain gesperrt · {{skipped}}.",
+      other: "{{count}} Domains gesperrt · {{skipped}}."
+    },
+    bulkAddedNone: "Keine Domains gesperrt: {{skipped}}."
   },
   validation: {
     empty: "Eingabe darf nicht leer sein.",

@@ -191,20 +191,18 @@ export const BlockSiteFeature = ({
     void onChange(res.list)
 
     const summary = formatBulkAddSummary({
-      actionVerb: t("blockSite.toasts.bulkActionVerb"),
-      entityLabel: t("blockSite.toasts.bulkEntity"),
       addedCount: res.successCount,
       duplicateCount: res.duplicates.length,
       invalidCount: res.invalids.length,
       labels: {
         formatDuplicate: (count) => tPlural("common.bulk.duplicates", count),
         formatInvalid: (count) => t("common.bulk.invalid", { count }),
-        formatAllAdded: (action, count, entity) =>
-          t("common.bulk.addedAll", { action, count, entity }),
-        formatPartialAdded: (action, count, skipped) =>
-          t("common.bulk.addedPartial", { action, count, skipped }),
-        formatNoneAdded: (entity, skipped) =>
-          t("common.bulk.addedNone", { entity, skipped })
+        formatAllAdded: (count) =>
+          tPlural("blockSite.toasts.bulkAddedAll", count),
+        formatPartialAdded: (count, skipped) =>
+          tPlural("blockSite.toasts.bulkAddedPartial", count, { skipped }),
+        formatNoneAdded: (skipped) =>
+          t("blockSite.toasts.bulkAddedNone", { skipped })
       }
     })
     if (summary) {

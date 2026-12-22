@@ -57,10 +57,7 @@ export const koCommon = {
     duplicates: {
       other: "중복 {{count}}개"
     },
-    invalid: "유효하지 않음 {{count}}개",
-    addedAll: "{{entity}} {{count}}개 {{action}}.",
-    addedPartial: "{{count}}개 {{action}} · {{skipped}}.",
-    addedNone: "추가된 {{entity}} 없음: {{skipped}}."
+    invalid: "유효하지 않음 {{count}}개"
   },
   sortFilter: {
     label: "정렬 및 필터",

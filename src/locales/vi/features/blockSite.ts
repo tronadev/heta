@@ -76,8 +76,13 @@ export const viBlockSite = {
     blockedDomain: "Đã chặn tên miền \"{{domain}}\".",
     blockedPath: "Đã chặn đường dẫn URL \"{{path}}\".",
     noValidDomains: "Không có tên miền hợp lệ nào được nhập.",
-    bulkActionVerb: "Đã chặn",
-    bulkEntity: "tên miền"
+    bulkAddedAll: {
+      other: "Đã chặn {{count}} tên miền."
+    },
+    bulkAddedPartial: {
+      other: "Đã chặn {{count}} tên miền · {{skipped}}."
+    },
+    bulkAddedNone: "Không chặn được tên miền nào: {{skipped}}."
   },
   validation: {
     empty: "Không được để trống.",
