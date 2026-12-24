@@ -3,7 +3,7 @@ export const frApp = {
   slogan: "Assistant d'onglets",
   name: "Heta - Assistant d'onglets",
   description:
-    "URL en lot, export d'onglets, règles de blocage/redirection, sessions et profils.",
+    "Gérez sessions d'onglets et URL dans un seul espace : ouvrez, exportez, organisez, protégez et redirigez selon vos règles.",
   aboutSubtitle: "Assistant d'onglets et gestionnaire d'espaces",
   modes: {
     workspace: "Espace",

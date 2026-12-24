@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "タブ＆URLツール：URL一括生成、エクスポート、サイトブロック、リダイレクト、タブ凍結・リダイレクト防止、セッション＆プロファイル管理。",
+    "message": "タブのセッションとURLを一つのワークスペースで管理。独自ルールで開く・出力・整理・保護・転送まで行えます。",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {

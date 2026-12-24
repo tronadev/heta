@@ -4,7 +4,7 @@
     "description": "Nom affiché de l'extension dans le navigateur et les boutiques en ligne"
   },
   "extDescription": {
-    "message": "Outils d'onglets et d'URL : lots, export, blocage, redirections, verrouillage et anti-redirection, sessions et profils.",
+    "message": "Gérez sessions d'onglets et URL dans un seul espace : ouvrez, exportez, organisez, protégez et redirigez selon vos règles.",
     "description": "Description de l'extension affichée dans le navigateur et les boutiques en ligne"
   },
   "cmdOpenPopup": {

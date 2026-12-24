@@ -3,7 +3,7 @@ export const koApp = {
   slogan: "탭 도우미",
   name: "Heta - 탭 도우미",
   description:
-    "일괄 URL, 탭 내보내기, 차단/리디렉션 규칙, 작업 공간 세션, 프로필 스냅샷.",
+    "하나의 작업 공간에서 탭 세션과 URL을 관리하고, 사용자 규칙으로 열기·내보내기·정리·보호·경로 지정을 수행하세요.",
   aboutSubtitle: "탭 도우미 및 작업 공간 정리 도구",
   modes: {
     workspace: "작업 공간",

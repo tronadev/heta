@@ -2,7 +2,7 @@
   "name": "heta",
   "displayName": "Heta - Tab Helper",
   "version": "2.0.0",
-  "description": "Browser tab toolkit: batch URLs, export, site blocker, redirects, tab freeze & anti-redirect, instances, and profiles.",
+  "description": "Manage browser tab sessions and URLs in one workspace—open, export, organize, protect, and route tabs with custom rules.",
   "author": "TronaDev <tronadev@gmail.com>",
   "scripts": {
     "dev": "wxt",

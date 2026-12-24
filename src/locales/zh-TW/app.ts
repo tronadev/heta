@@ -3,7 +3,7 @@ export const zhTWApp = {
   slogan: "分頁助手",
   name: "Heta - 分頁助手",
   description:
-    "批次處理網址、匯出分頁、封鎖／重新導向規則、工作階段及設定檔快照。",
+    "在單一工作區管理分頁工作階段與網址，依自訂規則開啟、匯出、整理、保護及導向分頁。",
   aboutSubtitle: "分頁助手與工作區整理工具",
   modes: {
     workspace: "工作區",

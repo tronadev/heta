@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "Herramientas de pestañas y URL: lotes, exportar, bloqueo, redirecciones, congelación y antirredirección, sesiones y perfiles.",
+    "message": "Gestiona sesiones de pestañas y URL en un solo espacio: abre, exporta, ordena, protege y enruta pestañas con reglas propias.",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {

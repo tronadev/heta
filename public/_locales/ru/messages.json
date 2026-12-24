@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "Инструменты вкладок и URL: пакетные URL, экспорт, блокировка, редиректы, заморозка и антиредирект, сессии и профили.",
+    "message": "Управляйте сессиями вкладок и URL в одном пространстве: открывайте, экспортируйте, защищайте и направляйте их по правилам.",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {

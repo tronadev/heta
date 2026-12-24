@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "브라우저 탭·URL 도구: 일괄 URL, 내보내기, 사이트 차단, 리디렉션, 탭 동결 및 리디렉션 방지, 세션·프로필 관리.",
+    "message": "하나의 작업 공간에서 탭 세션과 URL을 관리하고, 사용자 규칙으로 열기·내보내기·정리·보호·경로 지정을 수행하세요.",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {

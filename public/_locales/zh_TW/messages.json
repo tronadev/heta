@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "分頁與網址工具：批次網址、匯出、封鎖網站、重新導向、分頁凍結與防重導、工作階段與設定檔管理。",
+    "message": "在單一工作區管理分頁工作階段與網址，依自訂規則開啟、匯出、整理、保護及導向分頁。",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {

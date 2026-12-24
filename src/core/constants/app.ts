@@ -1,7 +1,7 @@
 export const APP_NAME = "Heta - Tab Helper"
 
 export const APP_DESCRIPTION =
-  "Batch URLs, tab extraction, block/redirect rules, workspace instances, and profile snapshots."
+  "Manage browser tab sessions and URLs in one workspace—open, export, organize, protect, and route tabs with custom rules."
 
 /**
  * Maximum character length for URLs displayed in debug context menu items

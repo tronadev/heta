@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "Tab- & URL-Tools: Stapel-URLs, Export, Website-Blocker, Weiterleitungen, Einfrieren & Anti-Redirect, Sitzungen & Profile.",
+    "message": "Tab-Sitzungen und URLs im Browser verwalten: Tabs per Regeln öffnen, exportieren, ordnen, schützen und umleiten.",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {

@@ -3,7 +3,7 @@ export const esApp = {
   slogan: "Asistente de pestañas",
   name: "Heta - Asistente de pestañas",
   description:
-    "URL por lote, extracción de pestañas, reglas de bloqueo y redirección, sesiones de trabajo e instantáneas de perfiles.",
+    "Gestiona sesiones de pestañas y URL en un solo espacio: abre, exporta, ordena, protege y enruta pestañas con reglas propias.",
   aboutSubtitle: "Asistente de pestañas y organizador de espacios",
   modes: {
     workspace: "Espacio",

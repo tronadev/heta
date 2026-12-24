@@ -3,7 +3,7 @@ export const enApp = {
   slogan: "Tab Helper",
   name: "Heta - Tab Helper",
   description:
-    "Batch URLs, tab extraction, block/redirect rules, workspace instances, and profile snapshots.",
+    "Manage browser tab sessions and URLs in one workspace—open, export, organize, protect, and route tabs with custom rules.",
   aboutSubtitle: "Tab Helper & Workspace Organizer",
   modes: {
     workspace: "Workspace",

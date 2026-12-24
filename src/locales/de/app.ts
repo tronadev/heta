@@ -3,7 +3,7 @@ export const deApp = {
   slogan: "Tab-Helfer",
   name: "Heta - Tab-Helfer",
   description:
-    "Stapel-URLs, Tab-Export, Sperr-/Weiterleitungsregeln, Sitzungen und Profil-Snapshots.",
+    "Tab-Sitzungen und URLs im Browser verwalten: Tabs per Regeln öffnen, exportieren, ordnen, schützen und umleiten.",
   aboutSubtitle: "Tab-Helfer & Arbeitsbereich-Organisator",
   modes: {
     workspace: "Arbeitsbereich",

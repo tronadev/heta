@@ -3,7 +3,7 @@ export const zhCNApp = {
   slogan: "标签页助手",
   name: "Heta - 标签页助手",
   description:
-    "批量打开 URL、导出标签页、拦截/重定向规则、工作区会话与配置文件快照。",
+    "在单一工作区管理标签页会话与 URL，按自定义规则打开、导出、整理、保护和路由标签页。",
   aboutSubtitle: "标签页助手与工作区管理工具",
   modes: {
     workspace: "工作区",

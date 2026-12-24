@@ -4,7 +4,7 @@
     "description": "Tên hiển thị của tiện ích trên trình duyệt và cửa hàng"
   },
   "extDescription": {
-    "message": "Bộ công cụ tab & URL: mở URL hàng loạt, xuất tab, chặn web, chuyển hướng, đóng băng & chống chuyển hướng, phiên và hồ sơ.",
+    "message": "Quản lý phiên tab và URL trong một không gian làm việc: mở, xuất, sắp xếp, bảo vệ và điều hướng tab theo quy tắc riêng.",
     "description": "Mô tả tiện ích hiển thị trên trình duyệt và cửa hàng"
   },
   "cmdOpenPopup": {

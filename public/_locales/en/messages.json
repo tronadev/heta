@@ -4,7 +4,7 @@
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
-    "message": "Browser tab toolkit: batch URLs, export, site blocker, redirects, tab freeze & anti-redirect, instances, and profiles.",
+    "message": "Manage browser tab sessions and URLs in one workspace—open, export, organize, protect, and route tabs with custom rules.",
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {

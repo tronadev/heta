@@ -3,7 +3,7 @@ export const viApp = {
   slogan: "Trợ lý Tab",
   name: "Heta - Trợ lý Tab",
   description:
-    "Mở URL hàng loạt, trích xuất tab, quy tắc chặn/chuyển hướng, phiên làm việc và hồ sơ cài đặt.",
+    "Quản lý phiên tab và URL trong một không gian làm việc: mở, xuất, sắp xếp, bảo vệ và điều hướng tab theo quy tắc riêng.",
   aboutSubtitle: "Trợ lý Tab & Quản lý không gian làm việc",
   modes: {
     workspace: "Không gian",
