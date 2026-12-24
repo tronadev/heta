@@ -22,6 +22,15 @@ Heta is a Manifest V3 browser extension for tab/URL manipulation and workspace o
 - **Keyboard Shortcuts** — In-popup navigation (`1`, `2`, `Q`, `W`) plus global `manifest.commands` (`Alt+Shift+H` popup, `Alt+Shift+F` toggle Freeze) with a live Extension shortcuts tab.
 - **Context Menus** — Configurable cascading, flat, or hidden right-click actions for linked instances and tab protection.
 
+## Documentation
+
+Technical specifications are maintained in [`docs/`](./docs/README.md):
+
+- [Architecture Specification](./docs/ARCHITECTURE.md) — Layer boundaries, MV3 runtime topology, permissions, and cross-browser matrix
+- [Design Language](./docs/DESIGN_LANGUAGE.md) — Flat design system, Light/Dark tokens, geometry, and `src/ui/` primitives
+- [System Flows](./docs/SYSTEM_FLOWS.md) — Startup/migrations, DNR partitioning, storage schema, i18n, theming, context menus, and shortcuts
+- [Feature Specifications](./docs/features/README.md) — Detailed technical flows for all 8 Workspace and Active Tab modules
+
 ## Architecture (Feature-First)
 
 ```text
