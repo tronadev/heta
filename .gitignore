@@ -43,5 +43,6 @@ assets/*.svg
 
 # Other
 .codegraph/
+internal/
 SPECIFICATION.md
 TODO.md
