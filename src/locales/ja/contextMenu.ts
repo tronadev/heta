@@ -1,5 +1,5 @@
 export const jaContextMenu = {
-  root: "Heta - タブヘルパー",
+  root: "Heta: タブヘルパー",
   openHelper: "Hetaヘルパーを開く",
   instanceRoot: "「{{name}}」セッション",
   tabCount: {

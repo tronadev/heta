@@ -1,7 +1,7 @@
 export const enApp = {
   brand: "Heta",
   slogan: "Tab Helper",
-  name: "Heta - Tab Helper",
+  name: "Heta: Tab Helper",
   description:
     "Manage browser tab sessions and URLs in one workspace—open, export, organize, protect, and route tabs with custom rules.",
   aboutSubtitle: "Tab Helper & Workspace Organizer",
@@ -87,7 +87,7 @@ export const enApp = {
     extension: {
       openPopup: {
         title: "Open Heta Popup",
-        description: "Open the Heta - Tab Helper popup from anywhere"
+        description: "Open the Heta: Tab Helper popup from anywhere"
       },
       toggleFreeze: {
         title: "Toggle Freeze (Active Tab)",

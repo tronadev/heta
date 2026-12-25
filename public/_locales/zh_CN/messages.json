@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Heta - 标签页助手",
+    "message": "Heta: 标签页助手",
     "description": "在浏览器和扩展商店中显示的扩展名称"
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "在浏览器和扩展商店中显示的扩展描述"
   },
   "cmdOpenPopup": {
-    "message": "打开 Heta - 标签页助手弹窗",
+    "message": "打开 Heta: 标签页助手弹窗",
     "description": "用于打开扩展弹窗的快捷键说明"
   },
   "cmdToggleFreeze": {

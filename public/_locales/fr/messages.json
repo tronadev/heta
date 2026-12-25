@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Heta - Assistant d'onglets",
+    "message": "Heta: Assistant d'onglets",
     "description": "Nom affiché de l'extension dans le navigateur et les boutiques en ligne"
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "Description de l'extension affichée dans le navigateur et les boutiques en ligne"
   },
   "cmdOpenPopup": {
-    "message": "Ouvrir la fenêtre Heta - Assistant d'onglets",
+    "message": "Ouvrir la fenêtre Heta: Assistant d'onglets",
     "description": "Description du raccourci clavier pour ouvrir la fenêtre contextuelle de l'extension"
   },
   "cmdToggleFreeze": {

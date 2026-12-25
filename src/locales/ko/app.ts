@@ -1,7 +1,7 @@
 export const koApp = {
   brand: "Heta",
   slogan: "탭 도우미",
-  name: "Heta - 탭 도우미",
+  name: "Heta: 탭 도우미",
   description:
     "하나의 작업 공간에서 탭 세션과 URL을 관리하고, 사용자 규칙으로 열기·내보내기·정리·보호·경로 지정을 수행하세요.",
   aboutSubtitle: "탭 도우미 및 작업 공간 정리 도구",
@@ -86,7 +86,7 @@ export const koApp = {
     extension: {
       openPopup: {
         title: "Heta 팝업 열기",
-        description: "어디서나 Heta - 탭 도우미 팝업 열기"
+        description: "어디서나 Heta: 탭 도우미 팝업 열기"
       },
       toggleFreeze: {
         title: "동결 전환 (현재 탭)",

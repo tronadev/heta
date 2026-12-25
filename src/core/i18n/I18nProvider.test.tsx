@@ -29,19 +29,19 @@ describe("I18nProvider", () => {
       </I18nProvider>
     )
 
-    expect(screen.getByTestId("title")).toHaveTextContent("Heta - Tab Helper")
+    expect(screen.getByTestId("title")).toHaveTextContent("Heta: Tab Helper")
 
     fireEvent.click(screen.getByText("switch-vi"))
     await waitFor(() => {
       expect(screen.getByTestId("locale")).toHaveTextContent("vi")
-      expect(screen.getByTestId("title")).toHaveTextContent("Heta - Trợ lý Tab")
+      expect(screen.getByTestId("title")).toHaveTextContent("Heta: Trợ lý Tab")
       expect(document.documentElement.lang).toBe("vi")
     })
 
     fireEvent.click(screen.getByText("switch-en"))
     await waitFor(() => {
       expect(screen.getByTestId("locale")).toHaveTextContent("en")
-      expect(screen.getByTestId("title")).toHaveTextContent("Heta - Tab Helper")
+      expect(screen.getByTestId("title")).toHaveTextContent("Heta: Tab Helper")
       expect(document.documentElement.lang).toBe("en")
     })
   })

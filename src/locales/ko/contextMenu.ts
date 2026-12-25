@@ -1,5 +1,5 @@
 export const koContextMenu = {
-  root: "Heta - 탭 도우미",
+  root: "Heta: 탭 도우미",
   openHelper: "Heta 도우미 열기",
   instanceRoot: "\"{{name}}\" 세션",
   tabCount: {

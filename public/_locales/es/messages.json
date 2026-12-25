@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Heta - Asistente de pestañas",
+    "message": "Heta: Asistente de pestañas",
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {
-    "message": "Abrir la ventana emergente de Heta - Asistente de pestañas",
+    "message": "Abrir la ventana emergente de Heta: Asistente de pestañas",
     "description": "Keyboard shortcut description for opening the extension popup"
   },
   "cmdToggleFreeze": {

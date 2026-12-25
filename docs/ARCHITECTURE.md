@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-**Heta - Tab Helper** is a Manifest V3 browser extension built with **WXT (Vite 8)**, **React 18**, **TypeScript 5 (strict)**, and **Tailwind CSS v4** (`@tailwindcss/vite`). It targets **Chrome**, **Edge**, and **Firefox MV3** from a single codebase.
+**Heta: Tab Helper** is a Manifest V3 browser extension built with **WXT (Vite 8)**, **React 18**, **TypeScript 5 (strict)**, and **Tailwind CSS v4** (`@tailwindcss/vite`). It targets **Chrome**, **Edge**, and **Firefox MV3** from a single codebase.
 
 Design goals:
 - **Zero-dependency bloat**: fast popup cold start (`520×590`), system font stack, lazy-loaded locale dictionaries, and minimal runtime dependencies (`react`, `lucide-react`, `rosetta`, `clsx`, `tailwind-merge`).

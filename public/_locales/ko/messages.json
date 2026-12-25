@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Heta - 탭 도우미",
+    "message": "Heta: 탭 도우미",
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {
-    "message": "Heta - 탭 도우미 팝업 열기",
+    "message": "Heta: 탭 도우미 팝업 열기",
     "description": "Keyboard shortcut description for opening the extension popup"
   },
   "cmdToggleFreeze": {

@@ -1,7 +1,7 @@
 export const deApp = {
   brand: "Heta",
   slogan: "Tab-Helfer",
-  name: "Heta - Tab-Helfer",
+  name: "Heta: Tab-Helfer",
   description:
     "Tab-Sitzungen und URLs im Browser verwalten: Tabs per Regeln öffnen, exportieren, ordnen, schützen und umleiten.",
   aboutSubtitle: "Tab-Helfer & Arbeitsbereich-Organisator",
@@ -88,7 +88,7 @@ export const deApp = {
     extension: {
       openPopup: {
         title: "Heta-Popup öffnen",
-        description: "Das Heta - Tab-Helfer Popup überall öffnen"
+        description: "Das Heta: Tab-Helfer Popup überall öffnen"
       },
       toggleFreeze: {
         title: "Einfrieren umschalten (Aktiver Tab)",

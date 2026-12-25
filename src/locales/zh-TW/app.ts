@@ -1,7 +1,7 @@
 export const zhTWApp = {
   brand: "Heta",
   slogan: "分頁助手",
-  name: "Heta - 分頁助手",
+  name: "Heta: 分頁助手",
   description:
     "在單一工作區管理分頁工作階段與網址，依自訂規則開啟、匯出、整理、保護及導向分頁。",
   aboutSubtitle: "分頁助手與工作區整理工具",
@@ -86,7 +86,7 @@ export const zhTWApp = {
     extension: {
       openPopup: {
         title: "開啟 Heta 彈出視窗",
-        description: "在任何地方開啟 Heta - 分頁助手彈出視窗"
+        description: "在任何地方開啟 Heta: 分頁助手彈出視窗"
       },
       toggleFreeze: {
         title: "切換凍結（目前分頁）",

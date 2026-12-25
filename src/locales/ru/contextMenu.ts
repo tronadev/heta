@@ -1,5 +1,5 @@
 export const ruContextMenu = {
-  root: "Heta - Помощник вкладок",
+  root: "Heta: Помощник вкладок",
   openHelper: "Открыть помощник Heta",
   instanceRoot: "Сессия «{{name}}»",
   tabCount: {

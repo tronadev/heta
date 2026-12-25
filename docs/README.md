@@ -1,6 +1,6 @@
 # Heta Technical Documentation
 
-Technical specifications for **Heta - Tab Helper** (Manifest V3 browser extension for Chrome, Edge, and Firefox).
+Technical specifications for **Heta: Tab Helper** (Manifest V3 browser extension for Chrome, Edge, and Firefox).
 
 ## Document Index
 

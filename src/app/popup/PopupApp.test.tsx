@@ -51,7 +51,7 @@ describe("PopupApp", () => {
     vi.spyOn(console, "error").mockImplementation(() => {})
     render(<PopupApp />)
     await waitFor(() => {
-      expect(screen.getByText("Heta - Tab Helper")).toBeInTheDocument()
+      expect(screen.getByText("Heta: Tab Helper")).toBeInTheDocument()
     })
   })
 })

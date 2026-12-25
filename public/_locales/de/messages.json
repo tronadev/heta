@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Heta - Tab-Helfer",
+    "message": "Heta: Tab-Helfer",
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {
-    "message": "Heta - Tab-Helfer Popup öffnen",
+    "message": "Heta: Tab-Helfer Popup öffnen",
     "description": "Keyboard shortcut description for opening the extension popup"
   },
   "cmdToggleFreeze": {

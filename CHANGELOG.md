@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Heta - Tab Helper will be documented in this file.
+All notable changes to Heta: Tab Helper will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Display Name:** Updated the extension display name from **Heta - Tab Helper** to **Heta: Tab Helper** across the manifest, UI, and localized titles.
 - **Framework & Design System:** Rebuilt from Vite 5 + JavaScript + Material UI to **WXT (Vite 8) + TypeScript + Tailwind CSS v4** with a lightweight flat UI component library (`src/ui/`).
 - **Popup Navigation:** Reorganized tools into two modes (**Workspace** and **Active Tab**) with keyboard navigation (`1`, `2`, `Q`, `W`).
 - **DNR Rule ID Partitioning:** Partitioned rule IDs by feature (`Block Site: 10000–19999`, `Redirect: 20000–29999`, `Freeze Tab session: 30000–39999`) while clearing legacy `v1.1.0` rule IDs (`< 10000` and `>= 100000`).

@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Heta - タブヘルパー",
+    "message": "Heta: タブヘルパー",
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {
-    "message": "Heta - タブヘルパーのポップアップを開く",
+    "message": "Heta: タブヘルパーのポップアップを開く",
     "description": "Keyboard shortcut description for opening the extension popup"
   },
   "cmdToggleFreeze": {

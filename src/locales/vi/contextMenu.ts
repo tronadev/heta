@@ -1,5 +1,5 @@
 export const viContextMenu = {
-  root: "Heta - Trợ lý Tab",
+  root: "Heta: Trợ lý Tab",
   openHelper: "Mở Heta",
   instanceRoot: "Phiên \"{{name}}\"",
   tabCount: {

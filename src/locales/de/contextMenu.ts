@@ -1,5 +1,5 @@
 export const deContextMenu = {
-  root: "Heta - Tab-Helfer",
+  root: "Heta: Tab-Helfer",
   openHelper: "Heta-Helfer öffnen",
   instanceRoot: "Sitzung „{{name}}“",
   tabCount: {

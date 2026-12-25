@@ -25,7 +25,7 @@ export const EXTENSION_COMMAND_META: Record<
   [EXTENSION_COMMANDS.OPEN_POPUP]: {
     name: EXTENSION_COMMANDS.OPEN_POPUP,
     title: "Open Heta Popup",
-    description: "Open the Heta - Tab Helper popup from anywhere"
+    description: "Open the Heta: Tab Helper popup from anywhere"
   },
   [EXTENSION_COMMANDS.TOGGLE_FREEZE_ACTIVE_TAB]: {
     name: EXTENSION_COMMANDS.TOGGLE_FREEZE_ACTIVE_TAB,

@@ -1,7 +1,7 @@
 export const esApp = {
   brand: "Heta",
   slogan: "Asistente de pestañas",
-  name: "Heta - Asistente de pestañas",
+  name: "Heta: Asistente de pestañas",
   description:
     "Gestiona sesiones de pestañas y URL en un solo espacio: abre, exporta, ordena, protege y enruta pestañas con reglas propias.",
   aboutSubtitle: "Asistente de pestañas y organizador de espacios",
@@ -89,7 +89,7 @@ export const esApp = {
       openPopup: {
         title: "Abrir ventana de Heta",
         description:
-          "Abrir la ventana de Heta - Asistente de pestañas desde cualquier lugar"
+          "Abrir la ventana de Heta: Asistente de pestañas desde cualquier lugar"
       },
       toggleFreeze: {
         title: "Alternar Congelar (Pestaña activa)",

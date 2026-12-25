@@ -1,6 +1,6 @@
 # Heta Project Guidelines & Agent Instructions
 
-This repository is **Heta - Tab Helper**, a browser extension for tab/URL manipulation and workspace organization built with **WXT (Vite) + React 18 + TypeScript + Tailwind CSS** (Manifest V3).
+This repository is **Heta: Tab Helper**, a browser extension for tab/URL manipulation and workspace organization built with **WXT (Vite) + React 18 + TypeScript + Tailwind CSS** (Manifest V3).
 
 ## Key Tech Stack & Architectural Principles
 

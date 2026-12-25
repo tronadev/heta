@@ -1,6 +1,6 @@
 # Store Listing & Permission Justifications
 
-Reference copy for submitting **Heta - Tab Helper** to **Chrome Web Store**, **Microsoft Edge Add-ons**, and **Firefox Add-ons (AMO)**.
+Reference copy for submitting **Heta: Tab Helper** to **Chrome Web Store**, **Microsoft Edge Add-ons**, and **Firefox Add-ons (AMO)**.
 
 ---
 
@@ -8,7 +8,7 @@ Reference copy for submitting **Heta - Tab Helper** to **Chrome Web Store**, **M
 
 | Field | Value | Constraints |
 | :--- | :--- | :--- |
-| **Extension Name** (`__MSG_extName__`) | `Heta - Tab Helper` | `17 / 45` chars (Edge / Firefox cap) |
+| **Extension Name** (`__MSG_extName__`) | `Heta: Tab Helper` | `16 / 45` chars (Edge / Firefox cap) |
 | **Short Description / Summary** (`__MSG_extDescription__`) | `Manage browser tab sessions and URLs in one workspace—open, export, organize, protect, and route tabs with custom rules.` | `120 / 132` chars (Chrome / Edge cap) |
 | **Category** | Productivity → Workflow & Planning / Tab Management | Consistent across all 3 stores |
 | **Remote Code** | **No** — all JavaScript/CSS/HTML is bundled locally inside the extension package | Required MV3 declaration |

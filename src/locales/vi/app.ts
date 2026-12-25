@@ -1,7 +1,7 @@
 export const viApp = {
   brand: "Heta",
   slogan: "Trợ lý Tab",
-  name: "Heta - Trợ lý Tab",
+  name: "Heta: Trợ lý Tab",
   description:
     "Quản lý phiên tab và URL trong một không gian làm việc: mở, xuất, sắp xếp, bảo vệ và điều hướng tab theo quy tắc riêng.",
   aboutSubtitle: "Trợ lý Tab & Quản lý không gian làm việc",
@@ -87,7 +87,7 @@ export const viApp = {
     extension: {
       openPopup: {
         title: "Mở popup Heta",
-        description: "Mở cửa sổ Heta - Trợ lý Tab từ bất kỳ đâu"
+        description: "Mở cửa sổ Heta: Trợ lý Tab từ bất kỳ đâu"
       },
       toggleFreeze: {
         title: "Bật/tắt Đóng băng (Tab hiện tại)",

@@ -1,5 +1,5 @@
 export const frContextMenu = {
-  root: "Heta - Assistant d'onglets",
+  root: "Heta: Assistant d'onglets",
   openHelper: "Ouvrir Heta Helper",
   instanceRoot: "Session « {{name}} »",
   tabCount: {

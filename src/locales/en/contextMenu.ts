@@ -1,5 +1,5 @@
 export const enContextMenu = {
-  root: "Heta - Tab Helper",
+  root: "Heta: Tab Helper",
   openHelper: "Open Heta Helper",
   instanceRoot: "\"{{name}}\" instance",
   tabCount: {

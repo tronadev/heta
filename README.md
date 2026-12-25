@@ -1,4 +1,4 @@
-# Heta - Tab Helper
+# Heta: Tab Helper
 
 Heta is a Manifest V3 browser extension for tab/URL manipulation and workspace organization, targeting Chrome, Edge, and Firefox.
 

@@ -1,7 +1,7 @@
 export const zhCNApp = {
   brand: "Heta",
   slogan: "标签页助手",
-  name: "Heta - 标签页助手",
+  name: "Heta: 标签页助手",
   description:
     "在单一工作区管理标签页会话与 URL，按自定义规则打开、导出、整理、保护和路由标签页。",
   aboutSubtitle: "标签页助手与工作区管理工具",
@@ -86,7 +86,7 @@ export const zhCNApp = {
     extension: {
       openPopup: {
         title: "打开 Heta 弹窗",
-        description: "随时打开 Heta - 标签页助手弹窗"
+        description: "随时打开 Heta: 标签页助手弹窗"
       },
       toggleFreeze: {
         title: "切换冻结保护（当前标签页）",

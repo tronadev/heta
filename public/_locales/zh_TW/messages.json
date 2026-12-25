@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Heta - 分頁助手",
+    "message": "Heta: 分頁助手",
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {
-    "message": "開啟 Heta - 分頁助手彈出視窗",
+    "message": "開啟 Heta: 分頁助手彈出視窗",
     "description": "Keyboard shortcut description for opening the extension popup"
   },
   "cmdToggleFreeze": {

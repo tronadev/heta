@@ -1,7 +1,7 @@
 export const jaApp = {
   brand: "Heta",
   slogan: "タブヘルパー",
-  name: "Heta - タブヘルパー",
+  name: "Heta: タブヘルパー",
   description:
     "タブのセッションとURLを一つのワークスペースで管理。独自ルールで開く・出力・整理・保護・転送まで行えます。",
   aboutSubtitle: "タブヘルパー＆ワークスペース整理",
@@ -86,7 +86,7 @@ export const jaApp = {
     extension: {
       openPopup: {
         title: "Hetaポップアップを開く",
-        description: "どこからでもHeta - タブヘルパーのポップアップを開く"
+        description: "どこからでもHeta: タブヘルパーのポップアップを開く"
       },
       toggleFreeze: {
         title: "凍結を切り替え（現在のタブ）",

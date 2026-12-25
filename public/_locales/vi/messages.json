@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Heta - Trợ lý Tab",
+    "message": "Heta: Trợ lý Tab",
     "description": "Tên hiển thị của tiện ích trên trình duyệt và cửa hàng"
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "Mô tả tiện ích hiển thị trên trình duyệt và cửa hàng"
   },
   "cmdOpenPopup": {
-    "message": "Mở cửa sổ Heta - Trợ lý Tab",
+    "message": "Mở cửa sổ Heta: Trợ lý Tab",
     "description": "Mô tả phím tắt để mở popup tiện ích"
   },
   "cmdToggleFreeze": {

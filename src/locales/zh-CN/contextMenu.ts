@@ -1,5 +1,5 @@
 export const zhCNContextMenu = {
-  root: "Heta - 标签页助手",
+  root: "Heta: 标签页助手",
   openHelper: "打开 Heta 助手",
   instanceRoot: "“{{name}}”会话",
   tabCount: {

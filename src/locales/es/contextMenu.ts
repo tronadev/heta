@@ -1,5 +1,5 @@
 export const esContextMenu = {
-  root: "Heta - Asistente de pestañas",
+  root: "Heta: Asistente de pestañas",
   openHelper: "Abrir asistente Heta",
   instanceRoot: "Sesión \"{{name}}\"",
   tabCount: {

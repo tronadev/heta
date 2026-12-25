@@ -1,4 +1,4 @@
-# Heta - Tab Helper Roadmap
+# Heta: Tab Helper Roadmap
 
 This document tracks planned enhancements and long-term ideas beyond the current release (`v2.0.0`).
 Transient fixes and local QA checklists live separately in `TODO.md`.

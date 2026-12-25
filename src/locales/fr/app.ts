@@ -1,7 +1,7 @@
 export const frApp = {
   brand: "Heta",
   slogan: "Assistant d'onglets",
-  name: "Heta - Assistant d'onglets",
+  name: "Heta: Assistant d'onglets",
   description:
     "Gérez sessions d'onglets et URL dans un seul espace : ouvrez, exportez, organisez, protégez et redirigez selon vos règles.",
   aboutSubtitle: "Assistant d'onglets et gestionnaire d'espaces",
@@ -87,7 +87,7 @@ export const frApp = {
     extension: {
       openPopup: {
         title: "Ouvrir Heta",
-        description: "Ouvrir la fenêtre Heta - Assistant d'onglets depuis n'importe où"
+        description: "Ouvrir la fenêtre Heta: Assistant d'onglets depuis n'importe où"
       },
       toggleFreeze: {
         title: "Basculer le verrouillage (onglet actif)",

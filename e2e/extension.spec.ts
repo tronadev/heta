@@ -14,7 +14,7 @@ test.describe("Heta extension E2E smoke suite", () => {
 
     await popupPage.goto(`chrome-extension://${extensionId}/popup.html`)
     await expect(popupPage.locator("#heta-popup-root")).toBeVisible()
-    await expect(popupPage.getByText("Heta - Tab Helper")).toBeVisible()
+    await expect(popupPage.getByText("Heta: Tab Helper")).toBeVisible()
     await expect(
       popupPage.getByRole("button", { name: "Batch", exact: true })
     ).toBeVisible()

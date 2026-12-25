@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Heta - Помощник вкладок",
+    "message": "Heta: Помощник вкладок",
     "description": "Extension display name shown in browser and web stores"
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "Extension description shown in browser and web stores"
   },
   "cmdOpenPopup": {
-    "message": "Открыть окно Heta - Помощник вкладок",
+    "message": "Открыть окно Heta: Помощник вкладок",
     "description": "Keyboard shortcut description for opening the extension popup"
   },
   "cmdToggleFreeze": {

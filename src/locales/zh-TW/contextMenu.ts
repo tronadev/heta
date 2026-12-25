@@ -1,5 +1,5 @@
 export const zhTWContextMenu = {
-  root: "Heta - 分頁助手",
+  root: "Heta: 分頁助手",
   openHelper: "開啟 Heta 助手",
   instanceRoot: "工作階段「{{name}}」",
   tabCount: {
