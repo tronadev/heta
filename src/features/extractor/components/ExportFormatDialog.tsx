@@ -53,7 +53,7 @@ const DEFAULT_SAMPLE_TABS: TabSummary[] = [
   {
     id: 2,
     title: "GitHub Repository - Heta",
-    url: "https://github.com/TrongAJTT/heta"
+    url: "https://github.com/tronadev/heta"
   }
 ]
 

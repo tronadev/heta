@@ -5,9 +5,7 @@ All notable changes to Heta - Tab Helper will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-## [2.0.0] - 2026-12-22
+## [2.0.0] - 2026-12-25
 
 ### Added
 
@@ -64,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Improved workflow consistency for tab management
 
 - **URL Editor**: New feature for batch URL transformation
+
   - Edit and transform multiple URLs using find & replace functionality
   - Efficient bulk operations for URL modification
   - Streamlined interface for quick URL updates
