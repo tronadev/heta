@@ -17,6 +17,8 @@
     "package:chrome": "wxt zip",
     "package:edge": "wxt zip -b edge",
     "package:firefox": "wxt zip -b firefox --mv3",
+    "clean": "node scripts/clean.mjs",
+    "clean:all": "node scripts/clean.mjs --all",
     "postinstall": "wxt prepare",
     "test": "vitest run",
     "test:watch": "vitest",
