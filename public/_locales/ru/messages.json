@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Heta: Помощник вкладок",
+    "description": "Extension display name shown in browser and web stores"
+  },
+  "extDescription": {
+    "message": "Управляйте сессиями вкладок и URL в одном пространстве: открывайте, экспортируйте, защищайте и направляйте их по правилам.",
+    "description": "Extension description shown in browser and web stores"
+  },
+  "cmdOpenPopup": {
+    "message": "Открыть окно Heta: Помощник вкладок",
+    "description": "Keyboard shortcut description for opening the extension popup"
+  },
+  "cmdToggleFreeze": {
+    "message": "Переключить заморозку для активной вкладки",
+    "description": "Keyboard shortcut description for toggling Freeze protection on the active tab"
+  }
+}

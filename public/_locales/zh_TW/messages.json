@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Heta: 分頁助手",
+    "description": "Extension display name shown in browser and web stores"
+  },
+  "extDescription": {
+    "message": "在單一工作區管理分頁工作階段與網址，依自訂規則開啟、匯出、整理、保護及導向分頁。",
+    "description": "Extension description shown in browser and web stores"
+  },
+  "cmdOpenPopup": {
+    "message": "開啟 Heta: 分頁助手彈出視窗",
+    "description": "Keyboard shortcut description for opening the extension popup"
+  },
+  "cmdToggleFreeze": {
+    "message": "切換目前分頁的凍結防護",
+    "description": "Keyboard shortcut description for toggling Freeze protection on the active tab"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Heta: 标签页助手",
+    "description": "在浏览器和扩展商店中显示的扩展名称"
+  },
+  "extDescription": {
+    "message": "在单一工作区管理标签页会话与 URL，按自定义规则打开、导出、整理、保护和路由标签页。",
+    "description": "在浏览器和扩展商店中显示的扩展描述"
+  },
+  "cmdOpenPopup": {
+    "message": "打开 Heta: 标签页助手弹窗",
+    "description": "用于打开扩展弹窗的快捷键说明"
+  },
+  "cmdToggleFreeze": {
+    "message": "切换当前标签页的冻结保护",
+    "description": "用于切换当前活动标签页冻结保护的快捷键说明"
+  }
+}

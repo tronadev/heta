@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Heta: Assistant d'onglets",
+    "description": "Nom affiché de l'extension dans le navigateur et les boutiques en ligne"
+  },
+  "extDescription": {
+    "message": "Gérez sessions d'onglets et URL dans un seul espace : ouvrez, exportez, organisez, protégez et redirigez selon vos règles.",
+    "description": "Description de l'extension affichée dans le navigateur et les boutiques en ligne"
+  },
+  "cmdOpenPopup": {
+    "message": "Ouvrir la fenêtre Heta: Assistant d'onglets",
+    "description": "Description du raccourci clavier pour ouvrir la fenêtre contextuelle de l'extension"
+  },
+  "cmdToggleFreeze": {
+    "message": "Activer/désactiver le verrouillage pour l'onglet actif",
+    "description": "Description du raccourci clavier pour activer ou désactiver la protection Verrouillage sur l'onglet actif"
+  }
+}

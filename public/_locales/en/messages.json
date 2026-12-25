@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Heta: Tab Helper",
+    "description": "Extension display name shown in browser and web stores"
+  },
+  "extDescription": {
+    "message": "Manage browser tab sessions and URLs in one workspace—open, export, organize, protect, and route tabs with custom rules.",
+    "description": "Extension description shown in browser and web stores"
+  },
+  "cmdOpenPopup": {
+    "message": "Open Heta: Tab Helper popup",
+    "description": "Keyboard shortcut description for opening the extension popup"
+  },
+  "cmdToggleFreeze": {
+    "message": "Toggle Freeze protection for the active tab",
+    "description": "Keyboard shortcut description for toggling Freeze protection on the active tab"
+  }
+}

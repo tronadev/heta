@@ -1,152 +1,144 @@
-# <img src="public/icon48.png" alt="Heta" width="24" height="24" style="vertical-align: middle;"> Heta - Tab Helper
+<div align="center">
+  <img src="https://cdn.tronadev.com/apps/heta/icon.webp" alt="Heta" width="72" height="72" />
+  <h1>Heta: Tab Helper</h1>
+  <p><strong>Manage browser tab sessions and URLs in one focused workspace.</strong></p>
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](./CHANGELOG.md)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
-[![React](https://img.shields.io/badge/React-18.2.0-61dafb.svg)](https://reactjs.org/)
-[![Vite](https://img.shields.io/badge/Vite-5.0.8-646cff.svg)](https://vitejs.dev/)
-[![Chrome Extension](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-4285f4.svg)](https://developer.chrome.com/docs/extensions/mv3/)
+  <p>
+    <a href="./CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.0.0-0f766e.svg" alt="Version 2.0.0" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0ea5e9.svg" alt="License Apache-2.0" /></a>
+    <img src="https://img.shields.io/badge/Manifest-V3-2563eb.svg" alt="Manifest V3" />
+    <img src="https://img.shields.io/badge/Browsers-Chrome%20%7C%20Edge%20%7C%20Firefox-16a34a.svg" alt="Chrome, Edge, Firefox" />
+    <img src="https://img.shields.io/badge/Locales-10-7c3aed.svg" alt="10 Locales" />
+  </p>
 
-> A simple browser extension for managing tabs and URLs: batch creation, URL extraction, domain blocking, redirects, and profile-based configuration management. Built with React + Vite (Manifest V3) for optimal performance and simplicity.
+  <p>
+    <a href="https://www.tronadev.com/apps/heta">Website</a> ·
+    <a href="https://www.tronadev.com/apps/heta/changelog">Changelog</a> ·
+    <a href="./docs/README.md">Documentation</a> ·
+    <a href="https://github.com/tronadev/heta/releases">Releases</a>
+  </p>
+
+  <img src="https://cdn.tronadev.com/apps/heta/marquee_promo-1400x560.webp" alt="Heta: Tab Helper Banner" width="100%" />
+</div>
+
+> Open, export, organize, protect, and route tabs with custom local rules. Built with WXT, React 18, TypeScript, and Tailwind CSS v4. 100% local-first with zero tracking.
+
+---
 
 ## ✨ Features
 
-- **🔗 Batch URL Generator** - Generate multiple URLs from patterns using `{id}` or `{idp}`, open in batches
-- **📋 URL Extractor** - Export current tabs with customizable templates: `<id>`, `<idp>`, `<url>`, `<urlo>`, `<urlp>`, `<name>`
-- **✏️ URL Editor** - Edit and transform URLs in batch with find & replace functionality
-- **🚫 Domain Blocker** - Block websites using `declarativeNetRequest`, bulk add domains
-- **🔄 URL Redirects** - Create redirect rules with wildcard support, bulk import
-- **� Profile Manager** - Create profiles to save and restore all settings and states
+### Workspace Mode
+| Feature | What it does |
+| :--- | :--- |
+| **Batch URL** | Generate URL lists from patterns (`{id}`, `{idp}`), open in chunks (Normal, Anti-Redirect, or Freeze), or hand off to Instances / Block Site. |
+| **URL Extractor** | Filter open tabs and export them with custom templates (`<id>`, `<url>`, `<urlo>`, `<urlp>`, `<title>`). |
+| **Block Site** | Block domains and URL paths with dynamic `declarativeNetRequest` rules, bulk actions, and a theme-aware `/blocked.html` page. |
+| **Redirect** | Route matching URL patterns to target URLs with `preservePath` regex rules and optional redirect badge. |
+| **Instances** | Save and restore browser tab sessions & Tab Groups (`Replace`, `Append`, `Tab Group`, `New Window`) with right-click linking. |
+| **Profiles** | Snapshot, switch, export, and import selective configuration scopes (including `v1.1.0` JSON compatibility via a dedicated import tab). |
+
+### Active Tab Mode
+| Feature | What it does |
+| :--- | :--- |
+| **Freeze Tab** | Lock tabs in strict **Freeze** mode or **Anti-Redirect** mode (blocks automatic redirects while allowing user clicks), with editable locked URLs. |
+| **URL Editor** | Edit URL components, clean tracking parameters on supported sites, preview, copy, and apply back to the active tab (Freeze-aware). |
+
+### Experience & Platform
+- **10 Languages:** `en`, `vi`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ru`, `fr`, `de`, `es` with live switching and lazy-loaded locale chunks.
+- **System / Light / Dark Theme:** Synced across the popup, blocked page, and profile import page.
+- **Shortcuts & Context Menus:** In-popup navigation (`1`, `2`, `Q`, `W`), global hotkeys (`Alt+Shift+H`, `Alt+Shift+F`), and configurable right-click menus.
+- **Seamless Upgrade:** Automatic `v1.1.0` → `v2.0.0` storage migration on install/startup.
+
+---
 
 ## 📸 Screenshots
 
 <div align="center">
-  <img src="https://www.trongajtt.com/apps/heta/1-batch.png" alt="HetaFeature" style="width:45%;">
-  <img src="https://www.trongajtt.com/apps/heta/2-extract.png" alt="HetaFeature" style="width:45%;">
-  <img src="https://www.trongajtt.com/apps/heta/3-blocker.png" alt="HetaFeature" style="width:45%;">
-  <img src="https://www.trongajtt.com/apps/heta/4-redirect.png" alt="HetaFeature" style="width:45%;">
-  <img src="https://www.trongajtt.com/apps/heta/5-instance.png" alt="HetaFeature" style="width:45%;">
-  <img src="https://www.trongajtt.com/apps/heta/6-profile.png" alt="HetaFeature" style="width:45%;">
+  <table>
+    <tr>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-batch.webp" alt="Batch URL" /><br /><sub><b>Batch URL</b></sub></td>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-block.webp" alt="Block Site" /><br /><sub><b>Block Site</b></sub></td>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-redirect.webp" alt="Redirect" /><br /><sub><b>Redirect</b></sub></td>
+    </tr>
+    <tr>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-instance.webp" alt="Instances" /><br /><sub><b>Instances</b></sub></td>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-profile.webp" alt="Profiles" /><br /><sub><b>Profiles</b></sub></td>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-freeze.webp" alt="Freeze Tab" /><br /><sub><b>Freeze Tab</b></sub></td>
+    </tr>
+    <tr>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-url_editor.webp" alt="URL Editor" /><br /><sub><b>URL Editor</b></sub></td>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-settings-dark.webp" alt="Settings (Dark Mode)" /><br /><sub><b>Settings (Dark Mode)</b></sub></td>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-website_blocked.webp" alt="Blocked Page" /><br /><sub><b>Blocked Page</b></sub></td>
+    </tr>
+  </table>
 </div>
-
-## 🛠️ Installation
-
-### For Regular Users
-
-1. **Download latest release**
-
-   Go to [Releases](../../releases) and download the latest `.zip` file.
-
-2. **Load extension in browser**
-
-   **Chrome/Edge:**
-
-   1. Extract the downloaded `dist.zip`
-   2. Open `chrome://extensions/` (or `edge://extensions/`)
-   3. Enable **Developer mode** (top right corner)
-   4. Click **Load unpacked**
-   5. Select the extracted `dist` folder
-
-### For Developers
-
-1. **Setup development environment**
-
-   ```bash
-   # Install dependencies and build
-   npm install && npm run build
-   ```
-
-   This creates a `dist` folder with production-ready extension files.
-
-2. **Load extension in browser**
-
-   **Chrome/Edge:**
-
-   1. Open `chrome://extensions/` (or `edge://extensions/`)
-   2. Enable **Developer mode**
-   3. Click **Load unpacked**
-   4. Select the `dist` folder
-
-## 📂 Project Structure
-
-```
-heta/
-├── public/
-│   ├── manifest.json          # Extension manifest
-│   ├── icon16.png             # 16x16 icon
-│   ├── icon48.png             # 48x48 icon
-│   └── icon128.png            # 128x128 icon
-├── src/
-│   ├── tabs/                  # Main screens
-│   │   ├── BatchUrl.jsx       # Batch URL generator
-│   │   ├── Extractor.jsx      # URL extraction & export
-│   │   ├── BlockSite.jsx      # Domain blocking & bulk add
-│   │   ├── Redirect.jsx       # Redirect rules & bulk add
-│   │   ├── Instance.jsx       # Instance management
-│   │   └── ProfileManager.jsx # Profile management
-│   ├── components/            # Reusable UI components
-│   │   ├── ExportFormatDialog.jsx
-│   │   ├── ToastWithProgress.jsx
-│   │   └── ...
-│   ├── utils/                 # Utility functions
-│   │   ├── storage.js         # Chrome Storage wrapper
-│   │   ├── urlUtils.js        # URL utilities
-│   │   └── ...
-│   ├── constants/             # App constants
-│   │   └── ui.js              # UI constants
-│   ├── App.jsx                # Main app component
-│   ├── App.css                # Styles
-│   └── main.jsx               # Entry point
-├── dist/                      # Built extension files
-├── vite.config.js             # Vite configuration
-└── package.json
-```
-
-## 🔧 Development
-
-### Development Mode
-
-```bash
-npm run dev
-```
-
-After code changes:
-
-1. Rebuild: `npm run build`
-2. Reload extension in browser
-
-### Production Build
-
-```bash
-npm run build
-```
-
-## 🎨 Tech Stack
-
-- **React 18** - UI framework
-- **Vite 5** - Build tool & dev server
-- **Chrome Extension Manifest V3** - Extension platform
-- **Chrome Storage API** - Local storage
-- **Material-UI** - Component library
-- **CSS3** - Styling with gradients and transitions
-
-## 💝 Support & Donate
-
-If you find Heta useful, please consider supporting its development:
-
-### ☕ Buy me a coffee
-
-[![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-6e5494?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/TrongAJTT)
-
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/trongajtt)
-
-## 📄 License
-
-MIT License - see [LICENSE](./LICENSE) file for details.
-
-## 👨‍💻 Author
-
-Developed with ❤️ by [TrongAJTT](https://github.com/TrongAJTT)
 
 ---
 
-**Made with React + Vite + Chrome Extension Manifest V3**
+## 🛠️ Quick Start
+
+### Install from Release
+1. Download the `.zip` archive for Chrome, Edge, or Firefox from [Releases](https://github.com/tronadev/heta/releases).
+2. **Chrome / Edge:** Extract the archive, open `chrome://extensions/` (or `edge://extensions/`), enable **Developer mode**, and click **Load unpacked**.
+3. **Firefox:** Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select the `.zip` or `manifest.json`.
+
+### Development & Build
+```bash
+pnpm install
+
+pnpm dev:chrome        # Dev server (Chrome)
+pnpm dev:edge          # Dev server (Edge)
+pnpm dev:firefox       # Dev server (Firefox MV3)
+
+pnpm build:chrome      # -> .output/chrome-mv3
+pnpm build:edge        # -> .output/edge-mv3
+pnpm build:firefox     # -> .output/firefox-mv3
+
+pnpm package:chrome    # -> distributable zip
+pnpm package:edge
+pnpm package:firefox
+```
+
+### Verification
+```bash
+pnpm check             # wxt prepare, typecheck, lint, verify:i18n, unit tests
+pnpm verify            # check + all 3 target builds + scripts/verify-build.mjs
+pnpm test:e2e          # Playwright E2E smoke tests (.output/chrome-mv3)
+```
+
+---
+
+## 📚 Documentation
+
+Full technical specifications live in [`docs/`](./docs/README.md):
+
+- [Architecture Specification](./docs/ARCHITECTURE.md) : layers, MV3 topology, permissions, and cross-browser matrix
+- [Design Language](./docs/DESIGN_LANGUAGE.md) : flat design system, Light/Dark tokens, and `src/ui/` primitives
+- [System Flows](./docs/SYSTEM_FLOWS.md) : migrations, DNR partitioning (`10000–39999`), i18n, theme, menus, and shortcuts
+- [Store Listing](./docs/STORE_LISTING.md) : permission justifications and store copy (Chrome, Edge, Firefox)
+- [Feature Specifications](./docs/features/README.md) : technical flows for all 8 modules
+
+---
+
+## 🧰 Tech Stack
+
+- **Framework:** [WXT](https://wxt.dev/) (Vite 8)
+- **UI & i18n:** React 18, TypeScript 5, Tailwind CSS 4, `lucide-react`, `rosetta`
+- **Testing:** Vitest, Testing Library, `happy-dom`, Playwright
+
+---
+
+## 💝 Support
+
+If Heta saves you time, consider supporting its development:
+
+<p>
+  <a href="https://github.com/sponsors/tronadev"><img src="https://img.shields.io/badge/GitHub%20Sponsors-6e5494?style=for-the-badge&logo=github-sponsors&logoColor=white" alt="GitHub Sponsors" /></a>
+  <a href="https://buymeacoffee.com/trongajtt"><img src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me A Coffee" /></a>
+</p>
+
+<p>Other options: <a href="https://www.tronadev.com/donate/?vietqr=1">VietQR (VN Bank)</a> · <a href="https://www.tronadev.com/sponsor/">Author Donation Page</a></p>
+
+## 📄 License
+
+Licensed under the [Apache-2.0 License](./LICENSE) by [TronaDev](https://github.com/tronadev).

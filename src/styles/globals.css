@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Semantic flat surface, text, border, and brand tokens */
+  --color-heta-bg: var(--heta-bg);
+  --color-heta-surface: var(--heta-surface);
+  --color-heta-surface-subtle: var(--heta-surface-subtle);
+  --color-heta-surface-hover: var(--heta-surface-hover);
+  --color-heta-text: var(--heta-text);
+  --color-heta-text-secondary: var(--heta-text-secondary);
+  --color-heta-muted: var(--heta-muted);
+  --color-heta-card: var(--heta-surface);
+  --color-heta-border: var(--heta-border);
+  --color-heta-border-subtle: var(--heta-border-subtle);
+  --color-heta-primary: var(--heta-primary);
+  --color-heta-primary-strong: var(--heta-primary-strong);
+  --color-heta-primary-soft: var(--heta-primary-soft);
+  --color-heta-accent: var(--heta-accent);
+  --color-heta-secondary: var(--heta-secondary);
+  --color-heta-secondary-strong: var(--heta-secondary-strong);
+  --color-heta-danger: var(--heta-danger);
+  --color-heta-danger-strong: var(--heta-danger-strong);
+
+  /* System font stacks (0 KB bundle overhead) */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+
+  /* Crisp flat border-radius scale */
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.1875rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+
+  /* Native entrance animations */
+  --animate-fade-in: heta-fade-in 150ms ease-out both;
+  --animate-pop-in: heta-pop-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-down: heta-slide-down 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes heta-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes heta-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes heta-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+:root {
+  color-scheme: light;
+  --heta-bg: #f8fafc;
+  --heta-surface: #ffffff;
+  --heta-surface-subtle: #f1f5f9;
+  --heta-surface-hover: #e2e8f0;
+  --heta-text: #0f172a;
+  --heta-text-secondary: #334155;
+  --heta-muted: #64748b;
+  --heta-border: #e2e8f0;
+  --heta-border-subtle: #f1f5f9;
+  --heta-primary: #0f766e;
+  --heta-primary-strong: #115e59;
+  --heta-primary-soft: #f0fdfa;
+  --heta-accent: #0f766e;
+  --heta-secondary: #ea580c;
+  --heta-secondary-strong: #c2410c;
+  --heta-danger: #dc2626;
+  --heta-danger-strong: #b91c1c;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --heta-bg: #0b1117;
+  --heta-surface: #111822;
+  --heta-surface-subtle: #182230;
+  --heta-surface-hover: #1f2b3a;
+  --heta-text: #f1f5f9;
+  --heta-text-secondary: #cbd5e1;
+  --heta-muted: #94a3b8;
+  --heta-border: #243041;
+  --heta-border-subtle: #1b2533;
+  --heta-primary: #0d9488;
+  --heta-primary-strong: #0f766e;
+  --heta-primary-soft: rgba(20, 184, 166, 0.14);
+  --heta-accent: #2dd4bf;
+  --heta-secondary: #ea580c;
+  --heta-secondary-strong: #c2410c;
+  --heta-danger: #dc2626;
+  --heta-danger-strong: #b91c1c;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--heta-bg);
+    color: var(--heta-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+/* Specific dimensions for extension popup */
+.popup-mode,
+.popup-mode body {
+  width: 520px !important;
+  min-width: 520px !important;
+  max-width: 520px !important;
+  height: 590px !important;
+  min-height: 590px !important;
+  max-height: 590px !important;
+  overflow: hidden !important;
+  background-color: var(--heta-bg);
+}
+
+#heta-popup-root {
+  position: relative;
+  width: 520px !important;
+  min-width: 520px !important;
+  max-width: 520px !important;
+  height: 590px !important;
+  min-height: 590px !important;
+  max-height: 590px !important;
+  overflow: hidden !important;
+}

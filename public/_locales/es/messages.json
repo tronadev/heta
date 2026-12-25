@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Heta: Asistente de pestañas",
+    "description": "Extension display name shown in browser and web stores"
+  },
+  "extDescription": {
+    "message": "Gestiona sesiones de pestañas y URL en un solo espacio: abre, exporta, ordena, protege y enruta pestañas con reglas propias.",
+    "description": "Extension description shown in browser and web stores"
+  },
+  "cmdOpenPopup": {
+    "message": "Abrir la ventana emergente de Heta: Asistente de pestañas",
+    "description": "Keyboard shortcut description for opening the extension popup"
+  },
+  "cmdToggleFreeze": {
+    "message": "Alternar protección de congelación en la pestaña activa",
+    "description": "Keyboard shortcut description for toggling Freeze protection on the active tab"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Heta: タブヘルパー",
+    "description": "Extension display name shown in browser and web stores"
+  },
+  "extDescription": {
+    "message": "タブのセッションとURLを一つのワークスペースで管理。独自ルールで開く・出力・整理・保護・転送まで行えます。",
+    "description": "Extension description shown in browser and web stores"
+  },
+  "cmdOpenPopup": {
+    "message": "Heta: タブヘルパーのポップアップを開く",
+    "description": "Keyboard shortcut description for opening the extension popup"
+  },
+  "cmdToggleFreeze": {
+    "message": "現在のタブの凍結保護を切り替える",
+    "description": "Keyboard shortcut description for toggling Freeze protection on the active tab"
+  }
+}
