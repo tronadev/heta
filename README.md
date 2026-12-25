@@ -137,6 +137,8 @@ If Heta saves you time, consider supporting its development:
   <a href="https://buymeacoffee.com/trongajtt"><img src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me A Coffee" /></a>
 </p>
 
+<p>Other options: <a href="https://www.tronadev.com/donate/?vietqr=1">VietQR (VN Bank)</a> · <a href="https://www.tronadev.com/sponsor/">Author Donation Page</a></p>
+
 ## 📄 License
 
 Licensed under the [Apache-2.0 License](./LICENSE) by [TronaDev](https://github.com/tronadev).
