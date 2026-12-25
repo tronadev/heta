@@ -30,6 +30,7 @@ const REQUIRED_FILES = [
   "manifest.json",
   "popup.html",
   "blocked.html",
+  "import-profiles.html",
   "background.js",
   "content-scripts/freeze-guard.js",
   ...REQUIRED_LOCALES.map((locale) => `_locales/${locale}/messages.json`),

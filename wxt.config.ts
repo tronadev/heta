@@ -20,9 +20,9 @@ export default defineConfig({
       "coverage/**",
       "playwright-report/**",
       "test-results/**",
+      "internal/**",
       "TODO.md",
       "SPECIFICATION.md",
-      "EVALUATION.md",
       "*.tsbuildinfo"
     ]
   },
