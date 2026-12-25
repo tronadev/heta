@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import {
   ALL_SITES_ORIGINS,
+  getDeclaredManifestPermissions,
   hasAllSitesHostPermission,
   hasTabGroupsPermission,
   requestAllSitesHostPermission,
@@ -70,5 +71,30 @@ describe("permissions adapter", () => {
     expect(await requestTabGroupsPermission()).toBe(false)
     warnSpy.mockRestore()
     errSpy.mockRestore()
+  })
+
+  it("reads required, optional, and host permissions from runtime manifest", () => {
+    vi.stubGlobal("chrome", {
+      runtime: {
+        getManifest: () => ({
+          permissions: ["storage", "tabs"],
+          optional_permissions: ["tabGroups"],
+          host_permissions: ["http://*/*", "https://*/*"]
+        })
+      }
+    })
+
+    expect(getDeclaredManifestPermissions()).toEqual({
+      required: ["storage", "tabs"],
+      optional: ["tabGroups"],
+      hosts: ["http://*/*", "https://*/*"]
+    })
+
+    vi.stubGlobal("chrome", {})
+    expect(getDeclaredManifestPermissions()).toEqual({
+      required: [],
+      optional: [],
+      hosts: []
+    })
   })
 })

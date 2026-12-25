@@ -67,6 +67,42 @@ export const hasTabGroupsPermission = (): Promise<boolean> =>
     "tabGroups permission"
   )
 
+export interface DeclaredManifestPermissions {
+  required: string[]
+  optional: string[]
+  hosts: string[]
+}
+
+/**
+ * Read permissions declared in the runtime manifest so UI views stay accurate
+ * across Chrome, Edge, and Firefox (e.g. optional tabGroups on Firefox MV3).
+ */
+export const getDeclaredManifestPermissions =
+  (): DeclaredManifestPermissions => {
+    try {
+      const manifest =
+        typeof chrome !== "undefined"
+          ? chrome.runtime?.getManifest?.()
+          : undefined
+      if (!manifest) {
+        return { required: [], optional: [], hosts: [] }
+      }
+      return {
+        required: Array.isArray(manifest.permissions)
+          ? manifest.permissions
+          : [],
+        optional: Array.isArray(manifest.optional_permissions)
+          ? manifest.optional_permissions
+          : [],
+        hosts: Array.isArray(manifest.host_permissions)
+          ? manifest.host_permissions
+          : []
+      }
+    } catch {
+      return { required: [], optional: [], hosts: [] }
+    }
+  }
+
 /**
  * Request the optional tabGroups permission (used on Firefox MV3 so
  * strict_min_version can stay at 113.0 without requiring tabGroups upfront).

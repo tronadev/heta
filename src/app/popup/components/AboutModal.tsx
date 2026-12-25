@@ -1,6 +1,18 @@
-import { ExternalLink, FileText, Globe, ShieldCheck } from "lucide-react"
+import {
+  ExternalLink,
+  FileText,
+  Globe,
+  History,
+  ShieldCheck
+} from "lucide-react"
+import { useMemo } from "react"
 
-import { APP_ASSETS, ATTRIBUTIONS, PROJECT_LINKS } from "../../../core"
+import {
+  APP_ASSETS,
+  ATTRIBUTIONS,
+  getDeclaredManifestPermissions,
+  PROJECT_LINKS
+} from "../../../core"
 import { useTranslation } from "../../../core/i18n/react"
 import { Badge, Button, Modal, ModalFooter, ModalHeader } from "../../../ui"
 
@@ -12,6 +24,13 @@ interface AboutModalProps {
 export const AboutModal = ({ open, onClose }: AboutModalProps) => {
   const { t, tPlural } = useTranslation()
 
+  const declaredPermissions = useMemo(
+    () => getDeclaredManifestPermissions(),
+    []
+  )
+  const permissionCount =
+    declaredPermissions.required.length + declaredPermissions.optional.length
+
   return (
     <Modal
       className="max-h-[530px] max-w-[470px]"
@@ -19,9 +38,17 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
       open={open}>
       <ModalHeader
         badge={
-          <Badge className="bg-teal-50 font-mono text-[9.5px] text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
-            v{PROJECT_LINKS.VERSION}
-          </Badge>
+          <a
+            aria-label={t("app.about.viewChangelog")}
+            className="inline-flex rounded-full transition hover:opacity-80"
+            href={PROJECT_LINKS.CHANGELOG}
+            rel="noopener noreferrer"
+            target="_blank"
+            title={t("app.about.viewChangelog")}>
+            <Badge className="bg-teal-50 font-mono text-[9.5px] text-teal-700 hover:bg-teal-100 dark:bg-teal-500/15 dark:text-teal-300 dark:hover:bg-teal-500/25">
+              v{PROJECT_LINKS.VERSION}
+            </Badge>
+          </a>
         }
         closeAriaLabel={t("common.modal.close")}
         closeTitle={t("common.modal.closeWithKeys")}
@@ -106,8 +133,60 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
               <span className="truncate text-xs">{t("app.about.privacy")}</span>
               <ExternalLink className="ml-auto h-3 w-3 shrink-0 opacity-50" />
             </a>
+
+            <a
+              className="col-span-2 flex items-center gap-2 rounded-lg border border-heta-border px-2.5 py-1.5 font-medium text-heta-text-secondary transition hover:border-teal-500/40 hover:bg-heta-primary-soft hover:text-heta-accent"
+              href={PROJECT_LINKS.CHANGELOG}
+              rel="noopener noreferrer"
+              target="_blank">
+              <History className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
+              <span className="truncate text-xs">
+                {t("app.about.changelog")}
+              </span>
+              <ExternalLink className="ml-auto h-3 w-3 shrink-0 opacity-50" />
+            </a>
           </div>
         </section>
+
+        {/* Compact Permissions */}
+        {permissionCount > 0 || declaredPermissions.hosts.length > 0 ? (
+          <section className="space-y-2 py-3.5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-heta-muted">
+                {t("app.about.permissionsTitle")}
+              </h3>
+              <span className="text-[10px] text-heta-muted">
+                {permissionCount}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {declaredPermissions.required.map((perm) => (
+                <span
+                  className="rounded border border-heta-border bg-heta-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-heta-text-secondary"
+                  key={`req-${perm}`}>
+                  {perm}
+                </span>
+              ))}
+              {declaredPermissions.optional.map((perm) => (
+                <span
+                  className="rounded border border-dashed border-heta-border bg-heta-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-heta-muted"
+                  key={`opt-${perm}`}>
+                  {perm} ({t("app.about.permissionsOptional")})
+                </span>
+              ))}
+            </div>
+
+            {declaredPermissions.hosts.length > 0 ? (
+              <p className="text-[10.5px] leading-tight text-heta-muted">
+                {t("app.about.permissionsHosts")}{" "}
+                <span className="font-mono text-[10px] text-heta-text-secondary">
+                  {declaredPermissions.hosts.join(", ")}
+                </span>
+              </p>
+            ) : null}
+          </section>
+        ) : null}
 
         {/* Flat Open Source Attributions */}
         <section className="py-3.5">

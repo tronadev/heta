@@ -8,11 +8,12 @@ export const DONATION_LINKS = {
 } as const
 
 export const PROJECT_LINKS = {
-  GITHUB: "https://github.com/TrongAJTT/heta",
+  GITHUB: "https://github.com/tronadev/heta",
   HOMEPAGE: "https://www.tronadev.com/apps/heta",
   TERMS: "https://www.tronadev.com/apps/heta/terms",
   PRIVACY: "https://www.tronadev.com/apps/heta/policy",
-  AUTHOR: "tronadev",
+  CHANGELOG: "https://www.tronadev.com/apps/heta/changelog",
+  AUTHOR: "TronaDev",
   LICENSE: "Apache-2.0",
   VERSION: pkgVersion
 } as const
