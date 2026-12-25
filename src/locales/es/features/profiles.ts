@@ -145,5 +145,11 @@ export const esProfiles = {
     noValidProfilesInJson:
       "No se encontraron perfiles válidos en el archivo JSON.",
     importSaveFailed: "Error al guardar los perfiles importados."
+  },
+  importPage: {
+    documentTitle: "Importar perfiles - Heta",
+    dropzoneAria: "Subir archivo JSON",
+    dropzoneHint:
+      "Haz clic para seleccionar un archivo .json o arrástralo y suéltalo aquí. Compatible con exportaciones de perfiles v1 y v2."
   }
 } as const

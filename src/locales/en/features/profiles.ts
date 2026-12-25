@@ -142,5 +142,11 @@ export const enProfiles = {
     deleted: "Deleted profile \"{{name}}\".",
     noValidProfilesInJson: "No valid profiles found in JSON file.",
     importSaveFailed: "Failed to save imported profiles."
+  },
+  importPage: {
+    documentTitle: "Import Profiles - Heta",
+    dropzoneAria: "Upload JSON file",
+    dropzoneHint:
+      "Click to select a .json file or drag and drop it here. Supports both v1 and v2 profile exports."
   }
 } as const

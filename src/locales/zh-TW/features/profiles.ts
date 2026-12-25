@@ -130,5 +130,11 @@ export const zhTWProfiles = {
     deleted: "已刪除設定檔「{{name}}」。",
     noValidProfilesInJson: "JSON 檔案中找不到有效的設定檔。",
     importSaveFailed: "儲存匯入的設定檔失敗。"
+  },
+  importPage: {
+    documentTitle: "匯入設定檔 - Heta",
+    dropzoneAria: "上傳 JSON 檔案",
+    dropzoneHint:
+      "點擊選擇 .json 檔案，或將其拖放到此處。支援 v1 和 v2 設定檔匯出格式。"
   }
 } as const

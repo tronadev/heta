@@ -142,5 +142,11 @@ export const deProfiles = {
     deleted: "Profil „{{name}}“ gelöscht.",
     noValidProfilesInJson: "Keine gültigen Profile in der JSON-Datei gefunden.",
     importSaveFailed: "Importierte Profile konnten nicht gespeichert werden."
+  },
+  importPage: {
+    documentTitle: "Profile importieren - Heta",
+    dropzoneAria: "JSON-Datei hochladen",
+    dropzoneHint:
+      "Klicken Sie, um eine .json-Datei auszuwählen, oder ziehen Sie sie hierher. Unterstützt Profil-Exporte im v1- und v2-Format."
   }
 } as const

@@ -155,6 +155,7 @@ describe("profileDomain", () => {
     expect(imported[0]?.data.instances?.[0]).toMatchObject({
       id: "inst-1",
       name: "Dev Workspace",
+      color: "#0ea5e9",
       icon: "grid"
     })
   })

@@ -130,5 +130,11 @@ export const zhCNProfiles = {
     deleted: "已删除配置文件“{{name}}”。",
     noValidProfilesInJson: "JSON 文件中未找到有效配置文件。",
     importSaveFailed: "保存导入的配置文件失败。"
+  },
+  importPage: {
+    documentTitle: "导入配置文件 - Heta",
+    dropzoneAria: "上传 JSON 文件",
+    dropzoneHint:
+      "点击选择 .json 文件，或将其拖放到此处。支持 v1 和 v2 配置文件导出格式。"
   }
 } as const

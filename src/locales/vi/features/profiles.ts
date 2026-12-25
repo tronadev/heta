@@ -135,5 +135,11 @@ export const viProfiles = {
     deleted: "Đã xóa hồ sơ \"{{name}}\".",
     noValidProfilesInJson: "Không tìm thấy hồ sơ hợp lệ trong tệp JSON.",
     importSaveFailed: "Không thể lưu các hồ sơ đã nhập."
+  },
+  importPage: {
+    documentTitle: "Nhập hồ sơ - Heta",
+    dropzoneAria: "Tải lên tệp JSON",
+    dropzoneHint:
+      "Nhấp để chọn tệp .json hoặc kéo thả vào đây. Hỗ trợ cả tệp xuất hồ sơ v1 và v2."
   }
 } as const

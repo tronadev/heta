@@ -132,5 +132,11 @@ export const jaProfiles = {
     deleted: "プロファイル「{{name}}」を削除しました。",
     noValidProfilesInJson: "JSONファイル内に有効なプロファイルが見つかりませんでした。",
     importSaveFailed: "インポートしたプロファイルの保存に失敗しました。"
+  },
+  importPage: {
+    documentTitle: "プロファイルをインポート - Heta",
+    dropzoneAria: "JSONファイルをアップロード",
+    dropzoneHint:
+      "クリックして .json ファイルを選択するか、ここにドラッグ＆ドロップしてください。v1 と v2 の両方のプロファイル形式に対応しています。"
   }
 } as const

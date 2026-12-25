@@ -2,7 +2,7 @@ import { UserRound } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import {
-  LocalizedError,
+  openImportProfilesPage,
   resolveLocalizedMessage,
   type PersistedCurrentState,
   type ProfileOperationResult,
@@ -25,7 +25,6 @@ import {
   deleteProfileWithActiveCleanup,
   exportProfiles,
   exportSingleProfile,
-  importProfilesFromJson,
   saveCurrentStateToProfile,
   updateProfileFromForm
 } from "./profileService"
@@ -44,7 +43,6 @@ export const ProfilesFeature = ({
     sortedProfiles,
     activeProfileId,
     busy,
-    refresh,
     runOperation
   } = useProfiles()
 
@@ -127,27 +125,8 @@ export const ProfilesFeature = ({
     )
   }
 
-  const handleImportFile = (file: File) => {
-    void file
-      .text()
-      .then((text) => importProfilesFromJson(text))
-      .then((count) => {
-        toast.success(t("profiles.toasts.imported", { count }))
-        return refresh()
-      })
-      .catch((err) => {
-        if (err instanceof LocalizedError) {
-          toast.error(
-            resolveLocalizedMessage(err, t, t("profiles.toasts.invalidJson"))
-          )
-          return
-        }
-        toast.error(
-          err instanceof Error && err.message
-            ? err.message
-            : t("profiles.toasts.invalidJson")
-        )
-      })
+  const handleOpenImport = () => {
+    void openImportProfilesPage()
   }
 
   const handleSaveSnapshot = async (profile: ProfileRecord) => {
@@ -243,7 +222,7 @@ export const ProfilesFeature = ({
     <div className="flex h-full flex-col space-y-2">
       <ProfilesHeader
         onExportAll={handleExportAll}
-        onImportFile={handleImportFile}
+        onOpenImport={handleOpenImport}
         onOpenCreate={handleOpenCreate}
         onOpenInfo={infoDialog.onOpen}
         profileCount={profiles.length}

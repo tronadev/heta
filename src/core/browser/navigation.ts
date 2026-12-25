@@ -87,3 +87,22 @@ export const openPopupWithNavigation = async (
     }
   }
 }
+
+/**
+ * Open the standalone Profile Import page in a new tab so OS file pickers
+ * do not lose focus and close the extension popup.
+ */
+export const openImportProfilesPage = async (): Promise<void> => {
+  try {
+    const runtimeApi =
+      typeof chrome !== "undefined" ? chrome.runtime : undefined
+    const tabsApi = typeof chrome !== "undefined" ? chrome.tabs : undefined
+    if (runtimeApi?.getURL && tabsApi?.create) {
+      await tabsApi.create({
+        url: runtimeApi.getURL("import-profiles.html")
+      })
+    }
+  } catch {
+    // ignore
+  }
+}

@@ -146,5 +146,11 @@ export const ruProfiles = {
     deleted: "Удалён профиль «{{name}}».",
     noValidProfilesInJson: "В JSON-файле не найдено корректных профилей.",
     importSaveFailed: "Не удалось сохранить импортированные профили."
+  },
+  importPage: {
+    documentTitle: "Импорт профилей - Heta",
+    dropzoneAria: "Загрузить JSON-файл",
+    dropzoneHint:
+      "Нажмите, чтобы выбрать файл .json, или перетащите его сюда. Поддерживаются экспорты профилей v1 и v2."
   }
 } as const

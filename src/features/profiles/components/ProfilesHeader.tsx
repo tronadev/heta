@@ -1,5 +1,4 @@
 import { Download, HelpCircle, Plus, Upload, Users } from "lucide-react"
-import { useRef } from "react"
 
 import { useTranslation } from "../../../core/i18n/react"
 import { Button, IconButton, StatCapsule } from "../../../ui"
@@ -8,7 +7,7 @@ interface ProfilesHeaderProps {
   profileCount: number
   onOpenInfo: () => void
   onExportAll: () => void
-  onImportFile: (file: File) => void
+  onOpenImport: () => void
   onOpenCreate: () => void
 }
 
@@ -16,11 +15,10 @@ export const ProfilesHeader = ({
   profileCount,
   onOpenInfo,
   onExportAll,
-  onImportFile,
+  onOpenImport,
   onOpenCreate
 }: ProfilesHeaderProps) => {
   const { t, tPlural } = useTranslation()
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   return (
     <div className="flex items-center justify-between gap-2">
@@ -66,28 +64,12 @@ export const ProfilesHeader = ({
         </IconButton>
 
         <IconButton
-          onClick={() => fileInputRef.current?.click()}
+          onClick={onOpenImport}
           title={t("profiles.header.importTitle")}
           tone="neutral"
           variant="outline">
           <Upload className="h-4 w-4" />
         </IconButton>
-
-        <input
-          accept="application/json"
-          className="hidden"
-          onChange={(event) => {
-            const file = event.target.files?.[0]
-            if (file) {
-              onImportFile(file)
-            }
-            if (event.target) {
-              event.target.value = ""
-            }
-          }}
-          ref={fileInputRef}
-          type="file"
-        />
 
         <Button
           className="h-8 gap-1 px-2.5 font-semibold"

@@ -140,5 +140,11 @@ export const koProfiles = {
     deleted: "\"{{name}}\" 프로필을 삭제했습니다.",
     noValidProfilesInJson: "JSON 파일에서 유효한 프로필을 찾을 수 없습니다.",
     importSaveFailed: "가져온 프로필을 저장하지 못했습니다."
+  },
+  importPage: {
+    documentTitle: "프로필 가져오기 - Heta",
+    dropzoneAria: "JSON 파일 업로드",
+    dropzoneHint:
+      ".json 파일을 클릭해 선택하거나 여기에 끌어다 놓으세요. v1 및 v2 프로필 내보내기 형식을 모두 지원합니다."
   }
 } as const

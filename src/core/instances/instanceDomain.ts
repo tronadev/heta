@@ -1,6 +1,6 @@
 import {
-  DEFAULT_INSTANCE_COLOR,
-  normalizeInstanceIcon
+  normalizeInstanceIcon,
+  normalizeLegacyInstanceColor
 } from "../constants/instance"
 import { resolveOpenableUrl } from "../browser/tabsApi"
 import type { LocalizedMessage } from "../i18n/types"
@@ -47,7 +47,7 @@ export const normalizeInstance = (
   return {
     id: raw.id ?? createId(),
     name: (raw.name ?? "Untitled Instance").trim(),
-    color: raw.color ?? DEFAULT_INSTANCE_COLOR,
+    color: normalizeLegacyInstanceColor(raw.color),
     icon: normalizeInstanceIcon(raw.icon),
     tabs,
     ...(groups.length > 0 ? { groups } : {}),

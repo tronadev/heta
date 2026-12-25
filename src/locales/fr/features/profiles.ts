@@ -143,5 +143,11 @@ export const frProfiles = {
     deleted: "Profil « {{name}} » supprimé.",
     noValidProfilesInJson: "Aucun profil valide trouvé dans le fichier JSON.",
     importSaveFailed: "Échec de l'enregistrement des profils importés."
+  },
+  importPage: {
+    documentTitle: "Importer des profils - Heta",
+    dropzoneAria: "Importer un fichier JSON",
+    dropzoneHint:
+      "Cliquez pour sélectionner un fichier .json ou glissez-déposez-le ici. Prend en charge les exports de profils v1 et v2."
   }
 } as const
