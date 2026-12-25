@@ -1,7 +1,8 @@
 # Profiles — Technical Flow
 
 ## 1. Module Structure
-- `src/features/profiles/ProfilesFeature.tsx` — Profile cards, active badge, CRUD, snapshot update, import/export UI
+- `src/features/profiles/ProfilesFeature.tsx` — Profile cards, active badge, CRUD, snapshot update, export trigger, and button opening `/import-profiles.html`
+- `src/app/import-profiles/ImportProfilesPage.tsx` — Standalone tab UI for importing profile JSON via file picker, drag-and-drop, or pasted JSON
 - `src/features/profiles/profileService.ts` — Orchestration for create, edit, snapshot update, atomic apply, delete, import/export
 - `src/features/profiles/profileScopes.ts` — 5 selective scope definitions (`PROFILE_SCOPE_DEFINITIONS`) and merge helpers
 - `src/features/profiles/profileDomain.ts` — Validation, sanitization, `v1.1.0` wrapper unwrapping, JSON parsing
@@ -54,9 +55,13 @@ sequenceDiagram
 
 ## 4. Import / Export & `v1.1.0` Compatibility
 - **Export**: `exportProfiles()` downloads all profiles as `heta-profiles-<timestamp>.json`; `exportSingleProfile()` downloads one profile as `heta-profile-<sanitized-name>.json`.
+- **Standalone Import Tab (`/import-profiles.html`)**:
+  - Clicking **Import** in `ProfilesHeader` calls `openImportProfilesPage()` (`src/core/browser/navigation.ts`) to open a dedicated tab instead of rendering a hidden `<input type="file">` inside the popup, preventing OS file pickers from stealing focus and closing the popup on Firefox/Chrome.
+  - Supports file selection (`accept=".json,application/json"`), drag-and-drop, and direct JSON pasting with localized status alerts and profile name badges.
 - **Import (`parseImportedProfilesJson` → `sanitizeProfileData`)**:
   - Accepts either a single profile object or an array of profile objects.
   - Unwraps legacy `v1.1.0` instance format (`{ appendMode, value }`) via `extractLegacyProfileInstances`.
+  - Maps legacy `v1.1.0` MUI icon names (`normalizeInstanceIcon`) and Material hex colors (`normalizeLegacyInstanceColor`) inside `normalizeInstance`.
   - Converts legacy boolean `instanceAppendMode` into `instanceOpenMode` (`"append" | "replace"`).
   - Sanitizes `batchUrl`, `blockedDomains`, `redirectRules`, and `instances` (dropping invalid entries and requiring at least one valid scope via `hasAnyProfileScope`).
   - Deduplicates imported names via `ensureUniqueName` (`Name (1)`, `Name (2)`, ...).

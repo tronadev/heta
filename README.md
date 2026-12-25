@@ -1,127 +1,142 @@
-# Heta: Tab Helper
+<div align="center">
+  <img src="https://cdn.tronadev.com/apps/heta/icon.webp" alt="Heta" width="72" height="72" />
+  <h1>Heta: Tab Helper</h1>
+  <p><strong>Manage browser tab sessions and URLs in one focused workspace.</strong></p>
 
-Heta is a Manifest V3 browser extension for tab/URL manipulation and workspace organization, targeting Chrome, Edge, and Firefox.
+  <p>
+    <a href="./CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.0.0-0f766e.svg" alt="Version 2.0.0" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0ea5e9.svg" alt="License Apache-2.0" /></a>
+    <img src="https://img.shields.io/badge/Manifest-V3-2563eb.svg" alt="Manifest V3" />
+    <img src="https://img.shields.io/badge/Browsers-Chrome%20%7C%20Edge%20%7C%20Firefox-16a34a.svg" alt="Chrome, Edge, Firefox" />
+    <img src="https://img.shields.io/badge/Locales-10-7c3aed.svg" alt="10 Locales" />
+  </p>
 
-## Features
+  <p>
+    <a href="https://www.tronadev.com/apps/heta">Website</a> ·
+    <a href="https://www.tronadev.com/apps/heta/changelog">Changelog</a> ·
+    <a href="./docs/README.md">Documentation</a> ·
+    <a href="https://github.com/tronadev/heta/releases">Releases</a>
+  </p>
 
-**Workspace**
-- **Batch URL** — Generate URL lists from patterns, open all or in batches (Normal, Anti-Redirect, or Freeze mode), and send URLs to instances or block rules.
-- **URL Extractor** — Filter and select open tabs, format output with custom templates, preview, copy, or download.
-- **Block Site** — Block domains and URL paths using dynamic `declarativeNetRequest` rules with sort/filter popovers, bulk actions, and a theme-aware `/blocked.html` page.
-- **Redirect** — Redirect matching URL patterns to target URLs via dynamic `declarativeNetRequest` rules with `preservePath` support and optional temporary badge.
-- **Instances** — Save, restore (Replace, Append, Tab Group, or New Window), push, and pop browser tab snapshots with Tab Groups support and context menu linking.
-- **Profiles** — Save, switch, update snapshots, import (including `v1.1.0` compatibility), and export selective extension configurations as JSON.
+  <img src="https://cdn.tronadev.com/apps/heta/marquee_promo-1400x560.webp" alt="Heta: Tab Helper Banner" width="100%" />
+</div>
 
-**Active Tab**
-- **Freeze Tab** — Protect tabs in **Freeze** mode (strict navigation lock) or **Anti-Redirect** mode (blocks automatic redirects while allowing user clicks), with two-phase launch and editable locked URLs.
-- **URL Editor** — Decompose, edit scheme/host/port/path/query/fragment, conditionally clean tracking parameters, preview, copy, and apply URLs to the active tab (Freeze-aware).
+> Open, export, organize, protect, and route tabs with custom local rules. Built with WXT, React 18, TypeScript, and Tailwind CSS v4. 100% local-first with zero tracking.
 
-**Experience & Platform**
-- **Multi-Language (i18n)** — 10 locales (`en`, `vi`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ru`, `fr`, `de`, `es`) powered by `rosetta` + native `_locales`, with live switching and lazy-loaded locale chunks.
-- **Appearance** — Flat design system with **System / Light / Dark** theme options synced across the popup and blocked page.
-- **Keyboard Shortcuts** — In-popup navigation (`1`, `2`, `Q`, `W`) plus global `manifest.commands` (`Alt+Shift+H` popup, `Alt+Shift+F` toggle Freeze) with a live Extension shortcuts tab.
-- **Context Menus** — Configurable cascading, flat, or hidden right-click actions for linked instances and tab protection.
+---
 
-## Documentation
+## ✨ Features
 
-Technical specifications are maintained in [`docs/`](./docs/README.md):
+### Workspace Mode
+| Feature | What it does |
+| :--- | :--- |
+| **Batch URL** | Generate URL lists from patterns (`{id}`, `{idp}`), open in chunks (Normal, Anti-Redirect, or Freeze), or hand off to Instances / Block Site. |
+| **URL Extractor** | Filter open tabs and export them with custom templates (`<id>`, `<url>`, `<urlo>`, `<urlp>`, `<title>`). |
+| **Block Site** | Block domains and URL paths with dynamic `declarativeNetRequest` rules, bulk actions, and a theme-aware `/blocked.html` page. |
+| **Redirect** | Route matching URL patterns to target URLs with `preservePath` regex rules and optional redirect badge. |
+| **Instances** | Save and restore browser tab sessions & Tab Groups (`Replace`, `Append`, `Tab Group`, `New Window`) with right-click linking. |
+| **Profiles** | Snapshot, switch, export, and import selective configuration scopes (including `v1.1.0` JSON compatibility via a dedicated import tab). |
 
-- [Architecture Specification](./docs/ARCHITECTURE.md) — Layer boundaries, MV3 runtime topology, permissions, and cross-browser matrix
-- [Design Language](./docs/DESIGN_LANGUAGE.md) — Flat design system, Light/Dark tokens, geometry, and `src/ui/` primitives
-- [System Flows](./docs/SYSTEM_FLOWS.md) — Startup/migrations, DNR partitioning, storage schema, i18n, theming, context menus, and shortcuts
-- [Feature Specifications](./docs/features/README.md) — Detailed technical flows for all 8 Workspace and Active Tab modules
+### Active Tab Mode
+| Feature | What it does |
+| :--- | :--- |
+| **Freeze Tab** | Lock tabs in strict **Freeze** mode or **Anti-Redirect** mode (blocks automatic redirects while allowing user clicks), with editable locked URLs. |
+| **URL Editor** | Edit URL components, clean tracking parameters on supported sites, preview, copy, and apply back to the active tab (Freeze-aware). |
 
-## Architecture (Feature-First)
+### Experience & Platform
+- **10 Languages:** `en`, `vi`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ru`, `fr`, `de`, `es` with live switching and lazy-loaded locale chunks.
+- **System / Light / Dark Theme:** Synced across the popup, blocked page, and profile import page.
+- **Shortcuts & Context Menus:** In-popup navigation (`1`, `2`, `Q`, `W`), global hotkeys (`Alt+Shift+H`, `Alt+Shift+F`), and configurable right-click menus.
+- **Seamless Upgrade:** Automatic `v1.1.0` → `v2.0.0` storage migration on install/startup.
 
-```text
-public/
-└── _locales/           # Native WebExtension manifest messages (10 locales)
-src/
-├── app/
-│   ├── blocked/        # Theme-aware /blocked.html page
-│   └── popup/          # PopupApp shell, toolbar, popovers, and modals
-├── core/
-│   ├── assets/         # Shared asset exports
-│   ├── browser/        # Cross-browser API adapters (tabs, DNR, commands, context menus, badges)
-│   ├── constants/      # App constants, tabs, shortcuts, links, attributions
-│   ├── freeze-tab/     # Freeze domain, repository, session state, and background controller
-│   ├── i18n/           # rosetta engine, locale registry, and lazy UI/background runtimes
-│   ├── instances/      # Shared instance domain, repository, and operations
-│   ├── storage/        # Typed chrome.storage.local wrapper, hooks, and v1->v2 migrations
-│   ├── theme/          # System/Light/Dark resolver, zero-FOUC cache & useTheme hook
-│   ├── types/          # Shared TypeScript interfaces
-│   └── utils/          # Pure URL, ID, and date helpers
-├── entrypoints/
-│   ├── background.ts
-│   ├── freeze-guard.content.ts
-│   ├── blocked/
-│   └── popup/
-├── features/
-│   ├── batch-url/
-│   ├── block-site/
-│   ├── extractor/
-│   ├── freeze-tab/
-│   ├── instances/
-│   ├── profiles/
-│   ├── redirect/
-│   └── url-editor/
-├── locales/            # Modular runtime translation dictionaries (10 locales)
-├── styles/
-│   └── globals.css     # Tailwind CSS v4 @theme tokens & dark variant
-└── ui/                 # Flat UI primitives (Button, IconButton, Modal, Tabs, etc.)
-```
+---
 
-## Tech Stack
+## 📸 Screenshots
 
-- **Framework:** [WXT](https://wxt.dev/) (Vite 8)
-- **UI & i18n:** React 18, TypeScript 5, Tailwind CSS 4 (`@tailwindcss/vite`), `lucide-react`, `rosetta`, `clsx`, `tailwind-merge`
-- **Testing:** Vitest, Testing Library, `happy-dom`, Playwright (E2E)
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-batch.webp" alt="Batch URL" /><br /><sub><b>Batch URL</b></sub></td>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-block.webp" alt="Block Site" /><br /><sub><b>Block Site</b></sub></td>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-redirect.webp" alt="Redirect" /><br /><sub><b>Redirect</b></sub></td>
+    </tr>
+    <tr>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-instance.webp" alt="Instances" /><br /><sub><b>Instances</b></sub></td>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-profile.webp" alt="Profiles" /><br /><sub><b>Profiles</b></sub></td>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-freeze.webp" alt="Freeze Tab" /><br /><sub><b>Freeze Tab</b></sub></td>
+    </tr>
+    <tr>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-feature-url_editor.webp" alt="URL Editor" /><br /><sub><b>URL Editor</b></sub></td>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-settings-dark.webp" alt="Settings (Dark Mode)" /><br /><sub><b>Settings (Dark Mode)</b></sub></td>
+      <td align="center" width="33%"><img src="https://cdn.tronadev.com/apps/heta/scr-website_blocked.webp" alt="Blocked Page" /><br /><sub><b>Blocked Page</b></sub></td>
+    </tr>
+  </table>
+</div>
 
-## Development
+---
 
+## 🛠️ Quick Start
+
+### Install from Release
+1. Download the `.zip` archive for Chrome, Edge, or Firefox from [Releases](https://github.com/tronadev/heta/releases).
+2. **Chrome / Edge:** Extract the archive, open `chrome://extensions/` (or `edge://extensions/`), enable **Developer mode**, and click **Load unpacked**.
+3. **Firefox:** Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select the `.zip` or `manifest.json`.
+
+### Development & Build
 ```bash
 pnpm install
-pnpm dev:chrome   # Chrome
-pnpm dev:edge     # Edge
-pnpm dev:firefox  # Firefox (MV3)
-```
 
-## Build & Package
+pnpm dev:chrome        # Dev server (Chrome)
+pnpm dev:edge          # Dev server (Edge)
+pnpm dev:firefox       # Dev server (Firefox MV3)
 
-```bash
-pnpm build:chrome
-pnpm build:edge
-pnpm build:firefox
-```
+pnpm build:chrome      # -> .output/chrome-mv3
+pnpm build:edge        # -> .output/edge-mv3
+pnpm build:firefox     # -> .output/firefox-mv3
 
-Build outputs are generated at:
-
-- `.output/chrome-mv3`
-- `.output/edge-mv3`
-- `.output/firefox-mv3`
-
-Create distributable zip archives:
-
-```bash
-pnpm package:chrome
+pnpm package:chrome    # -> distributable zip
 pnpm package:edge
 pnpm package:firefox
 ```
 
-## Verification
-
+### Verification
 ```bash
-pnpm check        # wxt prepare, typecheck, lint, verify:i18n, unit/integration tests
-pnpm verify       # check + all 3 target builds + scripts/verify-build.mjs
-pnpm verify:i18n  # 10-locale dictionary parity + store manifest length checks
-pnpm test:e2e     # Playwright E2E smoke suite against .output/chrome-mv3
+pnpm check             # wxt prepare, typecheck, lint, verify:i18n, unit tests
+pnpm verify            # check + all 3 target builds + scripts/verify-build.mjs
+pnpm test:e2e          # Playwright E2E smoke tests (.output/chrome-mv3)
 ```
 
-## Notes
+---
 
-- Dynamic `declarativeNetRequest` rule IDs are strictly partitioned by feature:
-  - Block Site: `10000–19999`
-  - Redirect: `20000–29999`
-  - Freeze Tab (session rules): `30000–39999`
-- `src/core/storage/migrations/` automatically upgrades `v1.1.0` storage layouts (legacy top-level keys, instance icons/colors, open mode, and profile wrappers) to `v2.0.0` on install/startup.
-- `src/core/storage/extensionStorage.ts` preserves backward compatibility when reading legacy JSON-stringified values.
+## 📚 Documentation
+
+Full technical specifications live in [`docs/`](./docs/README.md):
+
+- [Architecture Specification](./docs/ARCHITECTURE.md) : layers, MV3 topology, permissions, and cross-browser matrix
+- [Design Language](./docs/DESIGN_LANGUAGE.md) : flat design system, Light/Dark tokens, and `src/ui/` primitives
+- [System Flows](./docs/SYSTEM_FLOWS.md) : migrations, DNR partitioning (`10000–39999`), i18n, theme, menus, and shortcuts
+- [Store Listing](./docs/STORE_LISTING.md) : permission justifications and store copy (Chrome, Edge, Firefox)
+- [Feature Specifications](./docs/features/README.md) : technical flows for all 8 modules
+
+---
+
+## 🧰 Tech Stack
+
+- **Framework:** [WXT](https://wxt.dev/) (Vite 8)
+- **UI & i18n:** React 18, TypeScript 5, Tailwind CSS 4, `lucide-react`, `rosetta`
+- **Testing:** Vitest, Testing Library, `happy-dom`, Playwright
+
+---
+
+## 💝 Support
+
+If Heta saves you time, consider supporting its development:
+
+<p>
+  <a href="https://github.com/sponsors/tronadev"><img src="https://img.shields.io/badge/GitHub%20Sponsors-6e5494?style=for-the-badge&logo=github-sponsors&logoColor=white" alt="GitHub Sponsors" /></a>
+  <a href="https://buymeacoffee.com/trongajtt"><img src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me A Coffee" /></a>
+</p>
+
+## 📄 License
+
+Licensed under the [Apache-2.0 License](./LICENSE) by [TronaDev](https://github.com/tronadev).

@@ -23,10 +23,12 @@ src/
 │   ├── background.ts                 # MV3 Service Worker / Event Page
 │   ├── freeze-guard.content.ts       # document_start content script (http/https)
 │   ├── popup/                        # 520x590 React popup entrypoint
-│   └── blocked/                      # Full-page /blocked.html entrypoint
+│   ├── blocked/                      # Full-page /blocked.html entrypoint
+│   └── import-profiles/              # Standalone /import-profiles.html entrypoint
 ├── app/                              # Application shells (compose core + features + ui)
 │   ├── popup/                        # PopupApp, PopupToolbar, Settings/Shortcuts/About/Donate
-│   └── blocked/                      # BlockedPage view & DNR param parser
+│   ├── blocked/                      # BlockedPage view & DNR param parser
+│   └── import-profiles/              # Standalone profile JSON import view (file/drop/paste)
 ├── features/                         # Isolated business domains (8 modules)
 │   ├── batch-url/
 │   ├── block-site/
@@ -77,7 +79,7 @@ flowchart TD
 
 ## 3. MV3 Runtime Topology
 
-Heta runs across **four distinct browser execution contexts**:
+Heta runs across **five distinct browser execution contexts**:
 
 ```mermaid
 flowchart LR
@@ -88,6 +90,7 @@ flowchart LR
   subgraph ExtensionUI["Extension Views"]
     Popup["popup/index.html\n(PopupApp 520x590)"]
     Blocked["blocked/index.html\n(BlockedPage)"]
+    Import["import-profiles/index.html\n(ImportProfilesPage)"]
   end
 
   subgraph Worker["Background Context"]
@@ -112,10 +115,12 @@ flowchart LR
   BG <--> Session
   DynDNR -. "Main-frame redirect" .-> Blocked
   Blocked -->|"openPopupWithNavigation"| Popup
+  Popup -->|"openImportProfilesPage"| Import
+  Import -->|"importProfilesFromJson"| Local
 ```
 
 ### Key Architectural Invariants
-- **Popup-teardown resilience**: Actions that open or focus tabs (launching a protected tab or opening an instance) delegate to `background.ts` via `chrome.runtime.sendMessage` (`HETA_OPEN_PROTECTED_TAB`, `HETA_OPEN_INSTANCE_TABS`) so focusing a new tab never aborts an in-progress async sequence when the browser closes the popup.
+- **Popup-teardown resilience**: Actions that open or focus tabs (launching a protected tab or opening an instance) delegate to `background.ts` via `chrome.runtime.sendMessage` (`HETA_OPEN_PROTECTED_TAB`, `HETA_OPEN_INSTANCE_TABS`) so focusing a new tab never aborts an in-progress async sequence when the browser closes the popup. Profile file import opens a standalone `/import-profiles.html` tab for the same reason, since OS file pickers close extension popups on focus loss.
 - **Idle Service Worker preservation**: `freeze-guard.content.ts` checks `chrome.storage.local[freezeTabState]` before calling `runtime.sendMessage(HETA_GET_TAB_FREEZE_STATE)`. When no tabs are protected, browsing does not wake the background worker.
 - **bfcache preservation**: `beforeunload` listeners in `freeze-guard.content.ts` are attached only while a tab has active protection, keeping unprotected pages eligible for Back/Forward Cache.
 
@@ -136,7 +141,7 @@ Configured in [`wxt.config.ts`](../wxt.config.ts):
 | Gecko settings | N/A | N/A | `id: "heta@tronadev.com"`, `strict_min_version: "113.0"`, `data_collection_permissions: { required: ["none"] }` |
 
 ### Cross-Browser Safeguards
-- **Firefox `tabGroups` optional permission**: Keeping `tabGroups` in `optional_permissions` allows `strict_min_version` to remain `113.0` while supporting Tab Groups on newer Firefox builds. `src/core/browser/permissions.ts` checks/requests `tabGroups` synchronously inside user-gesture handlers.
+- **Firefox `tabGroups` optional permission**: Keeping `tabGroups` in `optional_permissions` allows `strict_min_version` to remain `113.0` while supporting Tab Groups on newer Firefox builds. `src/core/browser/permissions.ts` checks/requests `tabGroups` synchronously inside user-gesture handlers, and exposes `getDeclaredManifestPermissions()` so `AboutModal` displays required/optional/host permissions accurately from the runtime manifest.
 - **Firefox DNR enum fallback**: `src/core/browser/freezeTabDnr.ts` falls back to string literals (`"redirect"`, `"allow"`, `"main_frame"`) when `chrome.declarativeNetRequest.RuleActionType` / `ResourceType` enum objects are absent.
 - **Storage API portability**: `src/core/storage/extensionStorage.ts` prefers `globalThis.browser?.storage ?? globalThis.chrome?.storage` and preserves compatibility with legacy JSON-stringified values written by `@plasmohq/storage`.
 
